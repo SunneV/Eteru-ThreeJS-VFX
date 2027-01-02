@@ -1,6 +1,6 @@
 # Choreography & Scene Catalog Architecture (`scenes/`)
 
-Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 5,058 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
+Use the three workspaces to pick an effect, try an action or inspect a complete shot. The catalog groups 5,223 standalone presets into families. Scene effects are indexed separately by their actual use in a scene.
 
 The top-left tabs switch between **VFX**, **Combat** and **Scenes**. The logo returns to the workspace picker. **Library** (K) opens the active workspace's catalog and **Random** (L) picks another entry. In Scenes, the six style buttons change the look at the current playhead. Press C to inspect the action from the side.
 
@@ -42,7 +42,7 @@ Use both kinds of source in a scene.
 
 A scene link or gallery skips the initial VFX draw. Opening a scene pauses the clock from the document request through the first frame. The loader shows the selected still and four stages of work. The bar counts stages, whose durations depend on the scene and GPU.
 
-The renderer and timeline share one compiled schedule. The renderer sets up the requested cue and the six light slots, then prepares materials for the entire timeline. [Shader warm-up](../src/engine/sceneWarmup.js) uses the same 48 × 27 linear render target for `compileAsync` and the upload draw. It matches the film pass's output color space. Compiling against the canvas would create another set of shader programs. The temporary target, visibility and culling state are restored even after a failure.
+The renderer and timeline share one compiled schedule. The renderer sets up the requested cue and six light slots, then prepares materials for the entire timeline. [Shader preparation](../src/engine/sceneWarmup.js) uses the active film target when available, a temporary 48 × 27 target for other film passes, or a single pixel for direct canvas rendering. Matching the playback target avoids a second set of shader programs. The renderer restores visibility, culling and its previous target when preparation finishes or is cancelled.
 
 Run `npm run measure:scenes` with Edge or Chrome installed to measure the first two catalog links. Pass a slug to measure one scene in a fresh profile, for example `npm run measure:scenes -- meadow-aqueduct-duel`. The report shows time from navigation through a GPU readback, live WebGL programs and scene document requests. The first pass starts with a new browser profile. The median uses the next three passes in that profile. Scenes in the same run may share driver caches.
 
@@ -80,6 +80,9 @@ Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": 
 | `meadow-aqueduct-duel` | 62.4 s | 34 | 12 | 2 | 35 |
 | `christmas-eve` | 49 s | 12 | 5 | 0 | 15 |
 | `new-year` | 67.2 s | 3 | 4 | 0 | 64 |
+| `duel-of-the-summons` | 166.4 s | 1 | 13 | 0 | 1 |
+
+[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows a single instance of [effect #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema) through 13 chapters. The effect animates both mages, the phoenix, the dragon and the gates. The scene [document](../scenes/duel-of-the-summons.scene.json) assigns one shot to that effect. Its [camera track](../src/packs/dragons/duel/shots.js) controls the cuts within the fight. Select [the opening of the gates at 29.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=29.2), [the return of the phoenix at 125.6 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). The speaker button enables the scene mix.
 
 Use **Side view** or `?scene=meadow-aqueduct-duel&view=side&t=24` to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 

@@ -6,6 +6,13 @@ These previews show WebGL 2 frames rendered by **Eteru VFX** in headless Chromiu
 
 ---
 
+## Butterfly Storm and Duel of the Summons
+
+| [Butterfly Storm · seed 9](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9) | [Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) |
+| :---: | :---: |
+| [![Butterflies rise over a lake and form a giant butterfly](media/butterfly-storm.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9) | [![A phoenix and a storm dragon meet above the water](media/duel-of-the-summons.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) |
+| [Try seed 12](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=12) to see the swarm turn the other way. | [Jump to the return of the phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [open the effect](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema). |
+
 ## Relic Vault
 
 All **100 relics** have a 3D preview and a timeline with named phases. Search for an ID from **#2701** to **#2800**, or filter the still gallery by **Relic Vault** to open a preset at the pictured moment.
@@ -124,7 +131,7 @@ Scrubbing any timestamp recomputes exact procedural state with zero accumulated 
 ![Conductor chain with Tune open and all three playback tracks visible](media/ui-tracks.png)
 
 ### 5-Pillar Effect Library (`K`)
-Instant `#ID` search, element/scale/contact filters, thematic collections, and category grouping across 3,530 cards (5,058 effect variations).
+Search by `#ID`, element, scale or contact. The library groups 5,223 presets into 3,695 cards across 75 categories.
 
 ![Effect Library](media/ui-library.png)
 
@@ -134,7 +141,7 @@ Choose **Style → Compare 6 styles** to compare the same frame of Heart of the 
 ![Style Comparison UI](media/ui-style-compare.png)
 
 ### JavaScript Catalog Modal (`J`)
-Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 5,058 presets.
+Filterable English JSON/JS index (`name`, `type`, `description`, `playback`, `durationSeconds`) across all 5,223 presets.
 
 ![JavaScript Catalog](media/ui-js-catalog.png)
 

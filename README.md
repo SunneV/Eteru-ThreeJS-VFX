@@ -5,7 +5,7 @@
 </h1>
 
 <p align="center">
-  <strong>5,188 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 2 duels · WebGL 2
+  <strong>5,223 presets</strong> · 561 minis · 59 blocks · 200 block parts · 39 attacks · 7 surface reactions · 5 scenes · WebGL 2
 </p>
 
 <p align="center">
@@ -46,6 +46,14 @@ On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch 
 
 ## Effect highlights
 
+**[Butterfly Storm · #5108](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9&src=github)** · The first wings open at the top of the cluster. Hundreds follow, sweep across the lake and gather into one giant butterfly.
+
+[![A swarm lifts off, turns over the water and takes the shape of one butterfly](docs/media/butterfly-storm.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9&src=github)
+
+**[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&src=github)** · A phoenix and a storm dragon dive through two gates. Their beams cut across the lake and send waves back to the mages who summoned them.
+
+[![A phoenix and a storm dragon clash above a moonlit lake](docs/media/duel-of-the-summons.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&src=github)
+
 **[Storm Dragon · #5065](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github)** · It falls out of a thundercloud, throws its wings open and breathes the storm into the valley. The seed changes its side, its turn and the lightning.
 
 [![A black dragon opens wings full of lightning and tears up a valley with a beam](docs/media/storm-dragon.webp)](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github)
@@ -71,6 +79,18 @@ On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch 
 [More effects](docs/SHOWCASE.md) · [Surface reactions](docs/REACTIONS.md)
 
 ## What's new
+
+**v2027.01.2 · Butterfly Storm + Duel of the Summons**
+
+Watch [Butterfly Storm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9&src=github) with up to 980 butterflies from [16 species](docs/BUTTERFLIES.md). Switch to [seed 12](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=12&src=github) to reverse the turn and change the shape and markings of the giant.
+
+Play the [full duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&src=github) with optional sound or jump to [the return of the phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6&src=github). Use the scene timeline to revisit any of the 13 chapters.
+
+The library adds 80 [Watercolor Grove plants](docs/WATERCOLOR_GROVE.md), [33 insects, a cornflower and a rain-soaked leaf](docs/INSECTS.md). The editor prepares the selected effect before its clock starts. For [Roblox](docs/STUDIO.md#roblox), choose an animated 3D model you can walk around or a 2D flipbook with up to 512 × 512 pixels per frame.
+
+**v2027.01.1 · Storm Dragon**
+
+[A dragon made of a thunderstorm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5065&view=cinema&repeat=1&src=github) falls out of the clouds. Its wings are simulated skin, lightning runs over them in waves, and its breath starts as a needle of light and ends as a crater. The [phoenix](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419&view=cinema&repeat=1&src=github) is drawn anew: feathers black at the root and white where they tear. In [Combat](https://sunnev.github.io/Eteru-ThreeJS-VFX/?combat=orb&src=github) every spell is one body now, all 213 shields break along their own cracks, and beams start thin before they break loose. New in the library: 25 [Refraction](docs/REFRACTION.md) effects and 16 [Butterflies](docs/BUTTERFLIES.md).
 
 **v2026.12.30 · Eteru Starfield Command**
 
@@ -227,11 +247,11 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | Workspace | Features |
 | --- | --- |
 | [Creative Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?creative=angelic&src=github) | 561 minis, 59 blocks, 200 block parts, editable paths, grouped tracks, camera keys and My FX version history |
-| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,188 presets, including 80 animated [trees and shrubs](docs/WATERCOLOR_GROVE.md), 25 seeded [Refraction effects](docs/REFRACTION.md), 16 [Butterflies](docs/BUTTERFLIES.md), live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
+| [VFX Catalog](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&src=github) | 5,223 presets, including 80 animated [trees and shrubs](docs/WATERCOLOR_GROVE.md), [33 insects and two meadow studies](docs/INSECTS.md), 25 seeded [Refraction effects](docs/REFRACTION.md), 16 [Butterflies](docs/BUTTERFLIES.md), live previews, style comparison and nine [Arcane Forms studies](docs/STUDIO.md#arcane-forms) |
 | [Combat Studio](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=attacks&src=github) | 39 fantasy attacks, 12 fantasy fight plans, 21 [fleet plans](docs/SPACE-COMBAT.md), 23 ships of five fleets, reactive mist and seven surface reactions |
-| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Two choreographed duels, a Christmas night and a New Year around the world, all with sound, shot selection and timeline scrubbing |
+| [Scenes](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scenes&src=github) | Three choreographed duels, a Christmas night and a New Year around the world, all with sound, shot selection and timeline scrubbing |
 | [Survival](docs/SURVIVAL.md) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
-| [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, models for Roblox |
+| [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, [Roblox 3D models and 2D flipbooks](docs/STUDIO.md#roblox) |
 
 [Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
 

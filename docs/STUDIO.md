@@ -19,7 +19,7 @@ Use **Fantasy Combat** for the [character arena](COMBAT.md) or **Space Combat** 
 
 **Opening Combat Studio** · The editor loads the arena when you point to, focus or select a Combat control. Direct Combat links load it alongside the initial effect. Opening the parameters of a surface reaction also prepares **Try in Combat** unless the browser requests data savings. The first selection can take longer on a slow connection. To cancel a pending switch, press **Esc** or choose another workspace.
 
-**Opening an effect** · On devices with parallel shader compilation, the editor links the visible film materials of the effect you open together, before its first picture. A new selection is prepared the same way when there is enough memory. Hover previews and cached effects keep their existing loading paths. The first draw can still pause while the graphics driver compiles a new effect.
+**Opening an effect** · The editor waits for the selected effect’s assets, prepares its shaders and textures and draws its first frame before the playback clock advances. A complex effect can take longer to open. Selecting a different effect cancels the previous preparation. Reopening an effect already in the cache can skip this work.
 
 ## Studio visits
 
@@ -38,7 +38,7 @@ The [public counter](https://www.goatcounter.com/help/visitor-counter) is cached
 Choose **Creative Studio** on the home screen or open `?creative=new` to start with a clean grid at 0 s. **New** clears the workspace and keeps saved projects in **My FX**. You can delete every track, including the last one. **Ctrl+Z** restores a deleted track.
 
 * **Library → Minis** lists 561 reusable [Volume Atlas](VOLUME_ATLAS.md) clips. Filter by material, source name, element or phase. Drag a result to the grid or timeline. Each instance has its own palette, clock and transform. Use **Motion** to morph the shape, set gravity or move an attractive or repulsive point. In the full preset editor these controls appear under **Study and physics**. Hover over Parting Veil to push fog or Cinder Deflection to aim the fire. Pointer history lasts for the current take and is omitted from exported settings.
-* **Library → Presets** lists all 5,058 effects. **Blocks** contains 59 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
+* **Library → Presets** lists all 5,223 effects. **Blocks** contains 59 building blocks. Search by name or ID. Hover to preview. Drag onto the grid for placement or onto the timeline to choose a start time.
 * **Parts** lists 200 elements from the blocks. Search for sparks, a beam core, foam or a portal rim. For the individual parts of any preset, use the layers icon beside its ID. Preview and drag each part independently. **B** or **K** focuses the same library even when folded.
 * **My FX → History** opens stored versions. Preview a version and restore it as the current edit. Export JSON to keep a copy outside the browser.
 * **Insert** shows the time range for a click. **Entire timeline** fills the project, **From playhead** starts at the current time and **At impact** starts at the contact marked on the camera track. Drag the clip edges to adjust its length.
@@ -96,7 +96,9 @@ The studio prepares a preview after hovering over a result or narrowing a search
 
 ### From a preset to a fight
 
-The library groups 5,058 presets into 3,530 cards across 70 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+The library groups 5,223 presets into 3,695 cards across 75 categories. Use **Filters → Visual action** to [find electrical effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&visual=conduct) or search in English or Polish. An exact ID such as `#518` works across filters.
+
+Open [Butterfly Storm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9) and switch the seed from 9 to 12. The swarm changes direction and the giant butterfly takes a different shape. For a closer look, browse the [16 butterfly species](BUTTERFLIES.md) or [33 insects and two meadow studies](INSECTS.md).
 
 Search for **Living Wonders** to find ten spectacles that each tell a short story: [a star torn apart by a black hole](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4951&src=github), [two veiltail fish in a duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4952&src=github), [a spider lily](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4953&src=github), [a frozen bolt of lightning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4954&src=github), [a moonlit jellyfish](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4955&src=github), [a willow of gold](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4956&src=github), [sand that draws the tone of a bell](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4957&src=github), [a silver shoal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4958&src=github), [a giant soap bubble](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4959&src=github) and [a block of air that glitches](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4960&src=github). **Seed** changes the layout, counts, sizes and patterns, and in most of them the paths.
 
@@ -110,7 +112,7 @@ Open [Words of Fire](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5058&src=git
 
 Open [Flags](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&cat=flags&src=github) or search for **Flags** to find 64 national flags made of sparks: [Poland](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4966&src=github), [the United States](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4967&src=github), [Germany](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4968&src=github), [the United Kingdom](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4969&src=github), [Japan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4970&src=github), [South Korea](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4971&src=github), [China](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4972&src=github), [Spain](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4973&src=github), [Portugal](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4974&src=github), [Brazil](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4975&src=github), [France](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4976&src=github), [Turkey](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4977&src=github), [Thailand](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4978&src=github), [Ukraine](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4979&src=github), [Italy](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4980&src=github), [Czechia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4981&src=github), [Hungary](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4982&src=github), [Russia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4983&src=github), [the Netherlands](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4984&src=github), [Belgium](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4985&src=github), [Sweden](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4986&src=github), [Norway](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4987&src=github), [Denmark](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4988&src=github), [Finland](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4989&src=github), [Ireland](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4990&src=github), [Iceland](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4991&src=github), [Switzerland](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4992&src=github), [Austria](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4993&src=github), [Greece](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4994&src=github), [Croatia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4995&src=github), [Slovakia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4996&src=github), [Slovenia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4997&src=github), [Serbia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4998&src=github), [Bosnia and Herzegovina](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4999&src=github), [Montenegro](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5000&src=github), [North Macedonia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5001&src=github), [Albania](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5002&src=github), [Kosovo](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5003&src=github), [Bulgaria](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5004&src=github), [Romania](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5005&src=github), [Moldova](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5006&src=github), [Lithuania](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5007&src=github), [Latvia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5008&src=github), [Estonia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5009&src=github), [Belarus](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5010&src=github), [Luxembourg](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5011&src=github), [Malta](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5012&src=github), [Cyprus](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5013&src=github), [Georgia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5014&src=github), [Armenia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5015&src=github), [Azerbaijan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5016&src=github), [Canada](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5045&src=github), [India](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5046&src=github), [Australia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5047&src=github), [the Philippines](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5048&src=github), [Mexico](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5049&src=github), [Argentina](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5050&src=github), [Indonesia](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5051&src=github), [Pakistan](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5052&src=github), [Bangladesh](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5053&src=github), [Vietnam](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5054&src=github), [South Africa](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5055&src=github), [Egypt](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5056&src=github) and [Nigeria](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5057&src=github). Sparks climb from the ground, break and run together to the flag. It waves for almost four seconds, and a second blow turns it into rain. **Parameters → Country** shows another flag in the same take. **Seed** changes how the flag forms and how it ends, the number of rising sparks, the folds and the gusts of wind. **Greeting → Under the flag** writes Happy New Year in the language of the country, in fire and in the colours of the flag. **Large, with the country** is for a flag high in the air: large letters right under it, and its name in gold.
 
-Search for **Archmage Duel** to find the 20 spells of the two duels, from [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github) to [Weight of Stone](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4950&src=github). **Seed** decides the number, layout, path and order of what flies. In **Parameters**, **Reach** sets how far a shot travels and **Weight of the hit** how hard it lands.
+Search for **Archmage Duel** to find the 20 spells of the cathedral and meadow duels, from [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&src=github) to [Weight of Stone](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4950&src=github). **Seed** decides the number, layout, path and order of what flies. In **Parameters**, **Reach** sets how far a shot travels and **Weight of the hit** how hard it lands.
 
 [Watercolor Grove](WATERCOLOR_GROVE.md) includes 80 seeded plants with **Growth stage** and **Snow cover** controls. Grow a willow, compare the loads on a spruce or orbit an ancient oak to see its hollow and roots. Set the same seed and growth stage before comparing the response to wind.
 
@@ -168,7 +170,7 @@ https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4767&view=cinema&scene=night&repe
 
 | Parameter | Values |
 | --- | --- |
-| `fx` | Preset ID from `1` through `5058`. Include it when using the options below. |
+| `fx` | Preset ID from `1` through `5223`. Include it when using the options below. |
 | `review=legends` | Open the Arcane Forms dashboard. Optional `fx` selects one of the nine spells. |
 | `creative=4736` | Open a preset as editable parts on the studio grid. |
 | `tracks=impact` | Start a review at its key frame with the timeline open. |
@@ -217,7 +219,9 @@ Combat simulates eight layers on the GPU at **60 Hz** in Auto and Ultra, or **30
 
 Try looping **5.85–6.52 s** in the meadow. Follow the bolts into the hexagonal panels, then watch the mist curl back toward the caster. [Scene guide](SCENES.md)
 
-The duels draw inspiration from clips by [@Yandii01](https://x.com/Yandii01/status/2133815234880213404) and [@HoshiiiNooooo](https://x.com/HoshiiiNooooo/status/2134020667087667472).
+The cathedral and meadow duels draw inspiration from clips by [@Yandii01](https://x.com/Yandii01/status/2133815234880213404) and [@HoshiiiNooooo](https://x.com/HoshiiiNooooo/status/2134020667087667472).
+
+[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows the phoenix and storm dragon for 166.4 seconds above a moonlit lake. Pick one of 13 chapters or jump to [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). Press the speaker button for the scene mix. Open [preset #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema) in VFX to tune or export the effect.
 
 ## Export
 
@@ -227,19 +231,45 @@ The menu follows the active workspace. An arrow opens settings, a download icon 
 | --- | --- |
 | **All workspaces** | **Animated GIF** captures a full take or a marked range. **PNG still** saves the current frame. Both use the selected camera and omit editor controls. |
 | **Combat** | **Copy attack link** keeps the recipe, seed, style and mist controls. |
-| **VFX** | **Three.js module** runs the effect in 3D. **Engine shaders** packages an RGBA atlas and shaders for Bevy, Godot 4, Unity URP or Unreal Engine, or a model for [Roblox](#roblox). |
+| **VFX** | **Three.js module** runs the effect in 3D. **Engine shaders** packages an RGBA atlas and shaders for Bevy, Godot 4, Unity URP or Unreal Engine, or a [Roblox 3D model or 2D flipbook](#roblox). |
 | **VFX** | **WebM recording** saves a full cycle in supported browsers. **Transparent PNG** isolates the effect. **Sprite sheet** saves 16 frames in a 4 × 4 grid. |
 | **VFX** | **JSON project** preserves editable settings. **Full generator ZIP** includes the editor and source. **JS** (`J`) exports a searchable preset list. |
 | **Scenes** | **Document JSON** preserves the choreography and the Mist switch. Reopen it with **VFX → Export → Load JSON project**. |
 
 ### Roblox
 
-Choose **Export → Engine shaders → Roblox**.
+Open a preset in **VFX → Export → Engine shaders**. Choose **Roblox · 3D** when the camera moves around an effect. Choose **Roblox · 2D** to keep one rendered view and its glow, for example when a spell always faces the player. Set a range with **I** and **O** to export just the part you need.
 
-- [Phoenix Summoning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) is a native 3D effect. The ZIP holds `EteruPhoenix.rbxmx` with the flight, the wings, the sun and the strike as beams, trails, particles and lights. Drag the file into Roblox Studio and press **Play**. For the full look, upload the images in `pictures/` once and paste their ids into the script **Pictures**: feathers, fire, sun, corona, circle and crater are painted from your seed and colours. Without them the phoenix flies in plain colours. The seed, the colours, the size and the tempo come from the editor. Three quality levels scale the number of feathers and flames, and phones start with the light one.
-- Every other effect is a flipbook that always faces the camera: sheets of 1024 px and `EteruEffect.rbxmx` with ParticleEmitters. The export finds the square that holds the whole take, gives the glow back that Roblox would darken, and places the picture so that the effect stands on the ground under the part. Upload `atlas.png` in Roblox Studio and paste its asset id into **EteruEffect › Centre › Sheet1**. The 4 × 4 grid makes four sheets that play one after another and show the effect twice as sharp. A take longer than 8 seconds has more than one sheet. The attributes **Scale**, **Loop** and **Pause** set the size and the repeat, and `require(workspace.EteruEffect.Take).play()` plays one take from your own LocalScript.
+#### Animated 3D models
 
-The README in the ZIP lists the attributes and shows how a LocalScript calls the phoenix with a target, a tempo and a callback for the moment it strikes. The scripts are also in `src/` for Rojo. The phoenix and a sample of 591 flipbooks of every kind were played in Roblox Studio 0.751 and compared with the editor. Phones and published places are not tested yet, so look at the effect in your place before you ship it.
+1. Choose **Roblox · 3D**, save the ZIP and extract it. Drag `Eteru3D.rbxmx` into **Workspace** in Roblox Studio. Single [Watercolor Grove](WATERCOLOR_GROVE.md) plants use `EteruGrove.rbxmx`.
+2. Position the anchor and press **Play**. The client prepares the embedded animation before its clock starts. Move the camera around the effect to check its depth. The model needs no image uploads.
+3. Adjust **Scale**, **Speed**, **Loop** and **Pause** on the anchor. To trigger the animation from a client script, turn off **AutoPlay** and follow the README in the ZIP.
+
+The general exporter samples the moving geometry and vertex colours into animated MeshParts. Grove uses skinned meshes and embedded bark and leaf textures. Reduction, lighting, transparency, fine particles and glow can change the look. Check your take on the devices you support. If the model does not appear, check **Output**, the client's available memory and the [Mesh / Image API requirements for published experiences](https://create.roblox.com/docs/reference/engine/classes/EditableMesh).
+
+For your own Three.js object, [`convertThree`](../src/api/index.js) accepts an `Object3D` and options including `duration`, `fps`, `update`, `renderer` and `camera`. The update function receives absolute seconds and must support seeking backwards. The result includes `spec`, `files` and `notes`.
+
+#### Camera-facing 2D flipbooks
+
+1. Choose **Roblox · 2D** and a **Grid**. The editor picks a starting grid from the take length. Each PNG sheet measures 1024 × 1024 pixels. For a crisp outline during fast motion, turn off **Blend frames**.
+2. Extract the ZIP. Upload `atlas.png` or all numbered PNGs with Asset Manager. Drag `EteruEffect.rbxmx` into **Workspace**.
+3. Under **EteruEffect → Centre**, set **Texture** on **Sheet1** to the image ID in the form `rbxassetid://123456`. For multiple sheets, match the number of each PNG to the emitter number.
+4. Press **Play**. The client [preloads the sheets](https://create.roblox.com/docs/reference/engine/classes/ContentProvider#PreloadAsync) before starting the take. If a sheet fails, check **Output**, the image IDs and the experience's permission to use them.
+
+| Grid | Pixels per frame | Starting choice |
+| --- | ---: | --- |
+| 2 × 2 | 512 × 512 | Close-ups up to 2 seconds |
+| 4 × 4 | 256 × 256 | More than 2 seconds and up to 24 seconds |
+| 8 × 8 | 128 × 128 | Longer takes |
+
+The sheet count is capped. For smoother motion at high resolution, shorten the range. The ZIP README lists the frame count and effective frame rate. **Scale**, **Loop** and **Pause** control playback. To trigger it yourself, remove **Player**, require `workspace.EteruEffect.Take` from a LocalScript, call `Take.load()` during setup and use `Take.play()` when needed.
+
+#### Existing API integrations
+
+See [Roblox geometry and the Three.js API](ROBLOX.md) for examples. The full Phoenix also offers **Roblox · 3D · Phoenix (Luau)** in the editor.
+
+Set `robloxMode` to `'3d'` or `'2d'` when exporting to `'roblox'`. Calls that omit the mode keep the previous default. The full [Phoenix Summoning](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=419) uses its dedicated Luau player in `EteruPhoenix.rbxmx`, with optional artwork from the `pictures/` folder. Other effects default to a 2D flipbook.
 
 ### Save a fight as a GIF
 
