@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../src/core/renderNode.js'
 // Run from the repository root with node scripts/measure/spells.mjs.
 import {mkdir,writeFile} from 'node:fs/promises'
 import path from 'node:path'
@@ -64,7 +65,7 @@ async function measure(){
     const fx=createVFX({...s,seed:174+i*6+j,lod:1,scale:.66})
     fx.group.position.set(((i%5)-2)*5.6,(j%3)*.07,i<5?2:-2)
     scene.add(fx.group)
-    fx.group.traverse(o=>{if(o.isMesh)meshes.push(o)})
+    fx.group.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
     layers.push({fx,phase:[.32,.48,.44,.44,.3,.43][j]+.012*(i%3)})
   }
   const block=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)

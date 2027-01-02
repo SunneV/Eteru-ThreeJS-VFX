@@ -82,7 +82,7 @@ export function mountLanguageMenu(){
   function update(){
     const preparing=document.querySelector('#preparingScene')
     if(preparing)preparing.textContent=t('navigation.preparingScene')
-    const recover=document.querySelector('#recover')
+    const recover=document.querySelector<HTMLElement>('#recover')
     if(recover){
       recover.textContent=t('navigation.showTools')
       recover.title=recover.textContent+' (H)'
@@ -93,7 +93,7 @@ export function mountLanguageMenu(){
     for(const button of document.querySelectorAll('eteru-language'))renderButton(button)
     heading.textContent=t('common.language')
     close.setAttribute('aria-label',t('common.close'))
-    for(const row of rows)row.setAttribute('aria-pressed',String(row.dataset.locale===lang))
+    for(const row of rows)row.setAttribute('aria-pressed',String((row as HTMLElement).dataset.locale===lang))
   }
   function announce(detail){document.dispatchEvent(new CustomEvent('eteru:language-menu',{detail}))}
   function position(){
@@ -108,7 +108,7 @@ export function mountLanguageMenu(){
     if(!anchor)return
     anchor.setAttribute('aria-expanded','false')
     if(dialog.open)dialog.close()
-    const target=anchor.isConnected?anchor:[...document.querySelectorAll('eteru-language')].find(el=>el.offsetWidth)
+    const target=anchor.isConnected?anchor:[...document.querySelectorAll('eteru-language')].find((el:HTMLElement)=>el.offsetWidth)
     anchor=undefined
     announce(false)
     target?.focus({preventScroll:true})
@@ -121,7 +121,7 @@ export function mountLanguageMenu(){
     announce(true)
     dialog.showModal()
     position()
-    rows.find(row=>row.dataset.locale===lang).focus({preventScroll:true})
+    ;(rows.find((row:HTMLElement)=>row.dataset.locale===lang) as HTMLElement).focus({preventScroll:true})
   }
   async function choose(button){
     const token=++selection,home=button.dataset.homeLanguage
@@ -134,7 +134,7 @@ export function mountLanguageMenu(){
     }catch{
       if(token!==selection)return
       if(home&&button.isConnected){
-        const status=document.querySelector('#notice')
+        const status=document.querySelector<HTMLElement>('#notice')
         status.textContent=t('common.loadError')
         status.hidden=false
         return
@@ -181,12 +181,12 @@ export function mountLanguageMenu(){
     }
     event.stopPropagation()
     const i=rows.indexOf(document.activeElement)
-    const columns=rows[0].offsetTop===rows[1].offsetTop?2:1
+    const columns=(rows[0] as HTMLElement).offsetTop===(rows[1] as HTMLElement).offsetTop?2:1
     const move={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+columns,ArrowUp:i-columns,Home:0,End:rows.length-1}
     if(event.key==='Escape'){event.preventDefault();hide()}
     else if(Object.hasOwn(move,event.key)){
       event.preventDefault()
-      rows[(move[event.key]+rows.length)%rows.length].focus()
+      ;(rows[(move[event.key]+rows.length)%rows.length] as HTMLElement).focus()
     }
   },true)
   update()

@@ -27,7 +27,7 @@ export function rebuild(run){
     syncShield(run)
   }
   let stagger=0
-  for(const [id,p] of Object.entries(profiles)){
+  for(const [id,p] of Object.entries<{cooldown?:number,cycle?:number,incantation?:number}>(profiles)){
     if(!p.cooldown)continue
     const prior=before?.[id]?.cycle||before?.[id]?.cooldown
     const first=(p.incantation?p.incantation+.085*stagger++:.18)+(!before&&run.arena?.58:0)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -60,19 +61,19 @@ test('in-place volley edits update every pass without growing the pending upload
   const set=group.userData.setVolleyOrigins
   const points=[new T.Vector3(1,.2,3),new T.Vector3(4,5,6)]
   set(points)
-  const layers=group.children.filter(m=>m.geometry?.attributes.actorOrigin)
+  const layers=group.children.filter((m:RenderNode)=>m.geometry?.attributes.actorOrigin)
   assert.ok(layers.length>1)
-  const first=layers[0].geometry.attributes.actorOrigin
-  const version=first.version,materialVersion=layers[0].material.version
+  const first=(layers[0] as RenderNode).geometry.attributes.actorOrigin
+  const version=first.version,materialVersion=(layers[0] as RenderNode).material.version
   set(points.map(p=>p.clone()))
   assert.equal(first.version,version)
   for(let i=0;i<120;i++){
     points[i%2].x=.27+i
     set(points)
   }
-  assert.equal(layers[0].material.version,materialVersion)
+  assert.equal((layers[0] as RenderNode).material.version,materialVersion)
   for(const mesh of layers){
-    const attr=mesh.geometry.attributes.actorOrigin
+    const attr=(mesh as RenderNode).geometry.attributes.actorOrigin
     assert.deepEqual([...attr.array.slice(0,8)],points.flatMap(p=>[Math.fround(p.x),Math.fround(p.y),Math.fround(p.z),1]))
     assert.deepEqual(attr.updateRanges,[{start:0,count:8}])
   }
@@ -87,7 +88,7 @@ for(const kind of ['fracture','cataclysm']){
     t.after(()=>fx.dispose())
     const versions=()=>{
       const values=[]
-      fx.group.traverse(o=>{
+      fx.group.traverse((o:RenderNode)=>{
         for(const a of Object.values(o.geometry?.attributes??{}))if(a.usage===T.DynamicDrawUsage)values.push(a.version)
       })
       return values
@@ -106,7 +107,7 @@ test('kinetic upload covers only visible instances and tracks moved sockets whil
   let x=0
   const ctx=createBlockContext({duration:2,anchors:{sample:ref=>[ref==='start'?x:4,1,0]}})
   const fx=kinetic(ctx,{medium:'collision',from:'start',to:'end'})
-  const bits=ctx.group.children[0],attr=bits.instanceMatrix
+  const bits:RenderNode=ctx.group.children[0],attr=bits.instanceMatrix
   fx.update(1.3,{})
   const start=attr.version
   assert.ok(bits.count>0&&bits.count<attr.count)

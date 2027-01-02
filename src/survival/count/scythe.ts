@@ -60,7 +60,7 @@ export function createScytheWake(parent){
   parent.add(mesh)
   const vertex=new T.Vector3()
   let owner,hilt,last=-1,commit=-1,used=0
-  return (actor,time,lod,arrival)=>{
+  return (actor,time,lod,arrival?)=>{
     const gesture=actor?.userData.countGesture
     const strength=gesture?.energy||0
     const reveal=arrival?smooth((arrival.shot-1.05)/.6)*(1-smooth((arrival.shot-3.1)/.47)):0

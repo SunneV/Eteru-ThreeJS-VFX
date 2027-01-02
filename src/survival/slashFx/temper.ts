@@ -17,7 +17,8 @@ export function temperBlade(){
   const colors=steel.map(hex=>new T.Color(hex))
   const dye=new T.Color()
   const affixes=traits.map(trait=>({...trait,strength:0}))
-  const blade={colors,affixes,style:0,level:0,width:0,energy:0}
+  const baseBlade={colors,affixes,style:0,level:0,width:0,energy:0}
+  const blade:typeof baseBlade & {set?:(profile:unknown)=>void}=baseBlade
   blade.set=profile=>{
     const base=profile.evolved?eclipse:steel
     const level=bladeLevel(profile)

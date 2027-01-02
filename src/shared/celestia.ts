@@ -52,7 +52,7 @@ function batch(group,uniforms,geometry,shaders,order,add=false){
 
 // Tessellate only on creation or LOD changes. Wind-driven residue follows
 // the same moving wings, projectiles and gates as the ribbons beneath it.
-export function celestia(group,r,extension,{fallback,school=0}={}){
+export function celestia(group,r,extension?,{fallback,school=0}={}){
   const score=r.score||fallback()[r.variant||0].score
   const style={cinematic:0,natural:1,stylized:2,toon:3}[r.style]??0
   const lod=max(0,min(3,r.lod||0)),quality=[1,.77,.53,.32][lod]*(style===3?.8:1)

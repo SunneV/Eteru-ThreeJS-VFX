@@ -18,7 +18,7 @@ export function planFor({id,form,seed:claims}){
   return seed=>{
     const roll=dice(seed,id)
     return {
-      count:roll.int(...claims.count),layout:roll.int(0,claims.layout-1),direction:roll.sign(),
+      count:roll.int(...claims.count as Parameters<typeof roll.int>),layout:roll.int(0,claims.layout-1),direction:roll.sign(),
       size:profile.width*roll.range(.919,1.049),width:roll.range(.934,1.061),
       span:profile.span*roll.range(.943,1.072),arm:roll.range(.914,1.081),
       load:roll.range(.88,1.09),length:roll.range(.957,1.074),

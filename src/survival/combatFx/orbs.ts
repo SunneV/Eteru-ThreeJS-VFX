@@ -32,10 +32,11 @@ function createGuidance(emit){
 function createFlight(parent,colors,emit,externalTrail){
   const config={type:'orb',variant:'direct',compact:true,seed:179,externalTrail}
   const flight=flightRenderer(parent,config,colors,0,emit)
-  const shot={
+  const baseShot={
     variant:config.variant,curve:0,roll:0,seed:config.seed,flight:.31,
     origin:new T.Vector3(),end:new T.Vector3(),heading:new T.Vector3(),side:new T.Vector3()
   }
+  const shot:typeof baseShot & {launch?:number,contact?:number,radius?:number}=baseShot
   flight.hide()
   function draw(orb,t){
     // Sample the Combat trail backwards. The head always sits at the live

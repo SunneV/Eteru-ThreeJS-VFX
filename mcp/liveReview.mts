@@ -47,7 +47,7 @@ export function editorLease(folder){
   }
 }
 
-export function historyEntry(name,args={}){
+export function historyEntry(name,args:Record<string,unknown>={}){
   const subject=args.query||args.name||args.ref||args.doc?.name||args.of||args.scope||''
   const detail=[subject,args.target].filter(Boolean).join(' · ').slice(0,120)
   return {id:randomUUID(),started:Date.now(),state:'cooking',tool:name,label:detail||name}
@@ -92,7 +92,7 @@ function describe(tool,data){
   }
 }
 
-export function finishEntry(entry,data,changes,liveDoc){
+export function finishEntry(entry,data,changes?,liveDoc?){
   const problem=data?.validation?.errors?.[0]??data?.errors?.[0]
   const failed=problem||data?.instantiable===false
   const proposed=data?.saved||data?.proposal

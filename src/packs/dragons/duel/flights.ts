@@ -24,7 +24,7 @@ export const middle=(T,out)=>out.copy(birdAt(T,a1)).add(dragonAt(T,b1)).multiply
 const a1=new Vector3(),b1=new Vector3()
 // Wings laid back, a shot of fire and one of lightning.
 const DASH=[[climbA-.34,climbA-.02,.26,.20,.7],[climbB-.34,climbB-.02,.26,.20,.7],[parts+.35,parts+.8,.30,.36,.45],[rushes+.25,hitA-.06,.3,.16],[hitB-.6,hitB+.25,.3,.26],[hitC-.5,hitC-.06,.3,.16],[five-.42,five+.02,.25,.16],...[.6,1.2,1.8,2.4].map(x=>[five+x-.09,five+x+.03,.13,.14,.75]),[again-.45,again-.06,.3,.16],...[1,2,3].map(k=>[again+BAR*k-.16,again+BAR*k+.04,.22,.2,.85]),...Array.from({length:8},(_,k)=>[winds+BAR*k-.14,winds+BAR*k+.06,.24,.22,.85]),[above-.3,above+.6,.3,.4],[CHARGE+.30,last,.40,.05]]
-const windows=(list,wide)=>soft(T=>on(list,T),wide)
+const windows=(list,wide?)=>soft(T=>on(list,T),wide)
 // Out of the door like a falcon, wings laid back, and thrown open over the lake: they
 // stand at their widest at the very moment in which they brake.
 const BRAKES=SKY.brakes
@@ -59,7 +59,7 @@ const birdLeans=leans([[pierces+.5,.8],[breaks+1.1,-.7],[again+.8,.7],[again+4,-
 // `cuts`: both cut the lake open and their cuts run at each other; `hunts`: over
 // the water after the bird; else past the other one and into the lake.
 const HALF=.8,GOAL={cuts:(s,T,out)=>cutsAt(s,T,out),hunts:(s,T,out)=>sweptAt(T,out)}
-export const SHOTS=[...[0,1].map(s=>({s,from:slices,to:first+.04,goal:'cuts'})),{s:1,from:answers,to:answers+1.3,goal:'hunts'},...Array.from({length:8},(_,k)=>({s:k%2?0:1,from:duels+HALF*k,to:duels+HALF*k+.52}))]
+export const SHOTS=[...[0,1].map(s=>({s,from:slices,to:first+.04,goal:'cuts'})),{s:1,from:answers,to:answers+1.3,goal:'hunts'},...Array.from({length:8},(_,k)=>{const value={s:k%2?0:1,from:duels+HALF*k,to:duels+HALF*k+.52};return value as typeof value & {goal?:number[]}})]
 export const goalOf=({s,goal},T,out)=>(GOAL[goal]??pastAt)(s,T,out)
 // Where both cuts meet, and how each runs there: slowly at first, then like a crack in ice.
 export const MEETS=new Vector3(0,.05,FIELD+7)

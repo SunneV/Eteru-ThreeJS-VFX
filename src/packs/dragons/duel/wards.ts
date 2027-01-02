@@ -16,7 +16,7 @@ export const BOLTS_AT=[0,.8,1.2,1.6,2.4,2.8].map(t=>bolts+t)
 // valley. breaks: the second it flies to pieces.
 const great=[{from:meetsA-.25,to:meetsA+1.0,hits:[meetsA+.10]},{from:crash-.45,to:crash+2.1,hits:[crash+.28,crash+.75]},{from:bursts-.6,to:bursts+.7,hits:[bursts+.18,bursts+.42],breaks:bursts+.46},{from:last-.4,to:last+1.2,hits:[last+.35]}]
 // Behind the fight they go on: every spell of the other one ends on a ward.
-const feud=s=>FEUD.filter(f=>f.s!==s&&!great.some(g=>f.t>g.from-.6&&f.t<g.to+.4)).map(({t})=>({from:t-.34,to:t+1.05,hits:[t]}))
+const feud=s=>FEUD.filter(f=>f.s!==s&&!great.some(g=>f.t>g.from-.6&&f.t<g.to+.4)).map(({t})=>{const value={from:t-.34,to:t+1.05,hits:[t]};return value as typeof value & {breaks?:boolean}})
 const HELD=[[{from:bolts-.5,to:BOLTS_AT.at(-1)+.3,hits:BOLTS_AT,breaks:BOLTS_AT.at(-1)+.02},...great,...feud(0)],[{from:comets-.35,to:COMETS.at(-1)+.3,hits:COMETS,breaks:COMETS.at(-1)+.02},...great,...feud(1)]]
 const RADIUS=[2.55,2.85,2.75],HITS=3
 const ward=`

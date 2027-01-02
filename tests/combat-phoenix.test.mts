@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -72,7 +73,7 @@ test('a fight with the phoenix repeats, survives seeking and lands on a dome',()
   const fight=createCombat({...summon,count:2}),seen=t=>{
     fight.update(t)
     const root=fight.group.getObjectByName('Phoenix'),out=[root.visible,...root.position.toArray()]
-    root.traverse(o=>out.push(o.visible,o.material?.uniforms?.life?.value??0))
+    root.traverse((o:RenderNode)=>out.push(o.visible,o.material?.uniforms?.life?.value??0))
     return JSON.stringify(out)
   }
   const [first,second]=fight.plan.beats,late=seen(second.release),early=seen(first.release)
@@ -86,7 +87,7 @@ test('a fight with the phoenix repeats, survives seeking and lands on a dome',()
   }
   fight.recolor(['#001122','#113355','#2266aa','#ffffff','#2266aa','#113355'])
   fight.update(first.release+.1)
-  fight.group.getObjectByName('Phoenix').traverse(o=>{if(o.material?.uniforms?.deep)assert.equal(o.material.uniforms.deep.value.getHexString(),'113355')})
+  fight.group.getObjectByName('Phoenix').traverse((o:RenderNode)=>{if(o.material?.uniforms?.deep)assert.equal(o.material.uniforms.deep.value.getHexString(),'113355')})
   fight.dispose()
   const dome=createCombat({...summon,protector:2,fortitude:3}),[e]=dome.plan.events
   assert.ok(e.landing.y>2)

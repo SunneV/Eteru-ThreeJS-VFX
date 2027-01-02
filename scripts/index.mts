@@ -8,116 +8,10 @@ import {performance} from 'node:perf_hooks'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {gzipSync} from 'node:zlib'
 
-const BUCKETS=256
-const hashBucket=tok=>{
-  let h=2166136261
-  for(let i=0;i<tok.length;i++){h^=tok.charCodeAt(i);h=Math.imul(h,16777619)}
-  return ((h>>>0)&(BUCKETS-1)).toString(16).padStart(2,'0')
-}
-const tokenize=text=>{
-  const out=new Set()
-  for(const w of String(text||'').toLowerCase().split(/[^a-z0-9:-]+/)){
-    if(w.length<2||/^\d+$/.test(w))continue
-    out.add(w)
-    if(w.length>3)out.add(w.slice(0,3))
-  }
-  return out
-}
+import {buildIndexData,BUCKETS} from './indexData.mjs'
+export {buildIndexData}
 
-export function buildIndexData(entries,{shardSize=2000}={}){
-  const list=entries.map(e=>typeof e.toEntry==='function'?e.toEntry():e)
-  const tables={kind:[],type:[],role:[],archetype:[],element:[],scale:[],playback:[],collection:[]}
-  const maps=Object.fromEntries(Object.keys(tables).map(k=>[k,new Map()]))
-  const intern=(k,v)=>{
-    const s=String(v??'')
-    let i=maps[k].get(s)
-    if(i===undefined){i=tables[k].length;tables[k].push(s);maps[k].set(s,i)}
-    return i
-  }
-
-  const bucketMaps=Array.from({length:BUCKETS},()=>new Map())
-  const rows=[]
-  const facetCounts={level:{},type:{},role:{},archetype:{},element:{},scale:{},playback:{}}
-  const inc=(bag,k)=>{bag[k]=(bag[k]||0)+1}
-
-  for(let idx=0;idx<list.length;idx++){
-    const e=list[idx]
-    const id=e.id??idx+1
-    const dur=+(e.seconds??(e.duration/(e.energy||1))??4).toFixed(3)
-    rows.push([
-      id,
-      e.key||'',
-      e.short||e.name||'',
-      e.name&&e.short&&e.name!==e.short?e.name:(e.summary||''),
-      intern('kind',e.kind),
-      intern('type',e.type),
-      intern('role',e.role),
-      intern('archetype',e.archetype),
-      intern('element',e.element),
-      intern('scale',e.scale),
-      intern('playback',e.playback),
-      intern('collection',e.collection||''),
-      dur,
-      e.family||'',
-      e.palette?.[0]||'#000000',
-      e.palette?.[1]||'#888888',
-      e.palette?.[2]||'#ffffff'
-    ])
-    inc(facetCounts.level,e.level||'effect')
-    inc(facetCounts.type,e.type||'')
-    inc(facetCounts.role,e.role||'')
-    inc(facetCounts.archetype,e.archetype||'')
-    inc(facetCounts.element,e.element||'')
-    inc(facetCounts.scale,e.scale||'')
-    inc(facetCounts.playback,e.playback||'')
-
-    const text=[e.name,e.short,e.kind,e.type,e.role,e.archetype,e.element,e.collection,e.family,...(e.tags||[])].join(' ')
-    for(const tok of tokenize(text)){
-      const b=bucketMaps[parseInt(hashBucket(tok),16)]
-      let post=b.get(tok)
-      if(!post){post=[];b.set(tok,post)}
-      if(post[post.length-1]!==idx)post.push(idx)
-    }
-  }
-
-  const shards=[],files=new Map()
-  for(let i=0;i<rows.length;i+=shardSize){
-    const slice=rows.slice(i,i+shardSize)
-    const file='shards/s'+String(shards.length).padStart(3,'0')+'.json'
-    shards.push({file,offset:i,count:slice.length,minId:slice[0][0],maxId:slice[slice.length-1][0]})
-    files.set(file,JSON.stringify(slice))
-  }
-  const deltaEncode=arr=>{
-    const out=new Array(arr.length)
-    let prev=0
-    for(let i=0;i<arr.length;i++){out[i]=arr[i]-prev;prev=arr[i]}
-    return out
-  }
-  const bucketFiles=[]
-  for(let i=0;i<BUCKETS;i++){
-    const b=i.toString(16).padStart(2,'0')
-    const file='buckets/b'+b+'.json'
-    const obj={}
-    for(const [tok,post] of bucketMaps[i])obj[tok]=deltaEncode(post)
-    bucketFiles.push(file)
-    files.set(file,JSON.stringify(obj))
-  }
-  const manifest={
-    format:'eteru-index/2',
-    total:rows.length,
-    shardSize,
-    buckets:BUCKETS,
-    dict:tables,
-    facets:facetCounts,
-    fields:['id','key','short','summary','kind','type','role','archetype','element','scale','playback','collection','seconds','family','c0','c1','c2'],
-    shards,
-    bucketFiles
-  }
-  files.set('manifest.json',JSON.stringify(manifest))
-  return {manifest,files,bucketOf:hashBucket}
-}
-
-export async function buildCatalogIndex({outDir}={}){
+export async function buildCatalogIndex({outDir}:{outDir?:string}={}){
   const {effects}=await import('../src/catalog/collection.js')
   const {entryOf}=await import('../src/api/catalog.js')
   const entries=effects.map(entryOf)
@@ -247,7 +141,7 @@ export function benchSynthetic(n=100000){
   }
 }
 
-if(import.meta.url===pathToFileURL(process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const args=process.argv.slice(2)
   const benchIdx=args.indexOf('--bench-synthetic')
   if(benchIdx>=0){

@@ -48,7 +48,7 @@ test('the packed finish preserves live materials, damage, joints and LOD for eve
     const index=geometry.index,positions=geometry.attributes.position
     const fingerprint=material.customProgramCacheKey()
     const compile=()=>{
-      const shader={...T.ShaderLib.standard,uniforms:{}}
+      const shader={...T.ShaderLib.standard,uniforms:{} as Record<string,import('three').IUniform>}
       material.onBeforeCompile(shader)
       return shader
     }

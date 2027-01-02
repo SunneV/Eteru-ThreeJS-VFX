@@ -9,7 +9,7 @@ export function model(detail){
   const add=(tag,g)=>{parts.push(g);tags.push(tag)}
   function oval(tag,at,scale,tilt=0,turn=0,sides=detail.pick(15,11,7)){
     const sphere=new SphereGeometry(1,sides,Math.max(4,Math.round(sides*.76)))
-    add(tag,sphere.scale(...scale).rotateZ(tilt).rotateY(turn).translate(...at))
+    add(tag,sphere.scale(...scale as [number,number,number]).rotateZ(tilt).rotateY(turn).translate(...at as [number,number,number]))
   }
   function line(tag,points,radius,rows=detail.pick(10,7,4),sides=detail.pick(7,5,4)){
     add(tag,limb(points,{rows,sides,radius}))

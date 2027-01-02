@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -78,8 +79,8 @@ test('vault relief, trails and impact state survive random access at both geomet
     if(lod===3)s.seed=0xffffffff
     const root=new Group()
     const draw=vault(root,s)
-    const mesh=root.getObjectByName('Vault · relief').geometry
-    const lines=root.getObjectByName('Vault · filigree').geometry
+    const mesh=(root.getObjectByName('Vault · relief') as RenderNode).geometry
+    const lines=(root.getObjectByName('Vault · filigree') as RenderNode).geometry
     const shape=p=>{
       draw(p*s.duration,.1,-.28)
       const n=mesh.drawRange.count,l=lines.drawRange.count
@@ -87,12 +88,12 @@ test('vault relief, trails and impact state survive random access at both geomet
       const sample=[n,l]
       // The cups, scales and prism also have independent lathed or cut parts.
       root.updateMatrixWorld(true)
-      root.traverse(obj=>{
+      root.traverse((obj:RenderNode)=>{
         if(obj.isMesh&&!obj.name.startsWith('Vault · ')&&!obj.isInstancedMesh)
           sample.push(...obj.matrixWorld.elements)
       })
       assert.ok(n+l>0||sample.length>2,'empty relic '+s.id)
-      for(const [g,size] of [[mesh,n*3],[lines,l]]){
+      for(const [g,size] of [[mesh,n*3],[lines,l]] as const){
         const a=g.attributes.position.array
         for(let i=0;i<size;i+=Math.max(1,Math.floor(size/73))){
           assert.ok(Number.isFinite(a[i]),'invalid position '+s.id)

@@ -6,7 +6,7 @@ const pages={
   arm:[['weapons','gunHelp','1–9 0 − = · V'],['shield','powerHelp','Q'],['scan','scanHelp','R C P'],['allocation','routeHint'],['repair','repairHint','E H']]
 }
 
-function line(title,body,keys){
+function line(title,body,keys?){
   return '<div class="sf-guide-row"><h3>'+label(title)+(keys?'<kbd>'+keys+'</kbd>':'')+
     '</h3><p>'+label(body)+'</p></div>'
 }
@@ -17,7 +17,7 @@ export function guide(state){
     {value:tab,pressed:current===tab})).join('')
   const entries=pages[current].map(row=>{
     const keys=['dockHelp','speedHelp','wheelHelp','gunHelp','flightHelp','scanHelp','repairHint','helmHelp'].includes(row[1])
-    return keys?'<div class="sf-key-only">'+line(...row)+'</div>':line(...row)
+    return keys?'<div class="sf-key-only">'+line(...row as Parameters<typeof line>)+'</div>':line(...row as Parameters<typeof line>)
   }).join('')
   const touch='<div class="sf-guide-touch">'+(current==='helm'?line('nav','touchHelp')+line('target','helpTarget'):
     current==='port'?'<b>'+label('undock')+' → '+label('pickRoute')+' → '+label('go')+'</b>':

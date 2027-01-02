@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
@@ -10,11 +11,11 @@ test('pillars reuse local geometry, keep separate pivots, and dispose every inst
   const stage=createDungeonHall({breakAt:1,destructiblePillars:[2,3],ceilingShatterAt:2})
   const pillars=stage.group.children.filter(child=>child.name.startsWith('pillar_'))
   assert.equal(pillars.length,6)
-  const ribs=pillars.flatMap(p=>p.children.filter(o=>o.geometry?.parameters?.radialSegments===6))
+  const ribs=pillars.flatMap(p=>p.children.filter((o:RenderNode)=>o.geometry?.parameters?.radialSegments===6))
   assert.equal(ribs.length,36)
-  assert.equal(new Set(ribs.map(o=>o.geometry)).size,1)
+  assert.equal(new Set(ribs.map((o:RenderNode)=>o.geometry)).size,1)
   const batches=[]
-  stage.group.traverse(o=>{if(o.isInstancedMesh&&o.geometry.type==='DodecahedronGeometry')batches.push(o)})
+  stage.group.traverse((o:RenderNode)=>{if(o.isInstancedMesh&&o.geometry.type==='DodecahedronGeometry')batches.push(o)})
   assert.equal(batches.length,4)
   assert.equal(new Set(batches.map(batch=>batch.geometry)).size,1)
   assert.equal(new Set(batches.map(batch=>batch.instanceMatrix)).size,batches.length)
@@ -23,7 +24,7 @@ test('pillars reuse local geometry, keep separate pivots, and dispose every inst
   stage.update(1.7)
   assert.notEqual(fractured.rotation.z,0)
   assert.equal(intact.rotation.z,0)
-  const resources=[...batches,batches[0].geometry,ribs[0].geometry]
+  const resources=[...batches,batches[0].geometry,(ribs[0] as RenderNode).geometry]
   const calls=resources.map(()=>0)
   for(const [i,resource] of resources.entries())resource.addEventListener('dispose',()=>calls[i]++)
   stage.dispose()
@@ -33,7 +34,7 @@ test('pillars reuse local geometry, keep separate pivots, and dispose every inst
 test('a moonlit hall releases every retained glass, shaft, pool and slate texture once',()=>{
   const stage=createDungeonHall({mood:'moonlit',hallScale:1.55})
   const maps=new Set(),materials=new Set(),geometries=new Set()
-  stage.group.traverse(o=>{
+  stage.group.traverse((o:RenderNode)=>{
     if(!o.material?.map)return
     maps.add(o.material.map)
     materials.add(o.material)
@@ -59,7 +60,7 @@ test('masonry merges retire only replaced shapes and preserve geometry shared wi
   bakeMasonry(root,[material],new Set(),[pivot])
   assert.equal(retainedReleases,0)
   assert.equal(retiredReleases,1)
-  assert.equal(pivot.children[0].geometry,retained)
+  assert.equal((pivot.children[0] as RenderNode).geometry,retained)
   disposeTree(root)
   assert.equal(retainedReleases,1)
   assert.equal(retiredReleases,1)
@@ -68,7 +69,7 @@ test('masonry merges retire only replaced shapes and preserve geometry shared wi
 test('settled rubble skips uploads and recomputes trajectories on gravity changes and seeks',()=>{
   const stage=createDungeonHall({seed:8135,mood:'moonlit',hallScale:1.55,
     gravityField:true,ceilingShatterAt:.8,pillarGrazeAt:.3,breakAt:.62})
-  const batch=stage.group.getObjectByName('ceiling_boulders').children[0]
+  const batch:RenderNode=stage.group.getObjectByName('ceiling_boulders').children[0]
   const gravity={center:[0,1.9,-1],pullAt:1.2,releaseAt:2.1}
   const frame=t=>stage.update(t,null,[],gravity)
   const snapshot=()=>batch.instanceMatrix.array.slice()

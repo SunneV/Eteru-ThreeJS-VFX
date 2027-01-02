@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BoxGeometry,DoubleSide,Group,Mesh,Raycaster,Vector3} from 'three'
@@ -44,7 +45,7 @@ test('local armor acceleration matches triangle hits and resolves near lattice e
 })
 
 test('plate index invalidates when armor moves in local space',()=>{
-  const armor=new Mesh(new BoxGeometry(4,4,4))
+  const armor=new Mesh<BoxGeometry,import('three').MeshBasicMaterial>(new BoxGeometry(4,4,4))
   armor.material.side=DoubleSide
   const p=new Vector3(6,0,0),initial=preparePlates(armor.geometry)
   assert.equal(contact({armor},p).point.x,2)
@@ -78,7 +79,7 @@ test('only shield overflow produces a second jet and plate fragments under the s
     const sites=fx.hit({...shot,time:1,damage,shield:true,broken:true,absorbed:9})
     fx.update(1.02)
     sparks.draw(1.02)
-    const {geometry}=root.getObjectByName('Ion spray and incandescent fragments')
+    const {geometry}:RenderNode=root.getObjectByName('Ion spray and incandescent fragments')
     const turns=Array.from({length:geometry.instanceCount},(_,i)=>geometry.attributes.radiusB.getW(i))
     assert.ok(turns.some(turn=>turn>0))
     assert.equal(turns.some(turn=>turn<0),!!damage)
@@ -96,7 +97,7 @@ test('only shield overflow produces a second jet and plate fragments under the s
     assert.equal(Math.abs(sites.points[0].x+3)<1e-5,!!damage)
     const field=root.getObjectByName('Shield response · shrike')
     assert.ok(field.visible)
-    const u=field.getObjectByName('Contact star').material.uniforms
+    const u=(field.getObjectByName('Contact star') as RenderNode).material.uniforms
     assert.ok(Math.abs(u.strikeSites.value[0].clone().divide(actors[1].radii).length()-1)<1e-5)
     fx.dispose()
     disposeTree(root)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -53,7 +54,7 @@ test('the battery has a single disposable draw and a separate recoil channel for
     const group=new T.Group(),weapons=loadout(key,repeat)
     const {update,muzzle}=createBatteries(group,key,weapons)
     assert.equal(group.children.length,1)
-    const {geometry,material}=group.children[0]
+    const {geometry,material}:RenderNode=group.children[0]
     const {position,normal,socket,travel}=geometry.attributes
     assert.ok(position.count/3<=2400)
     for(const attr of [position,normal,socket,travel]){
@@ -136,7 +137,7 @@ test('passing a gun from behind never snaps its carriage between opposite hard s
     const group=new T.Group(),weapons=loadout(key)
     const rack=createBatteries(group,key,weapons)
     const guns=sockets(key,weapons)
-    const aims=group.children[0].material.uniforms.bearings.value
+    const aims=(group.children[0] as RenderNode).material.uniforms.bearings.value
     const previous=[]
     for(let i=-180;i<=180;i++){
       const bearing=i*Math.PI/180

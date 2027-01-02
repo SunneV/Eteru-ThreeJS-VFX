@@ -14,8 +14,9 @@ function project() {
     createBlockLayer('blk-charge-orb',{name:'orb',position:[1,2,3],at:[.1,.4]}),
     createBlockLayer('blk-shockwave-ring',{name:'ring',at:[.45,.8],beatAnchor:'strike'})
   ]
-  return {format:'eteru-vfx/1',name:'Meteor',level:'composition',layers:effects,duration:4,
+  const result={format:'eteru-vfx/1',name:'Meteor',level:'composition',layers:effects,duration:4,
     beats:[{id:'strike',at:.45}],cameraTrack:{keys:[{at:.88,eye:[0,6,9],aim:[0,0,0],fov:51}]}}
+  return result as typeof result & {timeWarp?:{at:number,rate:number}[]}
 }
 function setup(shared=project()) {
   const writes = []

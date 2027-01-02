@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Line3,PerspectiveCamera,Vector3} from 'three'
@@ -18,7 +19,7 @@ const actions=[...new Set(phases.flatMap(stage=>stage.patterns))]
 function rig(t){
   const root=new Group(),family=createFamily(root,boss)
   t.after(()=>{family.dispose();disposeTree(root)})
-  const draw=(e,time,c)=>{
+  const draw=(e,time,c?)=>{
     family.draw(e,time,true,c)
     family.flush(1)
     root.updateMatrixWorld(true)
@@ -96,7 +97,7 @@ test('the Count turns around the short arc without changing a locked heading',t=
 
 test('the wake tracks the blade in world space, expires at low detail and resets on a gap',t=>{
   const {root,draw,actor}=rig(t)
-  const wake=createScytheWake(root),mesh=root.getObjectByName('Scythe wake')
+  const wake=createScytheWake(root),mesh:RenderNode=root.getObjectByName('Scythe wake')
   const e={x:2,z:5,angle:.4,action:'shears',windupMax:1.26,windup:.06}
   for(let i=0;i<80;i++){
     e.windup=Math.max(.005,.06-i*.001)
@@ -129,7 +130,7 @@ test('the second world borrows and returns the Count and wings, including on ren
   const root=new Group(),stage=createCountStage(root),camera=new PerspectiveCamera(38,16/9,.06,110)
   t.after(stage.dispose)
   const gate=root.getObjectByName('Meridian Door · Crimson Wing')
-  const fire=root.getObjectByName('Meridian fire braids')
+  const fire:RenderNode=root.getObjectByName('Meridian fire braids')
   const wings=root.getObjectByName('Crimson pinions'),parent=wings.parent
   assert.equal(fire.material.depthTest,true)
   const previous={},warmed=[]

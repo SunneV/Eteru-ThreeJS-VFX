@@ -32,7 +32,7 @@ function slider(id,label,description,level){
     <output>${value}%</output></label>`
 }
 
-export function settings(save,inGame,markers,touch){
+export function settings(save,inGame,markers,touch?){
   const toggle=(id,title,enabled)=>button(id,title+' · '+(enabled?t('survivalMenu.on'):t('survivalMenu.off')))
   return `<section class="svPanel">${heading(t('survival.title'),t('survival.settings'))}
     <div class="svMenu">${toggle('sound',t('survivalMenu.sound'),save.sound)}
@@ -59,7 +59,7 @@ export function newGame(save){
   </section>`
 }
 
-export function pause(run,save,touch){
+export function pause(run,save,touch?){
   const {penalty,net}=payout(run)
   return `<section class="svPanel">${heading(waveTitle(run.waveIndex)+' · '+clock(run.elapsed),t('survival.gamePaused'))}
     ${touch?.on?'<p>'+t('survivalMenu.touchHelp',{seconds:SHRINE_SECONDS})+' '+t('survivalMenu.pinchHelp')+'</p>':

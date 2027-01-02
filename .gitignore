@@ -4,3 +4,15 @@ build/
 .DS_Store
 Thumbs.db
 .vfx-workspace/
+
+# npm run compile emits the public ESM paths next to their .ts/.mts sources.
+/src/**/*.js
+/src/**/*.mjs
+/mcp/**/*.js
+/mcp/**/*.mjs
+/tests/**/*.js
+/tests/**/*.mjs
+/examples/**/*.js
+/examples/**/*.mjs
+/scripts/**/*.js
+/scripts/**/*.mjs

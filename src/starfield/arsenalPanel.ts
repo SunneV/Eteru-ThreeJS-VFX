@@ -12,7 +12,7 @@ const tier=gun=>'<kbd>'+gun.size+'</kbd>'
 const locked=part=>icon('lock')+'<span>'+part.at+'</span>'
 const total=gun=>gun.burst>1?' · ×'+gun.burst:''
 
-function purchase(save,part,price,fitted,wrong,check){
+function purchase(save,part,price,fitted,wrong,check?){
   const field=!part.family
   const value=field?part.key:part.model+'/'+part.grade
   const blocked=check&&!check.ok&&!fitted&&!wrong&&price!==null

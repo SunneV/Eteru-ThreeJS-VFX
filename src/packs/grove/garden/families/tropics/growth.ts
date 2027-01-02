@@ -2,11 +2,11 @@ export const TAU=2*Math.PI
 export const GOLDEN=Math.PI*(3-Math.sqrt(5))
 
 // Azimuth runs from +X towards the viewer. Cloud turn has the opposite sign.
-export function out([x,y,z],angle,run,rise=0,across=0){
+export function out([x,y,z]:readonly number[],angle,run,rise=0,across=0){
   const c=Math.cos(angle),s=Math.sin(angle)
   return [x+c*run-s*across,y+rise,z+s*run+c*across]
 }
-export const up=([x,y,z],rise)=>[x,y+rise,z]
+export const up=([x,y,z]:readonly number[],rise)=>[x,y+rise,z]
 export const along=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
 export const direction=(angle,pitch)=>out([0,0,0],angle,Math.cos(pitch),Math.sin(pitch))
 

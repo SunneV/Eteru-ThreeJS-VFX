@@ -23,7 +23,7 @@ function worker(s){
   wings(s,film)
 }
 
-export function visit(s,fly,build,release,corolla){
+export function visit(s,fly,build,release,corolla?){
   const key=s.record.form+'/'+s.recipe.seed+'/'+s.power
   const follow=paths.borrow(key,()=>fly({...s.own,load:Math.min(1.24,s.own.load*s.power)})),actor=rig(s.own,follow)
   Object.assign(s.uniforms,actor.uniforms)

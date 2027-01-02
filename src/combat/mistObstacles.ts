@@ -14,7 +14,7 @@ export function mistObstacles(plan,cast){
     const hits=o.events.filter(e=>e.barrier)
     return hits.length?barrierWindow(hits,dome?.breach??0):null
   })
-  function add(p,radius,kind,axis,lift=0){
+  function add(p,radius,kind,axis?,lift=0){
     if(radius<.02)return
     const i=active.value++
     solids[i].set(p.x,p.y+lift,p.z,radius)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -143,7 +144,7 @@ test('matching materials share editable memory, even if a layer starts hidden',a
     mesh.position.x=i
     group.add(mesh)
   }
-  const last=group.children.at(-1)
+  const last:RenderNode=group.children.at(-1)
   const result=await convertThree(group,{...fast,duration:1,fps:3,update(t){
     last.geometry.setDrawRange(0,t>.5?Infinity:0)
   }})

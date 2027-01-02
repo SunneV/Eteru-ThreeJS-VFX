@@ -150,8 +150,8 @@ export function insects(group,{flight,book,rims,uniforms,detail}){
     const mesh=new Mesh(geometry,fxMaterial({vertex:vertex(code,fine),fragment:fragment(fine),uniforms:shared,side:DoubleSide,defines:{OCTAVES:1}}))
     mesh.name=name;mesh.frustumCulled=false;group.add(mesh);return mesh
   }
-  const many=make('Butterflies of the storm',anatomy(...detail.pick([4,14],[3,9],[2,6]),false),flight.count,false)
-  const close=near?make('Butterflies by the lens',anatomy(...detail.pick([12,52],[8,30],[4,12]),true),near,true):null
+  const many=make('Butterflies of the storm',anatomy(...detail.pick([4,14],[3,9],[2,6]) as [number,number],false),flight.count,false)
+  const close=near?make('Butterflies by the lens',anatomy(...detail.pick([12,52],[8,30],[4,12]) as [number,number],true),near,true):null
   if(close)close.renderOrder=.01
   // Who stands how large in the picture. Read from the flight, not from the card.
   const reach=new Float64Array(flight.count),line=[]

@@ -33,7 +33,7 @@ export function physicalWake(root,colors,emit){
   const beat={i:0,power:.91,path,cutStart:0,cutEnd:0}
   // Keep the afterglow proportional to the swing even under attack haste.
   const scale=.64
-  return (swing,base,tip,lod)=>{
+  return (swing,base?,tip?,lod?)=>{
     node.visible=false
     if(!swing||lod<1)return
     const {clip}=swing.pattern

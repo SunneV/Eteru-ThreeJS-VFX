@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Vector3} from 'three'
@@ -26,7 +27,7 @@ test('the picture of a second does not depend on the seconds before it',()=>{
 
 test('water without petals builds none, and a landing sends a ring out',()=>{
   const plain=createStillWater({});assert.equal(petalsOf(plain),undefined);plain.dispose()
-  const stage=createStillWater({petals:[[1,-2,2]]}),water=stage.group.getObjectByName('Water')
+  const stage=createStillWater({petals:[[1,-2,2]]}),water:RenderNode=stage.group.getObjectByName('Water')
   stage.update(1.9);assert.equal(water.material.uniforms.rings.value[0].w,0)
   stage.update(2.2);assert.deepEqual(water.material.uniforms.rings.value[0].toArray().slice(0,3),[1,-2,2])
   stage.dispose()

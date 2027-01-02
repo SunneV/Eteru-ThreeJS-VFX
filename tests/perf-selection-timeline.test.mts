@@ -53,7 +53,7 @@ test('hidden tracks preserve the original playhead on pause without measuring an
   const reads=f.readouts.left
   f.timeline.sync(f.state,.56*f.state.duration,f.state.duration,false)
   assert.equal(f.readouts.left,reads)
-  const line=host.querySelector('.nlePlayhead')
+  const line=host.querySelector<HTMLElement>('.nlePlayhead')
   assert.equal(line.style.left,'41.0000%')
   f.timeline.action('nleMode')
   assert.equal(host.hidden,false)
@@ -78,7 +78,7 @@ test('custom sequencers keep eager mounting and the fourth scroll argument, incl
   assert.equal(host,find('nleHost'))
   f.cut(f.state)
   const total=f.state.duration
-  const scrub=find('scrub')
+  const scrub=find('scrub') as HTMLInputElement
   scrub.value=String(total*.67)
   timeline.action('zoomMore')
   assert.equal(find('roll').style.width,'200%')

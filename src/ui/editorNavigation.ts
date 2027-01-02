@@ -82,7 +82,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
   function switchWorkspace(key,home=false){
     if(session.warming||session.disposed)return
     selection.cancel()
-    document.querySelector('#notice').hidden=true
+    document.querySelector<HTMLElement>('#notice').hidden=true
     const current=activeGame(session)
     if(current){
       if(session[key]!==current)current.close(key)
@@ -156,7 +156,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     else dialogs.openWorkspaces()
   }
 
-  function launchCombat(initial=lastCombat,{workspace,browse}={}){
+  function launchCombat(initial=lastCombat,{workspace,browse}:{workspace?:boolean,browse?:boolean}={}){
     if(session.disposed||session.working||session.warming||session.combat||activeGame(session))return
     function leaveWorkspace(){
       dialogs.closeModal()
@@ -194,7 +194,7 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     else dialogs.openWorkspaces()
   }
 
-  function launchGame(key,{workspace}={}){
+  function launchGame(key,{workspace}:{workspace?:boolean}={}){
     if(session.disposed||session.working||session.warming||activeGame(session)||!gameEntries.has(key))return
     if(session.combat){session.combat.close(key);return}
     return gameEntries.get(key).enter(startGame=>{
@@ -214,5 +214,5 @@ export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors
     })
   }
   return {switchWorkspace,launchCombat,launchGame,sessions,combatEntry,gameEntries,
-    launchSurvival:options=>launchGame('survival',options),survivalEntry:gameEntries.get('survival')}
+    launchSurvival:(options?)=>launchGame('survival',options),survivalEntry:gameEntries.get('survival')}
 }

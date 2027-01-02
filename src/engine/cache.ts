@@ -46,7 +46,7 @@ export function footprint(root){
   root.traverse(o=>{
     o.userData?.warmTextures?.().forEach(texture)
     if(o.geometry){
-      for(const a of Object.values(o.geometry.attributes))buffer(a.array)
+      for(const a of Object.values<import('three').BufferAttribute>(o.geometry.attributes))buffer(a.array)
       for(const attributes of Object.values(o.geometry.morphAttributes??{}))
         for(const a of attributes)buffer(a.array)
       buffer(o.geometry.index?.array)
@@ -56,7 +56,7 @@ export function footprint(root){
       if(materials.has(m))continue
       materials.add(m)
       for(const value of Object.values(m))texture(value)
-      for(const u of Object.values(m.uniforms||{})){
+      for(const u of Object.values<import('three').IUniform>(m.uniforms||{})){
         if(Array.isArray(u?.value))u.value.forEach(texture)
         else texture(u?.value)
       }
@@ -81,7 +81,7 @@ export function previewCache({count=5,limit=44*1024*1024}={}){
     recent.delete(key)
     bytes-=row.bytes;row.fx.dispose()
   }
-  function put(key,fx,series,onAccept){
+  function put(key,fx,series,onAccept?){
     fx.group.removeFromParent()
     // Never fill every slot with tiny slider changes of the same preset.
     for(const [k,row] of recent)if(row.series===series||k===key)drop(k)

@@ -134,7 +134,7 @@ function scar(f,t,x){
 export function crucible(f,phase){
   const t=phase*21
   if(t<1.86)sword(f,t)
-  const p={},q={}
+  const p:{x?:number,y?:number,z?:number}={},q:{x?:number,y?:number,z?:number}={}
   for(let i=0;i<180;i++){
     const a=tracer(i,t,f.rand,p)
     tracer(i,t-.07,f.rand,q)

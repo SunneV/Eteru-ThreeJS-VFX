@@ -166,7 +166,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random,s
     if(!stroke)throw Error('Unknown mythos cue '+key)
     if(flies(key)){
       const window=flightWindow(kind,stage,key,hold),[count,width,,path]=stroke
-      if(path)pen(stage,...stroke,{window,way:i=>onWing((i>>1)/(count/2-1))})
+      if(path)pen(stage,...stroke as [number,number,number],{window,way:i=>onWing((i>>1)/(count/2-1))})
       else{
         const loose=looseFeathers(seed+stage)
         pen(stage,count,width*.56,0,(u,i)=>loose[i].wake(u),{window,way:onWake,share:.7})
@@ -174,7 +174,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random,s
       }
       return
     }
-    pen(stage,...stroke)
+    pen(stage,...stroke as [number,number,number,object])
   }
   score.split(' ').forEach((beat,k)=>beat.split('+').forEach(op=>cue(op,k)))
   return {stars,stones,masks,points,dirs,uvs,states,indices}

@@ -168,9 +168,13 @@ export function spaceCharge(plan,t){
 export function spacePlan(input){
   const c=spaceConfig(input),fleet=ships(c),rate=c.tempo*.01
   const entry=c.entry==='none'?0:1.28/rate
-  const plan={config:{...c,durability:'hp'},rate,entry,...fleet,
+  const formation={config:{...c,durability:'hp'} as typeof c & import('../options.js').CombatConfig,rate,entry,...fleet,
     start:fleet.left[0].home,enemies:c.returnFire?fleet.units:fleet.right,
     beats:[],events:[],shots:[],strikes:[],batteries:[]}
+  const plan:typeof formation & {
+    duration?:number
+    groupWard?:{caster:number,start:number,breach:number,hp:number}
+  }=formation
   for(const order of exchanges(c,fleet,entry,rate))engage(plan,order)
   plan.shots.sort(byContact)
   plan.strikes.sort(byContact)

@@ -1,18 +1,40 @@
-// High-speed search index for 4.8k–1M+ catalog entries.
-// Combines interned integer facet arrays (Uint8Array / Uint16Array / Uint32Array),
-// exact bitsets for ASCII letters and adjacent letter pairs,
-// and epoch-stamped family deduplication.
-
 import {foldSearch} from './searchText.js'
+import {createFacets} from './searchFacets.js'
+import type {Facets,SearchFilters} from './searchFacets.js'
 
-export function fold(value){
+interface RecordFields {
+  id?:number|string
+  name?:string
+  short?:string
+  kind?:string
+}
+interface Source<Item,Taxonomy> {
+  getTaxonomy:(entry:Item)=>Taxonomy
+  getText?:(entry:Item,taxonomy:Taxonomy)=>string
+  getGroupKey?:(entry:Item)=>unknown
+}
+export interface SearchOptions<Item> {
+  query?:string
+  filters?:SearchFilters
+  deduplicate?:boolean
+  indices?:ArrayLike<number>|null
+  predicate?:((entry:Item)=>boolean)|null
+}
+export interface Page<Item> {
+  items:Item[]
+  total:number
+}
+type Columns=(Uint32Array|undefined)[]
+type Match=(row:number)=>boolean
+
+export function fold(value:unknown){
   const plain=foldSearch(value)
   return /[’'./-]/.test(plain)?plain.replace(/[’'./-]/g,''):plain
 }
 
 // Each column holds one bit per item. Allocate only observed letters and pairs.
-const pairKey=(a,b)=>26+a*26+b
-function indexText(columns,stride,text,row){
+const pairKey=(a:number,b:number)=>26+a*26+b
+function indexText(columns:Columns,stride:number,text:string,row:number){
   const block=row>>>5,bit=1<<(row&31)
   let prev=-1
   for(let i=0;i<text.length;i++){
@@ -27,8 +49,8 @@ function indexText(columns,stride,text,row){
     prev=c
   }
 }
-function candidatesFor(columns,words){
-  const keys=new Set()
+function candidatesFor(columns:Columns,words:string[]){
+  const keys=new Set<number>()
   for(const word of words){
     if(!/^[a-z]+$/.test(word))continue
     if(word.length===1)keys.add(word.charCodeAt(0)-97)
@@ -36,7 +58,7 @@ function candidatesFor(columns,words){
       keys.add(pairKey(word.charCodeAt(i-1)-97,word.charCodeAt(i)-97))
     }
   }
-  let mask=null
+  let mask:Uint32Array|null=null
   for(const key of keys){
     const column=columns[key]
     if(!column)return false
@@ -49,13 +71,13 @@ function candidatesFor(columns,words){
 // When the next word is typed, an earlier long word often stays unchanged.
 // Cache only those substring checks, one byte per row. A new constraint may
 // select a sibling that was skipped after its family had a match.
-function wordMatcher(texts){
-  let word,checked
-  function contains(i){
+function wordMatcher(texts:string[]){
+  let word:string,checked:Uint8Array
+  function contains(i:number){
     if(!checked[i])checked[i]=texts[i].includes(word)?1:2
     return checked[i]===1
   }
-  return words=>{
+  return (words:string[]):Match|null=>{
     if(!words.length)return null
     if(word!==words[0]){
       word=words[0]
@@ -63,7 +85,7 @@ function wordMatcher(texts){
       else checked=new Uint8Array(texts.length)
     }
     if(words.length===1)return contains
-    return i=>{
+    return (i:number)=>{
       if(!contains(i))return false
       for(let j=1;j<words.length;j++)if(!texts[i].includes(words[j]))return false
       return true
@@ -71,137 +93,132 @@ function wordMatcher(texts){
   }
 }
 
-// The unfiltered catalog is already in display order. Visit only set bits,
-// from low to high, and keep the first matching item in each family.
-function matchingCards(mask,matches,items,families,seen,epoch){
-  const out=[]
+// The editor's main path has no per-card callback or secondary filters.
+// Count the whole result, but only allocate cards inside the requested page.
+function matchingCards<Item>(items:readonly Item[],mask:Uint32Array,matches:Match|null,
+  families:ArrayLike<number>,seen:Uint32Array,stamp:number,start:number,end:number):Page<Item>{
+  const out:Item[]=[]
+  let total=0
   for(let block=0;block<mask.length;block++){
     let bits=mask[block]
     while(bits){
       const i=block*32+31-Math.clz32(bits&-bits)
       bits&=bits-1
       const family=families[i]
-      if(seen[family]===epoch)continue
-      if(matches&&!matches(i))continue
-      seen[family]=epoch
-      out.push(items[i])
+      if(seen[family]===stamp||(matches&&!matches(i)))continue
+      seen[family]=stamp
+      if(total>=start&&total<end)out.push(items[i])
+      total++
     }
   }
-  return out
+  return {items:out,total}
 }
 
-function interner(){
-  const map=new Map()
-  return {
-    id(value){
-      const key=value==null?'':String(value).toLowerCase()
-      let code=map.get(key)
-      if(code===undefined){code=map.size;map.set(key,code)}
-      return code
-    },
-    lookup(value){
-      if(value==null||value===''||value==='all')return -1
-      const code=map.get(String(value).toLowerCase())
-      return code===undefined?-2:code
-    },
-    get size(){return map.size}
-  }
-}
-
-export function createSearchIndex(items,{getText,getTaxonomy,getGroupKey}){
+export function createSearchIndex<Item extends RecordFields,Taxonomy extends Facets>(
+  items:readonly Item[],{getText,getTaxonomy,getGroupKey}:Source<Item,Taxonomy>
+){
   const n=items.length
-  const texts=new Array(n)
-  const columns=new Array(26+26*26),stride=Math.ceil(n/32)
-  const idToIndex=new Map()
-
-  const typeInt=interner(),roleInt=interner(),archInt=interner(),elemInt=interner()
-  const scaleInt=interner(),playInt=interner(),levelInt=interner(),colInt=interner(),famInt=interner()
-
-  const typeArr=new Uint16Array(n),roleArr=new Uint8Array(n),archArr=new Uint8Array(n)
-  const elemArr=new Uint8Array(n),scaleArr=new Uint8Array(n),playArr=new Uint8Array(n)
-  const levelArr=new Uint8Array(n),colArr=new Uint16Array(n),famArr=new Uint32Array(n)
+  const texts=new Array<string>(n)
+  const columns:Columns=new Array(26+26*26),stride=Math.ceil(n/32)
+  const facets=createFacets(n)
+  // Most published IDs are contiguous. Row + 1 reserves zero for a missing ID.
+  const dense=new Uint32Array(n+1),other=new Map<number|string,number>()
+  function indexOf(id:number|string){
+    return typeof id==='number'&&Number.isInteger(id)&&id>=0&&id<=n
+      ? dense[id]?dense[id]-1:undefined
+      : other.get(id)
+  }
 
   for(let i=0;i<n;i++){
-    const e=items[i]
-    if(e.id!=null&&!idToIndex.has(e.id))idToIndex.set(e.id,i)
-    const t=getTaxonomy(e)
-    const raw=getText?getText(e,t):[e.name,e.short,e.kind,t.type,t.role,t.archetype,t.element,t.scale,t.playback,t.level,t.collection,t.tags?.join(' ')].join(' ')
+    const entry=items[i],{id}=entry
+    if(typeof id==='number'&&Number.isInteger(id)&&id>=0&&id<=n)dense[id]||=i+1
+    else if(id!=null&&!other.has(id))other.set(id,i)
+    const t=getTaxonomy(entry)
+    const raw=getText?getText(entry,t):[entry.name,entry.short,entry.kind,t.type,t.role,t.archetype,t.element,t.scale,t.playback,t.level,t.collection,t.tags?.join(' ')].join(' ')
     const folded=fold(raw)
     texts[i]=folded
     indexText(columns,stride,folded,i)
-    typeArr[i]=typeInt.id(t.type)
-    roleArr[i]=roleInt.id(t.role)
-    archArr[i]=archInt.id(t.archetype)
-    elemArr[i]=elemInt.id(t.element)
-    scaleArr[i]=scaleInt.id(t.scale)
-    playArr[i]=playInt.id(t.playback)
-    levelArr[i]=levelInt.id(t.level)
-    colArr[i]=colInt.id(t.collection)
-    famArr[i]=famInt.id(getGroupKey?getGroupKey(e):t.family)
+    facets.add(i,t,getGroupKey?getGroupKey(entry):t.family)
   }
 
-  const seen=new Uint32Array(famInt.size+1)
+  const families=facets.family.codes,familyCount=facets.family.ids.size
+  const seen=new Uint32Array(familyCount)
   const matcher=wordMatcher(texts)
-  let epoch=0
+  let epoch=0,all:Item[]|undefined,active=false
 
-  function search({query='',filters={},deduplicate=true,indices=null,predicate=null}={}){
+  function page({query='',filters={},deduplicate=true,indices=null,predicate=null}:SearchOptions<Item>={},
+    offset=0,limit=Infinity):Page<Item>{
+    const start=Math.max(0,Math.trunc(offset)||0),end=start+Math.max(0,Math.trunc(limit)||0)
+    const out:Item[]=[]
     const q=fold(String(query??'').trim()).replace(/^#/,'')
     if(/^\d+$/.test(q)){
-      const idx=idToIndex.get(Number(q))
-      if(idx===undefined)return []
-      const e=items[idx]
-      return predicate&&!predicate(e)?[]:[e]
+      const idx=indexOf(Number(q))
+      const found=idx!==undefined&&(!predicate||predicate(items[idx]))
+      if(found&&start===0&&end>0)out.push(items[idx])
+      return {items:out,total:found?1:0}
     }
-    const fType=typeInt.lookup(filters.type)
-    const fRole=roleInt.lookup(filters.role)
-    const fArch=archInt.lookup(filters.archetype)
-    const fElem=elemInt.lookup(filters.element)
-    const fScale=scaleInt.lookup(filters.scale??filters.size)
-    const fPlay=playInt.lookup(filters.playback??filters.mode)
-    const fLevel=levelInt.lookup(filters.level)
-    const fCol=colInt.lookup(filters.collection)
-    const fFam=famInt.lookup(filters.family)
-    if(fType===-2||fRole===-2||fArch===-2||fElem===-2||fScale===-2||fPlay===-2||fLevel===-2||fCol===-2||fFam===-2)return []
+    const selected=facets.constraints(filters)
+    if(!selected)return {items:out,total:0}
+    const constraints=selected
+    const unfiltered=!q&&!constraints.length&&!indices&&!predicate
+    if(unfiltered&&!deduplicate)return {items:items.slice(start,end),total:n}
+    if(unfiltered&&all)return {items:all.slice(start,end),total:all.length}
 
     const words=q?q.split(/\s+/).filter(Boolean):[]
-    const mask=candidatesFor(columns,words)
-    if(mask===false)return []
-    // Longer words may have all their pairs at unrelated positions.
+    let mask=candidatesFor(columns,words)
+    if(mask===false)return {items:out,total:0}
+    if(!indices&&!mask&&constraints.length)mask=facets.maskFor(constraints.shift()!)
     const verify=words.filter(word=>!/^[a-z]{1,2}$/.test(word))
-    const hasFacet=fType>=0||fRole>=0||fArch>=0||fElem>=0||fScale>=0||fPlay>=0||fLevel>=0||fCol>=0||fFam>=0
+    // A caller-supplied predicate may perform another search. The nested call
+    // must not overwrite the outer family's stamp or its word cache.
+    const nested=active
+    const matches=nested?wordMatcher(texts)(verify):matcher(verify)
+    const stamps=nested?new Uint32Array(familyCount):seen
+    if(!nested&&++epoch===0xffffffff){seen.fill(0);epoch=1}
+    const stamp=nested?1:epoch
+    if(mask&&deduplicate&&!constraints.length&&!predicate&&!indices){
+      return matchingCards(items,mask,matches,families,stamps,stamp,start,end)
+    }
+    let total=0
+    function visit(i:number){
+      const family=families[i]
+      if(deduplicate&&stamps[family]===stamp)return
+      for(let j=0;j<constraints.length;j++){
+        const filter=constraints[j]
+        if(filter.codes[i]!==filter.code)return
+      }
+      if(matches&&!matches(i))return
+      const item=items[i]
+      if(predicate&&!predicate(item))return
+      if(deduplicate)stamps[family]=stamp
+      if(total>=start&&total<end)out.push(item)
+      total++
+    }
 
-    if(deduplicate){
-      epoch++
-      if(epoch===0xffffffff){seen.fill(0);epoch=1}
-      if(mask&&!hasFacet&&!indices&&!predicate){
-        return matchingCards(mask,matcher(verify),items,famArr,seen,epoch)
-      }
-    }
-    const out=[]
-    const len=indices?indices.length:n
-    rows: for(let k=0;k<len;k++){
-      const i=indices?indices[k]:k
-      if(mask&&!(mask[i>>>5]&(1<<(i&31))))continue
-      if(hasFacet){
-        if(fType>=0&&typeArr[i]!==fType)continue
-        if(fRole>=0&&roleArr[i]!==fRole)continue
-        if(fArch>=0&&archArr[i]!==fArch)continue
-        if(fElem>=0&&elemArr[i]!==fElem)continue
-        if(fScale>=0&&scaleArr[i]!==fScale)continue
-        if(fPlay>=0&&playArr[i]!==fPlay)continue
-        if(fLevel>=0&&levelArr[i]!==fLevel)continue
-        if(fCol>=0&&colArr[i]!==fCol)continue
-        if(fFam>=0&&famArr[i]!==fFam)continue
-      }
-      if(deduplicate&&seen[famArr[i]]===epoch)continue
-      for(let w=0;w<verify.length;w++)if(!texts[i].includes(verify[w]))continue rows
-      const e=items[i]
-      if(predicate&&!predicate(e))continue
-      if(deduplicate)seen[famArr[i]]=epoch
-      out.push(e)
-    }
-    return out
+    active=true
+    try{
+      if(indices){
+        // Favorites and history have a caller-defined order, including duplicates.
+        for(let k=0;k<indices.length;k++){
+          const i=indices[k]
+          if(!mask||(mask[i>>>5]&(1<<(i&31))))visit(i)
+        }
+      }else if(mask){
+        // Iterate only matching bits, including filtered and ungrouped queries.
+        for(let block=0;block<mask.length;block++){
+          let bits=mask[block]
+          while(bits){
+            visit(block*32+31-Math.clz32(bits&-bits))
+            bits&=bits-1
+          }
+        }
+      }else for(let i=0;i<n;i++)visit(i)
+    }finally{active=nested}
+
+    if(unfiltered&&start===0&&end>=total)all=out.slice()
+    return {items:out,total}
   }
 
-  return {search,size:n,familyCount:famInt.size,indexOf:id=>idToIndex.get(id)}
+  function search(options?:SearchOptions<Item>){return page(options).items}
+  return {search,page,size:n,familyCount,indexOf}
 }

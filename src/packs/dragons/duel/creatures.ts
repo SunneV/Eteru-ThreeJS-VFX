@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../../core/renderNode.js'
 import {Color,Group,Quaternion,Vector3} from 'three'
 import {birdFigure,birdFigureOf,birdPathOf,mouthOf,quillsOf,wingsOf} from '../../../core/formKit/index.js'
 import {strokeSum} from '../../../core/formKit/birdWings.js'
@@ -66,7 +67,7 @@ export function duelBird(group,{plan,uniforms,detail}){
   birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails,hides:true})
   // Her body lies in the same air as her wings: the haze of the valley is drawn
   // over what is solid, and a breast that turns pale between burning wings is wrong.
-  root.traverse(m=>{if(m.material&&!m.material.transparent){m.material.transparent=true;m.renderOrder=2.9}})
+  root.traverse((m:RenderNode)=>{if(m.material&&!m.material.transparent){m.material.transparent=true;m.renderOrder=2.9}})
   const door=throughDoor(root,new Color(.34,.075,.012),2.1,uniforms)
   const q=new Vector3()
   return {group:root,

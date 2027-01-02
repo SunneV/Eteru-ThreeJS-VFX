@@ -60,7 +60,7 @@ export function plantDistrict(seed,ix,iz,kind,slots){
   const spot=reach=>(random()*2-1)*reach
   const addTree=(species,x,z)=>trees.push(plant(name+'/t'+trees.length,species,x,z,random,colour()))
   // Bushes around a tree take its colour, so a copse reads as one group.
-  const addBush=(x,z,leaf)=>bushes.push(plant(name+'/b'+bushes.length,BUSH,x,z,random,leaf??colour()))
+  const addBush=(x,z,leaf?)=>bushes.push(plant(name+'/b'+bushes.length,BUSH,x,z,random,leaf??colour()))
   for(const w of slots)if(w.site==='tree')addTree(random()<.4?TREE:BROAD,w.x,w.z)
   const ruins=slots.filter(w=>w.site!=='tree')
   if(!ix&&!iz){

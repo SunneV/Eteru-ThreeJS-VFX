@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -27,7 +28,7 @@ test('personal ward impact is spatially anchored and deterministic after seeking
     const layer=createBarrierOverlay(group,e.id),root=group.children[0]
     for(const t of [3.15,4,1,3.15]){
       layer.update(t,center,normal,1.15,point,t-3)
-      const panel=root.children.find(n=>n.visible)
+      const panel:RenderNode=root.children.find(n=>n.visible)
       assert.ok(panel?.material?.fragmentShader,e.name)
       const u=panel.material.uniforms
       const local=(u.site??u.hitA??u.contact).value

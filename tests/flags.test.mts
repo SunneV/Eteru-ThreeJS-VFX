@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -21,7 +22,7 @@ const order=('Poland United-States Germany United-Kingdom Japan South-Korea Chin
   'Netherlands Belgium Sweden Norway Denmark Finland Ireland Iceland Switzerland Austria Greece Croatia Slovakia Slovenia Serbia Bosnia-and-Herzegovina Montenegro North-Macedonia Albania Kosovo '+
   'Bulgaria Romania Moldova Lithuania Latvia Estonia Belarus Luxembourg Malta Cyprus Georgia Armenia Azerbaijan '+
   'Canada India Australia Philippines Mexico Argentina Indonesia Pakistan Bangladesh Vietnam South-Africa Egypt Nigeria').split(' ').map(n=>n.replaceAll('-',' '))
-const stateOf=(id,patch)=>({...defaultState(id),...patch}),copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
+const stateOf=(id,patch?)=>({...defaultState(id),...patch}),copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
 // Sparks of a field near and far, as an effect and over a greeting.
 const levels=[2300,1850,1200,980,600,480]
 const nearest=(spots,[x,y])=>spots.reduce((best,s)=>{const d=Math.hypot((s[0]-x)*1.5,s[1]-y);return d<best[0]?[d,s]:best},[9])
@@ -29,11 +30,11 @@ const total=(meshes,of)=>meshes.reduce((n,m)=>n+of(m),0)
 function built(state){
   const root=new Group(),tick=runtimeOf(state.kind).render(root,state),meshes=[]
   tick(3,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   return {root,tick,meshes,free(){tick.dispose();disposeTree(root)}}
 }
 const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v,plain):v?.toArray?v.toArray().map(plain):null
-const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
+const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
 const sparksOf=({meshes})=>meshes.find(m=>m.name==='Sparks of the flag').geometry
 const kindsIn=geometry=>{
   const {array,itemSize}=geometry.attributes.seat,found={}
@@ -145,7 +146,7 @@ test('the signs of Korea and the great stars can be read at every level',()=>{
     const out=[-1/Math.hypot(1,1/1.5),1/1.5/Math.hypot(1,1/1.5)]
     for(const step of [-1,0,1]){const far=.468+step*.076;assert.ok(nearest(spots,[.5+out[0]*far/1.5,.5+out[1]*far])[0]>.017,'a whole bar is lit with '+many)}
     // A spark stands in every point of a star.
-    for(const [code,x,y,r,first] of [['zh',1/6,.75,.15,Math.PI/2],['tr',.553,.5,.125,Math.PI]])for(let k=0;k<5;k++){
+    for(const [code,x,y,r,first] of [['zh',1/6,.75,.15,Math.PI/2],['tr',.553,.5,.125,Math.PI]] as const)for(let k=0;k<5;k++){
       const a=first+k*Math.PI*.4,[far,[,,tone]]=nearest(formationOf(code,many),[x+Math.cos(a)*r*.95/1.5,y+Math.sin(a)*r*.95])
       assert.ok(far<.012&&tone===1,code+' misses a point with '+many)
     }

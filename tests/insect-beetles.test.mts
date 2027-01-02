@@ -111,7 +111,7 @@ for(const record of scores){
 
   test(form+' stacks the returning wing and leaves room to turn the wrist',()=>{
     for(const seed of [0,record.id,2568,3792,3817,5752,7773,4294967295])for(const load of [.4,1.6]){
-      const own=plan(seed),uniforms={},go=rig({record,own,uniforms},flight(form,own,load))
+      const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},go=rig({record,own,uniforms},flight(form,own,load))
       const arm=uniforms.uRadii.value
       go(stop)
       for(const start of [0,steps+1])for(const joint of [elbowFor(form),wrist]){
@@ -140,7 +140,7 @@ for(const record of scores){
 
   test(form+' keeps both wing tips moving continuously through the pressure stroke',()=>{
     for(const seed of [record.id,7773])for(const load of [.4,1.6]){
-      const own=plan(seed),uniforms={},go=rig({record,own,uniforms},flight(form,own,load))
+      const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},go=rig({record,own,uniforms},flight(form,own,load))
       const tips=[steps,2*steps+1].map(index=>({index,last:new Vector3(),velocity:new Vector3()}))
       const speed=new Vector3()
       for(let j=0;j<=Math.ceil((lift-fan+.68)*240);j++){
@@ -244,7 +244,7 @@ for(const record of scores){
   if(form==='rhinoceros')test('the horn carries the free face without a gap until the hinge tears',()=>{
     const times=new Set()
     for(const seed of [...seeds,record.id,11,12,13])for(const load of power){
-      const own=plan(seed),uniforms={},sample=flight(form,own,load)
+      const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},sample=flight(form,own,load)
       const pose=rig({record,own,uniforms},sample),lever=leverFor(own,sample)
       const {neck}=profiles[form],dx=hornTip[0]-neck,dy=hornTip[1]*own.arm
       // Reconstruct the vertex from the very same uniforms uploaded to the GPU.

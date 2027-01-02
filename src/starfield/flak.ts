@@ -15,7 +15,7 @@ export function flakBattery(group,ports){
   battery.name='Point defense'
   group.add(battery)
   const mount=new Object3D(),aim=new Vector3()
-  function pose(slot,point,muzzle){
+  function pose(slot,point?,muzzle?){
     const port=ports[slot]
     mount.position.copy(port)
     mount.scale.setScalar(port.radius)

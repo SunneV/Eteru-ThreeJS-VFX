@@ -5,7 +5,7 @@ import {mountDebugPanel} from './debugPanel.js'
 import {checkSeekDeterminism} from '../engine/debugGizmos.js'
 
 
-export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getDuration,getFps,debugGizmos,onClose}={}){
+export function createDebugDrawer({stageEl,getStage,getDoc,getState,getTime,getDuration,getFps,debugGizmos,onClose}:import('../core/editorPorts.js').EditorPorts={}){
   const events=listeners()
   const drawer=typeof document!=='undefined'?document.createElement('section'):null
   let open=false,updatePanel

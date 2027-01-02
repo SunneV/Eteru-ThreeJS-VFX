@@ -45,7 +45,7 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
       clock.now=0
     }
   }
-  async function install(doc,options,progress){
+  async function install(doc,options,progress?){
     const {localLibrary,startSec=0,sceneId=options.entry?.id,editing=0,current,creative}=options
     const valid=()=>!session.disposed&&(!current||current())&&
       (!editing||session.creativeMode&&editing===revision)
@@ -111,8 +111,8 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
     if(before&&!sameData(before,next)){
       // The installed snapshot is isolated. Copy a caller-owned baseline.
       session.docHistory.save(before===installed?before:structuredClone(before))
-      document.querySelector('#undo').disabled=false
-      document.querySelector('#redo').disabled=true
+      document.querySelector<HTMLButtonElement>('#undo').disabled=false
+      document.querySelector<HTMLButtonElement>('#redo').disabled=true
     }
     return true
   }

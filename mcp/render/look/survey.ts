@@ -107,12 +107,12 @@ export async function survey({stage,prepare,settings,doc=null,duration:asked,see
     batch=stage.beginCapture(...size,transparent)
     return batch
   }
-  const readShot=reader(...shot),readAngle=reader(...angle)
+  const readShot=reader(...shot as Parameters<typeof reader>),readAngle=reader(...angle as Parameters<typeof reader>)
   try{
     begin(scan,true).frame(.0001)
     const ready=performance.now()-started
     const hits=doc&&!doc.render?[]:contacts(settings).map(hit=>hit.at*duration)
-    const take=walk(t=>batch.frame(instance?t%duration:t),reader(...scan),duration,!!settings.repeat)
+    const take=walk(t=>batch.frame(instance?t%duration:t),reader(...scan as Parameters<typeof reader>),duration,!!settings.repeat)
     const plan=moments(take,duration,hits)
 
     begin(shot,true)
@@ -137,7 +137,7 @@ export async function survey({stage,prepare,settings,doc=null,duration:asked,see
       const seen=new Map()
       for(const [name,degrees] of sides){
         turn(stage,eye,degrees,name==='top')
-        const contrast=contrastOf(readAngle(batch.frame(t))),{coverage,energy}=amount(contrast,...angle)
+        const contrast=contrastOf(readAngle(batch.frame(t))),{coverage,energy}=amount(contrast,...angle as [number,number])
         seen.set(name,contrast)
         views.push({t:round(t),name,coverage:round(coverage),energy:round(energy)})
       }

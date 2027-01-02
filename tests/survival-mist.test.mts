@@ -27,8 +27,8 @@ function setup(t){
     render({geometry,material}){
       if(geometry.isInstancedBufferGeometry){
         const {instanceCount,attributes}=geometry
-        const batch={}
-        for(const [name,attr] of Object.entries(attributes)){
+        const batch:{radiance?:number}={}
+        for(const [name,attr] of Object.entries<import('../src/core/renderNode.js').RenderAttribute>(attributes)){
           if(!attr.isInstancedBufferAttribute)continue
           assert.ok(instanceCount<=attr.count)
           batch[name]=Array.from(attr.array.slice(0,instanceCount*4))

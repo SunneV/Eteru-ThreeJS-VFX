@@ -103,7 +103,8 @@ export function impact(unit,from,gun,power,side=facing(unit,from)){
   unit.hp=Math.max(0,unit.hp-damage)
   if(unit.repair&&damage>0)unit.repair.delay=.85
   unit.recoil=clamp(.19+damage*.021+(broken?.38:0),0,1.3)
-  const result={shield,broken,side,absorbed,damage}
+  const baseResult={shield,broken,side,absorbed,damage}
+  const result:typeof baseResult & {origin?:{x:number,y:number,z:number},ability?:string,fault?:string}=baseResult
   if(broken&&regrow(unit,side,field))result.ability='surge'
   return result
 }

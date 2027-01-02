@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Fog,Group,HemisphereLight,Scene} from 'three'
@@ -113,7 +114,7 @@ test('all zones lock before impact, can be walked out of, and respect immunity a
 test('one reusable draw and the tide spark pool render the same bands the encounter resolves',()=>{
   const root=new Group()
   const fx=createTideFx(root)
-  const mesh=root.getObjectByName('Count strike zones')
+  const mesh:RenderNode=root.getObjectByName('Count strike zones')
   const {frame,band}=mesh.geometry.attributes
   for(const action of attacks){
     const {run,e}=windup(action)
@@ -134,7 +135,7 @@ test('one reusable draw and the tide spark pool render the same bands the encoun
     advanceEnemies(run,e.windup)
     fx.sync(run,true,2)
     assert.equal(mesh.material.uniforms.trace.value,0)
-    const sparks=mesh.parent.children.find(child=>child.isInstancedMesh)
+    const sparks:RenderNode=mesh.parent.children.find((child:RenderNode)=>child.isInstancedMesh)
     assert.ok(sparks.count>0&&sparks.count<=sparks.instanceMatrix.count)
     advanceEnemies(run,TRACE_TIME+.01)
     fx.sync(run,true,1)
@@ -186,8 +187,8 @@ test('warmup uses live ward and strike layouts without exposing or resizing thei
   scene.fog=new Fog(0xffffff,5,50)
   const wards=createEnemyWards(root)
   const fx=createTideFx(root)
-  const shield=root.getObjectByName('Enemy wards')
-  const zones=root.getObjectByName('Count strike zones')
+  const shield:RenderNode=root.getObjectByName('Enemy wards')
+  const zones:RenderNode=root.getObjectByName('Count strike zones')
   const check=view=>{
     assert.equal(view.fog,scene.fog)
     assert.deepEqual(new Set(view.children),new Set([light,shield,zones]))

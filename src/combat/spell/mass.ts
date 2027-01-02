@@ -214,7 +214,10 @@ ${m.own?grit+'\n      '+m.own:''}
 }
 
 // The whole body of a spell: the mass and what is set into its head.
-export function createBody(group,table,tones,skin,{compact=false,small=false,order=3,sky=false,layers=(sky?fallen[skin]:null)??bodies[skin],...rest}={}){
+export function createBody(group,table,tones,skin,{compact=false,small=false,order=3,sky=false,layers=(sky?fallen[skin]:null)??bodies[skin],...rest}:{
+  compact?:boolean,small?:boolean,order?:number,sky?:boolean,far?:number,
+  layers?:(typeof bodies)[keyof typeof bodies]
+}={}){
   // What is solid is drawn first. What pours off it ends where it begins.
   layers.forEach((matter,i)=>createMass(group,table,tones,skin,{compact:compact||small,matter,order:order-layers.length+1+i,...rest}))
   // A star burns through the gold, the light of a hole stands behind the tar.

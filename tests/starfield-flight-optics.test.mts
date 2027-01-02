@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -13,7 +14,7 @@ import {demonstration} from '../src/starfield/gunnery.js'
 const vector=(...v)=>new T.Vector3(...v)
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`)
 const same=(a,b)=>near(a.distanceTo(b),0)
-function range(t,id,options={},units){
+function range(t,id,options={},units?){
   const scene=new T.Group()
   const actors=[-12,13].map((x,id)=>{
     const unit=units?.[id]??{id,x,z:0,key:id?'caldera':'rampart',heading:id?Math.PI:0,hp:100}
@@ -21,7 +22,8 @@ function range(t,id,options={},units){
     group.position.set(unit.x,unit.y??0,unit.z)
     if(units)group.rotation.y=-unit.heading
     const radii=units?vector(...classes[unit.key].radii):vector(3,2,2)
-    return {unit,group,radii,fieldId:5017}
+    const result={unit,group,radii,fieldId:5017}
+    return result as typeof result & {guns?:Record<string,unknown>}
   })
   const fx=createOrdnance(scene,actors)
   t.after(()=>fx.dispose())
@@ -30,7 +32,7 @@ function range(t,id,options={},units){
   fx.shot(event)
   const round=scene.getObjectByName('Battery discharge')
   const get=name=>round.getObjectByName(name)
-  const u=get('Muzzle and payload').material.uniforms
+  const u=(get('Muzzle and payload') as RenderNode).material.uniforms
   const world=p=>p.clone().multiplyScalar(round.scale.x).add(round.position)
   const run=elapsed=>fx.update(event.time+elapsed)
   return {scene,actors,fx,event,round,get,u,world,run}
@@ -56,7 +58,7 @@ test('one visible shot crosses all four moving rock surfaces on the simulation c
       fx.update(leaveAt)
       near(u.strength.value,Math.sqrt(retained))
     }
-    const wake=get(id===5042?'Wingtip filaments':'Ionised wake').material
+    const wake=(get(id===5042?'Wingtip filaments':'Ionised wake') as RenderNode).material
     assert.equal(wake.uniforms.firstPath,u.firstPath)
     assert.equal(wake.uniforms.entryAt,u.entryAt)
     assert.match(wake.vertexShader,/passage\(t,origin,strike\)/)
@@ -89,7 +91,7 @@ test('rock zero is a hard stop, even with no live defender, and never ignites a 
     assert.equal(get('Contact star').visible,false)
     assert.equal(fx.hit({...event,time:event.time+event.flight,shield:true}),undefined)
     run(event.flight+.03)
-    const star=get('Contact star')
+    const star:RenderNode=get('Contact star')
     assert.ok(star.visible)
     same(world(star.material.uniforms.epicentre.value),miss)
     for(let i=0;i<u.count.value;i++)same(world(u.salvoSites.value[i]),miss)
@@ -119,17 +121,17 @@ test('the shipyard uses the same bore sizes, two tip traces and visible shaders 
     t.after(()=>demo.dispose())
     demo.animate(.047)
     const group=demo.scene.getObjectByName('Test discharge 1')
-    const head=group.getObjectByName('Muzzle and payload').material
+    const head=(group.getObjectByName('Muzzle and payload') as RenderNode).material
     assert.doesNotMatch(head.fragmentShader,/uPlayEnvelope/)
     if(key==='rook'||key==='longbow'){
       assert.equal(head.uniforms.bore.value,key==='rook'?0:1)
-      assert.equal(group.getObjectByName('Confinement rings').material.uniforms.bore,head.uniforms.bore)
+      assert.equal((group.getObjectByName('Confinement rings') as RenderNode).material.uniforms.bore,head.uniforms.bore)
     }
     if(key==='skein'){
       assert.equal(group.getObjectByName('Ionised wake'),undefined)
       assert.equal(group.getObjectByName('Exhaust sparks'),undefined)
       assert.ok(group.getObjectByName('Wingtip filaments').visible)
-      assert.equal(group.getObjectByName('Wingtip sparks').geometry.instanceCount,2)
+      assert.equal((group.getObjectByName('Wingtip sparks') as RenderNode).geometry.instanceCount,2)
     }
   }
 })

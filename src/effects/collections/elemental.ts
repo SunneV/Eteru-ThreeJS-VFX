@@ -28,7 +28,7 @@ export function elemental(group,r){
   const twist=[1,-1,.86,-1.24,.8,1.04,-.9,1.42,-.8,1.1][v]
   const {noise,random:rand}=seededVolume((r.seed||r.id)^Math.imul(variant+7,1799228463))
   const u=value=>({value})
-  const uniforms={
+  const uniforms:Record<string,import('three').IUniform>={
     t:u(0),phase:u(0),life:u(1),drift:u(new T.Vector2()),atlas:u(noise),
     deep:u(new T.Color(r.colors[0])),mid:u(new T.Color(r.colors[1])),hot:u(new T.Color(r.colors[2])),
     flowCount:u(paths),hand:u(twist),reach:u(stretch),heightScale:u(lift),girth:u(width),

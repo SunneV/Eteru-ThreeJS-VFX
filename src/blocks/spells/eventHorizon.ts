@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {DEG,blockMeta,smoothstep} from '../shared.js'
@@ -75,7 +76,7 @@ defineBlock({
     a.lights([{kind:'flash',spot:0,at:.02,span:.4,radius:R*2.4,power:.8},{kind:'flash',spot:0,at:.93,span:.5,radius:R*3.6,power:1.2},{kind:'ring',spot:0,at:.93,span:.7,radius:R*5,power:.9}])
     const color=new Color(ctx.palette[1]).lerp(new Color(ctx.palette[2]),.4).getHex(),at=new Vector3(),out=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span,born=smoothstep(0,.20,p),gone=1-smoothstep(.86,.94,p),beat=1+.035*Math.sin(t*9)*born
         hole.value[0]=Math.max(.001,R*born**.7*gone*beat)
         hole.value[1]=born*gone*params.intensity*(1+1.4*smoothstep(.76,.90,p))

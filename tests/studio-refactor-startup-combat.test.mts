@@ -5,6 +5,15 @@ import {createWorkspaceNavigation} from '../src/ui/editorNavigation.js'
 import {createEditorSelection} from '../src/ui/editorPresets.js'
 import {prepareEditor,startupRoute} from '../src/ui/editorStartup.js'
 
+interface ModeState {
+  creativeMode?:boolean
+  combat?:unknown
+  working?:boolean
+  warming?:boolean
+  panel?:string
+}
+
+
 function deferred(){
   let resolve,reject
   const promise=new Promise((yes,no)=>{resolve=yes;reject=no})
@@ -15,13 +24,14 @@ function editor(t,{webgl=true}={}){
   const {document,Event}=parseHTML('<main><aside id="notice"></aside><button data-act="home"><span></span></button></main>')
   const saved=Object.getOwnPropertyDescriptor(globalThis,'document')
   Object.assign(globalThis,{document})
-  const notice=document.querySelector('#notice'),button=document.querySelector('button')
+  const notice=document.querySelector<HTMLElement>('#notice'),button=document.querySelector('button')
   const events=[],loads=[],starts=[]
   const record=key=>()=>events.push(key)
-  const session={
+  const baseSession={
     stage:webgl?{configureCombat(){},configure(){},invalidate(){}}:{},
     state:{style:'cinema'},settings:{linkedTheme:true},inScene:()=>false
   }
+  const session:typeof baseSession & ModeState=baseSession
   const selection=createEditorSelection({})
   const navigation=createWorkspaceNavigation({
     session,clock:{},timeline:{},catalog:{rail:{}},selection,
@@ -38,7 +48,7 @@ function editor(t,{webgl=true}={}){
     starts.push(options)
     return {browse:record('browse'),close:options.onClose}
   }}
-  function fire(type,action='home',key){
+  function fire(type,action='home',key?){
     button.dataset.act=action
     button.firstChild.dispatchEvent(Object.assign(new Event(type,{bubbles:true}),{key}))
   }
@@ -163,9 +173,9 @@ test('programmatic selection clears loading feedback before the old import settl
   t.mock.method(globalThis,'setTimeout',callback=>{show=callback})
   const open=navigation.switchWorkspace('context')
   show()
-  assert.equal(notice.hidden,false)
+  assert.equal((notice as HTMLElement).hidden,false)
   selection.begin()
-  assert.equal(notice.hidden,true)
+  assert.equal((notice as HTMLElement).hidden,true)
   loads[0].resolve(module)
   await open
   assert.equal(starts.length,0)
@@ -193,16 +203,16 @@ test('slow requests show feedback and cancel without hiding a newer notice',asyn
   t.mock.method(globalThis,'setTimeout',callback=>{show=callback})
   const first=navigation.switchWorkspace('context')
   show()
-  assert.equal(notice.hidden,false)
+  assert.equal((notice as HTMLElement).hidden,false)
   assert.match(notice.textContent,/Loading Combat/)
   fire('keydown','home','Escape')
-  assert.equal(notice.hidden,true)
+  assert.equal((notice as HTMLElement).hidden,true)
   const next=navigation.switchWorkspace('context')
   show()
   notice.textContent='Other operation'
   loads[0].resolve(module)
   await Promise.all([first,next])
-  assert.equal(notice.hidden,false)
+  assert.equal((notice as HTMLElement).hidden,false)
   assert.equal(notice.textContent,'Other operation')
 })
 
@@ -252,7 +262,7 @@ test('a slow home selection shows progress in its own card and restores the desc
   show()
   assert.match(hint.textContent,/Loading Combat/)
   assert.equal(hint.getAttribute('role'),'status')
-  assert.equal(notice.hidden,true)
+  assert.equal((notice as HTMLElement).hidden,true)
   fire('keydown','workspace:context','Escape')
   assert.equal(hint.textContent,'Combat description')
   assert.equal(hint.hasAttribute('role'),false)

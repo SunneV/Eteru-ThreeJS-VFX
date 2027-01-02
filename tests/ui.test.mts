@@ -10,7 +10,7 @@ import {bindPanels} from '../src/ui/panels.js'
 
 test('dragging a panel stays in bounds, ignores buttons and resets from the header',()=>{
   const {window,document}=parseHTML(read('index.html','utf8'))
-  const host=document.querySelector('#panels'),panel=document.querySelector('#editor')
+  const host=document.querySelector('#panels'),panel=document.querySelector<HTMLElement>('#editor')
   panel.innerHTML='<header><h2>Wind</h2><button>Close</button></header>'
   host.getBoundingClientRect=()=>({left:10,top:50,width:920,height:500})
   panel.getBoundingClientRect=()=>({left:10,top:50,width:280,height:300})

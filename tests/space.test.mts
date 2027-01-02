@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -391,7 +392,7 @@ test('a veiled field sleeps until a contact, adds up its wakes and keeps the mod
   const point=new T.Vector3(-3,0,0),normal=new T.Vector3(-1,0,0)
   const make=(id,options)=>{
     const group=new T.Group(),field=createSpaceField(group,{seed:5,id,center,radii,point,normal,mode:'impact',...options})
-    return {field,group,u:group.children[0].children[0].material.uniforms}
+    return {field,group,u:(group.children[0].children[0] as RenderNode).material.uniforms}
   }
   for(const {id} of spaceFields){
     const {field,group,u}=make(id,{veil:1})
@@ -416,7 +417,7 @@ test('a veiled field sleeps until a contact, adds up its wakes and keeps the mod
   const heavy=make(5017,{veil:1,weaponId:5043}),light=make(5017,{veil:1,weaponId:5029})
   for(const {field} of [heavy,light])field.update(3,1.2)
   assert.ok(heavy.u.wakeForce.value[0]>light.u.wakeForce.value[0]&&heavy.u.wakes.value[0].w<light.u.wakes.value[0].w)
-  for(const [mode,at] of [['powered',2],['still',2],['raise',.4]]){
+  for(const [mode,at] of [['powered',2],['still',2],['raise',.4]] as const){
     const {field,u}=make(5017,{veil:1,mode})
     field.update(at,at-4)
     assert.ok(u.rouse.value>.6,mode)

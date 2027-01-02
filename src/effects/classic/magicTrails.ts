@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import * as T from 'three'
 import {slashPath,flightPath,streamPath} from './trajectories.js'
 import {forgedWeapon,fletchedArrow} from './munition.js'
@@ -214,7 +215,7 @@ export function projectiles(ctx){
   if(m>1){
     for(const obj of [...carrier.children]){
       obj.updateMatrix();
-      const mesh=new T.InstancedMesh(obj.geometry,obj.material,m);
+      const mesh=new T.InstancedMesh((obj as RenderNode).geometry,(obj as RenderNode).material,m);
       mesh.renderOrder=obj.renderOrder;
       mesh.frustumCulled=false;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);

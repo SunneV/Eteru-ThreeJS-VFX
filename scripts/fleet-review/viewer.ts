@@ -5,8 +5,8 @@ export function viewer(ui,images,changed){
   const canvas=ui.model,plan=ui.plan,area=ui.viewport,stage=ui.stage
   const views=[...ui.views.querySelectorAll('[data-view]')]
   const lifecycle=new AbortController()
-  const listen=(target,type,fn,opts)=>target.addEventListener(type,fn,{...opts,signal:lifecycle.signal})
-  const angle=[...angles.orbit],live={view:'orbit',angle,zoom:1,time:0},stillView={time:1.55}
+  const listen=(target,type,fn,opts?)=>target.addEventListener(type,fn,{...opts,signal:lifecycle.signal})
+  const angle=[...angles.orbit],live={view:'orbit',angle,zoom:1,time:0},baseStillView={time:1.55},stillView:typeof baseStillView & {view?:string}=baseStillView
   const blueprint=plan.parentElement
   let engine,current,reference,view='orbit',zoom=1
   let time=1.55,paused=false,slow=false,drag,manual=false,visible=true

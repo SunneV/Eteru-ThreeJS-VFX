@@ -5,6 +5,16 @@ import {waveGain,waveSpan,WAVE_Y} from './beamFx/profile.js'
 import {bladeRise,edgeHeight,swingBearing,swingFraction} from './swings.js'
 import {ultimateWave} from './ultimateFx/timing.js'
 
+interface Flash {
+  x?:number
+  z?:number
+  radius?:number
+  color?:import('three').Color
+  gain?:number
+  duration?:number
+}
+
+
 const ember=0xff6419,electric=0x5ca7ff,hostile=0xf82974,ice=0x4bddff,stellar=0xab5aff
 const colors={orb:ember,lightning:electric,needles:0x62c8ff,bolt:ice,meteor:0xf84214}
 const tint=id=>colors[id]||WEAPONS[id].accent
@@ -12,7 +22,7 @@ const tint=id=>colors[id]||WEAPONS[id].accent
 // Only fast transients outlive their projectile. Other light positions are
 // sampled from the live geometry, once per frame before the mist composite.
 export function createRadiance(){
-  const flashes=Array.from({length:16},()=>({age:1}))
+  const flashes=Array.from({length:16},():{age:number} & Flash=>({age:1}))
   let next=0
   function flash(x,z,radius,color,gain=2.3,duration=.36){
     const l=flashes[next++%flashes.length]
@@ -26,7 +36,7 @@ export function createRadiance(){
       emit(a.x+(b.x-a.x)*v,.71,a.z+(b.z-a.z)*v,radius,color,strength)
     }
   }
-  const a={},b={}
+  const a:{x?:number,z?:number}={},b:{x?:number,z?:number}={}
   function ribbon(emit,r,radius,color,strength){
     a.x=r.ax;a.z=r.az;b.x=r.bx;b.z=r.bz
     line(emit,a,b,radius,color,strength)

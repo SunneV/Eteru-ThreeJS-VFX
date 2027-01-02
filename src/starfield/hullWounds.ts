@@ -2,13 +2,22 @@ import {Quaternion,Vector3} from 'three'
 import {plate} from './plate.js'
 import {penetrationDelay} from './impacts.js'
 
+interface WoundState {
+  weapon?:string
+  damage?:number
+  power?:number
+  seed?:number
+  extent?:number
+}
+
+
 const capacity=10
 
 // One physical register per hull. Materials and leaks share local anchors
 // while detached fragments keep the velocity of the ship at contact time.
 export function hullWounds(unit,seed){
   const anchors=Array.from({length:capacity},()=>new Vector3())
-  const damage=anchors.map((_,index)=>({
+  const damage=anchors.map((_,index):{battery:number,index:typeof index,contact:number,intensity:number,normal:import('three').Vector3,direction:import('three').Vector3} & WoundState=>({
     battery:0,index,contact:Infinity,intensity:0,normal:new Vector3(),direction:new Vector3()
   }))
   const fallback={points:[new Vector3()],normals:[new Vector3()],count:1,delay:0}

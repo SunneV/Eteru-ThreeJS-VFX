@@ -25,7 +25,7 @@ test('the watch shows confirmed rank and live activity separately from the contr
   assert.equal(root.querySelectorAll('.sf-watch .sf-post').length,5)
   assert.ok(!root.innerHTML.includes('undefined'))
   assert.deepEqual(gains(),[0,0,0,0,0])
-  const helm=post('helm')
+  const helm=post('helm') as HTMLElement
   assert.equal(helm.querySelector('em').style.width,'25%')
   assert.equal(helm.querySelector('u').style.width,'0%')
   Object.assign(battle.practice,{distance:15,turn:.75,hits:7,blocks:3,energy:45,faults:1})
@@ -66,7 +66,7 @@ test('forecast promotions saturate the rail and settle exactly once, including t
   Object.assign(battle.practice,{distance:300,hits:60,blocks:17,energy:2600,faults:9})
   refresh()
   assert.deepEqual(gains(),[26,26,26,1,0])
-  assert.equal(post('helm').dataset.pending,'true')
+  assert.equal((post('helm') as HTMLElement).dataset.pending,'true')
   assert.equal(post('helm').querySelector('b').textContent,'1')
   assert.equal(post('helm').querySelector('u').style.width,'3.125%')
   assert.equal(post('repair').querySelector('em').style.width,'100%')
@@ -78,7 +78,7 @@ test('forecast promotions saturate the rail and settle exactly once, including t
   assert.equal(save.crew.helm,31)
   assert.ok(settle(save,battle)>0)
   refresh()
-  assert.equal(post('helm').dataset.pending,'false')
+  assert.equal((post('helm') as HTMLElement).dataset.pending,'false')
   assert.equal(post('helm').querySelector('b').textContent,'2')
   assert.deepEqual(gains(),[0,0,0,0,0])
   assert.equal(duty(save.crew,'reactor').level,100)
@@ -110,12 +110,12 @@ test('crew watch tooltips use the active language, including both shield perks',
     await setLanguage(code)
     refresh()
     for(const key of stations){
-      const cell=post(key)
+      const cell=post(key) as HTMLElement
       assert.equal(cell.getAttribute('aria-label'),cell.title)
       assert.ok(cell.title.includes(message(key==='shields'?'shield':key)))
       assert.doesNotMatch(cell.title,/undefined|NaN|starfield\.|\{n\}/)
     }
-    const shield=post('shields')
+    const shield=post('shields') as HTMLElement
     assert.ok(shield.title.includes(message('reflect'))&&shield.title.includes(message('surge')))
   }
 })

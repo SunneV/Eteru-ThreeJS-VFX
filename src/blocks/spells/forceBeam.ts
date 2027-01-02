@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta,smoothstep} from '../shared.js'
@@ -32,7 +33,7 @@ defineBlock({
     ],{throwOf:[R*34,1,5,.2],shedOf:[R*9,.4,.6,.3],grain:[.008,.009+R*.12],stretch:9})
     const color=new Color(ctx.palette[1]).lerp(new Color(ctx.palette[2]),.35).getHex(),tip=new Vector3(),mid=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span,front=smoothstep(.08,.24,p),dry=smoothstep(.80,1,p)
         ends.read(extra.tScene??t)
         startAt.value.copy(ends.start)

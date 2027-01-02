@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -163,7 +164,7 @@ test('the Count sky stays behind the arena on both passes through the camera ble
   for(const blend of [0,.17,.35,.64,1,.64,.35,.17,0]){
     sky({age:1.42,yaw:.7,blend,roar:0},camera)
     let drawn=0
-    group.traverseVisible(node=>{
+    group.traverseVisible((node:RenderNode)=>{
       if(!node.isMesh)return
       drawn++
       assert.equal(node.material.depthTest,true)

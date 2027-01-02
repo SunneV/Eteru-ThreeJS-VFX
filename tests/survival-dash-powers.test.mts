@@ -14,7 +14,7 @@ import {giftSymbol} from '../src/survival/draft.js'
 
 const gifts=r=>movementChoices(r,UPGRADE_TIERS.common)
 const pick=(r,id)=>gifts(r).find(c=>c.id===id)
-function setup(level,mods=[],element){
+function setup(level,mods=[],element?){
   const r=createRun({arena:false,seed:31})
   Object.assign(r,{dashLevel:level,element,weapons:{}})
   for(const key of mods)applyUpgradeChoice(r,pick(r,key))

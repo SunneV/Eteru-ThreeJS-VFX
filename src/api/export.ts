@@ -1,3 +1,4 @@
+import type {ExportOptions} from './options.js'
 import {kindsOf} from '../core/registry.js'
 import {indexFilename,serialize} from '../export/jsIndex.js'
 import {renderModule} from '../export/module.js'
@@ -76,7 +77,7 @@ export function composeAtlas(list,spec){
 }
 const bytes=async blob=>new Uint8Array(await blob.arrayBuffer())
 
-export async function exportState(s,target,opts={}){
+export async function exportState(s,target,opts:ExportOptions={}){
   const info=targets[target]
   if(!info)fail('Unknown target "'+target+'". Targets: '+Object.keys(targets).join(', '),'not_found')
   if(info.browserOnly)fail('webm is recorded in the browser editor only (MediaRecorder).','unsupported')

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -43,7 +44,7 @@ test('the Gale Wall clock leaves other wind effects and finite takes alone',()=>
   for(const [row,loop] of [[slash,false],[wall,false]]){
     const fx=createVFX({...defaultState(row.id),loop,repeat:false})
     fx.update(.42)
-    const flow=fx.group.getObjectByName('Elemental · flow')
+    const flow:RenderNode=fx.group.getObjectByName('Elemental · flow')
     assert.ok(flow)
     assert.equal(flow.material.uniforms.eddy,undefined)
     assert.equal(flow.material.uniforms.t.value,.42)

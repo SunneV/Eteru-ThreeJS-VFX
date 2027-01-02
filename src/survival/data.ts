@@ -737,7 +737,7 @@ export function getHero(id){
   return HEROES.find(h=>h.id===id)||HEROES[0]
 }
 
-export function getStage(id){
+export function getStage(id?){
   return STAGES.find(s=>s.id===id)||STAGES[0]
 }
 

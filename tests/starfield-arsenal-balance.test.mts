@@ -11,7 +11,7 @@ function titan(clears=512){
 }
 
 test('the first large and extra-large blueprints open on their advertised contracts',()=>{
-  for(const [size,at] of [['L',12],['XL',24]]){
+  for(const [size,at] of [['L',12],['XL',24]] as const){
     const first=Object.values(arsenal).map(([gun])=>gun).filter(g=>g.size===size).sort((a,b)=>a.at-b.at)[0]
     assert.equal(first.at,at)
     assert.equal(armQuote(titan(at-1),0,first.model),null)

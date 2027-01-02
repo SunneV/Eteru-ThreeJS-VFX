@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -72,7 +73,7 @@ test('shafts track the strike, take-off and silk in both directions after retimi
       const recipe={...record,seed,lod:2,spellReach:reach,hitPower:1.6,duration:record.duration*2}
       const tick=play(group,recipe,record,s=>stage.default(varyStage(s,p)))
       const key=form==='emperor'?'uCaught':'uPin'
-      const u=group.children.find(mesh=>mesh.material.uniforms[key]).material.uniforms
+      const u=(group.children.find((mesh:RenderNode)=>mesh.material.uniforms[key]) as RenderNode).material.uniforms
       const point=new Vector3()
       for(const dt of [0,.16,.34,.82,-.04,0]){
         const t=hit+dt,f=sample(t,{})
@@ -100,7 +101,7 @@ test('the emperor holds the wings apart, switches phase and traps one midge betw
     assert.ok(catchPose.beat<.52&&catchPose.basket>.999)
     const group=new Group()
     const tick=play(group,{...record,seed,lod:2},record,s=>stage.default(varyStage(s,p)))
-    const u=group.children.find(mesh=>mesh.material.uniforms.uCaught).material.uniforms
+    const u=(group.children.find((mesh:RenderNode)=>mesh.material.uniforms.uCaught) as RenderNode).material.uniforms
     for(const t of [record.hit,record.hit+.22,record.hit]){
       tick(t)
       const {uBones,uCaught,uStrike}=u

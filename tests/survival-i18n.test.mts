@@ -122,7 +122,7 @@ test('a language switch keeps the selected results tab, chart and scroll offset'
     await setLanguage('pl')
     root.innerHTML=screens.results(run,save)
     state.restore()
-    assert.equal(root.querySelector('.svSummary').dataset.view,'rewards')
+    assert.equal(root.querySelector<HTMLElement>('.svSummary').dataset.view,'rewards')
     assert.equal(root.querySelector('[data-do="metric/hits"]').getAttribute('aria-pressed'),'true')
     assert.equal(root.querySelector('.svEarnings').scrollTop,21)
     assert.equal(root.querySelector('.svDamageChart header span').textContent,t('survivalResults.totalHits'))

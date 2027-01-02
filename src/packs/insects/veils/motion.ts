@@ -12,9 +12,9 @@ export const builds={
 export function variety({id,form,seed}){
   return value=>{
     const r=dice(value,id+268)
-    return {count:r.int(...seed.count),layout:r.int(0,seed.layout-1),direction:r.sign(),
+    return {count:r.int(...seed.count as Parameters<typeof r.int>),layout:r.int(0,seed.layout-1),direction:r.sign(),
       size:r.range(.902,1.046),length:r.range(.962,1.036),span:r.range(.959,1.042),
-      girth:r.range(.936,1.054),load:r.range(.88,1.107),steps:r.int(...builds[form].steps),
+      girth:r.range(.936,1.054),load:r.range(.88,1.107),steps:r.int(...builds[form].steps as Parameters<typeof r.int>),
       path:r.range(.823,1.134),rhythm:r.range(.921,1.089),pattern:r.range(0,40)}
   }
 }

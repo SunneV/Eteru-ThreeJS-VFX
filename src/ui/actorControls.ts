@@ -73,7 +73,7 @@ export function createActorControls({session,clock,preview,dialogs,view,catalog,
       if(!update)return
       if(update.refresh)applyPreviewMode()
       edit(update.patch)
-      document.querySelector('#editor [data-act="'+action+'"]')?.focus({preventScroll:true})
+      document.querySelector<HTMLElement>('#editor [data-act="'+action+'"]')?.focus({preventScroll:true})
     },
     payload({key}){edit({payload:key})},
     toggleActor(){

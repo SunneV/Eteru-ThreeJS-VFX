@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Color,Vector3} from 'three'
@@ -11,7 +12,7 @@ const fixture=()=>{
   const blast=createExplosion(group,colors,(p,d,w,l,c,g)=>pool.push([...p,...d,w,l,c.getHex(),g]))
   const root=group.getObjectByName('Orb detonation')
   const wave=root.getObjectByName('Blast wave'),corona=root.getObjectByName('Stellar corona')
-  const cloud=root.getObjectByName('Rolling fire cloud')
+  const cloud:RenderNode=root.getObjectByName('Rolling fire cloud')
   function seek(age,e=event){
     pool.length=0
     blast(e.contact+age,{},[e])
@@ -24,7 +25,7 @@ const fixture=()=>{
 test('blast wave follows the 12 m/s secondary contacts and stops at the authored radius',()=>{
   const f=fixture()
   try{
-    for(const [variant,blastRadius] of [['detonate',3.4],['supernova',6.3]]){
+    for(const [variant,blastRadius] of [['detonate',3.4],['supernova',6.3]] as const){
       for(const dt of [.13,.235,.425,.56,.675]){
         const frame=f.seek(dt,{...event,variant,blastRadius})
         assert.ok(Math.abs(frame.radius-Math.min(blastRadius,12*dt))<1e-6)
@@ -39,7 +40,7 @@ test('blast wave follows the 12 m/s secondary contacts and stops at the authored
     f.seek(-.3)
     assert.deepEqual(f.seek(.182),frame)
     f.colors[1].set('#a84fff')
-    assert.equal(f.cloud.material.uniforms.body.value.getHexString(),'a84fff')
+    assert.equal((f.cloud as RenderNode).material.uniforms.body.value.getHexString(),'a84fff')
   }finally{disposeTree(f.group)}
 })
 

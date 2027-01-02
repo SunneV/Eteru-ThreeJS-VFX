@@ -20,7 +20,7 @@ const jawed=([x,y,z])=>{const c=Math.cos(GAPE),s=Math.sin(GAPE);y-=HINGE[1];z-=H
 // What is hollow of both halves of the beak.
 const MOUTH=[[0,[0,-.44,.58],[0,-.36,1.66],.205,.075],[1,jawed([0,-.36,.50]),jawed([0,-.37,1.50]),.165,.070]]
 function cones(){
-  const list=[],put=(bone,a,b,ra,rb,more={})=>list.push({bone,a,b,ra,rb,...more}),skull=(...v)=>put(0,...v),jaw=(a,b,...v)=>put(1,jawed(a),jawed(b),...v)
+  const list=[],put=(bone,a,b,ra,rb,more={})=>list.push({bone,a,b,ra,rb,...more}),skull=(...v)=>put(0,...v as [number[],number[],number,number]),jaw=(a,b,...v)=>put(1,jawed(a),jawed(b),...v as [number,number])
   // A long flat crown over a deep skull, drawn together towards the beak.
   skull([0,.03,-.32],[0,.02,.34],.86,.76,{blend:.2})
   skull([0,.36,-.42],[0,.30,.52],.60,.42,{blend:.22,wide:1.14})

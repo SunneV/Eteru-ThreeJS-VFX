@@ -29,7 +29,7 @@ export const leafinsect={
 
 export function plan(seed){
   const r=dice(seed,33621)
-  return {count:r.int(...leafinsect.seed.count),layout:r.int(0,3),
+  return {count:r.int(...leafinsect.seed.count as Parameters<typeof r.int>),layout:r.int(0,3),
     size:r.range(.943,1.059),direction:r.sign(),path:r.range(.87,1.157),
     rhythm:r.range(.918,1.111),pattern:r.range(0,40),load:r.range(.871,1.146),
     span:r.range(.931,1.092),ruffle:r.range(.78,1.281),bud:r.range(-.047,.113),

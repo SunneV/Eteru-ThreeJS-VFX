@@ -41,7 +41,7 @@ function wing(d,s,small){
   if(small)return
   const ridge=surface.slice(3,13).map((row,i)=>[...row[2],.013,sections[i+3][4]*.557])
   sweep(d,alloy,{sides:4},...ridge.filter((_,i)=>!(i%2)||i===9))
-  const mark=([x,y,z,h])=>[x-.021,y+h,z]
+  const mark=([x,y,z,h]:readonly number[])=>[x-.021,y+h,z]
   strip(d,bronze,mark(lip[6]),mark(lip[9]),[.056,.012,0])
   for(let i=10;i<13;i++)strip(d,s>0?'#ab5326':'#75a7b3',mark(lip[i]),mark(lip[i+1]),[.028,.01,0])
   brace(keel,[[.098,.213,1.798,.027,.072],[-.516,.289,2.172,.043,.143],

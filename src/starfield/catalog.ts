@@ -78,7 +78,7 @@ export function previewMount(model,slot,key){
 
 // Physical rack numbers never move across empty spaces. Duplicate weapon
 // names get separate feed IDs; the first keeps the original replay ID.
-function fit(model,save,kit){
+function fit(model,save?,kit?){
   const {key}=model
   const rack=save?.racks?.[key]
   const seats=kit?.sockets?slotsFor(key,kit.sockets):model.slots
@@ -122,7 +122,8 @@ export function outfit(save,key=save.ship){
 const sentries={anvil:1,prisma:1,solstice:1,crucible:1,leviathan:1,cathedra:2,aureole:1}
 function enemy(key,hp,shield,speed,turn,arms,fieldId=5017,wings=0){
   const model=design(key,0,hp,shield,speed,turn,arms,wings)
-  return {...model,...fit(model),flak:sentries[key]??0,fieldId,cycle:1.17,capacity:104,output:13}
+  const result={...model,...fit(model),flak:sentries[key]??0,fieldId,cycle:1.17,capacity:104,output:13}
+  return result as typeof result & {patrolHp?:number,pincer?:boolean}
 }
 
 // A first clear opens the next route. Earlier contracts stay available

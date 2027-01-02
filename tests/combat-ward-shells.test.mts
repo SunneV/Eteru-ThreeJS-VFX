@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -23,14 +24,14 @@ test('HP accounts for the primary payload once and removes the intercepted splas
 
 test('the surface changes geometry while the owner, contact plane and configured break time stay fixed',()=>{
   const counts=new Set()
-  for(const [shell,fractureMs] of [['hex',350],['prism',900],['glass',3000],['tide',1600]]){
+  for(const [shell,fractureMs] of [['hex',350],['prism',900],['glass',3000],['tide',1600]] as const){
     const plan=applyGroupWard(planCombat({type:'orb',enemies:3,count:4,protector:1,fortitude:3,shell,fractureMs}))
     const group=new Group(),cast=createCast(plan,group)
     plan.wardPalette=['#080808','#ff0055','#ffefdb']
     const draw=createDome(group,plan,cast)
     try{
       const {breach,radius}=plan.groupWard
-      const surface=group.getObjectByName('Ward '+shell)
+      const surface:RenderNode=group.getObjectByName('Ward '+shell)
       const u=surface.material.uniforms
       counts.add(surface.geometry.attributes.position.count)
       assert.equal(u.mid.value.getHexString(),'ff0055')
@@ -40,7 +41,7 @@ test('the surface changes geometry while the owner, contact plane and configured
       assert.equal(frame(breach+fractureMs/1000+.01)[1],0)
       assert.deepEqual(frame(breach+fractureMs/2000),mid)
       if(shell==='glass'){
-        const mesh=group.getObjectByName('Glass fracture branches')
+        const mesh:RenderNode=group.getObjectByName('Glass fracture branches')
         const {position,growth}=mesh.geometry.attributes
         let opened=0,late=0
         for(let i=0;i<position.count;i++){
@@ -50,7 +51,7 @@ test('the surface changes geometry while the owner, contact plane and configured
           if(age>.4&&age<1)late++
         }
         assert.ok(opened>0&&late>0)
-        assert.ok(group.getObjectByName('Glass chips').geometry.instanceCount>0)
+        assert.ok((group.getObjectByName('Glass chips') as RenderNode).geometry.instanceCount>0)
       }
     }finally{draw.dispose();cast.dispose()}
   }

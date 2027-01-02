@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -89,10 +90,10 @@ test('the owner feeds the dome from a moving hand and the break is seekable and 
   const plan=resolve({type:'beam',count:4,enemies:2,protector:2,fortitude:2,defenses:['shatter','fracture']})
   const group=new Group(),cast=createCast(plan,group)
   const update=createDome(group,plan,cast),personal=createBarriers(group,plan,cast)
-  const root=group.getObjectByName('Formation ward'),glass=root.getObjectByName('Ward hex')
+  const root=group.getObjectByName('Formation ward'),glass:RenderNode=root.getObjectByName('Ward hex')
   const owner=cast.opponents[1],u=glass.material.uniforms
   const disposed=[],resources=[]
-  root.traverse(obj=>{
+  root.traverse((obj:RenderNode)=>{
     if(obj.isMesh)for(const res of [obj.geometry,obj.material]){
       resources.push(res)
       res.addEventListener('dispose',()=>disposed.push(res))

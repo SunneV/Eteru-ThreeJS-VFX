@@ -30,7 +30,7 @@ export const glowworm={
 
 export function plan(seed){
   const r=dice(seed,377)
-  return {count:r.int(...glowworm.seed.count),layout:r.int(0,3),
+  return {count:r.int(...glowworm.seed.count as Parameters<typeof r.int>),layout:r.int(0,3),
     direction:r.sign(),size:r.range(.918,1.076),pattern:r.range(0,40),
     path:r.range(.842,1.139),rhythm:r.range(.894,1.11),load:r.range(.93,1.093),
     pitch:r.range(.17,.204),rope:r.range(2.07,2.326),anchor:r.range(1.151,1.302),

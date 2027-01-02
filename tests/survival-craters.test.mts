@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -7,10 +8,10 @@ function terrain(t){
   const scene=new T.Scene(),world=createGraveyardWorld(scene)
   t.after(()=>world.dispose())
   const root=scene.getObjectByName('Impact terrain')
-  const paving=scene.getObjectByName('Weathered slate')
-  const basin=root.getObjectByName('Fractured basin')
+  const paving:RenderNode=scene.getObjectByName('Weathered slate')
+  const basin:RenderNode=root.getObjectByName('Fractured basin')
   const rubble=root.getObjectByName('Ejected basalt')
-  const faults=root.getObjectByName('Radiating fractures')
+  const faults:RenderNode=root.getObjectByName('Radiating fractures')
   const {openings,openingCount}=paving.material.uniforms
   const {poses,tones}=basin.material.uniforms
   const {fronts}=faults.material.uniforms
@@ -43,9 +44,9 @@ test('the floor and the instanced Combat mesh share a cut below a raised sill',t
   assert.equal(b.opening[2],4*a.opening[2])
   assert.ok(b.tone[3]>a.tone[3])
   assert.ok(b.tone[2]>b.tone[0])
-  assert.equal(basin.material.uniforms.openings,paving.material.uniforms.openings)
+  assert.equal((basin as RenderNode).material.uniforms.openings,(paving as RenderNode).material.uniforms.openings)
   assert.equal(root.position.y,paving.position.y)
-  const p=basin.geometry.attributes.position
+  const p=(basin as RenderNode).geometry.attributes.position
   const positions=Array.from({length:p.count},(_,i)=>p.getY(i)*a.tone[3])
   assert.ok(Math.min(...positions)<-.3)
   assert.ok(Math.max(...positions)>.1)
@@ -143,22 +144,22 @@ test('salvos stay in three batches across LODs, even when the pool saturates',t=
   assert.equal(a.length,16)
   assert.ok(a.every(site=>site.opening[1]>=0))
   assert.equal(root.children.length,3)
-  const full=rubble.geometry.instanceCount
+  const full=(rubble as RenderNode).geometry.instanceCount
   assert.deepEqual(frame(.54,1),a)
-  const medium=rubble.geometry.instanceCount
+  const medium=(rubble as RenderNode).geometry.instanceCount
   assert.deepEqual(frame(.54,0),a)
-  assert.ok(full>medium&&medium>rubble.geometry.instanceCount)
-  assert.ok(rubble.geometry.instanceCount>=a.length)
+  assert.ok(full>medium&&medium>(rubble as RenderNode).geometry.instanceCount)
+  assert.ok((rubble as RenderNode).geometry.instanceCount>=a.length)
   assert.deepEqual(frame(.54,2),a)
-  assert.equal(rubble.geometry.instanceCount,full)
+  assert.equal((rubble as RenderNode).geometry.instanceCount,full)
 })
 
 test('terrain disposal releases the three shared buffers and shaders',t=>{
   const {scene,world,root}=terrain(t)
   let calls=0
   for(const node of root.children){
-    node.material.addEventListener('dispose',()=>calls++)
-    node.geometry.addEventListener('dispose',()=>calls++)
+    ;(node as RenderNode).material.addEventListener('dispose',()=>calls++)
+    ;(node as RenderNode).geometry.addEventListener('dispose',()=>calls++)
   }
   world.dispose()
   world.dispose()

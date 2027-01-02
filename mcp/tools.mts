@@ -11,6 +11,14 @@ import {tools,combatSchema} from './toolDefinitions.mjs'
 import {catalogHandlers} from './catalogHandlers.mjs'
 import {deliveryHandlers} from './deliveryHandlers.mjs'
 
+interface Outline {
+  description?:string
+  palette?:string[]
+  layers?:unknown[]
+  actors?:unknown[]
+}
+
+
 // MCP tools over the API facade. Each handler returns {text, data?, images?};
 // thrown errors become MCP tool errors with their message.
 export {tools}
@@ -53,7 +61,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
     if(!validation.ok)fail('Invalid proposal: '+validation.errors[0].path+' '+validation.errors[0].message)
     await api.settings(doc,{},ctx)
     const revision=args.ref==='editor:active'?args.revision:undefined
-    const data={...extra,doc,validation,revision,proposal:true,instantiable:true}
+    const baseData={...extra,doc,validation,revision,proposal:true,instantiable:true}
+    const data:typeof baseData & {variants?:unknown[],saved?:unknown}=baseData
     if(data.variants){
       for(const variant of data.variants){
         variant.changes=changeList(original,variant.doc)
@@ -95,7 +104,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
       const shared=args.ref==='editor:active'
       const doc=await source(args)
       const {doc:next,changed,validation}=await api.edit(doc,args.patch,ctx)
-      const data={doc:next,changed,validation}
+      const baseData={doc:next,changed,validation}
+    const data:typeof baseData & {proposal?:boolean,saved?:unknown}=baseData
       if(shared&&validation.ok)Object.assign(data,{proposal:true,revision:args.revision})
       if(String(args.ref).startsWith('myfx:')&&validation.ok)data.proposal=true
       const target=args.save_as??(typeof args.ref==='string'&&args.ref.startsWith('draft:')?args.ref:null)
@@ -108,7 +118,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
     },
     async vfx_compose(args){
       const level=args.level??'composition'
-      const doc={format:api.FORMAT,level,name:args.name}
+      const baseDoc={format:api.FORMAT,level,name:args.name}
+    const doc:typeof baseDoc & Outline=baseDoc
       if(args.description)doc.description=args.description
       if(args.palette)doc.palette=args.palette
       for(const k of ['inputs','anchors','duration','loop','colorDirector','beats','timeWarp','postFx'])if(args[k]!==undefined)doc[k]=args[k]
@@ -141,7 +152,8 @@ export function createHandlers({workspace,template,renderer,limits={}}){
         for(const k of ['links','outcome','camera'])if(args[k])doc[k]=args[k]
       }
       const validation=api.validate(doc)
-      const data={doc,validation}
+      const baseData={doc,validation}
+    const data:typeof baseData & {saved?:unknown}=baseData
       if(validation.ok){
         try{await api.resolve(doc,ctx)}catch(error){fail('Not saved: '+error.message)}
         Object.assign(data,await playable(doc))

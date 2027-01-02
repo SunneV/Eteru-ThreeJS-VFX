@@ -53,5 +53,6 @@ export function solarOrbits(width,height,time=0){
     const labelY=y+1.19*r+(gap+line*.5)*unit
     return {x,y,r,rx,ry,angle,tilt:orbit.tilt,labelX,labelY,labelWidth,labelHeight:line*unit}
   })
-  return {sun,bodies,font:font*unit,compact,touch:touch*unit}
+  const result={sun,bodies,font:font*unit,compact,touch:touch*unit}
+  return result as typeof result & {selected?:boolean,portrait?:boolean}
 }

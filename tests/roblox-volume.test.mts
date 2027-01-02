@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -10,7 +11,7 @@ function surfaces(id){
   const state=defaultState(id),list=[]
   const fx=createVFX(state)
   fx.update(state.duration*.42,[0,0])
-  fx.group.traverse(o=>{
+  fx.group.traverse((o:RenderNode)=>{
     if(!o.isMesh||!o.material.isShaderMaterial)return
     const n=o.instanceMatrix?.count??o.geometry.instanceCount??1
     const volume=volumeSource(o,o.material,n)
@@ -40,7 +41,7 @@ for(const [id,names] of cases)test('world-space field follows authored geometry 
       const xyz=g.attributes.position
       assert.ok(xyz.count>=36&&xyz.count<=9200)
       assert.equal(xyz.count,g.attributes.uv.count)
-      for(const [name,attr] of Object.entries(o.geometry.attributes)){
+      for(const [name,attr] of Object.entries<import('../src/core/renderNode.js').RenderAttribute>(o.geometry.attributes)){
         if(attr.isInstancedBufferAttribute)assert.equal(g.attributes[name],attr)
       }
       const tri=g.index.array

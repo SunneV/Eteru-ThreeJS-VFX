@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
@@ -12,7 +13,9 @@ import {createVFX} from '../src/engine/engine.js'
 import {configFor} from '../scripts/golden/run.mjs'
 import {english} from './fixtures/seedPlan.mjs'
 
-const effectsFolder=new URL('../src/effects/',import.meta.url),files=readdirSync(new URL('forms/',effectsFolder)).map(f=>f.replace('.js','')).sort()
+const effectsFolder=new URL('../src/effects/',import.meta.url)
+const formFiles=readdirSync(new URL('forms/',effectsFolder))
+const files=formFiles.filter(f=>f.endsWith('.ts')).map(f=>f.slice(0,-3)).sort()
 const modules=await Promise.all(formNames.map(async name=>[name,await import(new URL('forms/'+name+'.js',effectsFolder))]))
 const settled=effects.filter(e=>e.form)
 // Every form with its presets: those that open with it and those that offer
@@ -25,7 +28,7 @@ const drawn=(id,patch={},lod=0,record=newest(id))=>{
   const fx=createVFX({...configFor(record,'cinematic'),...patch})
   if(lod)fx.setLOD(lod)
   const meshes=[]
-  fx.group.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  fx.group.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   // A real explosion or flame of the library inside a form counts as one part.
   const layers=new Set(),own=meshes.filter(m=>{let o=m;while(o&&o.name!=='Layer')o=o.parent;if(o)layers.add(o);return !o})
   const vertices=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count*(m.geometry.instanceCount??1),0)
@@ -34,6 +37,7 @@ const drawn=(id,patch={},lod=0,record=newest(id))=>{
 }
 
 test('names, files, runtime and presets agree',()=>{
+  assert.deepEqual(formFiles.filter(f=>f.endsWith('.js')).map(f=>f.slice(0,-3)).sort(),files)
   assert.deepEqual([...formNames].sort(),files)
   assert.deepEqual(Object.keys(built).sort(),files)
   assert.deepEqual(Object.keys(authored).sort(),files)

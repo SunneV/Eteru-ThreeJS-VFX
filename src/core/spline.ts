@@ -64,7 +64,7 @@ export function translateTrajectory(layer, original, delta) {
   if (m.points) m.points = m.points.map(shifted)
 }
 
-export function editKnot(layer, index, action, value) {
+export function editKnot(layer, index, action, value?) {
   const m = editableMotion(layer)
   if (m.mode !== 'spline') return index
   const points = m.points.slice()

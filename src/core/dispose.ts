@@ -3,7 +3,7 @@
 // Explicit allocations may be unattached or already present in several
 // roots. The caller owns the hierarchy and decides which nodes to detach.
 export function releaseResources(roots,geometries=[],materials=[]){
-  const resources=new Set()
+  const resources=new Set<{dispose:()=>void}>()
   function collectGeometry(geometry){
     if(geometry&&!geometry.userData?.shared)resources.add(geometry)
   }
@@ -19,7 +19,7 @@ export function releaseResources(roots,geometries=[],materials=[]){
     }
     resources.add(material)
     for(const field of Object.values(material))collectTexture(field)
-    for(const uniform of Object.values(material.uniforms??{})){
+    for(const uniform of Object.values<import('three').IUniform>(material.uniforms??{})){
       const value=uniform?.value
       if(Array.isArray(value)){
         for(const entry of value)collectTexture(entry)

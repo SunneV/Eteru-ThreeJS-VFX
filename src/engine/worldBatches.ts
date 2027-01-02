@@ -9,13 +9,17 @@ function grow(buffer,length){
 // Each batch has one material and one draw call. Use growable typed arrays
 // while building the island, then upload an exact-size view of each stream.
 class Batch {
+  declare mode:string
+  declare group:THREE.Object3D
+  declare extent:number
+  declare rand:()=>number
   count=0
   capacity=0
   lowerShade=new THREE.Color()
   upperShade=new THREE.Color()
-  positions=null
-  colors=null
-  uv=null
+  positions:Float32Array=null
+  colors:Float32Array=null
+  uv:Float32Array=null
   treeX=0
   treeZ=0
   constructor(group,extent,rand,mode) {
@@ -91,7 +95,7 @@ class Batch {
 }
 
 export function worldBatches(group,extent,rand){
-  const batch=mode=>new Batch(group,extent,rand,mode)
+  const batch=(mode?)=>new Batch(group,extent,rand,mode)
   const opaque=batch('grove'), land=batch('land'), herb=batch('sway')
   const islands=batch(), mountain=batch(), lit=batch(), water=batch('water')
   return {opaque,land,herb,islands,mountain,lit,water}

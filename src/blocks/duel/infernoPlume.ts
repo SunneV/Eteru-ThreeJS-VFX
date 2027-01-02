@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {buildFurnace} from '../furnace.js'
 import {defineBlock} from '../../core/blocks.js'
 import {bindDrawUniforms} from '../../core/material.js'
@@ -206,7 +207,7 @@ defineBlock({
     const source=holder.position.clone(),fallbackDir=dir.clone(),target=new T.Vector3()
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const from=resolvePoint(ctx,params.from,extra.tScene??t)

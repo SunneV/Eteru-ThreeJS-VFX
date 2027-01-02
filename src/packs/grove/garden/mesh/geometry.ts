@@ -6,7 +6,7 @@ import {partSeed} from '../../../../core/formKit/grove.js'
 export const vec=a=>new Vector3(...a)
 export const up=new Vector3(0,1,0)
 export const tau=Math.PI*2
-export const ink=color=>color?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255):[-1,0,0]
+export const ink=(color?)=>color?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255):[-1,0,0]
 export const clamp=x=>Math.max(0,Math.min(1,x))
 export const stream=(seed,i)=>mulberry32(partSeed(seed,i))
 
@@ -29,7 +29,7 @@ export function surface(){
   function build(){
     if(!index.length)return null
     const g=new BufferGeometry()
-    for(const [name,data,size] of [['position',p,3],['normal',n,3],['uv',tex,2],['pigment',paint,4],['tint',tint,3],['elastic',rig,4]]){
+    for(const [name,data,size] of [['position',p,3],['normal',n,3],['uv',tex,2],['pigment',paint,4],['tint',tint,3],['elastic',rig,4]] as const){
       g.setAttribute(name,new Float32BufferAttribute(data,size))
     }
     g.setIndex(index)
@@ -46,7 +46,7 @@ export function tangent(axis){
 
 // Parallel transport keeps a curling frond from flipping at the crest.
 // Each knot retains its exact position so that forks remain attached.
-export function samplePath(path,n,side){
+export function samplePath(path,n,side?){
   const curve=new CatmullRomCurve3(path.map(vec))
   const points=Array.from({length:n+1},(_,i)=>curve.getPoint(i/n))
   let cross=side?vec(side):null
@@ -57,6 +57,7 @@ export function samplePath(path,n,side){
     if(!cross||cross.lengthSq()<1e-6)cross=tangent(axis)
     cross.normalize()
     const face=new Vector3().crossVectors(cross,axis)
-    return {at,axis,cross,face,t:i/n}
+    const result={at,axis,cross,face,t:i/n}
+    return result as typeof result & {weight?:number[],rig?:number[]}
   })
 }

@@ -39,7 +39,7 @@ test('in flight and on landing the lens keeps the dorsal hinge line central unde
     const {x,y,follow}=wingMotion(form,plan)
     for(const levels of [[1],[.4,1.6]]){
       const samples=levels.map(follow),{frame}=wingView(record,plan,levels)
-      const state={}
+      const state:Partial<Record<'bank'|'yaw'|'pitch'|'scale'|'x'|'y'|'z',number>>={}
       // Ignore the wide establishing and exit shots. Check the instantaneous
       // physical hinge against the smoothed camera in screen space.
       for(let i=24;i<(duration-1.6)*24;i++){

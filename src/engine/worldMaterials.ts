@@ -103,7 +103,7 @@ export function finishWorld(group,batches,canvas,lamps){
   const lampMat = new THREE.SpriteMaterial({map:new THREE.CanvasTexture(halo),blending:THREE.AdditiveBlending,opacity:worldLight.day.glow,depthWrite:false})
   for(const p of lamps){
     const glow=new THREE.Sprite(lampMat)
-    glow.position.set(...p)
+    glow.position.set(...p as [number,number,number])
     glow.scale.set(1.35,1.35,1)
     group.add(glow)
   }

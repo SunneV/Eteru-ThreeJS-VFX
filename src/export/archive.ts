@@ -14,7 +14,7 @@ const enc=new TextEncoder()
 const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
 const asBytes=value=>typeof value==='string'?enc.encode(value):value
 
-export function zip(entries,source){
+export function zip(entries,source?){
   const files=[],directory=[]
   let count=0,size=0,offset=0
   if(source){

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -17,7 +18,7 @@ function configuration(e, options = {}) {
   }
 }
 
-function openEffect(t, e, options) {
+function openEffect(t, e, options?) {
   const fx = createVFX(configuration(e, options))
   t.after(() => fx.dispose())
   return fx
@@ -109,7 +110,7 @@ test('LOD switches preserve transform and time, reuse one cached level and relea
   const scene = new THREE.Scene()
   scene.add(fx.group)
   const high = fx.group.children[0]
-  const geometry = high.getObjectByProperty('isMesh', true).geometry
+  const geometry = (high.getObjectByProperty('isMesh', true) as RenderNode).geometry
   let releases = 0
   geometry.addEventListener('dispose', () => releases++)
   try {
@@ -121,7 +122,7 @@ test('LOD switches preserve transform and time, reuse one cached level and relea
     const low = fx.group.children[0]
     assert.equal(fx.group.children.length, 1)
     assert.notEqual(high, low)
-    assert.ok(low.getObjectByProperty('isMesh', true).geometry.index.count < geometry.index.count)
+    assert.ok((low.getObjectByProperty('isMesh', true) as RenderNode).geometry.index.count < geometry.index.count)
     near(low.scale.x, shot.size * 1.7)
     near(low.position.y, 0.41)
     near(uniform(fx, 'age'), 0.33)
@@ -176,13 +177,13 @@ function checkSample(fx, seconds, label, checkGeometry) {
     if (!obj.geometry) return
     draws++
     if (checkGeometry) {
-      for (const [key, attribute] of Object.entries(obj.geometry.attributes)) {
+      for (const [key, attribute] of Object.entries<import('three').BufferAttribute>(obj.geometry.attributes)) {
         finiteArray(attribute.array, label + ' ' + key)
       }
     }
     if (obj.instanceMatrix) finiteArray(obj.instanceMatrix.array, label + ' instance transform')
     for (const material of [obj.material].flat()) {
-      for (const [key, slot] of Object.entries(material.uniforms ?? {})) {
+      for (const [key, slot] of Object.entries<import('three').IUniform>(material.uniforms ?? {})) {
         const value = slot.value
         if (typeof value === 'number') assert.ok(Number.isFinite(value), label + ' ' + key)
         if (value?.isVector2 || value?.isVector3 || value?.isVector4 || value?.isColor) {

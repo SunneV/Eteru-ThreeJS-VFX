@@ -11,7 +11,7 @@ const seeds=Array.from({length:128},(_,i)=>({
 export function shavings(emit,blade,path){
   const at=new T.Vector3(),v=new T.Vector3(),radial=new T.Vector3()
   const last=path.length-1
-  function toss(seed,trait){
+  function toss(seed,trait?){
     const {edge,lift,kick,size}=seed
     if(edge<start||edge>=end)return
     const age=(end-edge)*.65+retreat*.54

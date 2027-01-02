@@ -69,7 +69,7 @@ export function createSurvivalFluidMist(renderer,{cell,steps}=MIST_DETAIL.desk){
   triangle.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
   const materials=[]
   const grid=shader.mistGrid(boundary)
-  function pass(fragment,fragmentChunks){
+  function pass(fragment,fragmentChunks?){
     const material=fxMaterial({
       uniforms:u,vertex:shader.cellVertex,fragment:grid+fragment,fragmentChunks,
       colorspace:false,depthTest:false,depthWrite:false,blending:T.NoBlending
@@ -127,7 +127,7 @@ export function createSurvivalFluidMist(renderer,{cell,steps}=MIST_DETAIL.desk){
     terrain.update(owner,origin)
   }
 
-  function runPass(material,out,src){
+  function runPass(material,out,src?){
     u.field.value=src?.texture??null
     quad.material=material
     renderer.setRenderTarget(out)
@@ -247,7 +247,7 @@ export function createSurvivalFluidMist(renderer,{cell,steps}=MIST_DETAIL.desk){
     }
   }
 
-  function reset(mode,state){
+  function reset(mode?,state?){
     if(disposed)return
     owner=state
     bank=history.reset(mode,owner)
@@ -284,7 +284,7 @@ export function createSurvivalFluidMist(renderer,{cell,steps}=MIST_DETAIL.desk){
     mistLights:draw.mistLights,lightsOn:draw.lightsOn}
   // Plants feel the same waves as the mist, at the same place.
   const heard=[],{emitImpulse:send}=history.emitters
-  function emitImpulse(x,z,dx,dz,size,peak,bias,turn,time){
+  function emitImpulse(x,z,dx,dz,size?,peak?,bias?,turn?,time?){
     send(x,z,dx,dz,size,peak,bias,turn,time)
     for(const hear of heard)hear(x,z,dx,dz,size,peak,bias)
   }

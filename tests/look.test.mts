@@ -170,7 +170,7 @@ test('a run goes on after a stop, tries again what broke off and leaves a hang a
     if(broken-->0)throw Error('CDP connection closed')
     return {a:1,sheet:sheet?Buffer.from('jpg'):null}
   }})
-  const run=extra=>look({ids:[1,2,3,4],out:dir,workers:1,rest:1,log(){},create,...extra})
+  const run=(extra?)=>look({ids:[1,2,3,4],out:dir,workers:1,rest:1,log(){},create,...extra})
   try{
     await writeFile(file,'{"id":1,"a":1}\n{"id":3,"error":"x","hang":true}\n{"id":4,"error":"x"}\n{"id":2,"du')
     await run()

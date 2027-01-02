@@ -150,7 +150,18 @@ function strike(scene,{uWave,uHigh,uDent,lamp,lampTint,below,belowTint,under}){
   uHigh.value.fill(0,n);for(;m<DENTS;m++)uDent.value[m].set(0,0,1,0)
 }
 
-export function createStillWater(params={}){
+interface WaterOptions {
+  rings?:number[][]
+  calm?:number
+  share?:number
+  tint?:string
+  haze?:string
+  size?:number
+  middle?:number[]
+  petals?:unknown[]
+  petalColours?:string[]
+}
+export function createStillWater(params:WaterOptions={}){
   const group=new T.Group();group.name='stage_still_water'
   const {rings=[],calm=.8,share=.62,tint='#050d16',haze='#16253a',size=64,middle=[0,0],petals=[],petalColours}=params
   const lake=size>100,uniforms={picture:{value:null},mirror:{value:new T.Matrix4()},rings:{value:Array.from({length:RINGS},()=>new T.Vector4())},second:{value:0},calm:{value:calm},ready:{value:0},spread:{value:size/64},tint:{value:new T.Color(tint)},haze:{value:new T.Color(haze)}}
@@ -213,7 +224,7 @@ export function createStillWater(params={}){
     update(t){
       uniforms.second.value=t
       const live=blows.filter(b=>b[2]<=t&&t-b[2]<5).slice(-RINGS)
-      uniforms.rings.value.forEach((v,i)=>live[i]?v.set(...live[i]):v.set(0,0,0,0))
+      uniforms.rings.value.forEach((v,i)=>live[i]?v.set(...live[i] as [number,number,number,number]):v.set(0,0,0,0))
       fallen?.update(t,lift)
     },
     dispose(){fallen?.dispose();water.geometry.dispose();water.material.dispose();target?.dispose();target=null;group.removeFromParent()}}

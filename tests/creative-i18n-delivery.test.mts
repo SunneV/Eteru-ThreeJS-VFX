@@ -17,7 +17,8 @@ function setup(context){
   const dialog=document.querySelector('section')
   const state={...defaultState(2),energy:1,rate:1,duration:7.5}
   const currentDoc={raw:{name:'<img src=x> Fire & Ice'},resolved:{level:'composition'}}
-  const snapshot={state,currentDoc,creativeMode:true,time:1.75,stage:{flat:true},canvas:{}}
+  const baseSnapshot={state,currentDoc,creativeMode:true,time:1.75,stage:{flat:true},canvas:{}}
+  const snapshot:typeof baseSnapshot & {modal?:unknown}=baseSnapshot
   const options={
     btn,icon,esc:escapeHtml,dialog,sound:{enabled:false},timeline:{selection:[.2,.8]},
     read:()=>snapshot,positionInCycle:()=>snapshot.time,

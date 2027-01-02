@@ -43,7 +43,7 @@ test('the midge stays on the loaded thread through all six grips above the water
 test('increased load stretches the thread and delays the last pull, even after seeking',()=>{
   for(const seed of seeds){
     const p=plan(seed),light=pull(p,.4),heavy=pull(p,1.6)
-    const a={},b={}
+    const a:{length?:number,travel?:number}={},b:{length?:number,travel?:number}={}
     light(hit+.104,a)
     heavy(hit+.104,b)
     assert.ok(b.length>a.length)

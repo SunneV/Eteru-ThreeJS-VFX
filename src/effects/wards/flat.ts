@@ -7,6 +7,17 @@ import {surface,finish,tau} from './surface.js'
 import {lotus as lotusWard} from './living.js'
 import {buildWardSurface,wardSite,wardOf} from './ward.js'
 
+interface InkLayer {
+  x?:number
+  y?:number
+  alpha?:number
+  ink?:string
+  tint?:string
+  flare?:number
+  density?:number
+}
+
+
 const {sin,cos,abs,min,max,floor,exp,PI}=Math
 const fract=x=>x-floor(x)
 const clamp=x=>min(1,max(0,x))
@@ -99,10 +110,11 @@ function clock(cache,r,t,wx,wz){
   const charge=mode==='raise'?smooth(phase,0,r.wardRestore?.43:.24)*(1-smooth(phase,.64,1)):1
   const burst=breaking&&r.wardBreak!=='cleave'&&r.wardBreak!=='implode'
   const closing=mode==='raise'&&r.dismissShield?smooth(phase,.39,.98):0
-  return {closing,phase,turn:phase*tau,cycle:phase*tau+cache.shift,age,time,charge,burst,breaking,
+  const result={closing,phase,turn:phase*tau,cycle:phase*tau+cache.shift,age,time,charge,burst,breaking,
     cleave:breaking&&r.wardBreak==='cleave',implode:breaking&&r.wardBreak==='implode',
     drain:mode==='absorb',bounce:mode==='impact'&&cache.mirror,force:r.force??1,
     shock:exp(-9*time)*sin(time*19),wx:still?0:wx,wz:still?0:wz}
+  return result as typeof result & InkLayer
 }
 
 // Keep the pitch and focal length fixed. Horizontal rings remain ellipses

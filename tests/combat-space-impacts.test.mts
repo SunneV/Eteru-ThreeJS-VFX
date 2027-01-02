@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -50,7 +51,7 @@ test('world and hull strikes retain each lane, camera frame and colour across se
   function frame(n){
     take.update((n+.5)*take.duration/18)
     root.updateMatrixWorld()
-    return batches.map((batch,i)=>{
+    return batches.map((batch:RenderNode,i)=>{
       if(!batch.visible)return []
       batch.onBeforeRender(null,null,camera)
       const active=sources[i].filter(mesh=>{
@@ -81,7 +82,7 @@ test('the three shared impact passes release their resources exactly once',()=>{
   const take=createSpaceCombat({...fleet,compact:true})
   const released=[]
   for(const name of layers){
-    const mesh=take.group.getObjectByName('Fleet · '+name)
+    const mesh:RenderNode=take.group.getObjectByName('Fleet · '+name)
     assert.equal(mesh.material.blending,T.AdditiveBlending)
     assert.equal(mesh.material.forceSinglePass,true)
     for(const obj of [mesh.geometry,mesh.material])obj.addEventListener('dispose',()=>released.push(obj))
@@ -98,7 +99,7 @@ test('a short duel keeps its original passes and a non-additive strip cannot ent
   const root=take.group
   assert.ok(take.ships.packets.length<4)
   assert.equal(root.getObjectByName('Fleet · Contact star'),undefined)
-  const flash=root.getObjectByName('Contact star')
+  const flash:RenderNode=root.getObjectByName('Contact star')
   const before=flash.visible
   flash.material.blending=T.NormalBlending
   assert.equal(fleetImpacts(root,take.ships.actors),null)

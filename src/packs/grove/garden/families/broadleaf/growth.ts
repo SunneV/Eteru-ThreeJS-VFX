@@ -2,7 +2,7 @@
 export const circle=2*Math.PI
 export const spiral=Math.PI*(3-Math.sqrt(5))
 
-export function at([x,y,z],angle,reach,rise=0,side=0){
+export function at([x,y,z]:readonly number[],angle,reach,rise=0,side=0){
   const c=Math.cos(angle),s=Math.sin(angle)
   return [x+c*reach+s*side,y+rise,z-s*reach+c*side]
 }
@@ -68,11 +68,20 @@ export function forked(g,start,a,reach,rise,r,side,{bark='bark',flex=.47,bend=.0
   return [lead,split]
 }
 
-export function spray(g,start,a,reach,rise,width,{form='leaf',count=6,flex=.88,shade=0,color,botany}={}){
+interface SprayOptions {
+  form?:string
+  count?:number
+  flex?:number
+  shade?:number
+  color?:unknown
+  botany?:unknown
+  side?:number[]
+}
+export function spray(g,start,a,reach,rise,width,{form='leaf',count=6,flex=.88,shade=0,color,botany}:SprayOptions={}){
   const length=Math.hypot(reach,rise)
   const knee=at(start,a,reach*.56,rise*.46+length*.15,g.spread(.08*length))
   const tip=at(start,a,reach,rise,g.spread(.12*length))
-  const options={form,side:tangent(a),count,flex,shade}
+  const options:SprayOptions={form,side:tangent(a),count,flex,shade}
   if(botany)options.botany=botany
   if(color)options.color=color
   g.spray([start,knee,tip],width,options)

@@ -52,7 +52,7 @@ function createGate(parent,exit){
 
 export function createGates(parent){
   const entry=createGate(parent,false),exit=createGate(parent,true)
-  function sync(dash,t,lod,preview){
+  function sync(dash,t?,lod?,preview?){
     if(usesGate(dash)){
       entry.draw(dash,t,lod,preview)
       exit.draw(dash,t,lod,preview)

@@ -35,7 +35,7 @@ export function reviews(state,imported){
       rated.set(id+'-'+mode,vote)
     }
   }
-  function rating(id,mode){
+  function rating(id,mode?){
     const previous=(!mode||mode==='default')&&!cut(id)&&imported.has(id)
     return rated.get(mode?id+'-'+mode:id)??(previous?'👍':'')
   }

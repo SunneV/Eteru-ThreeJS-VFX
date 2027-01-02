@@ -57,7 +57,7 @@ export function leafGeometry(plant){
     const c=cards.subarray(from*CARD_FLOATS,(from+1)*CARD_FLOATS)
     const at=[c[8],c[9],c[10]],sky=skyOver(plant,c[8]+c[12]*.12,c[9]+c[13]*.12,c[10]+c[14]*.12)
     const rest=[c[15],c[11]*.5+.5,((c[7]/TAU)%1+1)%1,sky]
-    clump.fill(clumpAt(plant,joints,...at,c[15]),to*4,to*4+4)
+    clump.fill(clumpAt(plant,joints,...at as [number,number,number],c[15]),to*4,to*4+4)
     for(let k=0;k<4;k++){
       const u=(k&1)-.5,v=(k>>1)-.5
       vertex(to,k,at,[c[0]*u+c[4]*v,c[1]*u+c[5]*v,c[2]*u+c[6]*v],[c[12],c[13],c[14],c[3]],rest)

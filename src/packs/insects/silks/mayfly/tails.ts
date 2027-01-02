@@ -20,7 +20,7 @@ export function anchor(p,f,out,index){
 // exactly the distance to the water while each link retains its length.
 export function filaments(p,sample,uniforms){
   const nodes=Array.from({length:3*(knots+1)},()=>new Vector3())
-  const q={},d=p.direction
+  const q:Partial<Record<'fan'|'y'|'yaw'|'sway'|'yawRate'|'pitch'|'tail',number>>={},d=p.direction
   uniforms.uFilaments={value:nodes}
   return f=>{
     for(let i=0;i<3;i++){

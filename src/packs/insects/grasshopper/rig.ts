@@ -84,7 +84,7 @@ function struts(p){
 
 export function rig(s,sample){
   const {pose,uniforms,joints,tools,effort}=skeleton(s.own.direction)
-  const reed=new Vector4(),step=struts(s.own),f={},stamp=contacts(uniforms)
+  const reed=new Vector4(),step=struts(s.own),f:Partial<Record<'t'|'feel'|'gaze'|'tail'|'charge'|'leading'|'trailing'|'fanL'|'fanR'|'phase'|'lag'|'bank'|'drive'|'stem'|'curl'|'x'|'reach',number>>={},stamp=contacts(uniforms)
   Object.assign(s.uniforms,uniforms,{uReed:{value:reed}})
   return t=>{
     sample(t,f)

@@ -66,7 +66,7 @@ void pose(inout vec3 p,inout vec3 n){
   carry(p,n);
 }
 `
-export function legs(s,shell,grains,tibiae){
+export function legs(s,shell,grains,tibiae?){
   const draw=(name,geometry,count,offset,paint)=>bodies(s.group,{name,geometry,paint,pose:'uniform float uBias;\n'+skeleton,
     detail:s.detail,uniforms:s.uniforms,side:DoubleSide,
     copies:copiesOf(count,i=>[[offset+i,i%2?1:-1,(offset+i)>>1,0],[0,0,0,0]])})

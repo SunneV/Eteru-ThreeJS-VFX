@@ -28,7 +28,7 @@ export function seal({size,signs,star:[points,skip],pattern,deep,body,glow}){
     const turn=Math.atan2(y,x)/6.2832,rim=Math.min(Math.abs(r-1),Math.abs(r-.74)),i=Math.floor(turn*signs+.5),w=i/signs*6.2832,ux=Math.cos(w),uy=Math.sin(w)
     const qx=(y*ux-x*uy)/.1,qy=(x*ux+y*uy-.87)/.1,d=Math.max(Math.abs(qx),Math.abs(qy))<1.6?glyph(qx,qy,id+(i+signs)%signs)*.1:.2
     let inner=9
-    for(const c of corners)inner=Math.min(inner,stroke(x,y,...c))
+    for(const c of corners)inner=Math.min(inner,stroke(x,y,...c as [number,number,number,number]))
     const u=turn*signs*2,dash=Math.abs(r-1.09)+.03*smooth(.35,.42,Math.abs(u-Math.floor(u)-.5))
     const line=Math.max(ink(rim,.010),ink(inner,.008),ink(dash,.012),ink(d,.015)),halo=Math.exp(-26*Math.min(rim,inner))*.5+Math.exp(-16*d)
     const live=.55+.9*strata(x*8.7,y*8.7,pattern),light=line*1.3+halo*.75*live,bed=.34*smooth(1.25,.4,r)*(.4+strata(x*4.4,y*4.4,pattern+5))

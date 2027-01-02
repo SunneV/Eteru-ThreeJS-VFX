@@ -31,18 +31,27 @@ export function grit(tile){
 // The builder is used once per tier. Only the coordinate and colour
 // buffers are touched during animation. Never replace the artist's geometry.
 export class Surface{
+  declare faces:number[]|null
+  declare count:number
+  declare ranges:Record<string,number>
+  declare matrix:ArrayLike<number>|null
+  declare envelope:number
+  declare n:number
+  declare indices:Uint32Array
+  declare world:Float32Array
+  declare colors:Float32Array
   constructor(){
     this.faces=[]
     this.count=0
     this.ranges={}
     this.matrix=null
   }
-  begin(matrix,envelope){
+  begin(matrix:ArrayLike<number>|null,envelope:number){
     this.count=0
     this.matrix=matrix
     this.envelope=envelope
   }
-  mark(name){
+  mark(name:string){
     if(this.faces)this.ranges[name]=this.count
   }
   finish(){
@@ -53,7 +62,7 @@ export class Surface{
     this.colors=new Float32Array(4*this.n)
     return this
   }
-  put(x,y,z,color,light=1,opacity=1){
+  put(x:number,y:number,z:number,color:ArrayLike<number>,light=1,opacity=1){
     const j=4*this.count++
     if(this.faces)return
     const w=this.world,c=this.colors,m=this.matrix

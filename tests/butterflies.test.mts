@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DataUtils,Group} from 'three'
@@ -154,7 +155,7 @@ test('each habitat catches its own scales and stays within the environment budge
   const {render}=runtimeOf('butterflies')
   for(const [variant,{form,home,birth,hit,shed}] of records.entries()){
     const root=new Group(),state={...defaultState(first+variant),seed:11,lod:0,density:1}
-    const tick=render(root,state),dust=root.getObjectByName('Scales carried on the downstroke')
+    const tick=render(root,state),dust:RenderNode=root.getObjectByName('Scales carried on the downstroke')
     const body=root.getObjectByName('Thorax and articulated limbs'),wings=root.getObjectByName('Four hinged wings')
     const skip=new Set([dust,body,wings])
     assert.ok(forms[form].world.landing.includes('vec3 landing('),form)
@@ -163,7 +164,7 @@ test('each habitat catches its own scales and stays within the environment budge
     for(let i=0;i<trait.count;i++)if(trait.getW(i)>=0)slots.add(trait.getW(i))
     assert.equal(slots.size,forms[form].plan(state.seed).count)
     const scene=[]
-    root.traverse(m=>{if(m.isMesh&&!skip.has(m))scene.push(m.geometry)})
+    root.traverse((m:RenderNode)=>{if(m.isMesh&&!skip.has(m))scene.push(m.geometry)})
     const cost=scene.reduce((n,g)=>n+g.attributes.position.count*(Number.isFinite(g.instanceCount)?g.instanceCount:1),0)
     assert.ok(scene.length>0&&scene.length<=8&&cost<=85000,form+' cost '+cost)
     for(const [t,bird,scale] of [[0,false,false],[hit,true,true],[home+.31,false,false],

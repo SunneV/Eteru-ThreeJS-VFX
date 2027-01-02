@@ -2,7 +2,7 @@
 // Four overlapping cues per spell. A plus sign layers gestures at the same
 // instant. The timeline travels with the record and survives module export.
 // Without a scorebook it returns the Arcane Summons rows.
-export function spellbook(scorebook){
+export function spellbook(scorebook?){
   const palettes={
     jet:['Fire','1a2975 0795ff a2fffa'], torch:['Fire','730a11 ff4503 fff06b'],
     gas:['Fire','1a3b4e 05d790 f5ff91'], tinder:['Fire','411124 de2639 ffb753'],
@@ -161,9 +161,10 @@ A World Beyond the End|nova|8.4|void+roots rupture+arms sun+bird lotus+heal`.tri
     const [short,key,span,score]=row.split('|')
     const [element,colors]=palettes[key]
     const description=score.split(' ').map(phase=>phase.split('+').map(k=>cueLabels[k]).join(' + ')).join(' → ')
-    const entry={id:3201+variant,cat:'arcane-summons',kind:'mythos',variant,short,name:description,
+    const baseEntry={id:3201+variant,cat:'arcane-summons',kind:'mythos',variant,short,name:description,
       colors:colors.split(' ').map(c=>'#'+c),element,mods:[],size:1,energy:1,duration:+span,loop:false,
       scaleTag:+span>5.5?'epic':'medium',inspiration:'Arcane Summons',score}
+    const entry:typeof baseEntry & {quietContacts?:boolean}=baseEntry
     if(!Array.isArray(scorebook)){
       if(variant===78)entry.quietContacts=false
       else if(quietMythos.has(variant))entry.quietContacts=true

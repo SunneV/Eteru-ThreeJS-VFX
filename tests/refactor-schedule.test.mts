@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -50,10 +51,11 @@ test('overlapping warps keep the first interval and seek left on exact cuts',()=
 
 test('adding and removing a warp during preview changes only the draft clock',()=>{
   const layer={as:'light'}
-  const doc={layers:[layer]},node=new T.Group()
+  const baseDoc={layers:[layer]},doc:typeof baseDoc & {timeWarp?:unknown[]}=baseDoc,node=new T.Group()
   const first={index:0,offset:[0,0,0],rotationOffset:[0,0,0],scaleMul:1,intensityMul:1,delayNorm:0}
   const clone={spec:first,node,child:{duration:2,update(){}}}
-  const item={as:layer.as,index:0,holder:new T.Group(),clones:[clone]}
+  const baseItem={as:layer.as,index:0,holder:new T.Group(),clones:[clone]}
+  const item:typeof baseItem & {u?:number}=baseItem
   const fx=layerPlayback(doc,{},{entries:[item],anchors:{},duration:2,repeat:false})
   const slow=[{at:[0,1],rate:.5}]
   for(const [timeWarp,u] of [[slow,.25],[[],.5],[slow,.25],[undefined,.5]]){
@@ -86,12 +88,12 @@ test('odd instance bands keep ties stable and copy packed attributes in original
   const mesh=new T.Mesh(g,new T.ShaderMaterial()),group=new T.Group()
   group.add(mesh)
   instanceBands(mesh,'rank','bottom','top')
-  assert.deepEqual(group.children.map(o=>o.geometry.instanceCount),[2,3])
-  assert.deepEqual(group.children.map(o=>Array.from(o.geometry.getAttribute('pair').array)),[[1,6,2,7],[0,5,3,8,4,9]])
+  assert.deepEqual(group.children.map((o:RenderNode)=>o.geometry.instanceCount),[2,3])
+  assert.deepEqual(group.children.map((o:RenderNode)=>Array.from(o.geometry.getAttribute('pair').array)),[[1,6,2,7],[0,5,3,8,4,9]])
   for(const node of group.children){
-    assert.equal(node.geometry.getAttribute('pair').normalized,true)
-    node.geometry.dispose()
-    node.material.dispose()
+    assert.equal((node as RenderNode).geometry.getAttribute('pair').normalized,true)
+    ;(node as RenderNode).geometry.dispose()
+    ;(node as RenderNode).material.dispose()
   }
 })
 

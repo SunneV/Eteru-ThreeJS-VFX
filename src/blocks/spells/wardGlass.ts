@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {AdditiveBlending,Color,Group,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {contactPattern,planeRotation} from '../contactPlane.js'
@@ -114,7 +115,7 @@ defineBlock({
       ...(params.breach?[{mode:'burst',spot:0,at:params.breachAt,count:90,span:1}]:[])],{throwOf:[R*4.2,.75,5,.2],grain:[.008,.03],stretch:8})
     const color=new Color(ctx.palette[1]).getHex(),place=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span,up=smoothstep(0,Math.min(.2,.28/span),p)*(1-smoothstep(.93,1,p)),gone=params.breach?smoothstep(params.breachAt,params.breachAt+.06,p):0
         ward.value=[R,cell,up,gone]
         burst.value[0]=params.breach?(p-params.breachAt)*span:-1

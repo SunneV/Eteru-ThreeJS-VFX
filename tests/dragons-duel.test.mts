@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -12,7 +13,7 @@ import {DUEL,FEUD,HOLD,SKY,STOP,fieldAt,filmAt,stillAt,storyAt} from '../src/pac
 import {cuts,shotAt} from '../src/packs/dragons/duel/shots.js'
 
 const speed=(at,T)=>at(T+.02,new Vector3()).distanceTo(at(T-.02,new Vector3()))/.04
-const scene=()=>JSON.parse(readFileSync(new URL('../scenes/duel-of-the-summons.scene.json',import.meta.url)))
+const scene=()=>JSON.parse(readFileSync(new URL('../scenes/duel-of-the-summons.scene.json',import.meta.url),'utf8'))
 
 test('the story runs forward, stands still for one beat before the last blow and ends on time',()=>{
   let last=storyAt(3.2)
@@ -36,7 +37,7 @@ test('the doors open once, never past their ring, and are shut before both rush'
 })
 
 test('each falls out of the depth of its door in the sky without a jump, brakes and hangs over the lake',()=>{
-  for(const [at,born] of [[birdAt,DUEL.bird],[dragonAt,DUEL.dragon]]){
+  for(const [at,born] of [[birdAt,DUEL.bird],[dragonAt,DUEL.dragon]] as const){
     const p=new Vector3(),h=1/60,seen=[]
     for(let T=born-COMES+.05;T<born+3;T+=h)seen.push(at(T,p).clone())
     assert.ok(seen[0].distanceTo(DOORS[at===birdAt?2:3].at)>45,'far down')
@@ -134,7 +135,7 @@ test('the side camera holds both flyers on screen across cuts, portrait and land
       assert.equal(roll,0)
       if(T<DUEL.bird||T>DUEL.last)continue
       cam.position.fromArray(eye)
-      cam.lookAt(...aim)
+      cam.lookAt(...aim as [number,number,number])
       cam.fov=fov
       cam.updateProjectionMatrix()
       cam.updateMatrixWorld()
@@ -149,7 +150,7 @@ test('the side camera holds both flyers on screen across cuts, portrait and land
 test('beam surfaces and the volume share the changing location and strength of the funnel',async t=>{
   const one=await instantiate(scene())
   t.after(()=>one.dispose())
-  const material=name=>one.group.getObjectByName(name).material
+  const material=name=>(one.group.getObjectByName(name) as RenderNode).material
   const light=material('Beams of both powers'),rivers=material('Rivers and the whirl')
   one.update(108.5)
   for(const key of ['uStorm','uFoot','uWhirlT'])assert.equal(light.uniforms[key],rivers.uniforms[key])

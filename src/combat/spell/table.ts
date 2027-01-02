@@ -95,7 +95,7 @@ export const tableChunk=slots=>/* glsl */`
 export function dealt(source,perSlot,slots,seed=1){
   const geometry=new T.InstancedBufferGeometry()
   geometry.index=source.index
-  for(const [key,value] of Object.entries(source.attributes))geometry.setAttribute(key,value)
+  for(const [key,value] of Object.entries<import('three').BufferAttribute>(source.attributes))geometry.setAttribute(key,value)
   const random=stream(seed,919),count=perSlot*slots
   const dice=new Float32Array(count*4),slot=new Float32Array(count),order=new Float32Array(count)
   for(let i=0;i<count;i++){

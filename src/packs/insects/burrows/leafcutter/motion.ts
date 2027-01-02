@@ -75,7 +75,7 @@ export function minim(p,r,sag){
 }
 
 export function stride(p,rider=false){
-  const target=footTarget(),step={}
+  const target=footTarget(),step:Partial<Record<'walk'|'x'|'yaw'|'z',number>>={}
   return (i,f,bones,back,bend,axis)=>{
     const row=i>>1,side=i%2?1:-1,k=i*5
     const u=stepPhase(f.walk,row,side)

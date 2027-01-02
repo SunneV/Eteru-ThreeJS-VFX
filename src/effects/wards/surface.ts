@@ -56,7 +56,7 @@ export function surface(recipe){
   }
   function geometry(){
     const geo=new T.BufferGeometry()
-    for(const [name,data,size] of [['position',positions,3],['uv',tiles,2],['hub',hubs,3],['traits',flags,4]]){
+    for(const [name,data,size] of [['position',positions,3],['uv',tiles,2],['hub',hubs,3],['traits',flags,4]] as const){
       geo.setAttribute(name,new T.Float32BufferAttribute(data,size))
     }
     geo.setIndex(indices)

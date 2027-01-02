@@ -8,19 +8,20 @@ import {HEAD,JAW,headCones,headHorn} from './head.js'
 // are stretched out to both sides and its mouth stands open. Metres.
 const TAIL=[.78,.82,.82,.80,.77,.72,.66,.58,.50]
 // Bones by name, each with the place it turns about.
-const joints=[['hips',[0,0,-1.3]],['loin',[0,.02,-.55]],['chest',[0,.04,.3]],
+type Joint = [bone:string, position:number[]]
+const joints:Joint[]=[['hips',[0,0,-1.3]],['loin',[0,.02,-.55]],['chest',[0,.04,.3]],
   ['neck0',[0,.10,1.15]],['neck1',[0,.11,1.70]],['neck2',[0,.10,2.25]],['neck3',[0,.08,2.78]],['neck4',[0,.06,3.28]],['head',HEAD],['jaw',JAW]]
 let z=-1.3
 TAIL.forEach((long,i)=>{joints.push(['tail'+i,[0,0,z]]);z-=long})
 export const TIP=z
-const LEGS={
+const LEGS:Record<'fore'|'hind',Joint[]>={
   fore:[['upper',[.40,-.10,.72]],['lower',[.54,-1.02,.40]],['paw',[.56,-1.86,.72]],['toes',[.56,-1.99,1.06]]],
   hind:[['thigh',[.36,-.04,-1.22]],['shin',[.60,-.92,-.74]],['foot',[.58,-1.50,-1.46]],['paw',[.58,-2.00,-1.16]],['toes',[.58,-2.08,-.84]]]
 }
 // The wings rule. Arm, forearm and hand are as 1 : 1.618 : 2.618 to the next, and
 // from tip to tip they are 2.618 times as wide as the whole dragon is long.
-const WING=[['upper',[.52,.40,.55]],['lower',[2.80,.40,-.02]],['wrist',[6.48,.40,1.03]]]
-for(const [name,s] of [['L',-1],['R',1]]){
+const WING:Joint[]=[['upper',[.52,.40,.55]],['lower',[2.80,.40,-.02]],['wrist',[6.48,.40,1.03]]]
+for(const [name,s] of [['L',-1],['R',1]] as const){
   for(const [part,list] of Object.entries(LEGS))list.slice(0,-1).forEach(([bone,[x,y,z0]])=>joints.push([part+bone+name,[x*s,y,z0]]))
   WING.slice(0,2).forEach(([bone,[x,y,z0]])=>joints.push(['wing'+bone+name,[x*s,y,z0]]))
 }
@@ -46,7 +47,7 @@ function cones(){
   const neck=['neck0','neck1','neck2','neck3','neck4','head'],wide=[.47,.385,.335,.295,.262,.245]
   neck.slice(0,-1).forEach((name,i)=>put(name,spine(name),spine(neck[i+1]),wide[i],wide[i+1],{blend:.12}))
   headCones(put,GAPE)
-  for(const [name,s] of [['L',-1],['R',1]]){
+  for(const [name,s] of [['L',-1],['R',1]] as const){
     const side=([x,y,z0])=>[x*s,y,z0]
     // Shoulders of the wings: the thickest muscle it has.
     put('chest',[.10*s,.20,.46],[.50*s,.38,.56],.40,.32,{blend:.22})
@@ -122,7 +123,7 @@ export function hornOf(level){
   })
   // Blades from the nape to the tail: high over the shoulders, a comb of
   // thorns further back. In them the light climbs before it roars.
-  const chain=[...Array.from({length:4},(_,i)=>['neck'+(4-i),3]),['neck0',3],['chest',4],['loin',3],['hips',3],...TAIL.map((_,i)=>['tail'+i,3])],back={chest:.54,loin:.44,hips:.46}
+  const chain=[...Array.from({length:4},(_,i)=>['neck'+(4-i),3]),['neck0',3],['chest',4],['loin',3],['hips',3],...TAIL.map((_,i)=>['tail'+i,3])] as const,back={chest:.54,loin:.44,hips:.46}
   const count=chain.reduce((n,c)=>n+c[1],0);let n=0
   for(const [bone,many] of chain){
     const [,y,from]=rest[boneOf[bone]],i=+bone.slice(4),long=bone.startsWith('tail')?-TAIL[i]:.55,thick=back[bone]??(bone.startsWith('tail')?.45*(1-i/9)**1.22+.045:[.44,.36,.31,.28,.255][i])

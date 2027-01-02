@@ -57,7 +57,7 @@ export function flesh(cones,{size,box,soft=.12}){
       if(turn<2)p=p.map((x,k)=>x-g[k]/l*Math.max(-size,Math.min(size,v)))
     }
     const l=Math.hypot(...g)||1,pull=new Map()
-    for(const c of near)if(!c.cut){const w=Math.exp(-Math.max(0,one(c,...p)+.02)/(.16*Math.max(c.ra,c.rb)+.025));pull.set(c.bone,Math.max(pull.get(c.bone)??0,w))}
+    for(const c of near)if(!c.cut){const w=Math.exp(-Math.max(0,one(c,...p as [number,number,number])+.02)/(.16*Math.max(c.ra,c.rb)+.025));pull.set(c.bone,Math.max(pull.get(c.bone)??0,w))}
     const best=[...pull].sort((a,b)=>b[1]-a[1]).slice(0,3)
     while(best.length<3)best.push([best[0][0],0])
     const sum=best.reduce((s,b)=>s+b[1],0)||1
@@ -71,7 +71,7 @@ export function flesh(cones,{size,box,soft=.12}){
     if(corner.has(o))return corner.get(o)
     let x=0,y=0,z=0,m=0
     const v=(a,b,c)=>values[at(i+a,j+b,k+c)]
-    const edge=(a,b)=>{const p=v(...a),q=v(...b);if((p<0)!==(q<0)){const t=p/(p-q);x+=a[0]+(b[0]-a[0])*t;y+=a[1]+(b[1]-a[1])*t;z+=a[2]+(b[2]-a[2])*t;m++}}
+    const edge=(a,b)=>{const p=v(...a as Parameters<typeof v>),q=v(...b as Parameters<typeof v>);if((p<0)!==(q<0)){const t=p/(p-q);x+=a[0]+(b[0]-a[0])*t;y+=a[1]+(b[1]-a[1])*t;z+=a[2]+(b[2]-a[2])*t;m++}}
     for(let a=0;a<2;a++)for(let b=0;b<2;b++){edge([0,a,b],[1,a,b]);edge([a,0,b],[a,1,b]);edge([a,b,0],[a,b,1])}
     const list=near.get(at(i-i%J,j-j%J,k-k%J))
     const id=m&&list?put(list,[low[0]+(i+x/m)*size,low[1]+(j+y/m)*size,low[2]+(k+z/m)*size]):-1

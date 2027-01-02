@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -63,7 +64,7 @@ test('return timing follows the path length and distinguishes a hit, absorption 
       assert.equal(!!packet,defense==='hit')
       assert.equal(!!take.group.getObjectByName('Ward absorption'),['ward','guard'].includes(defense))
       if(packet){
-        const snapshot=()=>Array.from(packet.getObjectByName('Returning current').geometry.attributes.position.array)
+        const snapshot=()=>Array.from((packet.getObjectByName('Returning current') as RenderNode).geometry.attributes.position.array)
         const shape=snapshot()
         take.update(0);assert.equal(packet.visible,false)
         take.update(t);assert.deepEqual(snapshot(),shape)
@@ -92,7 +93,7 @@ test('salvo plants clear on backward seek and never exceed instanced capacity',(
   const leaves=g.getObjectByName('Folded calyx and petals')
   assert.ok(leaves.count>0)
   const n=leaves.count
-  for(const m of g.children)assert.ok(m.count<=m.instanceMatrix.count)
+  for(const m of g.children)assert.ok(m.count<=(m as RenderNode).instanceMatrix.count)
   run(0);assert.ok(g.children.every(m=>!m.visible))
   run(1.7);assert.equal(leaves.count,n)
 })

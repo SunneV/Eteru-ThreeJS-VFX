@@ -79,7 +79,7 @@ export function buildSkeleton(weapon='sword'){
   }
   const frame=createDummyFrame(root)
   const {headPivot,headRadius}=frame
-  const sockets={
+  const sockets:Record<string,ReturnType<typeof makeSocket>>={
     origin:makeSocket('origin',root,[0,0,0]),
     chest:makeSocket('chest',chest,[0,0.08,0]),
     head:makeSocket('head',headPivot,[0,0,0]),
@@ -130,7 +130,7 @@ function createGripSolver(){
   }
   const former=new T.Quaternion(),current=new T.Quaternion()
   const origin=new T.Vector3(),start=new T.Vector3(),end=new T.Vector3(),pole=new T.Vector3()
-  function project(node,root,heading,distance,lift,source){
+  function project(node,root,heading,distance,lift,source?){
     if(source)node.position.setFromMatrixPosition(source.matrixWorld)
     else node.position.setFromMatrixPosition(root.matrixWorld)
     node.position.x+=Math.sin(heading)*distance*root.scale.x

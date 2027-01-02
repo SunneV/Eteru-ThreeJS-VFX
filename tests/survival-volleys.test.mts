@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene} from 'three'
@@ -141,7 +142,7 @@ test('A full evolved volley stays finite and fits the instance budgets at every 
   for(let i=0;i<230;i++){
     advance(r,advanceAbilities,1/30,30)
     fx.sync(r,i%3)
-    scene.traverseVisible(mesh=>{
+    scene.traverseVisible((mesh:RenderNode)=>{
       if(!mesh.isInstancedMesh)return
       assert.ok(mesh.count<=mesh.instanceMatrix.count,mesh.name)
       assert.ok(mesh.instanceMatrix.array.subarray(0,mesh.count*16).every(Number.isFinite),mesh.name)

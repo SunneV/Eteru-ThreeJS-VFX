@@ -69,7 +69,9 @@ function equipWeapons(group,cast,colors,{blade,ranged,special}){
   return {glow,bladeLine,staff}
 }
 
-export function createCombat(input,player=null){
+const combatFactory:import('../core/capabilities.js').VariantFactory<typeof createCombat>=createCombat
+export {combatFactory as createCombat}
+function createCombat(input,player=null){
   if(input?.type==='space')return createSpaceCombat(input)
   const c=combatConfig(input),plan=pacePlan(calculateDamage(applyBarriers(applyGroupWard(planCombat(c,player?.position)))),c.skin)
   const special=isAngelic(c),blade=isBlade(c.type),ranged=isRanged(c.type),volley=c.type==='volley'

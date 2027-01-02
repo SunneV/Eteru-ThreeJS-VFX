@@ -24,7 +24,7 @@ export function sceneFlight(canvas,controls,invalidate){
     pose.roll=angles.z*180/Math.PI
     invalidate()
   }
-  function release(e){
+  function release(e?){
     if(!grab||e&&e.pointerId!==grab.id)return
     const {id}=grab
     grab=null

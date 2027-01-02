@@ -1,3 +1,4 @@
+import type {BlockFrame} from './frameTypes.js'
 import {fields} from './volumeFields.js'
 import {kinetic} from './kinetic.js'
 
@@ -103,7 +104,7 @@ export function shadeVolume(ctx,params,builder){
     group.worldToLocal(v.fromArray(xyz))
     return true
   }
-  function update(t,extra={}){
+  function update(t,extra:BlockFrame={}){
     base?.update(t,extra)
     accents?.update(t,extra)
     const p=Math.max(0,Math.min(1,t/ctx.duration)),ts=extra.tScene??t

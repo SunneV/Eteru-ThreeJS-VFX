@@ -13,7 +13,7 @@ export {buildTrackRows} from './trackRows.js'
 export function createSequencer({
   onSeek,onMutateDoc,onPreviewDoc,onToggleStateLayer,onSelectLayer,onHoverLayer,
   onAddLayer,onDropLayer,onDragging,getSelectedLayer
-}={}){
+}:import('../core/editorPorts.js').EditorPorts={}){
   const {on,dispose:clear}=listeners()
   let host,ui,doc,sourceKey
   let rows=[],duration=4,playhead=0,zoom=1,selected=null,highlighted=null
@@ -63,7 +63,7 @@ export function createSequencer({
 
   // Selection and time are separate from the model. During a gesture the
   // captured host and every handle must survive updates from the 3D preview.
-  function setData({doc:source=null,schedule=null,state=null,duration:span,revision}={}){
+  function setData({doc:source=null,schedule=null,state=null,duration:span,revision}:import('../core/editorPorts.js').TrackData={}){
     if(gesture.editing)return
     doc=source?.raw
     duration=Math.max(.0001,span||schedule?.duration||source?.resolved?.duration||doc?.duration||state?.duration||4)

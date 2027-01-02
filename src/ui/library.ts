@@ -98,7 +98,7 @@ export function createLibrary({dialog,btn,showModal,getCurrent,esc,artFor}){
     target?.scrollIntoView?.({block:'start'})
   }
 
-  function action(a,k,v,rest){
+  function action(a,k?,v?,rest?){
     const arg=rest!==undefined?rest:k
     if(a==='libView'){
       viewMode=k==='toggle'?(viewMode==='graph'?'list':'graph'):k

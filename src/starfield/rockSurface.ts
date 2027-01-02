@@ -74,7 +74,7 @@ function extractor(s){
       const i=(z*s+y)*s+x
       const a=field[i],b=field[i+1],c=field[i+s],d=field[i+s+1]
       const e=field[i+s*s],f=field[i+s*s+1],g=field[i+s*s+s],h=field[i+s*s+s+1]
-      const signs=(a<0)|((b<0)<<1)|((c<0)<<2)|((d<0)<<3)|((e<0)<<4)|((f<0)<<5)|((g<0)<<6)|((h<0)<<7)
+      const signs=+(a<0)|(+(b<0)<<1)|(+(c<0)<<2)|(+(d<0)<<3)|(+(e<0)<<4)|(+(f<0)<<5)|(+(g<0)<<6)|(+(h<0)<<7)
       const mask=masks[signs]
       if(!mask)continue
       let tx=0,ty=0,tz=0,count=0

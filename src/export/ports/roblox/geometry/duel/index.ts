@@ -27,7 +27,7 @@ export function duelVolume(object,material,count){
   const draw=identify(object,material,count)
   if(!draw)return null
   const source=material.uniforms,noise=grit(source.uGrit.value)
-  const keys=Object.keys(source),u={}
+  const keys=Object.keys(source),u:Record<string,import('three').IUniform>={}
   const update=()=>{for(const k of keys)u[k]=source[k].value}
   update()
   const tiers=[0,1,2,3].map(i=>{

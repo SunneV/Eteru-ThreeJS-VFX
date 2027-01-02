@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {Vector3,PerspectiveCamera} from 'three'
 import '../src/runtime.js'
 import {instantiate,validate} from '../src/api/index.js'
 
-const load=name=>JSON.parse(readFileSync(new URL('../scenes/'+name+'.scene.json',import.meta.url)))
+const load=name=>JSON.parse(readFileSync(new URL('../scenes/'+name+'.scene.json',import.meta.url),'utf8'))
 const duel=load('archmage-gothic-duel')
 const meadow=load('meadow-aqueduct-duel')
 const layer=(doc,name)=>doc.actors.find(a=>a.as===name)
@@ -31,7 +32,7 @@ test('the wall clears both weapons until it shatters and deflects the volley on 
   }
   // Every shot of the volley ends on the wall where it is at that moment.
   const volley=layer(duel,'witch_ice_volley_fx'),[from,to]=volley.at.map(x=>x*duel.duration)
-  const {goal,shots}=fx.group.getObjectByName('witch_ice_volley_fx').getObjectByName('Heads').material.uniforms
+  const {goal,shots}=(fx.group.getObjectByName('witch_ice_volley_fx').getObjectByName('Heads') as RenderNode).material.uniforms
   for(const time of [6.78,7.63,7.29]){
     fx.update(time)
     for(let i=0;i<volley.effect.render.params.count;i++){
@@ -65,7 +66,7 @@ test('the palm projects the horizon clear of the caster, and the closing camera 
     const {eye,aim,roll,fov,shot}=fx.getCamera(time)
     const cam=new PerspectiveCamera(fov,16/9,.03,1000)
     cam.position.fromArray(eye)
-    cam.lookAt(...aim)
+    cam.lookAt(...aim as [number,number,number])
     cam.rotateZ(roll*Math.PI/180)
     cam.updateMatrixWorld()
     for(const name of seen[shot.as]){
@@ -85,10 +86,10 @@ test('the duels open in full costume, Classic brings the plain figures back',asy
     fx.setClassicActors(true)
     const root=fx.group.getObjectByName(id)
     const before=new Map()
-    root.traverseVisible(obj=>{if(obj.isMesh)before.set(obj,[obj.material,obj.scale.clone()])})
+    root.traverseVisible((obj:RenderNode)=>{if(obj.isMesh)before.set(obj,[obj.material,obj.scale.clone()])})
     fx.setClassicActors(false)
     let added=0
-    root.traverseVisible(obj=>{
+    root.traverseVisible((obj:RenderNode)=>{
       if(!obj.isMesh||before.has(obj))return
       assert.equal(obj.userData.costume,true)
       let parent=obj.parent
@@ -122,8 +123,8 @@ test('the butterfly keeps contact with the moving stamen for the entire hold at 
     root.position.set(-5,3,7)
     root.rotation.set(.16,-.45,.12)
     root.scale.setScalar(1.7)
-    const pollen=root.getObjectByName('stamen')
-    const body=root.getObjectByName('butterfly-body')
+    const pollen:RenderNode=root.getObjectByName('stamen')
+    const body:RenderNode=root.getObjectByName('butterfly-body')
     const sample=phase=>{
       fx.update(phase*doc.duration)
       root.updateMatrixWorld(true)

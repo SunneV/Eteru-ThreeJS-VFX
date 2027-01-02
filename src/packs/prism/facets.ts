@@ -88,7 +88,7 @@ export function prismFacets(fine){
   function finish(){
     if(!positions.length)return null
     const geometry=new T.BufferGeometry()
-    for(const [name,data,size] of [['position',positions,3],['bary',bary,3],['pivot',pivots,3],['clockFace',stage,4]])
+    for(const [name,data,size] of [['position',positions,3],['bary',bary,3],['pivot',pivots,3],['clockFace',stage,4]] as const)
       geometry.setAttribute(name,new T.Float32BufferAttribute(data,size))
     return geometry
   }

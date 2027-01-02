@@ -61,7 +61,7 @@ export function rivers(m,u,tier,grit){
   }
   m.mark('core')
   m.jewel()
-  for(const [d,k] of [[axis,-1],[right,1],[up,1],[right,-1],[up,-1],[axis,1]]){
+  for(const [d,k] of [[axis,-1],[right,1],[up,1],[right,-1],[up,-1],[axis,1]] as const){
     point(plus(centre,d,k*R*.235),white,1.1,active)
   }
 }

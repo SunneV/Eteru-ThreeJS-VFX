@@ -7,7 +7,8 @@ const bastionPanels=new Map([
   [0,.18],[1,.1],[2,.18],[6,.2],[7,.18],[9,.65],[19,.1],[21,.6],
   [27,1.08],[32,.22],[33,.46],[35,1.26],[37,.18],[38,.05],[39,1.18]
 ])
-const wall={back:1.37}
+const baseWall={back:1.37}
+const wall:typeof baseWall & {yaw?:number,fit?:number}=baseWall
 const battery={x:2.31,yaw:-.77,back:.68}
 const profiles=new Map([
   ['wall',()=>wall],

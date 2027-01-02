@@ -142,7 +142,7 @@ export const lampMaterial=uniforms=>fxMaterial({vertex:lampVertex,fragment:lampF
 
 export function slabGeometry(source,count){
   const geometry=new T.InstancedBufferGeometry()
-  for(const [key,attribute] of Object.entries(source.attributes))geometry.setAttribute(key,attribute)
+  for(const [key,attribute] of Object.entries<import('three').BufferAttribute>(source.attributes))geometry.setAttribute(key,attribute)
   if(source.index)geometry.setIndex(source.index)
   geometry.setAttribute('part',new T.InstancedBufferAttribute(Float32Array.from({length:count},(_,i)=>i),1))
   geometry.instanceCount=count

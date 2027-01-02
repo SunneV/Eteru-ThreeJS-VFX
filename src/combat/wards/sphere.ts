@@ -14,7 +14,7 @@ const floorOf=(poly,f)=>clipLine(poly,f.x.y,f.y.y,f.c.y)
 // Honeycomb with a will of its own: large and small cells pack each other
 // into six sides without ever repeating. Around a hole the same division is
 // broken glass: dust at the wound, long panes far from it, nothing evened out.
-function cells(rng,count,radius,hole){
+function cells(rng,count,radius,hole?){
   const mood=Math.floor(rng()*3),turn=rng()*6.28,sites=[]
   const base=Math.sqrt(2*Math.PI/count)*.86
   const wound=hole?.clone().normalize()

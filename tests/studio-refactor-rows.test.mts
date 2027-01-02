@@ -26,13 +26,13 @@ test('sequencer cancels an active drag and removes all input bindings on remount
   seq.mount(second)
   assert.deepEqual(drag,[true,false])
   assert.deepEqual(previews.at(-1),raw)
-  first.querySelector('.nleAddBtn').click()
+  first.querySelector<HTMLElement>('.nleAddBtn').click()
   assert.equal(add.length,0)
-  second.querySelector('.nleAddBtn').click()
+  second.querySelector<HTMLElement>('.nleAddBtn').click()
   assert.equal(add.length,1)
   seq.dispose()
   seq.dispose()
-  second.querySelector('.nleAddBtn').click()
+  second.querySelector<HTMLElement>('.nleAddBtn').click()
   assert.equal(add.length,1)
   assert.equal(seq.rows.length,0)
 })
@@ -42,9 +42,9 @@ test('single track edits keep other controls and events mounted, with a full ref
   const host=document.querySelector('main')
   const seq=createSequencer({getSelectedLayer:()=>'layer-1'})
   seq.mount(host)
-  const raw={level:'composition',duration:4,layers:Array.from({length:12},(_,i)=>({
+  const raw={level:'composition',duration:4,layers:Array.from({length:12},(_,i)=>{const value={
     as:'layer-'+i,at:[0,1],effect:{events:[{at:.4,type:'spark'}]}
-  }))}
+  };return value as typeof value & {mute?:boolean}})}
   const show=()=>seq.setData({doc:{raw}})
   show()
   seq.sync(1.6,4)
@@ -57,13 +57,13 @@ test('single track edits keep other controls and events mounted, with a full ref
   assert.equal(host.querySelector('.nleHeadRow'),first)
   assert.equal(host.querySelector('.nleDiamond'),pin)
   assert.equal(host.querySelectorAll('.nleLaneRow.muted').length,2)
-  assert.equal(host.querySelector('.nleHeadRow.selected .nleRowSelect').dataset.nle,'select:layer-1')
+  assert.equal(host.querySelector<HTMLElement>('.nleHeadRow.selected .nleRowSelect').dataset.nle,'select:layer-1')
   seq.sync(2.5,4)
   assert.equal(host.querySelector('.nleDiamond.firing'),null)
   raw.layers.reverse()
   show()
   assert.notEqual(host.querySelector('.nleHeadRow'),first)
-  assert.equal(host.querySelector('.nleRowSelect').dataset.nle,'select:layer-11')
+  assert.equal(host.querySelector<HTMLElement>('.nleRowSelect').dataset.nle,'select:layer-11')
   seq.dispose()
 })
 
@@ -83,7 +83,7 @@ test('sequencer can skip unchanged revisions while retaining support for mutable
   assert.equal(host.querySelector('.nleClip'),first)
   layers[0].at[0]=.2
   seq.setData({doc:{raw},revision:2})
-  assert.equal(parseFloat(host.querySelector('.nleClip').style.left),20)
+  assert.equal(parseFloat(host.querySelector<HTMLElement>('.nleClip').style.left),20)
   raw.beats[0].label='Two'
   seq.setData({doc:{raw}})
   assert.equal(host.querySelector('.nleBeatPin b').textContent,'Two')
@@ -103,12 +103,12 @@ test('filtering reuses catalog buttons, updates their metadata and detaches list
     esc:escapeHtml,artFor:()=>'gem',getCurrent:()=>({state,fav:new Set(),recent:[]})
   })
   library.catalog(false)
-  const input=dialog.querySelector('#query')
+  const input=dialog.querySelector<HTMLInputElement>('#query')
   const search=query=>{
     input.value=query
     input.dispatchEvent(new window.Event('input',{bubbles:true}))
   }
-  const first=dialog.querySelector('.resultsSpace .listRow')
+  const first=dialog.querySelector<HTMLElement>('.resultsSpace .listRow')
   assert.ok(first)
   search('#4601')
   assert.equal(dialog.querySelector('.resultsSpace .listRow'),first)

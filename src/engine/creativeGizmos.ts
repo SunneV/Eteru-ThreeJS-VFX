@@ -8,7 +8,7 @@ import {gizmoPointer} from './gizmoPointer.js'
 import {editKnot} from '../core/creativeMotion.js'
 
 function pathControls(state,{chosen,onMutateLayer,cancelDrag,setHover,invalidate}){
-  function pathAction(action,value) {
+  function pathAction(action,value?) {
     const layer = chosen()
     if (!layer) return
     if (state.dragState) cancelDrag()
@@ -71,7 +71,7 @@ export function createCreativeGizmos({
   onPathChange,
   onDragging,
   notify
-} = {}) {
+}:import('../core/editorPorts.js').EditorPorts = {}) {
   const meshes = createGizmoMeshes(getStage)
   const state={
     enabled:false,xray:true,tool:'move',gridSnap:false,showDummy:false,

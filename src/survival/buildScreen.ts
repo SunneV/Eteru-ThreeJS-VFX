@@ -66,7 +66,7 @@ function modifiers(run,id){
     if(value&&label)items.push(label+' +'+(key==='count'?value:key==='repulse'?metres(number(value)):number(value*100)+'%'))
   }
   if(id==='slash'){
-    for(const [key,trait] of Object.entries(run.slash.traits)){
+    for(const [key,trait] of Object.entries<{name:string,description:string,level:number}>(run.slash.traits)){
       items.push(itemText(SLASH_UPGRADES[key].name.split(' · ').at(-1))+' '+trait.rank)
     }
   }
@@ -129,7 +129,7 @@ function history(run){
     <small>${forgeName(RELICS[run.relic]?.name)||t('survival.runStart')}</small></li></ol>`
 }
 
-export function buildScreen(run,page='skills',id){
+export function buildScreen(run,page='skills',id?){
   const ids=rankedSkills(run)
   const selected=ids.includes(id)?id:ids[0]
   const navigation=Object.entries(tabs).map(([key,title])=>

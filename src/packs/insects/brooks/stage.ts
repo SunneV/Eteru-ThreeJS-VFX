@@ -9,7 +9,7 @@ const paths=shelf(8)
 export function variety({id,seed}){
   return value=>{
     const roll=dice(value,id+84)
-    return {count:roll.int(...seed.count),layout:roll.int(0,seed.layout-1),direction:roll.sign(),
+    return {count:roll.int(...seed.count as Parameters<typeof roll.int>),layout:roll.int(0,seed.layout-1),direction:roll.sign(),
       size:roll.range(.933,1.046),length:roll.range(.935,1.06),span:roll.range(.957,1.057),
       girth:roll.range(.895,1.105),load:roll.range(.882,1.106),steps:roll.int(3,5),
       path:roll.range(.826,1.163),rhythm:roll.range(.912,1.088),pattern:roll.range(0,40)}
@@ -18,7 +18,7 @@ export function variety({id,seed}){
 
 export function puppet(p,sample,feet,accent){
   const skin=skeleton(p.direction),uniforms=skin.uniforms
-  const stamp=contacts(uniforms),f={},contact=new Vector3()
+  const stamp=contacts(uniforms),f:{time?:number,scale?:number}={},contact=new Vector3()
   function pose(t){
     sample(t,f)
     f.time=t
@@ -29,7 +29,8 @@ export function puppet(p,sample,feet,accent){
     accent(skin,f,contact)
     return f
   }
-  return {pose,uniforms,contact}
+  const result={pose,uniforms,contact}
+  return result as typeof result & {rock?:unknown,path?:unknown}
 }
 
 export function show({motion,rig,build}){

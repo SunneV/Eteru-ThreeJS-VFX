@@ -122,7 +122,7 @@ export function biomeCatalog(){
     ['Equinox Crossing','Twin crescents cross a deep arch, leaving a spinning echo.','eclipse',5.1,'arch:0:88 twin:14:67 cut:31:72:.96:45 spiral:49:100'],
     ['Storm Junction','Discharges wrap a shared core and send out branching forks.','sky',4.72,'knot:0:72 bolt:12:64 field:25:86 fork:43:100'],
     ['Biosphere Awakening','Light races through roots, branches and blooms before the canopy erupts in spores.','glow',7.4,'creep:0:78 trunk:5:86 branch:16:92 lotus:29:85:.77 burst:51:100 swarm:54:100']
-  ]
+  ] as const
   return score.map(([short,name,dye,span,cues],variant)=>{
     const [element,hex]=dyes[dye]
     return {id:2901+variant,cat:'living-biomes',kind:'biome',short,name,colors:hex.split(' ').map(s=>'#'+s),mods:[],size:1,energy:1,duration:Math.abs(span),loop:span<0,variant,element,scaleTag:Math.abs(span)>4.4?'epic':Math.abs(span)<3.15?'small':'medium',inspiration:'Living Biomes',cues}

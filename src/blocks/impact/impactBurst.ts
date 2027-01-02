@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta} from '../shared.js'
 import {FIRE,FROST,SOFT,VOLT} from '../../core/formKit/index.js'
@@ -76,7 +77,7 @@ defineBlock({
       },
       dispose(){
         a.tick.dispose()
-        frame.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+        frame.traverse((o:RenderNode)=>{o.geometry?.dispose();o.material?.dispose()})
         frame.removeFromParent()
       }
     }

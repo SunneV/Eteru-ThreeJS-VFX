@@ -20,7 +20,7 @@ function identify(object,material,count){
 export function portalSource(object,material,count){
   const adapter=identify(object,material,count)
   if(!adapter)return null
-  const geometry=object.geometry,source=material.uniforms,keys=Object.keys(source),u={}
+  const geometry=object.geometry,source=material.uniforms,keys=Object.keys(source),u:Record<string,import('three').IUniform>={}
   const budget=adapter===gate?[240,520,1100,1720]:[360,840,1800,2880]
   const groups=new Map(),slots=[],tiers=[]
   const probe=buffer(2,new Uint16Array(),[])

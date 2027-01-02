@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -15,7 +16,7 @@ test('machined surfaces stay in barrel space while the muzzle turns and recoils'
     const guns=sockets(key,arms)
     const {update}=createBatteries(group,key,arms)
     assert.equal(group.children.length,1)
-    const {geometry,material}=group.children[0]
+    const {geometry,material}:RenderNode=group.children[0]
     const {travel,socket,position,armor}=geometry.attributes
     assert.ok(material.lights)
     assert.equal(armor.count,position.count)

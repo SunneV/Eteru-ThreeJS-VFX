@@ -6,11 +6,11 @@ import {preferences} from './preferences.js'
 // Positions of floating panels are relative to the space left above the tracks.
 const key='eteru.creative.docks.v2'
 const dockSides=new Set(['left','right','free'])
-const initial=()=>({
+const initial=()=>{const value={
   creativeShelf:{side:'free',width:266,x:0,y:0},
   creativeInspector:{side:'free',width:310,x:1,y:0},
   tracks:null
-})
+};return value as typeof value & {cameraHeight?:number}}
 const bound=(n,min,max)=>Math.max(min,Math.min(max,n))
 function read(){
   const layout=initial()

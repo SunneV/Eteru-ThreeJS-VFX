@@ -183,7 +183,7 @@ export function createDebugGizmos(){
     if(flags.trajectories&&trajDirty)rebuildTrajectories()
   }
 
-  function setDocument(doc,schedule,state){
+  function setDocument(doc,schedule?,state?){
     currentDoc=doc??null
     currentSchedule=schedule??null
     currentState=state??null

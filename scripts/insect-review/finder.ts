@@ -13,7 +13,7 @@ export function matcher({id,group,name,latin},page){
 }
 
 export function filterGallery(rows,links){
-  const input=document.getElementById('find')
+  const input=document.getElementById('find') as HTMLInputElement
   const count=document.getElementById('total')
   const cards=links.map(a=>a.closest('li'))
   const groups=document.querySelectorAll('#lineup article')
@@ -24,7 +24,7 @@ export function filterGallery(rows,links){
       cards[i].hidden=!match
       if(match)shown++
     }
-    for(const section of groups)section.hidden=!section.querySelector('li:not([hidden])')
+    for(const section of groups)(section as HTMLElement).hidden=!section.querySelector('li:not([hidden])')
     count.textContent=shown===rows.length?shown+' w 3D':shown?shown+' z '+rows.length:'Brak wyników'
   }
   input.oninput=refresh

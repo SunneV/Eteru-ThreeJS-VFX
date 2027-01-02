@@ -15,7 +15,7 @@ import {clockOf,detailOf,dice,paletteOf} from './recipe.js'
 // flash, flat rings, sparks, ribbons, arcs, a crown of tongues and what is
 // left of it. A form names the places and the moments, the parts know how
 // each matter behaves.
-export const onRing=(angle,r,y=.04,[cx,,cz]=[0,0,0])=>[cx+Math.cos(angle)*r,y,cz+Math.sin(angle)*r]
+export const onRing=(angle,r,y=.04,[cx,,cz]:readonly number[]=[0,0,0])=>[cx+Math.cos(angle)*r,y,cz+Math.sin(angle)*r]
 // The lights of one hit: a flash, two flat rings and the lit ground.
 export const blow=(spot,ground,at,radius,later=at,power=1)=>[{kind:'flash',spot,at,span:.65,radius,power:1.25*power},
   {kind:'ring',spot:ground,at,span:.9,radius:radius*1.15,power},{kind:'ring',spot:ground,at:later,span:.85,radius:radius*.75,power:.8*power},
@@ -43,11 +43,11 @@ const places=spots=>typeof spots==='string'?spots
 export function accentOf(group,recipe,own,{spots,style=SOFT,axis=[0,1,0],colors={}}){
   const clock=clockOf(recipe),detail=detailOf(recipe),{deep,body,glow}=paletteOf(recipe)
   const cycle=recipe.duration||2.4,{lead=0,tail=0}=recipe.take??{},first=cycle-lead-tail
-  const uniforms={...clock.uniforms,deep,body,glow,...colors,cycle:{value:cycle},lead:{value:lead},first:{value:first},again:{value:+!!recipe.loop},
+  const uniforms:Record<string,import('three').IUniform>={...clock.uniforms,deep,body,glow,...colors,cycle:{value:cycle},lead:{value:lead},first:{value:first},again:{value:+!!recipe.loop},
     size:{value:own.size??1},wild:{value:recipe.turb??1},way:{value:own.path??1},turn:{value:own.direction??1},pattern:{value:own.pattern??0},
     style:{value:style},axis:{value:new Vector3(...axis).normalize()}}
   const kit={group,uniforms,detail,at:moments+places(spots),roll:own.roll}
-  const layers=[],tick=(...now)=>{clock.tick(...now);for(const update of layers)update(...now)}
+  const layers=[],tick=(...now)=>{clock.tick(...now as Parameters<typeof clock.tick>);for(const update of layers)update(...now)}
   tick.dispose=()=>{for(const update of layers)update.dispose()}
   const a={uniforms,detail,at:kit.at,roll:own.roll,tick,
     // The clock of a form that also moves a body of its own.
@@ -58,13 +58,13 @@ export function accentOf(group,recipe,own,{spots,style=SOFT,axis=[0,1,0],colors=
     wind:options=>wind(a,options),
     streams:options=>streams(a,options),
     bloom:options=>bloom(a,options),
-    rime:(rows,options)=>rime(kit,rows,options),
+    rime:(rows,options?)=>rime(kit,rows,options),
     layer:(kind,options)=>{layers.push(layerOf({group,recipe,cycle},kind,options))},
     lights:list=>lights(kit,list),
     sparks:(list,look)=>sparks(kit,list,look),
     ribbons:options=>ribbons(kit,options),
     arcs:options=>arcs(kit,options),
-    links:(list,look)=>links(kit,list,look),
+    links:(list,look?)=>links(kit,list,look),
     // The moment of a phase of the original, and that many seconds later.
     when:(phase,seconds=0)=>(lead+phase*first+seconds)/cycle,
     crown:options=>crown(kit,options),

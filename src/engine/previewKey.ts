@@ -32,7 +32,7 @@ function canonical(value){
   return {fields}
 }
 
-export function previewKey(state,bladeSignature){
+export function previewKey(state,bladeSignature?){
   const recipe=[]
   for(const key of previewFields(state)){
     if(Object.hasOwn(state,key))recipe.push(key,canonical(state[key]))

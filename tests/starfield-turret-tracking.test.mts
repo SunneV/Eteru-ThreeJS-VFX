@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
@@ -19,7 +20,7 @@ function engagement(t){
   const actor=fleet.actors[0]
   const aim=actor.group.getObjectByName('Starfield batteries').material.uniforms.bearings.value
   const [beam,,side,,torpedo]=pilot.spec.loadout
-  function check(index,gun,tube,unit,amount){
+  function check(index,gun,tube,unit,amount?){
     const mount=gun.mounts[tube]
     const angle=turretAngle(mount,bearing(pilot,unit))
     const v=aim[index]
@@ -27,8 +28,9 @@ function engagement(t){
     if(amount!=null)assert.equal(v.z,amount)
   }
   function shot(gun,unit){
-    const event={type:'shot',source:0,target:unit.id,power:1,flight:.61,time:0,id:gun.fx,
+    const baseEvent={type:'shot',source:0,target:unit.id,power:1,flight:.61,time:0,id:gun.fx,
       serial:++battle.serial,station:gun.id,weapon:gun.key}
+    const event:typeof baseEvent & {tube?:number}=baseEvent
     recordOrigin(event,gun,pilot,unit)
     return event
   }
@@ -78,7 +80,7 @@ test('in-frame shots leave separate recoiling tubes and arrive at their own movi
   fleet.update(.31,.31,[])
   check(1,beam,0,bow,0)
   check(3,side,0,flank,0)
-  const signal=rounds[0].getObjectByName('Muzzle and payload').material.uniforms
+  const signal=(rounds[0].getObjectByName('Muzzle and payload') as RenderNode).material.uniforms
   const muzzle=actor.guns.muzzle(beam.id,bearing(pilot,bow),new Vector3(),0)
   assert.ok(rounds[0].localToWorld(signal.launch.value.clone()).distanceTo(muzzle)<1e-6)
   const contact=rounds[0].localToWorld(signal.contact.value.clone())

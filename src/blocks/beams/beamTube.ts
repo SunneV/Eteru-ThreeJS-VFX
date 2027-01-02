@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {planeRotation} from '../contactPlane.js'
 import {
@@ -344,7 +345,7 @@ defineBlock({
     }
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         uniforms.uCoreGlow.value=(params.coreGlow??1.4)*(ctx.pathMotion ? .5 : 1)

@@ -21,7 +21,7 @@ const catalog=()=>[{
   id:5066,cat:'dragons',kind:'summons',short:'Duel of the Summons',inspiration:title,element:'Fire',scaleTag:'epic',
   name:'Two spirits of flame write burning signs into a lake. The signs lock into wheels, and two doors open under the clouds. A phoenix and a storm dragon dive out and fight over the lake while the mages go on. One last blow leaves one light.',
   keywords:'duel summon phoenix dragon incantation hieroglyph rings fire lightning battle epic',
-  colors:['#ee3412','#ff9317','#fff6a1'],size:1,energy:1,mods:[],loop:false,duration:DUEL.take,contacts:[],phases:[[0,'Gather'],[DUEL.bird,'Release'],[DUEL.hitA,'Impact'],[DUEL.widens,'Charge'],[DUEL.bursts,'Burst'],[DUEL.last,'Impact'],[DUEL.fades,'Dissolve']].map(([t,name])=>[+(t/DUEL.take).toFixed(4),name])
+  colors:['#ee3412','#ff9317','#fff6a1'],size:1,energy:1,mods:[],loop:false,duration:DUEL.take,contacts:[],phases:([[0,'Gather'],[DUEL.bird,'Release'],[DUEL.hitA,'Impact'],[DUEL.widens,'Charge'],[DUEL.bursts,'Burst'],[DUEL.last,'Impact'],[DUEL.fades,'Dissolve']] as const).map(([t,name])=>[+(t/DUEL.take).toFixed(4),name])
 }]
 export default definePack({key:'dragons',label:title,search:{fresh:true},catalog,
   kinds:[defineKind({kind:'dragon',defaults:Object.fromEntries(keys.map(k=>[k,1])),

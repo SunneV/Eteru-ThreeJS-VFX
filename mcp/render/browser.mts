@@ -78,7 +78,17 @@ export function createRenderer({root,profiles,log=()=>{}}){
     const rootReal=await realpath(root)
     await mkdir(profiles,{recursive:true})
     const dir=await mkdtemp(path.resolve(profiles,'vfx-'+process.pid+'-'))
-    const s={dir,errors:[]}
+    const s:{
+      dir:string
+      errors:string[]
+      server?:Awaited<ReturnType<typeof staticServer>>
+      child?:ReturnType<typeof spawn>
+      launchError?:Error
+      endpoint?:string
+      cdp?:Awaited<ReturnType<typeof connect>>
+      pid?:number
+      page?:(method:string,params?:object,limit?:number)=>Promise<Record<string,unknown>>
+    }={dir,errors:[]}
     try{
       s.server=await staticServer(rootReal)
       s.child=spawn(browser,['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run',
@@ -99,7 +109,9 @@ export function createRenderer({root,profiles,log=()=>{}}){
         if(message.method==='Runtime.consoleAPICalled'&&message.params.type==='error')s.errors.push(message.params.args.map(a=>a.value??a.description).join(' '))
       })
       await s.page('Runtime.enable')
-      const {errorText}=await s.page('Page.navigate',{url:'http://127.0.0.1:'+s.server.address().port+'/mcp/render/page.html'})
+      const address=s.server.address()
+      if(!address||typeof address==='string')throw Error('Missing local renderer address')
+      const {errorText}=await s.page('Page.navigate',{url:'http://127.0.0.1:'+address.port+'/mcp/render/page.html'})
       if(errorText)throw Error('Render page navigation failed: '+errorText)
       await waitForPage(s)
       log('headless renderer ready · '+path.basename(browser))
@@ -119,7 +131,7 @@ export function createRenderer({root,profiles,log=()=>{}}){
       throw Error('Render page closed or timed out')
     }finally{clearTimeout(deadline)}
   }
-  async function evaluate(s,expression,limit){
+  async function evaluate(s,expression,limit?){
     const {result,exceptionDetails}=await s.page('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},limit)
     if(exceptionDetails)throw Error(exceptionDetails.exception?.description??exceptionDetails.text)
     return result.value

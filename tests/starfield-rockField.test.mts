@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -9,9 +10,11 @@ function setup(t,level='high'){
   const field=rockField(scene,{level,density:level==='eco'?.39:1})
   const root=scene.getObjectByName('Navigable asteroid belt')
   const [stones,chips]=root.children
-  const rock={id:0,x:0,y:0,z:0,vx:0,vz:0,radius:3,spin:.2,phase:2.1,hp:3}
+  const baseRock={id:0,x:0,y:0,z:0,vx:0,vz:0,radius:3,spin:.2,phase:2.1,hp:3}
+  const rock:typeof baseRock & {cuts?:Record<string,number>[]}=baseRock
   const battle={time:1,rocks:[rock],seed:931}
-  const event={type:'rockHit',point:{x:3,y:0,z:0},time:1,rock:0,serial:32}
+  const baseEvent={type:'rockHit',point:{x:3,y:0,z:0},time:1,rock:0,serial:32}
+  const event:typeof baseEvent & {broken?:boolean,leaveAt?:number,exit?:import('three').Vector3Like}=baseEvent
   camera.position.set(1,1,25)
   camera.updateMatrixWorld()
   t.after(()=>field.dispose())
@@ -27,7 +30,7 @@ test('unoccupied debris slots never draw or upload non-finite transforms',t=>{
   assert.equal(chips.visible,false)
   field.draw(battle,[event],camera)
   assert.ok(chips.visible&&chips.count>0)
-  assert.ok(chips.instanceMatrix.array.every(Number.isFinite))
+  assert.ok((chips as RenderNode).instanceMatrix.array.every(Number.isFinite))
   field.draw({...battle},[],camera)
   assert.equal(chips.count,0)
   assert.equal(chips.visible,false)
@@ -44,7 +47,7 @@ test('a glancing impact ejects chips out of the contacted face without changing 
   const m=new T.Matrix4()
   assert.ok(chips.count>1)
   for(let i=0;i<chips.count;i++){
-    chips.getMatrixAt(i,m)
+    ;(chips as RenderNode).getMatrixAt(i,m)
     assert.ok(m.elements[12]>event.point.x)
   }
   assert.deepEqual(rock,before)
@@ -62,15 +65,15 @@ test('fractures have bounded pools, lower Eco geometry and a repeatable silhouet
     field.draw(battle,[event],camera)
     const budget=mode==='eco'?22:36
     assert.ok(chips.count>6&&chips.count<=budget)
-    const first=chips.instanceMatrix.array.slice()
-    if(mode==='high')high=stones.geometry.index.count
-    else assert.ok(stones.geometry.index.count<high)
+    const first=(chips as RenderNode).instanceMatrix.array.slice()
+    if(mode==='high')high=(stones as RenderNode).geometry.index.count
+    else assert.ok((stones as RenderNode).geometry.index.count<high)
     assert.equal(stones.visible,false)
     field.draw({...battle},[event],camera)
-    assert.deepEqual(chips.instanceMatrix.array,first)
+    assert.deepEqual((chips as RenderNode).instanceMatrix.array,first)
     field.draw(battle,Array(12).fill(event),camera)
     assert.ok(chips.count<=128)
-    assert.ok(chips.instanceMatrix.array.every(Number.isFinite))
+    assert.ok((chips as RenderNode).instanceMatrix.array.every(Number.isFinite))
   }
 })
 
@@ -81,8 +84,8 @@ test('opening a crater replaces only its body and frees each superseded GPU mesh
   rock.cuts=[stoneCut(rock,1,point,direction,1,.65)]
   field.draw(battle,[],camera)
   assert.equal(stones.count,1)
-  const body=root.children[2],first=body.geometry
-  assert.equal(body.material,stones.material)
+  const body:RenderNode=root.children[2],first=body.geometry
+  assert.equal(body.material,(stones as RenderNode).material)
   const released=[]
   first.addEventListener('dispose',()=>released.push('crater'))
   body.addEventListener('dispose',()=>released.push('instance'))
@@ -128,7 +131,7 @@ test('the exit cone waits for the projectile and follows its oblique heading',t=
   field.draw(battle,[],camera)
   assert.ok(chips.count>entryCount)
   for(let i=0;i<chips.count;i++){
-    chips.getMatrixAt(i,m)
+    ;(chips as RenderNode).getMatrixAt(i,m)
     p.setFromMatrixPosition(m)
     if(i<entryCount)assert.ok(p.x>event.point.x)
     else assert.ok(p.sub(event.exit).normalize().dot(d)>.88)
@@ -143,6 +146,6 @@ test('a hull scrape throws finite fragments without mutating the collision or it
   rock.cuts=[stoneCut(rock,1,point,{x:-1,z:0},.26,.34)]
   const original=structuredClone([impact,rock])
   field.draw(battle,[impact],camera)
-  assert.ok(chips.count&&chips.instanceMatrix.array.every(Number.isFinite))
+  assert.ok(chips.count&&(chips as RenderNode).instanceMatrix.array.every(Number.isFinite))
   assert.deepEqual([impact,rock],original)
 })

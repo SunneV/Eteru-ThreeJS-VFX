@@ -11,11 +11,11 @@ export const root=fileURLToPath(new URL('../',import.meta.url))
 const pkg=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
 if(!/^\d{4}\.\d{2}\.\d+$/.test(pkg.version))throw Error('Use YYYY.MM.version in package.json')
 export const release='Eteru-VFX-'+pkg.version
-const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp']
+const directories=['src','styles','assets','scenes','docs','examples','vendor','scripts','tests','mcp','tools']
 const projectNotices=['LICENSE','NOTICE','THIRD_PARTY.md']
 const vendorNotices=['three','bree-serif','nunito','nixie-fx','watercolor-plants'].map(name=>'vendor/'+name+'.LICENSE.txt')
 const readmeLogos=['docs/media/eteru-on-light.svg','docs/media/eteru-on-dark.svg']
-const baseFiles=['index.html','README.md','package.json','package-lock.json','ids.lock.json',...projectNotices,...readmeLogos]
+const baseFiles=['index.html','README.md','package.json','package-lock.json','tsconfig.json','tsconfig.strict.json','ids.lock.json','run.bat',...projectNotices,...readmeLogos]
 
 export async function noticeText(effect=false){
   const files=effect?['NOTICE','LICENSE','vendor/three.LICENSE.txt']:[...projectNotices,...vendorNotices,'assets/flags/LICENSE']
@@ -24,7 +24,7 @@ export async function noticeText(effect=false){
 }
 export const publicPath=name=>baseFiles.includes(name)||directories.some(dir=>name.startsWith(dir+'/'))
 
-async function collect(directory){
+async function collect(directory:string):Promise<string[]>{
   // An extracted ZIP has no entries for empty optional folders.
   const entries=await readdir(path.join(root,directory),{withFileTypes:true}).catch(error=>{
     if(error.code==='ENOENT'&&['docs','examples','scenes','tests'].includes(directory))return []
@@ -45,10 +45,18 @@ async function collect(directory){
 
 export async function makeArchive(){
   const files=(await Promise.all(directories.map(collect))).flat().concat(baseFiles).sort()
-  const entries=await Promise.all(files.map(async file=>{
-    const data=await readFile(path.join(root,file))
-    return {name:release+'/'+file,data,compressed:deflateRawSync(data,{level:9})}
-  }))
+  // Keep the output sorted even when files finish out of order. An unbounded
+  // Promise.all over sources, compiled modules and media exceeds Windows' FD limit.
+  const entries=new Array<{name:string,data:Buffer,compressed:Buffer}>(files.length)
+  let next=0
+  async function pack(){
+    while(next<files.length){
+      const index=next++,file=files[index]
+      const data=await readFile(path.join(root,file))
+      entries[index]={name:release+'/'+file,data,compressed:deflateRawSync(data,{level:9})}
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(files.length,24)},pack))
   return Buffer.from(await zip(entries).arrayBuffer())
 }
 

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -11,7 +12,7 @@ function sample(seed,lod=0){
   const scene=new Group(),update=spirit(scene,{...recipe,seed,lod})
   try{
     const [mantle,lotus,vault]=scene.children
-    const {root,bend,tip}=mantle.geometry.attributes
+    const {root,bend,tip}=(mantle as RenderNode).geometry.attributes
     for(const a of [root,bend,tip]){
       assert.equal(a.count,104)
       assert.ok(a.array.every(Number.isFinite))
@@ -21,8 +22,8 @@ function sample(seed,lod=0){
       assert.equal(root.getW(i+1),1)
       assert.equal(tip.getY(i),tip.getY(i+1))
     }
-    assert.equal(lotus.geometry.instanceCount,62)
-    const uniforms=vault.material.uniforms
+    assert.equal((lotus as RenderNode).geometry.instanceCount,62)
+    const uniforms=(vault as RenderNode).material.uniforms
     const capture=phase=>{
       update(phase*recipe.duration,.25,-.1)
       return [mantle.visible,lotus.visible,vault.visible,uniforms.phase.value,uniforms.clock.value]
@@ -40,7 +41,7 @@ function sample(seed,lod=0){
       assert.ok(w>last&&w<.73)
       last=w
     }
-    return {shape:[tip.array,lotus.geometry.attributes.petal.array,rain],faces:mantle.geometry.index.count}
+    return {shape:[tip.array,(lotus as RenderNode).geometry.attributes.petal.array,rain],faces:(mantle as RenderNode).geometry.index.count}
   }finally{disposeTree(scene)}
 }
 

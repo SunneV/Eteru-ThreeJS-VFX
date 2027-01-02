@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -26,8 +27,8 @@ test('a floor opening sits under the actual contact with a recessed centre and b
   t.after(()=>disposeTree(floor))
   const {end,contact}=combat.plan.events[0]
   const cuts=combat.group.userData.craterCuts
-  const basin=combat.group.getObjectByName('Fractured basin')
-  const fault=combat.group.getObjectByName('Radiating fractures')
+  const basin:RenderNode=combat.group.getObjectByName('Fractured basin')
+  const fault:RenderNode=combat.group.getObjectByName('Radiating fractures')
   const radius=t=>{
     combat.update(contact+t)
     floor.userData.update('studio',contact+t,cuts)
@@ -71,11 +72,11 @@ test('a full 6 x 24 volley pools stones and deepens four persistent, seekable ba
   const cuts=group.userData.craterCuts
   assert.equal(plan.events.length,144)
   assert.equal(cuts.length,4)
-  const rocks=group.getObjectByName('Ejected basalt')
+  const rocks:RenderNode=group.getObjectByName('Ejected basalt')
   const shadows=group.getObjectByName('Basalt contact shadows')
   const root=group.getObjectByName('Impact terrain')
   let draws=0
-  root.traverse(node=>{if(node.isMesh)draws++})
+  root.traverse((node:RenderNode)=>{if(node.isMesh)draws++})
   assert.ok(draws<=10)
   assert.ok(rocks.instanceMatrix.count<300,'pool should depend on overlaps, not all shots')
   function snapshot(at){
@@ -106,7 +107,7 @@ test('a stone leaves the impact radially under gravity while a neighbouring ward
   assert.equal(cuts.length,1)
   combat.update(blocked.contact+.3)
   assert.equal(cuts[0].z,0)
-  const rocks=group.getObjectByName('Ejected basalt')
+  const rocks:RenderNode=group.getObjectByName('Ejected basalt')
   const point=dt=>{
     combat.update(strike.contact+dt)
     const matrix=new T.Matrix4()

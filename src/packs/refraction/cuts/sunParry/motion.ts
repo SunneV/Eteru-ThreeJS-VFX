@@ -9,7 +9,7 @@ export const clash=1.15,counter=2.19,release=1.35,disarm=2.225
 export const pinch=[0,2.38,0],target=[0,2.55,.14]
 export const samplesPerSecond=200
 
-function swing(keys,incoming,outgoing){
+function swing(keys,incoming,outgoing?){
   const stops=keys.map((p,i)=>{
     const a=keys[max(0,i-1)],b=keys[min(i+1,keys.length-1)]
     if(!i&&incoming)return incoming
@@ -27,7 +27,7 @@ function swing(keys,incoming,outgoing){
 
 // On both contacts the high ridges of the two blades meet at the same
 // world position. While locked they slide down towards the defender's hilt.
-function grip([x,y,z],red,d,a){
+function grip([x,y,z]:readonly number[],red,d,a){
   return [x-d*sin(a),y-d*cos(a),z+(red?-.057:.057),a,0,0]
 }
 

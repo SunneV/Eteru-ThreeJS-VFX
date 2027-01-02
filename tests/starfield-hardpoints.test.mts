@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -8,7 +9,7 @@ import {canMount,outfit,slotsFor,weapons,yard} from '../src/starfield/catalog.js
 import {degrees,firingLine,firingMount,obstruction,powerTick,wrap} from '../src/starfield/tactics.js'
 import {disposeTree} from '../src/core/dispose.js'
 
-const saveFor=(ship,row,extras={})=>campaign({ship,ships:[ship],racks:{[ship]:row},auto:false,...extras})
+const saveFor=(ship,row?,extras={})=>campaign({ship,ships:[ship],racks:{[ship]:row},auto:false,...extras})
 
 test('fixed seats survive refits, including mixed grades, holes and duplicate feed names',()=>{
   const save=saveFor('arbalest',[null,'beam','beam','beam'],{
@@ -103,7 +104,7 @@ test('a linked bow and stern share the trigger but recoil cannot jump ends durin
   t.after(()=>disposeTree(root))
   const {loadout}=outfit(saveFor('meridian'))
   const unit=createBatteries(root,'meridian',loadout)
-  const bearings=root.children[0].material.uniforms.bearings.value
+  const bearings=(root.children[0] as RenderNode).material.uniforms.bearings.value
   const out=new T.Vector3()
   unit.update(0,{torpedo:1})
   assert.ok(unit.muzzle('torpedo',0,out).x>0)

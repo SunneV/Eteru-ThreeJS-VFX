@@ -6,8 +6,8 @@ import {time} from './stage.js'
 export function variationPlan({count,layout},salt,{size,path}){
   return seed=>{
     const roll=dice(seed,salt)
-    return {count:roll.int(...count),layout:roll.int(0,layout-1),direction:roll.sign(),
-      size:roll.range(...size),path:roll.range(...path),pattern:roll.range(0,40)}
+    return {count:roll.int(...count as Parameters<typeof roll.int>),layout:roll.int(0,layout-1),direction:roll.sign(),
+      size:roll.range(...size as Parameters<typeof roll.range>),path:roll.range(...path as Parameters<typeof roll.range>),pattern:roll.range(0,40)}
   }
 }
 

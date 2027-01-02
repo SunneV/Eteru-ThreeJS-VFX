@@ -42,8 +42,8 @@ test('replacing a narrow railgun previews the physical station arc including exp
   const matches=view().querySelectorAll('[data-sf=assign]')
   assert.equal(matches.length,model.slots.length)
   for(const button of matches){
-    const slot=Number(button.dataset.value.split('/')[0])
-    assert.ok(button.title.endsWith(gunArc(previewMount(model,slot,'vela').slots[slot])))
+    const slot=Number((button as HTMLElement).dataset.value.split('/')[0])
+    assert.ok((button as HTMLElement).title.endsWith(gunArc(previewMount(model,slot,'vela').slots[slot])))
   }
   choose('[data-sf=family]:last-child')
   choose('[data-sf=bank][data-value=gale]')
@@ -65,7 +65,7 @@ test('filters retain the chosen size where possible and never strand a family wi
   assert.equal(stat('piercing')[2],Number(piercing(gun).toFixed(2))+' km')
   choose('[data-sf=family]:first-child')
   assert.equal(state.caliber,'XL')
-  for(const button of view().querySelectorAll('[data-sf=bank]'))assert.equal(arsenal[button.dataset.value][0].size,'XL')
+  for(const button of view().querySelectorAll<HTMLElement>('[data-sf=bank]'))assert.equal(arsenal[button.dataset.value][0].size,'XL')
   choose('[data-sf=caliber][data-value^="S/"]')
   choose('[data-sf=family]:last-child')
   assert.equal(state.caliber,'')

@@ -43,7 +43,7 @@ function siphon(d,x,y,z,r,color=flesh){
   d.vent(rose,x-.012,y,z,r*.66)
 }
 
-const bulb=(d,color,x,y,z,r,options)=>d.tube(color,{sides:6,steps:2,light:1,...options},
+const bulb=(d,color,x,y,z,r,options?)=>d.tube(color,{sides:6,steps:2,light:1,...options},
   [x-r,y,z,0,0],[x-r*.55,y,z,r*.82,r*.82],[x+r*.45,y,z,r*.86,r*.86],[x+r,y,z,0,0])
 
 // Lamprey. A hooked mouth on a bent spine, two sickles swept forward.

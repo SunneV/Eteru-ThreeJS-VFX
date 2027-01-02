@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -36,7 +37,7 @@ test('the scene catalog and MCP round-trip inline effects and references with no
   assert.ok(entries.every(e=>e.seconds>0&&e.palette.length>=3))
 })
 test('graph Solo preserves the source and moving target of the opening beam',async t=>{
-  const raw=JSON.parse(await readFile(new URL('../scenes/archmage-gothic-duel.scene.json',import.meta.url)))
+  const raw=JSON.parse(await readFile(new URL('../scenes/archmage-gothic-duel.scene.json',import.meta.url),'utf8'))
   const beam=raw.actors.find(a=>a.as==='opening_golden_beam')
   const {from,to}=beam.effect.render.params
   const frames=[]
@@ -60,7 +61,7 @@ test('interactive and server motion choices agree',()=>{
   assert.throws(()=>actionPlan(sword,'bow'),/Unsupported motion/)
 })
 for(const entry of SCENES)test(entry.name+' can isolate each layer without losing its sockets',async t=>{
-  const raw=JSON.parse(await readFile(new URL('../'+entry.file,import.meta.url)))
+  const raw=JSON.parse(await readFile(new URL('../'+entry.file,import.meta.url),'utf8'))
   const list=sceneEffects(entry,raw)
   assert.equal(list.length,raw.actors.filter(a=>!a.rig).length)
   const schedule=compileScene(await resolve(raw),{actorSolver})
@@ -86,14 +87,14 @@ for(const entry of SCENES)test(entry.name+' can isolate each layer without losin
   const slash=raw.actors.find(a=>a.as==='emerald_wind_slash')
   const hit=raw.duration*(slash.at[0]+.9*(slash.at[1]-slash.at[0]))
   scene.update(hit)
-  const center=scene.group.getObjectByName('crescent-blade').material.uniforms.bladeAt.value
+  const center=(scene.group.getObjectByName('crescent-blade') as RenderNode).material.uniforms.bladeAt.value
   assert.ok(center.distanceTo(new Vector3().fromArray(scene.anchors.get('ivory_hex_dome.origin')))<1e-3)
   const homing=raw.actors.find(a=>a.as==='golden_homing_ribbons')
   scene.update(raw.duration*(homing.at[0]+.95*(homing.at[1]-homing.at[0])))
-  const heads=scene.group.getObjectByName('golden_homing_ribbons').getObjectByName('Heads'),params=homing.effect.render.params
+  const heads:RenderNode=scene.group.getObjectByName('golden_homing_ribbons').getObjectByName('Heads'),params=homing.effect.render.params
   const chest=new Vector3().fromArray(scene.anchors.get(params.to))
   for(let i=0;i<params.count;i++)assert.ok(heads.material.uniforms.goal.value[i].distanceTo(chest)<=params.spread*1.5+.01,'shot '+i+' ends beside the witch')
-  const aura=scene.group.getObjectByName('nocturne_emerald_flight_aura').getObjectByName('Heart')
+  const aura:RenderNode=scene.group.getObjectByName('nocturne_emerald_flight_aura').getObjectByName('Heart')
   function sample(time){
     scene.update(time)
     assert.ok(aura.visible)

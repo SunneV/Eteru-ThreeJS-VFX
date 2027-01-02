@@ -16,7 +16,8 @@ const close=(a,b,tolerance=.001)=>assert.ok(Math.abs(a-b)<tolerance,a+' ≠ '+b)
 function lane({key='shrike',speed,place=12,rock={}}={}){
   const b=battleFor(campaign({ship:key,ships:[key],auto:false}),0)
   const [pilot,foe]=b.units
-  const stone={id:0,x:0,y:0,z:0,vx:0,vz:0,hp:3,radius:3,...rock}
+  const baseStone={id:0,x:0,y:0,z:0,vx:0,vz:0,hp:3,radius:3,...rock}
+  const stone:typeof baseStone & {struck?:number,cuts?:Record<string,number>[]}=baseStone
   pilot.x=-place
   pilot.velocity=speed??pilot.spec.speed
   pilot.throttle=pilot.velocity/pilot.spec.speed

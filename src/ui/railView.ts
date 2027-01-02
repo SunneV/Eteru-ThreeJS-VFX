@@ -132,7 +132,7 @@ export function createRailView({root,getCurrent,esc,icon,read}){
     if(!globalThis.requestAnimationFrame){paint();return}
     pending=requestAnimationFrame(()=>{pending=0;paint()})||0
   }
-  function reveal(i,measured){
+  function reveal(i,measured?){
     const current=read()
     if(i<0||!box||box.hidden||!current.shown)return
     const visible=measured??viewport()

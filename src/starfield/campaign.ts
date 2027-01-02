@@ -17,7 +17,7 @@ function kit(data,key,cleared=0){
   const standard=factoryCore(shipFor(key))
   const cores=valid(data?.cores,id=>typeof id==='string'&&Object.hasOwn(generators,id),'arc')
   if(!cores.includes(standard))cores.push(standard)
-  const tech={},unlocked={},fitted={}
+  const tech:Record<string,number>={},unlocked:Record<string,boolean>={},fitted:Record<string,unknown>={}
   for(const [name,prices] of Object.entries(levels))tech[name]=integer(data?.tech?.[name],prices.length)
   for(const gun of Object.keys(weapons)){
     unlocked[gun]=data?.unlocked?.[gun]===1?1:0
@@ -36,12 +36,12 @@ function kit(data,key,cleared=0){
     hangar:integer(data?.hangar,bays,bays),flak:integer(data?.flak,defenses,defenses)}
 }
 
-export function campaign(data={}){
+export function campaign(data:Record<string,unknown>={}){
   const ships=valid(data?.ships,key=>yard.some(s=>s.key===key),initial)
   const ship=ships.includes(data?.ship)?data.ship:initial
   const cleared=integer(data?.cleared,systems.length)
   const patrol=cleared===systems.length?integer(data?.patrol,1e8):0
-  const racks={},grades={},berths={},active=kit(data,ship,cleared+patrol)
+  const racks:Record<string,number[]>={},grades:Record<string,number>={},berths:Record<string,unknown>={},active=kit(data,ship,cleared+patrol)
   for(const key of ships){
     // A legacy career shared its upgrades across all ships it already owned.
     // Copy those purchases once, never grant them to a future acquisition.
@@ -80,7 +80,7 @@ export function load(){
   }
 }
 
-function write(save,replacement){
+function write(save,replacement?){
   const slot=slots.get(save)??{raw:null}
   if(slot.stale||slot.raw===undefined||!save||typeof save!=='object')return false
   try{
@@ -117,7 +117,7 @@ function quoteSupport(save,part,level){
   return level===count+1?supportPrices[part][count]:null
 }
 
-export function quote(save,category,key){
+export function quote(save,category,key?){
   switch(category){
     case 'ship':
       if(shipFor(key).key!==key)return null
@@ -159,7 +159,7 @@ function board(save,key){
   save.ship=key
 }
 
-export function equip(save,category,key){
+export function equip(save,category,key?){
   const price=quote(save,category,key)
   if(price===null||price>save.credits)return false
   if(['core','arm','hangar','flak'].includes(category)&&!powerCheck(save,category,key).ok)return false

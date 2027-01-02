@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import path from 'node:path'
@@ -11,7 +12,7 @@ import {sceneMist} from '../src/engine/sceneMist.js'
 import '../src/runtime.js'
 
 test('zoom reuses fog and sky, keeps shadows cached and tolerates unknown moods',()=>{
-  const scene=new T.Scene(),renderer={shadowMap:{}}
+  const scene=new T.Scene(),renderer={shadowMap:{} as {needsUpdate?:boolean}}
   const backdrop=createBackdrop(scene,renderer)
   backdrop.selectWorld(true)
   backdrop.applyBackdrop('day',false)
@@ -55,16 +56,16 @@ for(const extension of ['EXT_color_buffer_half_float','EXT_color_buffer_float',n
 test('a document keeps a stable count of lit shader slots throughout warm-up and playback',()=>{
   const scene=new T.Scene(),renderer={shadowMap:{}}
   const backdrop=createBackdrop(scene,renderer)
-  const slots=scene.children.filter(o=>o.isPointLight&&o!==backdrop.glow)
+  const slots=scene.children.filter((o:RenderNode)=>o.isPointLight&&o!==backdrop.glow)
   assert.equal(slots.length,6)
   assert.ok(slots.every(light=>!light.visible))
   backdrop.setDocument(true)
-  assert.ok(slots.every(light=>light.visible&&light.intensity===0))
+  assert.ok(slots.every((light:RenderNode)=>light.visible&&light.intensity===0))
   backdrop.updateLights([{intensity:3,position:[2,4,6]}])
-  assert.equal(slots[0].intensity,3)
+  assert.equal((slots[0] as RenderNode).intensity,3)
   assert.deepEqual(slots[0].position.toArray(),[2,4,6])
   backdrop.updateLights([])
-  assert.ok(slots.every(light=>light.visible&&light.intensity===0))
+  assert.ok(slots.every((light:RenderNode)=>light.visible&&light.intensity===0))
   backdrop.setDocument(false)
   assert.ok(slots.every(light=>!light.visible))
   backdrop.dispose()
@@ -164,7 +165,7 @@ async function checkShadowTransitions(){
     const warm=pixels()
     // A receiver coming back from a hidden interval must already use the
     // shadow variant selected by a fresh shader lookup for the same frame.
-    stage.scene.traverse(node=>{
+    stage.scene.traverse((node:RenderNode)=>{
       if(!node.receiveShadow||!node.material)return
       for(const material of [node.material].flat())material.needsUpdate=true
     })
@@ -224,7 +225,7 @@ async function checkStage(){
       const owner=new Group(),borrowed=new Group()
       stage.setCookingOverlay({group:borrowed})
       owner.add(borrowed)
-      const world=stage.scene.getObjectByName('Polana'),ground=world.children[0]
+      const world=stage.scene.getObjectByName('Polana'),ground:RenderNode=world.children[0]
       const lowered=ground.geometry
       stage.draw(.27,0,true)
       stage.configure({...state,mood:'day',platform:false})
@@ -246,7 +247,7 @@ async function checkStage(){
         },cinematic,true)
       }catch(error){if(error.message!=='failed attachment')throw error}
       const recovered=failed===1&&stage.getSceneInstance()===null&&
-        stage.scene.children.filter(node=>node.isPointLight&&node.visible).length===1
+        stage.scene.children.filter((node:RenderNode)=>node.isPointLight&&node.visible).length===1
       stage.setPreviewActor('caster')
       stage.setPractice({x:.5,z:-.3,charge:.25,active:false,moving:.4,power:1,speed:.7,dt:.01})
       const eye=stage.camera.position.clone()
@@ -293,7 +294,7 @@ async function checkLabels(){
   try{
     const overlay=host.querySelector('#creativeViewportOverlay')
     let reads=0
-    for(const el of host.querySelectorAll('canvas,.crViewportOverlay,.wsDock,#score,#studioProBar,#creativeInspector,#creativeToolbelt,#creativeShelf')){
+    for(const el of host.querySelectorAll<HTMLElement>('canvas,.crViewportOverlay,.wsDock,#score,#studioProBar,#creativeInspector,#creativeToolbelt,#creativeShelf')){
       const read=el.getBoundingClientRect.bind(el)
       el.getBoundingClientRect=()=>{reads++;return read()}
       el.style.cssText='position:fixed;left:0;top:0;'+
@@ -307,8 +308,8 @@ async function checkLabels(){
     const previous=reads
     for(let i=0;i<120;i++)g.update()
     const playback=reads-previous
-    const label=host.querySelector('[data-cr-pin="arrow"]')
-    const inspector=host.querySelector('#creativeInspector')
+    const label=host.querySelector<HTMLElement>('[data-cr-pin="arrow"]')
+    const inspector=host.querySelector<HTMLElement>('#creativeInspector')
     inspector.style.left='340px'
     inspector.style.top='251px'
     g.update()

@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "tsBuildInfoFile": "build/strict.tsbuildinfo"
+  },
+  "include": [
+    "tools/**/*.mts", "scripts/indexData.mts",
+    "src/catalog/indexClient.ts", "src/catalog/indexCache.ts",
+    "src/catalog/indexFormat.ts", "src/catalog/postings.ts",
+    "src/core/parameterTypes.ts", "src/core/editorPorts.ts",
+    "src/catalog/search.ts", "src/catalog/searchText.ts", "src/catalog/searchFacets.ts",
+    "src/core/capabilities.ts", "src/core/renderNode.ts", "src/core/frameTypes.ts",
+    "src/combat/options.ts", "src/api/options.ts",
+    "tests/search-pages.test.mts", "tests/index-window.test.mts"
+  ]
+}

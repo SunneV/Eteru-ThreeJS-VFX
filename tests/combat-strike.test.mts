@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -30,7 +31,7 @@ test('every element owns its paths, its mark and its flash, and no two share the
 
 test('all hits of an attack share one batch per layer, on every element and quality',()=>{
   for(const skin of Object.keys(natures)){
-    const count={}
+    const count:Record<string,number>={}
     for(const compact of [false,true]){
       const take=createCombat({type:'lightning',variant:'thunder',skin,compact,defenses:['hit','ward','hit'],enemies:3})
       const meshes=layers(take.group)
@@ -144,7 +145,7 @@ test('the ground trembles as long as a beam pushes, and then it stops',()=>{
 
 test('a beam is a needle first, and its whole width arrives with the blow',()=>{
   const take=createCombat({type:'beam',variant:'channel',skin:'fire',power:'ultimate',enemies:1,defenses:['hit'],count:1})
-  const [e]=take.plan.events,shaft=take.group.getObjectByName('Beam shaft').material.uniforms
+  const [e]=take.plan.events,shaft=(take.group.getObjectByName('Beam shaft') as RenderNode).material.uniforms
   const at=t=>{take.update(t);return {front:shaft.uWide.value[0].x,girth:shaft.uFrom.value[0].w,far:shaft.uFrom.value[0]&&Math.hypot(...['x','y','z'].map(k=>shaft.uTo.value[0][k]-shaft.uFrom.value[0][k]))}}
   const flight=e.contact-e.launch,thin=at(e.launch+flight*.43),late=at(e.contact-.004),blow=at(e.contact+.1)
   assert.ok(thin.front<.05,'nothing but the needle is out')
@@ -199,7 +200,7 @@ test('a strong spell carries its victim further, and they are back for the next 
 test('a pillar is called: the sky turns before it opens, and closes after the light is gone',()=>{
   const take=createCombat({type:'beam',variant:'pillar',skin:'lunar',power:'ultimate',enemies:1,defenses:['hit'],count:1})
   const [e]=take.plan.events,[b]=take.plan.beats,find=name=>take.group.getObjectByName(name)
-  const clouds=find('Clouds that turn'),call=find('Call to the sky'),stones=find('Stones that lose their weight'),span=e.launch-b.ready
+  const clouds:RenderNode=find('Clouds that turn'),call:RenderNode=find('Call to the sky'),stones=find('Stones that lose their weight'),span=e.launch-b.ready
   assert.ok(span>2.4,'there is time to see it')
   const open=u=>{take.update(b.ready+span*u);return clouds.visible?clouds.material.uniforms.uOpen.value.x:0}
   const steps=[.1,.3,.5,.7,.9].map(open)

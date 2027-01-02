@@ -30,10 +30,10 @@ test('none of the active batteries can discharge until the yard fits a viable ge
   assert.equal(state.view,'refit')
   assert.equal(state.tab,'core')
   assert.equal(state.battle,null)
-  assert.ok(render().querySelector('[data-sf=proceed]').disabled)
+  assert.ok(render().querySelector<HTMLButtonElement>('[data-sf=proceed]').disabled)
   action('core','stellar')
   assert.equal(launchIssue(outfit(save)),'')
-  assert.ok(!render().querySelector('[data-sf=proceed]').disabled)
+  assert.ok(!render().querySelector<HTMLButtonElement>('[data-sf=proceed]').disabled)
   action('proceed')
   assert.equal(state.view,'departure')
 })
@@ -42,7 +42,7 @@ test('the range opens on the fitted mark, retains an explicit demo and follows a
   const save=campaign({revision:2,unlocked:{beam:1},fitted:{beam:1},racks:{shrike:['pulse','beam']},grades:{shrike:[0,1]}})
   const {action,render}=yard(save)
   const sample=()=>{
-    const {weapon,grade}=render().querySelector('[data-range-sample]').dataset
+    const {weapon,grade}=render().querySelector<HTMLElement>('[data-range-sample]').dataset
     return [weapon,grade]
   }
   action('view','refit')
@@ -64,7 +64,7 @@ test('changing scanned contacts of the same class refreshes count, mark and rang
   const save=campaign({cleared:8,patrol:504}),battle=battleFor(save,3,7)
   const state={...initial(save),view:'battle',battle}
   const {document}=parseHTML('<main>'+bridge(battle)+'</main>')
-  const root=document.querySelector('main'),target=root.querySelector('.sf-telemetry')
+  const root=document.querySelector('main'),target=root.querySelector<HTMLElement>('.sf-telemetry')
   let previous
   for(const id of [2,3,2]){
     const foe=battle.units[id]
@@ -75,8 +75,8 @@ test('changing scanned contacts of the same class refreshes count, mark and rang
     assert.equal(target.dataset.key,'thresher')
     assert.equal(target.dataset.contact,String(id))
     assert.equal(buttons.length,id===2?1:2)
-    assert.ok(buttons[0].title.includes(gunRange(foe.spec.loadout[0])+' km'))
-    const key=target.querySelector('[data-sf=cycleGun]').dataset.value
+    assert.ok((buttons[0] as HTMLElement).title.includes(gunRange(foe.spec.loadout[0])+' km'))
+    const key=target.querySelector<HTMLElement>('[data-sf=cycleGun]').dataset.value
     assert.notEqual(key,previous)
     previous=key
   }

@@ -13,7 +13,7 @@ const hull={...outfit(campaign()),shield:100,capacity:100,output:0}
 const ship=key=>pilot(applyField(hull,key),0,1)
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`)
 
-function hit(unit,key,side=0,shield=10,family){
+function hit(unit,key,side=0,shield=10,family?){
   const angle=unit.heading+side*sectorAngle
   const from={x:unit.x+20*Math.cos(angle),z:unit.z+20*Math.sin(angle)}
   return impact(unit,from,{key,family,shield,hull:20},1)
@@ -128,7 +128,7 @@ test('a damaged starter reactor keeps its full reserve when the horizon takes an
 })
 
 test('regeneration rate, delay and energy cost obey the same power budget at 10 and 120 Hz',()=>{
-  for(const [key,rate,cost] of [['standard',1,.5],['redoubt',.68,.5],['tide',1.75,.675],['horizon',.8,.5]]){
+  for(const [key,rate,cost] of [['standard',1,.5],['redoubt',.68,.5],['tide',1.75,.675],['horizon',.8,.5]] as const){
     for(const hz of [10,120]){
       const unit=ship(key)
       hit(unit,'beam')

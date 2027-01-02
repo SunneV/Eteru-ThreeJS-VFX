@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../src/core/renderNode.js'
 // Fast Node quality gates, cost budget enforcement, taxonomy auto-assignment, and title/summary lint.
 import * as api from '../../src/api/index.js'
 import {ARCHETYPE_LABELS,DEFAULT_ARCHETYPE_BY_TYPE,DEFAULT_ROLE_BY_TYPE,ROLE_LABELS,TYPE_LABELS} from '../../src/catalog/taxonomy.js'
@@ -6,7 +7,7 @@ import {BLOCK_BY_ID} from '../../src/blocks/catalog.js'
 const BANNED_WORDS=['test','dummy','placeholder','untitled','asdf','todo','fixme','lorem','ipsum','foo','bar']
 const ELEMENT_LIST=['Fire','Ice','Arcane','Nature','Light','Shadow','Earth','Air','Storm','Water']
 
-export function lintCandidateMeta(doc,seenTitles){
+export function lintCandidateMeta(doc,seenTitles?){
   const issues=[]
   const name=String(doc?.name||'').trim()
   const desc=String(doc?.description||'').trim()
@@ -90,7 +91,7 @@ export async function runQualityGates(doc,{seenTitles=null,checkRuntime=true,max
       const inst=await api.instantiate(doc,{settings:{style:'cinematic',mood:'night'}})
       inst.update(inst.duration*0.45,[0,0])
       let finite=true,nonEmpty=false
-      inst.group.traverse(o=>{
+      inst.group.traverse((o:RenderNode)=>{
         if(o.position&&(!Number.isFinite(o.position.x)||!Number.isFinite(o.position.y)||!Number.isFinite(o.position.z)))finite=false
         if(o.isMesh||o.isPoints||o.isLine)nonEmpty=true
       })

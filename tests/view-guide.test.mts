@@ -78,7 +78,7 @@ test('the guide points at visible areas only, names bare icons and closes again'
   assert.equal(document.querySelector('#viewGuide'),null)
   assert.equal(guide.opened,false)
   guide.open()
-  document.querySelector('[data-guide=keys]').click()
+  document.querySelector<HTMLElement>('[data-guide=keys]').click()
   assert.equal(opened(),1)
   assert.equal(guide.opened,false)
 })
@@ -86,7 +86,7 @@ test('the guide points at visible areas only, names bare icons and closes again'
 test('a small screen shows one note at a time',context=>{
   const {document,guide,press}=mount(context,{width:390,height:844})
   guide.open()
-  const shown=()=>[...document.querySelectorAll('.guideNote')].filter(node=>!node.hidden).map(node=>node.dataset.note)
+  const shown=()=>[...document.querySelectorAll('.guideNote')].filter((node:HTMLElement)=>!node.hidden).map((node:HTMLElement)=>node.dataset.note)
   assert.ok(document.querySelector('#viewGuide').classList.contains('single'))
   assert.deepEqual(shown(),['0'])
   press('ArrowRight')

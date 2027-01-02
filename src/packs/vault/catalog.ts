@@ -1,4 +1,12 @@
 import {vaultPhases} from './score.js'
+
+interface PreviewHints {
+  reliquaryMode?:string
+  markStyle?:string
+  contacts?:unknown[]
+  note?:Record<string,string>
+}
+
 // One entry per score, with a matching scene in the renderer. The spell's
 // identity is its geometry and timing, independently of the visible palette.
 export function vaultCatalog(){
@@ -115,8 +123,9 @@ au 7.2|Final Investiture|A crown, a blade and flying banners converge in a pilla
     const [key,short,name]=line.split('|')
     const [tone,length]=key.split(' '),[element,...colors]=pigment[tone].split(' ')
     const duration=parseFloat(length),loop=length.endsWith('*')
-    const entry={id:2701+variant,cat:'relic-vault',kind:'vault',short,name,colors:colors.map(x=>'#'+x),
+    const baseEntry={id:2701+variant,cat:'relic-vault',kind:'vault',short,name,colors:colors.map(x=>'#'+x),
       phases:vaultPhases(variant,loop),mods:[],size:1,energy:1,duration,loop,variant,element,scaleTag:duration>5.35?'epic':duration<3.6?'small':'medium',inspiration:'Relic Vault',influence:variant<50?'Relics & Seals':'Blade Arsenal'}
+    const entry:typeof baseEntry & PreviewHints=baseEntry
     if(reliquaryModes[variant])entry.reliquaryMode=reliquaryModes[variant]
     if(variant===32){
       entry.markStyle='vault-prism'

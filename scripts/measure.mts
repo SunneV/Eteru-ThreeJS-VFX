@@ -36,7 +36,7 @@ const t0=performance.now()
 const {commit,dirty}=await revision()
 const template=await makeTemplate()
 const r=await ratchet()
-const numbers={
+const baseNumbers={
   ...await catalogImport(),
   ...await sourceSize(),
   base64Bytes:r.base64Bytes,
@@ -45,6 +45,7 @@ const numbers={
   ...skip.has('test')?{}:await testWall(),
   ...skip.has('build')?{}:await buildSizes()
 }
+const numbers:typeof baseNumbers & {browserDetail?:Record<string,unknown>}=baseNumbers
 const browser=skip.has('browser')?null:await browserNumbers({profileRoot:out})
 if(browser){
   const {opens,errors,browser:product,gpu,startRuns,...flat}=browser

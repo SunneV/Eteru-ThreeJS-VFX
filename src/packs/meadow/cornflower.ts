@@ -10,7 +10,7 @@ import {bloom,stemHeight as bed} from './list.js'
 
 export function plan(seed){
   const rng=dice(seed,917)
-  return {count:rng.int(...bloom.seed.count),layout:rng.int(0,bloom.seed.layout-1),
+  return {count:rng.int(...bloom.seed.count as Parameters<typeof rng.int>),layout:rng.int(0,bloom.seed.layout-1),
     direction:rng.sign(),size:rng.range(.92,1.067),path:rng.range(.81,1.189),
     rhythm:rng.range(.864,1.148),pattern:rng.range(0,40)}
 }
@@ -43,7 +43,7 @@ vec4 speck(vec2 f,float speed){
 // the return swing of the stem cannot reverse its path.
 function cloud(s,follow){
   const {group,uniforms,detail,own,recipe,hit,power}=s
-  const rng=dice(recipe.seed,591),f={},a={}
+  const rng=dice(recipe.seed,591),f:{lean?:number}={},a:{lean?:number}={}
   const copies=copiesOf(detail.copies(detail.pick(923,524,228),140),()=>{
     const burst=rng.chance(.69),angle=rng.range(0,2*Math.PI),r=.894*Math.sqrt(rng.next())
     const plume=Math.floor((angle+own.pattern)*1.273)

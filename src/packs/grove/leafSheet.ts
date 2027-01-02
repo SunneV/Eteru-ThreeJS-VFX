@@ -21,7 +21,7 @@ const clamp01=x=>x<0?0:x>1?1:x
 function plate(width,height,sx=1,sy=sx){
   return {width,height,sx,sy,light:new Float32Array(width*height),alpha:new Float32Array(width*height)}
 }
-function blend(p,i,coverage,[value,opacity],erase){
+function blend(p,i,coverage,[value,opacity],erase?){
   const a=coverage*opacity
   if(!(a>0))return
   if(erase){p.light[i]*=1-a;p.alpha[i]*=1-a;return}
@@ -199,7 +199,7 @@ function grainAt(x,y){
   const g=sin(x*.41+y*.29)*cos(x*.19-y*.47)*.65+sin(x*1.07-y*.79)*.35
   return max(0,min(255,Math.round(128+g*90)))
 }
-function place(data,p,[left,bottom,w,h]){
+function place(data,p,[left,bottom,w,h]:readonly number[]){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const a=p.alpha[y*w+x]
     if(a<1/512)continue
@@ -218,7 +218,7 @@ function opaque(level,size,scale=1){
   for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(level.data[4*(y*level.width+x)+3]*scale>=CUT)n++
   return n/(size*size)
 }
-function mipmaps(data,[width,height],levels){
+function mipmaps(data,[width,height]:readonly number[],levels){
   const chain=[{data,width,height}],share=opaque(chain[0],512)
   for(let l=1;l<levels;l++){
     const a=chain[l-1],w=a.width>>1,h=a.height>>1,next=new Uint8Array(w*h*4)

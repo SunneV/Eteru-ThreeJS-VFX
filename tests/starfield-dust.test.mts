@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -11,16 +12,16 @@ function setup(t,key='shrike'){
   const scene=new T.Scene(),quality={density:1}
   const battle=battleFor(campaign({ship:key,ships:[key],racks:{shrike:['pulse','beam']}}),0)
   const pilot=battle.units[0],dust=drift(scene,quality)
-  const mesh=scene.getObjectByName('Local interstellar dust')
+  const mesh:RenderNode=scene.getObjectByName('Local interstellar dust')
   t.after(()=>disposeTree(scene))
   return {scene,pilot,battle,dust,mesh,quality,u:mesh.material.uniforms}
 }
 
 test('one static interleaved buffer retains eight world scales at every graphics level',t=>{
   const {scene,pilot,dust,mesh,quality}=setup(t)
-  const {geometry}=mesh
+  const {geometry}:RenderNode=mesh
   assert.equal(scene.children.length,1)
-  assert.equal(mesh.isPoints,true)
+  assert.equal((mesh as RenderNode).isPoints,true)
   const {position,grain,band}=geometry.attributes
   assert.equal(position.data,grain.data)
   assert.equal(position.data,band.data)
@@ -36,7 +37,7 @@ test('one static interleaved buffer retains eight world scales at every graphics
     for(let i=0;i<n;i++)if(band.getX(i)>0)scales.add(band.getX(i))
     assert.equal(scales.size,8)
     assert.ok(Math.min(...scales)<6&&Math.max(...scales)>140)
-    assert.equal(mesh.material.depthWrite,false)
+    assert.equal((mesh as RenderNode).material.depthWrite,false)
   }
   assert.deepEqual(before,position.data.array)
   dust.update(null,undefined,1920,1080)

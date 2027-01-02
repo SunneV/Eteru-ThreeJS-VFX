@@ -37,7 +37,7 @@ test('inspector operations leave all previous revisions intact and copy only edi
     ['edge:in:style','off',l=>l.envelope.fadeIn,0],['env:decayShift',.42,l=>l.envelope.decayShift,.42],
     ['blkParam:speed',.33,l=>l.effect.render.params.speed,.33],
     ['layerColor:1','#fefefe',l=>l.effect.palette[1],'#fefefe']
-  ]
+  ] as const
   for(const [field,value,read,expected] of operations){
     const next=editField(doc,selected,field,value)
     assert.equal(read(next.layers[19]),expected,field)

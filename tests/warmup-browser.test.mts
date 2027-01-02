@@ -17,7 +17,7 @@ function observe(){
         if(key==='linkProgram')stats.links++
         const pose=key==='texStorage2D'&&args[3]>2000&&args[4]>1
         if(pose)stats.maps++
-        if((pose||key!=='texStorage2D')&&document.querySelector('#loader')?.hidden)stats.late.push(key)
+        if((pose||key!=='texStorage2D')&&document.querySelector<HTMLElement>('#loader')?.hidden)stats.late.push(key)
       }
       return original.apply(this,args)
     }
@@ -30,9 +30,9 @@ function observe(){
 
 async function sample(){
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
-  while(!document.querySelector('#loader')?.hidden&&performance.now()<90000)await frame()
-  const scrub=document.querySelector('#scrub')
-  if(!scrub||!document.querySelector('#loader')?.hidden)throw Error('Missing ready timeline')
+  while(!document.querySelector<HTMLElement>('#loader')?.hidden&&performance.now()<90000)await frame()
+  const scrub=document.querySelector<HTMLInputElement>('#scrub')
+  if(!scrub||!document.querySelector<HTMLElement>('#loader')?.hidden)throw Error('Missing ready timeline')
   for(const fraction of [.02,.23,.49,.77,.95,.18]){
     scrub.value=String(Number(scrub.max)*fraction)
     scrub.dispatchEvent(new Event('input',{bubbles:true}))
@@ -46,7 +46,7 @@ async function sample(){
 async function switchQuickly(){
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const loader=document.getElementById('loader')
-  const pick=id=>document.querySelector('[data-rail-id="'+id+'"]').click()
+  const pick=id=>document.querySelector<HTMLElement>('[data-rail-id="'+id+'"]').click()
   pick(5212)
   await frame()
   const interrupted=!loader.hidden

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -87,15 +88,15 @@ export function suite({kind,first,term,count,records,forms,textureOwners}){
 
   function sample(state){
     const root=new Group(),tick=render(root,state),meshes=[]
-    root.traverse(m=>{if(m.isMesh)meshes.push(m)})
+    root.traverse((m:RenderNode)=>{if(m.isMesh)meshes.push(m)})
     const record=records[state.variant],time=record.previewAt*state.duration/record.duration
     const pose=()=>{
       tick(time,.23,-.33)
       const snapshot=[root.userData.light,root.userData.picture,root.scale.toArray()]
       const seen=new Set()
       for(const m of meshes){
-        const attributes=Object.values(m.geometry.attributes).map(a=>Array.from(a.array.slice(0,32)))
-        const fresh=Object.values(m.material.uniforms).filter(u=>!seen.has(u))
+        const attributes=Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>Array.from(a.array.slice(0,32)))
+        const fresh=Object.values<import('three').IUniform>(m.material.uniforms).filter(u=>!seen.has(u))
         fresh.forEach(u=>seen.add(u))
         const cells=fresh.map(valueOfCell)
         snapshot.push([m.name,m.visible,m.position.toArray(),m.quaternion.toArray(),m.scale.toArray(),cells,attributes])
@@ -181,8 +182,8 @@ export function suite({kind,first,term,count,records,forms,textureOwners}){
       for(const lod of [0,1,2,1,3]){
         fx.setLOD(lod)
         fx.update(record.previewAt)
-        fx.group.traverse(m=>{
-          for(const {value} of Object.values(m.material?.uniforms??{})){
+        fx.group.traverse((m:RenderNode)=>{
+          for(const {value} of Object.values<import('three').IUniform>(m.material?.uniforms??{})){
             if(!value?.isTexture||value.userData.shared||calls.has(value))continue
             calls.set(value,0)
             value.addEventListener('dispose',()=>calls.set(value,calls.get(value)+1))

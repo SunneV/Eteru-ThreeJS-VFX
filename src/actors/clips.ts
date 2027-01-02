@@ -163,7 +163,8 @@ function sampleKeyframes(keys,u,withBones){
       const k3=i+2<keys.length?keys[i+2]:k2
       const f=clamp((t-k1.t)/max(1e-6,k2.t-k1.t),0,1)
       const sample=poseSegment(k0.t,k1.t,k2.t,k3.t,f)
-      const out={t,offset:[0,0,0],rot:[0,0,0]}
+      const baseOut={t,offset:[0,0,0],rot:[0,0,0]}
+  const out:typeof baseOut & {bones?:Record<string,number[]>}=baseOut
       for(let c=0;c<3;c++){
         out.offset[c]=sample(k0.offset?.[c]??0,k1.offset?.[c]??0,k2.offset?.[c]??0,k3.offset?.[c]??0)
         out.rot[c]=sample(k0.rot?.[c]??0,k1.rot?.[c]??0,k2.rot?.[c]??0,k3.rot?.[c]??0)
@@ -383,10 +384,11 @@ function sampleClip(clip,u,weapon,withBones){
 }
 
 function blendPoses(a,b,k){
-  const out={
+  const baseOut={
     offset:[0,1,2].map(i=>lerp(a.offset[i],b.offset[i],k)),
     rot:[0,1,2].map(i=>lerp(a.rot[i],b.rot[i],k))
   }
+  const out:typeof baseOut & {bones?:Record<string,number[]>}=baseOut
   if(!a.bones)return out
   out.bones=emptyBones()
   for(const name of BONE_NAMES){

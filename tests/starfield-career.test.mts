@@ -89,7 +89,7 @@ test('a malformed save cannot invent a hull, heavy license, weapon or crew rank'
   assert.deepEqual(save.crew,{helm:0,gunnery:0,shields:0,reactor:0,repair:milestones.at(-1)})
   const before=structuredClone(save)
   for(const args of [[0,'beam',1],[0,'beam',2],[0,null,1],[9,'pulse'],[0,'__proto__'],[0,'broadside']]){
-    assert.equal(install(save,...args),false)
+    assert.equal(install(save,...args as [string,string,number?]),false)
   }
   assert.deepEqual(save,before)
   const old=campaign({unlocked:{pulse:1},fitted:{pulse:1}})
@@ -163,7 +163,7 @@ test('all triangle detents are reversible and preserve the twelve reactor feeds'
     const p=allocation(x/12,y/12)
     assert.equal(p.reduce((a,b)=>a+b),12)
     assert.ok(p.every(n=>n>=2&&n<=8))
-    assert.deepEqual(allocation(...marker(p)),p)
+    assert.deepEqual(allocation(...marker(p) as Parameters<typeof allocation>),p)
   }
 })
 

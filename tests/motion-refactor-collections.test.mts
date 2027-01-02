@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -57,7 +58,7 @@ test('disposing a print leaves the other surface of its footprint usable',()=>{
   disposeTree(left)
   assert.deepEqual([disposedLeft,disposedRight],[1,0])
   update(.43,.19,-.37)
-  const {clock,wind}=right.children[0].material.uniforms
+  const {clock,wind}=(right.children[0] as RenderNode).material.uniforms
   assert.equal(clock.value,.43)
   assert.deepEqual(wind.value.toArray(),[.19,-.37])
   disposeTree(right)

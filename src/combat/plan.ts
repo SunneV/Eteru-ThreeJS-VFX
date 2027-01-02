@@ -1,3 +1,4 @@
+import type {CombatInput,CombatConfig} from './options.js'
 import {spaceConfig,spacePlan} from './space/plan.js'
 import {randomizeEnemies,chooseDefense} from './behavior.js'
 import {sat,smooth,mix,stream} from './math.js'
@@ -5,6 +6,14 @@ import {readReactions,reactions as recipes} from '../core/reactionSettings.js'
 import {fromSky,isAngelic,isPhoenix} from './kinds.js'
 import {mistSettings} from './mistSettings.js'
 import {BIRD} from '../core/formKit/birdPath.js'
+
+interface AttackBeat {
+  fan?:number
+  strike?:number
+  pace?:number
+  center?:number[]
+}
+
 
 // The authored action is independent of the renderer, preset IDs and palette.
 // Separate streams keep a new color or particle count from changing the fight.
@@ -51,8 +60,8 @@ export const arenaRange={min:4,max:50,default:15}
 const choose=(map,key,def)=>typeof key==='string'&&Object.hasOwn(map,key)?key:def
 const clamp=(v,min,max,d)=>Number.isFinite(+v)&&v!==''?Math.max(min,Math.min(max,Math.round(+v))):d
 export const isBlade=type=>type==='wave'||type==='slash'
-export const defaultSkin=(type,variant)=>variant==='phoenix'?'fire':({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
-export function combatConfig(input={}){
+export const defaultSkin=(type,variant?)=>variant==='phoenix'?'fire':({slash:'fire',wave:'eclipse',beam:'light',orb:'fire',volley:'ice',bow:'wind',crossbow:'light',meteor:'fire',lightning:'lunar',special:'light'})[type]
+export function combatConfig(input:CombatInput={}):CombatConfig{
   if(input.type==='space')return spaceConfig(input)
   const type=choose(attacks,input.type,'wave')
   const variant=choose(variants[type],input.variant,Object.keys(variants[type])[0])
@@ -129,7 +138,7 @@ function formation(c){
       home:[3.35+rand()*2.2+(i%2)*.55,0,lane*2.03+(rand()-.5)*.51]}
   })
 }
-export function planCombat(input={},player=null){
+export function planCombat(input:CombatInput={},player=null){
   if(input.type==='space')return spacePlan(input)
   const {skin,colors,mist,mistDensity,mistHeight,mistGust,mistGlow,...c}=combatConfig(input)
   const enemies=randomizeEnemies(c,formation(c)),heavy=breaksGround(c.power),blade=isBlade(c.type)
@@ -237,10 +246,11 @@ export function planCombat(input={},player=null){
         travelScale*(.92+rand()*.16)*(fast?.74:ultimate?1.13:1)*({lob:1.75,spiral:1.36,rain:1.22,pierce:.6,furrows:1.65}[c.variant]??1)
       const slow=bird?0:meteor?(enemies.length===1&&dodge?.49:0):dodge?(melee?.23:.49):0
       const contact=launch+flight+slow
-      const event={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
+      const baseEvent={variant:c.variant,id:events.length,beat:i,index:j,target,launch,contact,slow,flight,
         hold:c.variant==='pillar'?(ultimate?1.35:1.09):c.variant==='cloud'?.48:chain?.215:c.type==='lightning'?.23:sweep?.32:c.type==='beam'?(c.variant==='pulse'?.94:c.variant==='vortex'?(ultimate?1.4:1.1):ultimate?1.25:heavy?.86:.5):0,defense,
         radius:beat.power*(.91+rand()*.16),curve:(rand()-.5)*1.2,
         roll:(rand()-.5)*.55,seed:Math.floor(rand()*0x7fffffff)}
+  const event:typeof baseEvent & AttackBeat=baseEvent
       if(furrows){
         event.fan=count===1?0:2*j/(count-1)-1
         event.radius*=.89
@@ -277,7 +287,9 @@ export function planCombat(input={},player=null){
     from=stance
   }
   const tail=c.protector?Math.max(.68,c.fractureMs/1000):.68
-  return {config:c,enemies,start,beats,events,duration:time+tail}
+  const plan={config:c,enemies,start,beats,events,duration:time+tail}
+  // Fleet-only fields are populated by spacePlan.
+  return plan as typeof plan & Partial<Omit<ReturnType<typeof spacePlan>,keyof typeof plan>>
 }
 
 // An evasion stretches the middle of flight while the defender runs at

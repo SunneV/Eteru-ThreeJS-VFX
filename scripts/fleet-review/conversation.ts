@@ -1,5 +1,18 @@
 import {dashboard} from './dashboard.js'
 
+declare global {
+  interface Window {
+    openai?:{
+      widgetState?:unknown
+      setWidgetState?(value:unknown):Promise<void>
+      sendFollowUpMessage?(message:{title:string,prompt:string}):Promise<void>
+    }
+  }
+  interface WindowEventMap {
+    'openai:set_globals':CustomEvent<{globals?:{widgetState?:unknown}}>
+  }
+}
+
 const send=typeof window.openai?.sendFollowUpMessage==='function'
 const recent=new Set()
 const versions=JSON.parse(document.querySelector('[data-versions]').textContent)

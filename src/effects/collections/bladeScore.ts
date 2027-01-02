@@ -1,7 +1,7 @@
 // One choreography per blade family. The contact director supplies only hit,
 // the two renderers provide their own path and particle operations.
 const {PI,cos,sin}=Math,tau=2*PI
-const skip=()=>{}
+const skip:(...args:unknown[])=>void=()=>{}
 const moves=[
   rockSplitter,backhandAxe,risingCut,avalancheHammer,
   spearWedge,doubleCounter,shieldRush,sickleHook,

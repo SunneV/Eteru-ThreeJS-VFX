@@ -4,7 +4,7 @@ import {reserveFraction,standbyDraw} from './crew.js'
 
 // Keep preview and purchase on the same budget. Standby load is continuous.
 // The capacitor limit for an individual shot is a separate flight check.
-export function powerCheck(save,part,value,slot=0,grade=0){
+export function powerCheck(save,part?,value?,slot=0,grade=0){
   const ship=outfit(save)
   let {gross,idle:required}=ship
   let valid=true

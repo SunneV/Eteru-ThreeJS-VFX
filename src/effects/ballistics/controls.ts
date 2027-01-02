@@ -21,7 +21,7 @@ function status(s,local){
     now=p
     if(p.passes)passed++;else count++
   }
-  return {count,passed,health:Math.round(100*integrityAt(s,local+1e-6,...now.uv))}
+  return {count,passed,health:Math.round(100*integrityAt(s,local+1e-6,...now.uv as [number,number]))}
 }
 function parse(s,data){
   if(Object.hasOwn(formations,data.pattern))s.pattern=data.pattern

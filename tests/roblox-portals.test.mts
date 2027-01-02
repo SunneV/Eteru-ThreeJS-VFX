@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -14,7 +15,7 @@ function capture(id){
   const scene=new Group(),state={...defaultState(id),lod:0}
   const tick=babylon(scene,state)
   for(const node of scene.children.slice()){
-    const attrs=node.geometry?.attributes
+    const attrs=(node as RenderNode).geometry?.attributes
     if(!attrs?.gateInfo&&!attrs?.paint)scene.remove(node)
   }
   tick(0)

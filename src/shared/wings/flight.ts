@@ -37,7 +37,7 @@ export function wingPlan({seed=1,seconds,opens=0,hits=[],leaves=null,loop=false,
   const heavy=hits[0]??(loop?seconds*range(.2,.8):first+(end-first)*range(.25,.75))
   const strokes=[[heavy,long*range(.94,1.06),range(1.16,1.34)]]
   for(const at of hits.slice(1))if(strokes.every(s=>abs(s[0]-at)>.42*long))strokes.push([at,long*.9,range(.86,1.02)])
-  const place=(at,early)=>{
+  const place=(at,early?)=>{
     const gap=min(...strokes.map(s=>abs(loop?(((at-s[0])%seconds)+seconds*1.5)%seconds-seconds/2:at-s[0])))
     if(gap<.6*long)return false
     strokes.push([at,min(long*range(.86,1.08),gap*1.25),range(.58,.96)*(early?.86:1)])

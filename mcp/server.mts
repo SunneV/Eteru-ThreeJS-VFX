@@ -34,7 +34,7 @@ const instructions='Eteru VFX: procedural Three.js VFX presets as eteru-vfx/1 do
   'Use vfx_director for compatible actions, vfx_variants and vfx_compare for alternatives. Prefer instancing, bounded coverage and lower detail for distant effects. Before delivery run vfx_validate and vfx_review with final:true and purpose. Inspect the returned frames, resolve clipping and cost regressions, and rerun. State measured budgets or missing evidence. Never infer GPU speed or native engine equivalence from a thumbnail. '+
   'vfx_schema explains documents, settings and the params of every renderer kind. Drafts and exports are written to the workspace '+workspace.root+'.'
 
-const error=(id,code,message,data)=>({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}})
+const error=(id,code,message,data?)=>({jsonrpc:'2.0',id,error:{code,message,...(data?{data}:{})}})
 const result=(id,value)=>({jsonrpc:'2.0',id,result:value})
 const writeStatus=monitor('Write Live state',log)
 const publish=entry=>workspace.setLiveStatus(entry).then(()=>writeStatus(),writeStatus)
@@ -158,7 +158,7 @@ function serveHttp(port){
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(out))
     })
   })
-  server.listen(port,'127.0.0.1',()=>log('http://127.0.0.1:'+server.address().port+'/mcp · workspace '+workspace.root))
+  server.listen(port,'127.0.0.1',()=>log('http://127.0.0.1:'+(server.address() as import('node:net').AddressInfo).port+'/mcp · workspace '+workspace.root))
   server.on('error',failure=>{log(failure.message);shutdown(1)})
 }
 

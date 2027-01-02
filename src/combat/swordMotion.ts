@@ -3,6 +3,22 @@ import {clipPeak} from '../actors/clips.js'
 import {getWeaponSocketOffsets} from '../actors/weapons.js'
 import {angular,sat,smooth} from './math.js'
 
+interface StrokeChannels {
+  p?:number[]
+  twist?:number
+  pitch?:number
+  roll?:number
+  wind?:number
+  draw?:number
+  body?:number
+  send?:number
+  hand?:number
+  follow?:number
+  reset?:number
+  brace?:number
+}
+
+
 // The angles describe the blade in the cutting plane. Mirroring a cut
 // moves it to the other shoulder, never to the other end of the blade.
 const profiles={
@@ -113,7 +129,8 @@ function weightShift(s,b,heading,config){
 // place the same visual hands on the same socket transforms.
 export function swordplay(plan,moves){
   const config=plan.config
-  const s={palm:new Vector3(),free:new Vector3(),axis:new Vector3(),restBlade:new Vector3(),restHand:new Vector3()}
+  const baseS={palm:new Vector3(),free:new Vector3(),axis:new Vector3(),restBlade:new Vector3(),restHand:new Vector3()}
+  const s:typeof baseS & StrokeChannels=baseS
   for(const b of plan.beats)planStroke(b,moves[b.i][0])
   function adjust(pose){
     pose.stroke=s

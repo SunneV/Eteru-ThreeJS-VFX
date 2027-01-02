@@ -14,7 +14,7 @@ export function player(){
     speaker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/>'+
       (sound?'<path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>':'<path d="m16 9 6 6m0-6-6 6"/>')+'</svg>'
     const tracks=videos()
-    for(const video of tracks)video.muted=!sound||speaker.hidden||video!==tracks.at(-1)
+    for(const video of tracks)(video as HTMLVideoElement).muted=!sound||speaker.hidden||video!==tracks.at(-1)
   }
   speaker.onclick=()=>{sound=!sound;volume();apply()}
   $('#expand').onclick=()=>videos().at(-1)?.requestFullscreen?.().catch(()=>{})
@@ -41,9 +41,9 @@ export function player(){
   function apply(){
     $('#pause').textContent=playing?'Pauza':'Odtwórz'
     for(const video of videos()){
-      video.playbackRate=rate
+      ;(video as HTMLVideoElement).playbackRate=rate
       if(playing&&!hidden&&!video.parentElement.hasAttribute('data-held'))play(video)
-      else video.pause()
+      else (video as HTMLVideoElement).pause()
     }
   }
   $('#pause').onclick=()=>{playing=!playing;apply()}
@@ -55,13 +55,13 @@ export function player(){
   $('#seek').oninput=e=>{
     playing=false
     apply()
-    const [a,b]=videos(),current=b||a
+    const [a,b]=videos(),current=b||a as HTMLVideoElement
     if(current?.duration)current.currentTime=e.target.value/1000*current.duration
     align(a,b,true)
   }
   setInterval(()=>{
     if(hidden)return
-    const [a,b]=videos(),v=b||a
+    const [a,b]=videos(),v=b||a as HTMLVideoElement
     if(!v?.duration)return
     const progress=v.currentTime/v.duration
     if(playing)align(a,b)
@@ -76,7 +76,7 @@ export function player(){
     if(token===key)return
     token=key
     const pair=$('#pair')
-    for(const v of videos()){v.pause();v.muted=true}
+    for(const v of videos()){(v as HTMLVideoElement).pause();(v as HTMLVideoElement).muted=true}
     pair.replaceChildren()
     speaker.hidden=!fleet
     compare.hidden=!fleet||!media[before]||!media[keys[1]]

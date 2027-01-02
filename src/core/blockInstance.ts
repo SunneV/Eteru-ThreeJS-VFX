@@ -14,7 +14,7 @@ export function instantiateBlock(doc,opts){
   const params={...defaultsForBlock(kind),...doc.render.params}
   let lod=opts.lod??0
   let cur=null,parked=null
-  const lightOut=[],postOut={whiteout:0,bloomSpike:0,exposureBoost:1}
+  const lightOut=[],postOut:import('./frameTypes.js').FilmFrame={whiteout:0,bloomSpike:0,exposureBoost:1}
   const makeInstance=()=>{
     const ctx=createBlockContext({
       group,

@@ -7,7 +7,7 @@ import {hasBlock} from './blocks.js'
 import {instantiateBlock} from './blockInstance.js'
 
 const ENV_KEYS=new Set(['style','quality','lod','mood','wind','direction','gusts','exposure','bloom','heat','lightingPower','saturation','contrast','vignette','outline','levels','fringe','softness','facets','resolve','lensBlur','air'])
-export function buildLegacyConfig(doc,settings={}){
+export function buildLegacyConfig(doc,settings:{lod?:number|'auto'}={}){
   const rec=toRecord(doc)
   const {style,colors,repeat,scale,height,rate}=settings??{}
   let s=stateFor(rec)
@@ -62,11 +62,11 @@ export function singleInstance(doc,opts){
     events:(doc.events??[]).map(e=>({...e})),
     anchors:{origin:[0,0,0],impact:[0,1.2,0],...(legacy?{ground:[0,0,0]}:{}),...(doc.anchors??{})},
     layers:[{as:doc.name||(legacy?'main':'effect'),kind:cfg.kind,at:[0,1],u:0,active:true,muted:false}],
-    update:legacy?(t,w=windAt(cfg,t),extra)=>fx.update(t,w,undefined,extra?.beyond):(t,w,extra)=>fx.update(t,w,undefined,extra?.beyond),
+    update:legacy?(t:number,w=windAt(cfg,t),extra?:{beyond?:number,[key:string]:unknown})=>fx.update(t,w,undefined,extra?.beyond):(t:number,w?:number[],extra?:{beyond?:number})=>fx.update(t,w,undefined,extra?.beyond),
     view:(t,aspect,side)=>effectView(cfg,t,aspect,side),
     setLOD:n=>fx.setLOD(n),
     setDistance:d=>fx.setDistance(d),
-    setTransform:(...a)=>fx.setTransform(...a),
+    setTransform:(...a)=>fx.setTransform(...a as Parameters<typeof fx.setTransform>),
     getLights:ownLight,
     get lit(){return lit()},
     getPostFx:()=>({whiteout:0,bloomSpike:0,exposureBoost:1}),

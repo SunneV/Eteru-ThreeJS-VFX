@@ -6,7 +6,7 @@ import {spawnEnemy} from '../src/survival/entities.js'
 import {rebuild} from '../src/survival/progression.js'
 import {DASH_LEVELS} from '../src/survival/data.js'
 
-function route(level,wall,foe,tx=5){
+function route(level,wall,foe?,tx=5){
   const r=createRun({arena:false})
   r.dashLevel=level
   rebuild(r)

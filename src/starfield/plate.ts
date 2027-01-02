@@ -104,7 +104,7 @@ function firstSurface(model,side,p){
   return hit
 }
 
-export function plate(actor,sites,side){
+export function plate(actor,sites,side?){
   const limited=setSector(actor,side)
   const {geometry,material}=actor.armor
   const model=preparePlates(geometry)

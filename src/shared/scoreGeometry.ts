@@ -5,7 +5,7 @@ import {buildGeometry} from '../core/geometry/attributes.js'
 // Float32BufferAttribute and Three's 16/32-bit index selection.
 export function scoreBatch(layout){
   const attributes=Object.entries(layout)
-  const data={},index=[]
+  const data:Record<string,number[]>={},index=[]
   let count=0,capacity=0
 
   function reserve(length){

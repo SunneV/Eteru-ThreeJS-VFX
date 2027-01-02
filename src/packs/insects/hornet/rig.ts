@@ -84,12 +84,12 @@ function feet(p,study){
   }
 }
 
-export function rig(p,sample,study){
-  const skin=skeleton(p.direction),locate=feet(p,study),pond=new Vector4(),perch=new Vector4(),f={}
+export function rig(p,sample,study?){
+  const skin=skeleton(p.direction),locate=feet(p,study),pond=new Vector4(),perch=new Vector4(),f:Partial<Record<'pattern'|'scan'|'groomNear'|'groomFar'|'hover'|'time'|'curl'|'head'|'feel'|'tilt'|'tip'|'phase'|'flex'|'bank'|'power'|'drive'|'sweep'|'under'|'brake'|'twist'|'rudder'|'lash'|'drag'|'reach'|'stem'|'tuck'|'plant'|'fold'|'reed'|'buzz'|'scale'|'x'|'z',number>>={}
   const {uChest,uAttitude,uBones}=skin.uniforms
   const contact=new Vector4(),toe=new Vector3()
   const pair=new Vector4()
-  const uniforms={...skin.uniforms,uPair:{value:pair},uPond:{value:pond},uPerch:{value:perch},uPerchTip:{value:0},uSkates:{value:contact}}
+  const uniforms:Record<string,import('three').IUniform>={...skin.uniforms,uPair:{value:pair},uPond:{value:pond},uPerch:{value:perch},uPerchTip:{value:0},uSkates:{value:contact}}
   const pass=study?.pass??waterPass,skim=pass(1).start,release=pass(-1).end
   if(study)uniforms.uWatch={value:new Vector4()}
   function pose(t){

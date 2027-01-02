@@ -35,7 +35,7 @@ const fragment=`
     gl_FragColor=vec4(color*(.2+1.8*exp(-d*17.)),glow*v*v);
   }`
 
-export function createGraveyardWorld(scene,mist,phone){
+export function createGraveyardWorld(scene,mist?,phone?){
   const root=new T.Group()
   root.name='Graveyard'
   scene.add(root)
@@ -60,7 +60,7 @@ export function createGraveyardWorld(scene,mist,phone){
   }))
   motes.frustumCulled=false
   root.add(motes)
-  function update(run,dt,lod,portrait,view){
+  function update(run,dt,lod,portrait,view?){
     const axis=run.specimen?0:hallAxis
     const pan=run.trip
     const travel=pan?(pan.offset-.92*pan.arc)*Math.SQRT1_2:0

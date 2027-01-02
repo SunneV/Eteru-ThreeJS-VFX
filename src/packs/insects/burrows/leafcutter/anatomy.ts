@@ -17,7 +17,7 @@ function pile(d,side){
 }
 
 function head(m,d,s){
-  const path=(n,points,w,k)=>m.line(n,points.map(([x,y,z])=>[x,y,s*z]),w,k)
+  const path=(n,points,w,k?)=>m.line(n,points.map(([x,y,z])=>[x,y,s*z]),w,k)
   m.oval(5,[.632,.061,.157*s],[.303,.266,.213],0,0,d.pick(29,17,11))
   m.add(6,pile(d,s))
   m.oval(7,[.753,.042,.343*s],[.089,.091,.052],.148,.259*s,d.pick(25,15,9))

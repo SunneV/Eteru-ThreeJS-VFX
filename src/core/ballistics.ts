@@ -80,7 +80,7 @@ export function planPaths(s){
     const random=k=>entropy(seed,i,k),angle=tau*i/n+.16*(s.variant||0),bias=n>1?2*i/(n-1)-1:0
     const delay=gap*(n-1)*delayFraction(s.cadenceMode,i,n,seed)
     const uv=hitUV(s,i,n,random)
-    const end=surfacePoint(...uv,s.target)
+    const end=surfacePoint(...uv as [number,number],s.target)
     const lift=s.lob??1,side=i%2?1:-1
     let x=-3.41,y=2.16,z=1.09,hy=.74,hz=0,wave=0,spin=0
     switch(s.pattern){
@@ -111,7 +111,7 @@ export function planPaths(s){
     const p1=[x+(end[0]-x)*.31,clamp(y+hy*lift,.34,6.6),z+hz]
     const p2=[end[0]-1.62,clamp(end[1]+.41*(y-end[1])+hy*.74*lift,.13,6.42),end[2]+.86+.25*hz]
     const hit=delay+.699*base,launch=delay+.184*base
-    const passes=hasTarget(s)&&localLoss(paths,s,hit,...uv,true)>=1
+    const passes=hasTarget(s)&&localLoss(paths,s,hit,...uv as [number,number],true)>=1
     paths.push({i,delay,hit,launch,uv,p0,p1,p2,end,wave,spin,angle,base,passes})
   }
   return paths

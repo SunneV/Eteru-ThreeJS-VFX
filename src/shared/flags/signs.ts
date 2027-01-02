@@ -10,7 +10,7 @@ import {inRays,raysIn} from './rays.js'
 // little wider than the law draws them, or a spark would not fit in.
 const BAR=.040,GAP=.036,SPAN=.27,DEEP=3*BAR+2*GAP
 // Across, up, and which bars are broken, counted from the middle outwards.
-const signs=[[-1,1,[0,0,0]],[1,1,[1,0,1]],[-1,-1,[0,1,0]],[1,-1,[1,1,1]]].map(([x,y,broken])=>{
+const signs=([[-1,1,[0,0,0]],[1,1,[1,0,1]],[-1,-1,[0,1,0]],[1,-1,[1,1,1]]] as const).map(([x,y,broken])=>{
   const a=Math.atan2(y,x*1.5),out=[Math.cos(a),Math.sin(a)]
   return {out,along:[-out[1],out[0]],middle:out.map(c=>c*.468),broken}
 })

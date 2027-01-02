@@ -11,8 +11,9 @@ export function layout(s,{target='',size=384,columns=8,sheets=1,interpolate=true
     throw Error('Atlas size exceeds 4096 pixels')
   const count=typeof sheets==='function'?sheets((b-a)*duration):sheets
   if(!(0<=a&&b<=1&&b>a&&Number.isFinite(duration)&&duration>0))throw Error('Invalid capture range')
-  return {id:s.id,atlas:'atlas.png',size,pad:2,rows:columns,columns,frames:columns**2*count,...(count>1?{sheets:count}:{}),duration:(b-a)*duration,
+  const result={id:s.id,atlas:'atlas.png',size,pad:2,rows:columns,columns,frames:columns**2*count,...(count>1?{sheets:count}:{}),duration:(b-a)*duration,
     start:a*duration,loop:!!loop,interpolate:!!interpolate,origin:'top-left',color:'sRGB',alpha:'straight'}
+  return result as typeof result & {contact?:number}
 }
 export function timeForFrame(spec,index){
   if(spec.contact?.index===index)return spec.contact.time
@@ -164,7 +165,7 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
     ]
   }
 
-  async function makePort(s,stage,options,progress,signal,doc=null){
+  async function makePort(s,stage,options,progress,signal?,doc=null){
     if(options.native){
       const {nativeFiles}=await import('./ports/roblox/index.js')
       return zip(await nativeFiles(s,{progress,signal}))

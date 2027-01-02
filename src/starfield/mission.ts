@@ -95,7 +95,7 @@ export function createMission({state,audio,stage,draw,modal,notify,serialize=cha
     if(name==='reinforce')audio.play('shieldUp')
     if(name==='volley'||name==='repair'||name==='bankAuto'||name==='track'||name==='flank')audio.play('click')
   }
-  function action(name,value){
+  function action(name,value?){
     if(state.dialog==='tutorial'&&(name==='engage'||name==='dismiss')){
       if(name==='engage'){
         const {battle}=state

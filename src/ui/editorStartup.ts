@@ -10,7 +10,7 @@ import {createPreviewStage} from './previewRenderer.js'
 import {decodeDocHash} from './liveProtocol.js'
 import {gameRoute} from './games.js'
 
-export function createPreview(canvas,state,createStage){
+export function createPreview(canvas,state,createStage?){
   try{
     const stage=createPreviewStage(canvas,state,createStage)
     if(stage)return {canvas,stage}
@@ -109,7 +109,7 @@ export function createEditorStatus(notice,loader){
     clearTimeout(timer)
     timer=setTimeout(()=>{notice.hidden=true},2500)
   }
-  function fail(error,saveSource){
+  function fail(error,saveSource?){
     if(closed)return
     console.error(error)
     loader.hidden=false

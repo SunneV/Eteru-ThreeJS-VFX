@@ -142,7 +142,7 @@ export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites
     const choices=rows.length>1?rows.filter(sc=>sc.id!==current()):rows
     if(choices.length)play(choices[Math.floor(Math.random()*choices.length)].id)
   }
-  function action(a,k){
+  function action(a,k?){
     if(a==='scRandom'){random(true);return}
     if(a==='scFav'){
       onToggleFavorite?.(k)

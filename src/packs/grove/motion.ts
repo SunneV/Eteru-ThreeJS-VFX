@@ -14,7 +14,7 @@ function spring(t,[from,decay,rate,rise,fall,end,power]){
 export function leanAt({ambient,gust,rebound},t){
   return Math.sin(t/CYCLE*Math.PI*2)*ambient+gustAt(t)*gust+spring(t,rebound)
 }
-export function sampleMotion(motion,seconds,lag,out={}){
+export function sampleMotion(motion,seconds,lag,out:Partial<Record<'time'|'gust'|'stem'|'crown'|'droop'|'flutter',number>>={}){
   const time=wrap(seconds),late=wrap(time-motion.lag*lag),gust=gustAt(time)
   const stem=leanAt(motion,time),crown=leanAt(motion,late)*motion.crown
   const [rest,lively,whip]=motion.flutter

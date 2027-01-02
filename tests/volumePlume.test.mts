@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/blocks/runtime.js'
@@ -24,7 +25,7 @@ test('the plume uses one bounded 3D volume, with fewer ray samples at lower deta
   const instances=[]
   for(let lod=0;lod<4;lod++){
     const {mesh,ctx,instance}=build({},lod)
-    const {material,geometry}=mesh
+    const {material,geometry}:RenderNode=mesh
     assert.ok(mesh.frustumCulled)
     assert.equal(material.side,ctx.T.BackSide)
     assert.equal(material.depthWrite,false)

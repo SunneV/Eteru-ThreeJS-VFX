@@ -104,7 +104,7 @@ export function createSceneControls({session,catalog,dialogs,view,play,inspectSo
     playScene({key,value}){play(key,Number(value||0))},
     sceneTool({key,value}){play(key,0,value)},
     sceneEffects({key}){
-      const search=dialogs.modal==='scenes'?'':document.querySelector(dialogs.modal==='catalog'?'#query':'#railQuery')?.value
+      const search=dialogs.modal==='scenes'?'':document.querySelector<HTMLInputElement>(dialogs.modal==='catalog'?'#query':'#railQuery')?.value
       sceneEffects.open(key||'',search)
     },
     sceneEffectsBack(){sceneEffects.open()},

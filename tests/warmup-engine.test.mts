@@ -8,28 +8,39 @@ import {awaitFrame,warmScene} from '../src/engine/sceneWarmup.js'
 import {stagePreview} from '../src/engine/stagePreview.js'
 import {stagePlayback} from '../src/engine/stagePlayback.js'
 
+interface WarmupState {
+  quality?:string
+  fx?:unknown
+  cold?:boolean
+  prepareSelection?:(...args:never[])=>unknown
+  warming?:boolean
+}
+
+
 function preview(t){
   const scene=new Scene(),camera=new PerspectiveCamera(),cache=previewCache(),calls=[]
   const filmTarget={},prior={}
   let target=prior
-  const renderer={
+  const baseRenderer={
     shadowMap:{},getRenderTarget:()=>target,setRenderTarget:value=>{target=value},
     compile(){assert.equal(target,filmTarget);calls.push('compile')},
     initTexture(map){calls.push(map)}
   }
+  const renderer:typeof baseRenderer & {compileAsync?:(...args:never[])=>unknown}=baseRenderer
   const backdrop={
     glow:new PointLight(),studio:{visible:false},applyBackdrop(){},
     updatePreviewLight(_,time){calls.push(time)}
   }
-  const context={scene,camera,renderer,cache,backdrop,controls:{getDistance:()=>10},providers:{},
+  const context={scene,camera,renderer,cache,backdrop,controls:{getDistance:()=>10},providers:{} as {whenAssetsReady?:()=>Promise<void>},
     direct:(_s,_t,_p,draw)=>draw({hit:0}),captureSession:{active:false}}
-  const state={settings:defaultState(4767),prepared:new WeakSet(),world:{group:{visible:false}},
+  const baseState={settings:defaultState(4767),prepared:new WeakSet(),world:{group:{visible:false}},
     film:{preparePasses(){
       return {target:filmTarget,upload(){
         assert.equal(target,filmTarget)
         calls.push('sample')
       }}
     }}}
+  const state:typeof baseState & WarmupState=baseState
   const {configure}=stagePreview(state,context,{
     environment(){},reset(){},clearDoc(){},setQuality(value){state.quality=value}
   })

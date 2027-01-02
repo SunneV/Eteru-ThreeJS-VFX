@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {Color,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta,smoothstep} from '../shared.js'
@@ -39,11 +40,11 @@ defineBlock({
     const side=(palette,style,salt)=>formAccent(ctx,ctx.group,{spots:'uniform float pressed;\n'+spots,style,palette,salt,axis:[1,0,0],colors:{hub,pressed}})
     const left=[ctx.palette[0],params.leftColor,ctx.palette[2]],right=[params.rightShade,params.rightColor,'#eefaff']
     const fire=side(left,FIRE,1),storm=side(right,VOLT,2)
-    const beams=[[fire,'clash-beam-left'],[storm,'clash-beam-right']].map(([a,name])=>strandBeam(ctx.group,{name,uniforms:a.uniforms,detail:a.detail,roll:a.roll}))
+    const beams=([[fire,'clash-beam-left'],[storm,'clash-beam-right']] as const).map(([a,name])=>strandBeam(ctx.group,{name,uniforms:a.uniforms,detail:a.detail,roll:a.roll}))
     const sunNow={value:[0,0,0,0]},moodNow={value:[0,0,-1,0]}
     sun(ctx.group,{roll:fire.roll,where,uniforms:{...fire.uniforms,sunNow,moodNow},detail:fire.detail,order:7,storm:[1.5,1.9,1.6,5]})
     const meets=params.meetAt,reach=params.sphereRadius*3.4,tips=[]
-    for(const [a,lean] of [[fire,-1],[storm,1]]){
+    for(const [a,lean] of [[fire,-1],[storm,1]] as const){
       a.ribbons({name:'Thrown force',count:34,wide:R*.62,wire:.8,rows:[36,22,12],way:spray,extra:{fan:{value:[reach,-lean*-1.5,lean]}},
         fill:(i,n)=>[[0,0,0,i+1],[(i+a.roll.next())/n,a.roll.next(),a.roll.next(),a.roll.next()]]})
       const tip={value:new Vector4(0,0,0,lean)}
@@ -61,7 +62,7 @@ defineBlock({
     }).map(l=>({...l,to:[l.to[0],l.to[1]+params.height,l.to[2]]})),{wide:.42})
     const warm=new Color(params.leftColor).getHex(),cold=new Color(params.rightColor).getHex(),place=new Vector3(),v=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span,met=smoothstep(meets-.10,meets,p),on=smoothstep(0,.03,p)*(1-smoothstep(.95,1,p)),press=smoothstep(meets,.96,p)
         ends.read(extra.tScene??t)
         // First one gains ground, then the other, faster and faster.

@@ -28,11 +28,11 @@ const holeCut=`
     stoneHigh-=.06*crack;
   }`
 
-export function createCathedral(params={},opts={}){
+export function createCathedral(params:{seed?:number,fallingColumns?:{index:number,at:number,push?:number[]}[],chandelierDropAt?:number,ceilingShatterAt?:number,hits?:unknown[],brokenGlass?:{t:number,at:number[],radius:number,count?:number,normal?:number[]}[]}={},opts:{seed?:number}={}){
   const seed=(params.seed??opts.seed??1337)>>>0,random=lcg(seed+9)
   const group=new T.Group(),time={value:0},candle={value:1},breaks={value:Array.from({length:BREAKS},()=>new T.Vector4())},hole={value:new T.Vector4(-1,-1.5,0,0)}
   group.name='stage_cathedral'
-  const add=(geo,mat,name)=>{const m=new T.Mesh(geo,mat);m.receiveShadow=true;if(name)m.name=name;group.add(m);return m}
+  const add=(geo,mat,name?)=>{const m=new T.Mesh(geo,mat);m.receiveShadow=true;if(name)m.name=name;group.add(m);return m}
   const rows=(geo,mat,matrices,name)=>{const m=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((x,i)=>m.setMatrixAt(i,x));m.receiveShadow=m.castShadow=true;m.frustumCulled=false;m.name=name;group.add(m);return m}
   const wallStone=stone({color:0x5a6a86,candle,blocks:[2.1,.92],key:'wall'}),columnStone=stone({color:0x7a8aa6,candle,blocks:[0,1.55],rough:.66,key:'wall'})
   const cut={hole},vaultStone=stone({color:0x46546e,candle,blocks:[1.3,.5],dirt:0,double:true,uniforms:cut,extraHead:'uniform vec4 hole;\n#define HOLE_MORE 0.\n',extra:holeCut,key:'vault'}),ribStone=stone({color:0x7988a4,candle,blocks:[0,0],dirt:0,uniforms:cut,extraHead:'uniform vec4 hole;\n#define HOLE_MORE .5\n',extra:holeCut,key:'rib'})
@@ -86,9 +86,9 @@ export function createCathedral(params={},opts={}){
   const floor=slabFloor(group,{seed,candle}),lamps=candles(group,{seed:seed+1,time}),cloths=banners(group,columns,{time,candle}),lamp=chandelier(group,{seed:seed+2,time,dropAt:params.chandelierDropAt}),air=shafts(group,{time})
   const boulders=createBoulders(group,params,{S:2.5,R:1.72,rng:lcg(seed+4),rubble:withOwn(rockGeometry(11),90),materials:{boulderMat:looseStone},count:90,grow:1.75,from:[-1,-1.5,8.2]})
   group.add(new T.HemisphereLight(0x8fb0e6,0x1f2330,.92))
-  for(const [color,power,at] of [[0xdfe6ff,1.55,[-15,24,6]],[0x79b4e0,.7,[14,16,-24]]]){const l=new T.DirectionalLight(color,power);l.position.set(...at);group.add(l)}
+  for(const [color,power,at] of [[0xdfe6ff,1.55,[-15,24,6]],[0x79b4e0,.7,[14,16,-24]]] as const){const l=new T.DirectionalLight(color,power);l.position.set(...at);group.add(l)}
 
-  let stones={update(){}},hits=[],shattered=[]
+  let stones:{mesh?:T.InstancedMesh,update(t:number):void}={update(){}},hits=[]
   const landing=params.chandelierDropAt==null?[]:[{t:lampLands(params.chandelierDropAt),at:[0,0,0],radius:9,power:1.15}]
   const opened=params.ceilingShatterAt==null?[]:[{t:params.ceilingShatterAt,at:[-1,20,-1.5],radius:14,power:1.3}]
   function setHits(list){
@@ -105,7 +105,7 @@ export function createCathedral(params={},opts={}){
   }
   setHits(params.hits??[])
   const windows=params.brokenGlass??[]
-  shattered=glassfall(group,windows,random)
+  const shattered=glassfall(group,windows,random)
 
   function update(tSim=0,outcome=null,events=null,gravity=null){
     const t=Math.max(0,tSim)
@@ -133,7 +133,7 @@ export function createCathedral(params={},opts={}){
     crown.visible=age<0
     air.open(age<0?0:.34*ease((age-.15)/1.4))
     boulders.update(t,shatterAt,age,gravity)
-    windows.forEach((w,i)=>{const s=t-w.t;breaks.value[i]?.set(...w.at,s<0?0:w.radius*(1-Math.exp(-7*s)))})
+    windows.forEach((w,i)=>{const s=t-w.t;breaks.value[i]?.set(...w.at as [number,number,number],s<0?0:w.radius*(1-Math.exp(-7*s)))})
     shattered.update(t)
   }
   const pillars=columns

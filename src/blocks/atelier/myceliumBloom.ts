@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock,fieldProbe} from '../../core/blocks.js'
 import {
   PALETTE_COLOR_FRAG,blockMeta,clamp,createTracker,createLocalLight,lerp,
@@ -304,7 +305,7 @@ defineBlock({
     }
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,playback)
         const growth=playback==='loop'?1:smoothstep(0,0.28,st.p)
         const breath=0.5+0.5*Math.sin(st.t*pulseRate*3.2)

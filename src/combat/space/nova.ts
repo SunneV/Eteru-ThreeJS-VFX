@@ -80,7 +80,7 @@ export function nova(parent,shared,context){
   const normal=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
   function card(kind,delay,reach,speed,tilt){
     planes.push(kind,delay,reach,speed)
-    normal.set(...tilt).normalize()
+    normal.set(...tilt as [number,number,number]).normalize()
     a.set(.3,.2,1).cross(normal).normalize()
     b.crossVectors(normal,a)
     across.push(a.x,a.y,a.z)

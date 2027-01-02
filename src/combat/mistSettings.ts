@@ -7,8 +7,8 @@ export const mistControls={
   mistGlow:{label:'Impact glow',min:0,max:200}
 }
 
-export function mistSettings(input={}){
-  const values={mist:![false,0,'0','false','off'].includes(input.mist)}
+export function mistSettings(input:import('./options.js').CombatInput={}){
+  const values={mist:![false,0,'0','false','off'].includes(input.mist)} as {mist:boolean}&Record<keyof typeof mistControls,number>
   for(const [key,{min,max}] of Object.entries(mistControls)){
     const raw=input[key]
     values[key]=raw!=null&&raw!==''&&Number.isFinite(+raw)?Math.max(min,Math.min(max,Math.round(+raw))):100

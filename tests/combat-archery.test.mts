@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -21,7 +22,7 @@ for(const [type,name,length] of [['bow','arrow',.78],['crossbow','bolt',.56]]){
     assert.equal(dart.name,name)
     assert.ok(Math.abs(bounds.max.z)<1e-6)
     assert.ok(Math.abs(bounds.min.z+length)<1e-6)
-    const head=dart.getObjectByName('broadhead')
+    const head:RenderNode=dart.getObjectByName('broadhead')
     const pos=head.geometry.attributes.position
     const points=Array.from({length:pos.count},(_,i)=>head.localToWorld(new T.Vector3().fromBufferAttribute(pos,i)))
     assert.ok(points.some(p=>p.length()<1e-6))

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import * as T from 'three'
 import {bindAngelWings} from '../../combat/angelWings.js'
 import {sat,smooth} from '../../combat/math.js'
@@ -14,7 +15,7 @@ const rest={start:0,ready:.12,release:.82,end:2.08,angel:{lift:.37,hover:.63,lau
 export function swordWings(rig,colors,options){
   const wings=bindAngelWings(rig,colors,true,options)
   const fans=wings.roots.map(root=>root.children[0])
-  const {uniforms}=fans[0].material,feathers=[]
+  const {uniforms}=(fans[0] as RenderNode).material,feathers=[]
   const from=new T.Vector3(),to=new T.Vector3(),flat=new T.Vector3(),wide=new T.Vector3(),up=new T.Vector3(),deep=new T.Vector3(),matrix=new T.Matrix4()
   let flight,seed,size,body=[0,0,0,0]
 
@@ -23,14 +24,14 @@ export function swordWings(rig,colors,options){
     wings.update(rest.angel.hover,rest,spread,'ultimate')
     if(size===options.wingSpan)return
     size=options.wingSpan
-    const {array}=fans[0].instanceMatrix,scale=size*1.27
+    const {array}=(fans[0] as RenderNode).instanceMatrix,scale=size*1.27
     for(let i=0;i<fans[0].count;i++){
       const a=array.subarray(i*16,i*16+16)
       const ends=[[a[12],a[13],a[14]],[a[12]+a[4],a[13]+a[5],a[14]+a[6]]].map(([x,y,z])=>{
         const angle=Math.atan2(y,x)
         return {x,y,z,far:Math.hypot(x,y),s:sat(Math.hypot(x,y)/reach/scale*1.27),v:sat((lead-angle)/(lead-trail))}
       })
-      feathers[i]={ends,s:fans[0].instanceColor.getX(i),own:fans[0].instanceColor.getZ(i),
+      feathers[i]={ends,s:(fans[0] as RenderNode).instanceColor.getX(i),own:(fans[0] as RenderNode).instanceColor.getZ(i),
         wide:Math.hypot(a[0],a[1],a[2]),thick:Math.hypot(a[8],a[9],a[10])/Math.hypot(a[4],a[5],a[6]),flat:new T.Vector3(a[0],a[1],a[2]).normalize()}
     }
   }
@@ -89,10 +90,10 @@ export function swordWings(rig,colors,options){
         flat.copy(f.flat).addScaledVector(up,-f.flat.dot(up)/length/length).normalize()
         deep.crossVectors(flat,up).normalize()
         matrix.makeBasis(wide.copy(flat).multiplyScalar(f.wide*Math.max(.0001,grown)),up.multiplyScalar(Math.max(.0001,grown)),deep.multiplyScalar(length*f.thick*Math.max(.0001,grown))).setPosition(from.multiplyScalar(.35+.65*grown))
-        fans[side].setMatrixAt(i,matrix)
+        ;(fans[side] as RenderNode).setMatrixAt(i,matrix)
         bend+=load/feathers.length/2
       }
-      fans[side].instanceMatrix.needsUpdate=true
+      ;(fans[side] as RenderNode).instanceMatrix.needsUpdate=true
     }
     uniforms.uT.value=t/cast.impact
     uniforms.uBend.value=.1+.5*bend

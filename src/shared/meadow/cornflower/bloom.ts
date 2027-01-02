@@ -61,7 +61,8 @@ vec3 surface(vec2 q){
 }
 `
 
-const cornflower={name:'Cornflower · two whorls of fluted petals',shape,paint:petal}
+const baseCornflower={name:'Cornflower · two whorls of fluted petals',shape,paint:petal}
+const cornflower:typeof baseCornflower & {droop?:boolean}=baseCornflower
 
 export function flower(s,follow,height,lift=-.38,rays=cornflower){
   const {group,uniforms,detail,own,recipe,duration}=s

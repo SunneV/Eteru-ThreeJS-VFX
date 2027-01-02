@@ -14,11 +14,11 @@ import {cpuReader} from './vertices.js'
 function instances(object,g){
   if(object.isInstancedMesh)return object.instanceMatrix.count
   if(!g.isInstancedBufferGeometry)return 1
-  const attr=Object.values(g.attributes).find(a=>a.isInstancedBufferAttribute)
+  const attr=Object.values<import('../../../../core/renderNode.js').RenderAttribute>(g.attributes).find(a=>a.isInstancedBufferAttribute)
   return attr?attr.count*attr.meshPerAttribute:g.instanceCount
 }
 
-function layer(object,material,group){
+function layer(object,material,group?){
   const src=object.geometry,instancesInDraw=instances(object,src)
   const actor=!group?duelVolume(object,material,instancesInDraw)??portalSource(object,material,instancesInDraw):null
   if(actor){
@@ -62,7 +62,7 @@ function layer(object,material,group){
     weight:new Float64Array(count),radius:new Float64Array(count)}
 }
 
-export function sources(roots,{renderer,camera}={}){
+export function sources(roots,{renderer,camera}:{renderer?:import('three').WebGLRenderer,camera?:import('three').Camera}={}){
   const items=[],seen=new Set()
   for(const root of roots)root.traverse(object=>{
     if(seen.has(object)||!object.geometry?.attributes.position||!object.material)return

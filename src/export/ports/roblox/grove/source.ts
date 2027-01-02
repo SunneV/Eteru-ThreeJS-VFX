@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../../../core/renderNode.js'
 import {Group,Vector3} from 'three'
 import {ensureKind} from '../../../../loaders.js'
 import {packKeyForKind,runtimeOf} from '../../../../core/registry.js'
@@ -24,7 +25,7 @@ export async function gardenAssets(s){
   }
   try{
     const advance=runtimeOf(s.kind).render(group,s)
-    const source=group.getObjectByName('Foliage')??group.getObjectByName('Wood')
+    const source:RenderNode=group.getObjectByName('Foliage')??group.getObjectByName('Wood')
     const clock=source.material.uniforms
     const scale=(s.scale??1)*(s.size??1)
     const dimensions=new Vector3(s.girth??1,s.stretch??1,s.girth??1).multiplyScalar(scale)

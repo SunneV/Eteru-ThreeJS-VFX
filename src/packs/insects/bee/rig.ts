@@ -78,7 +78,7 @@ function legs(own,timing){
 // position of detached pollen. Reflection is applied only once, here.
 export function rig(own,follow){
   const rotation=new Matrix3(),euler=new Euler(),matrix=new Matrix4()
-  const feet=legs(own,follow.timing),f={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
+  const feet=legs(own,follow.timing),f:Partial<Record<'bank'|'yaw'|'pitch'|'x'|'y'|'z'|'scale'|'tail'|'nod'|'feel'|'feed'|'steer'|'look'|'near'|'far'|'brushNear'|'brushFar'|'flex'|'bend'|'effort'|'sweep'|'under'|'brake'|'twist'|'phase'|'drive'|'spread'|'load'|'stem'|'brush'|'plant',number>>={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
   const spar=new Vector3(),baskets=new Vector4()
   const pair=new Vector4()
   const uniforms={uPair:{value:pair},uBaskets:{value:baskets},uLook:{value:0},uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},

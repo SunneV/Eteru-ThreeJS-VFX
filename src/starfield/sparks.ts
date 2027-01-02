@@ -13,7 +13,7 @@ const tau=Math.PI*2
 // The same impact anchor drives the field, plate chips and light. The
 // free fragments share one transparent draw. A second draw is only needed
 // while a damaged ship is venting from one or more open ruptures.
-export function createSparks(parent,seed,quality){
+export function createSparks(parent,seed,quality?){
   const pool=sparkStream(parent)
   const leaks=vents(pool,seed,quality)
   const wounds=hullBreaches(parent,pool,seed,quality)

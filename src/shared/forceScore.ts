@@ -9,7 +9,7 @@ export function forceStage(){
   const ring=(origin,angle,radius,height=0)=>plus(origin,cos(angle)*radius,height,sin(angle)*radius)
   const face=(origin,angle,radius,depth=0)=>plus(origin,cos(angle)*radius,sin(angle)*radius,depth)
   const mix=(start,end,fraction)=>start.map((value,i)=>value+(end[i]-value)*fraction)
-  const bend=(start,end,offset)=>u=>plus(mix(start,end,u),...offset.map(x=>4*u*(1-u)*x))
+  const bend=(start,end,offset)=>u=>plus(mix(start,end,u),...offset.map(x=>4*u*(1-u)*x) as [number,number,number])
   return {C,G,H,L,R,A,B,both,many,plus,ring,face,mix,bend,sin,cos,PI,tau}
 }
 

@@ -11,7 +11,7 @@ const owned=(items,id,limit)=>items[id]||freeSlot(items,limit)
 
 function slashCards(run,out,tier){
   const profile=run.profiles.slash
-  for(const def of Object.values(SLASH_UPGRADES)){
+  for(const def of Object.values<import('../core/capabilities.js').VariantValue<typeof SLASH_UPGRADES>>(SLASH_UPGRADES)){
     if(def.maxRank&&profile.traits[def.id]?.rank>=def.maxRank)continue
     if(def.statKey==='angleDeg'&&profile.angleDeg>=WEAPONS.slash.maxAngleDeg)continue
     if(def.statKey==='rangeBonus'&&profile.range>=WEAPONS.slash.maxRange)continue

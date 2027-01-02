@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,createTracker,makeBlockMaterial,
@@ -122,7 +123,7 @@ defineBlock({
     const vFromWorld=new T.Vector3(),vToWorld=new T.Vector3(),vDir=new T.Vector3()
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         uniforms.uStep.value=Math.floor(st.t*params.flickerHz)

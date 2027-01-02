@@ -10,7 +10,7 @@ const divisions=16
 // older headings and carry the vertical impulse longer than the narrow stalk.
 export function streamers(p,sample,uniforms){
   const nodes=Array.from({length:2*(divisions+1)},()=>new Vector4())
-  const start=new Vector3(),q={},d=p.direction
+  const start=new Vector3(),q:Partial<Record<'plant'|'phase'|'yawRate'|'yaw'|'sway'|'power'|'pitch'|'tail'|'flex'|'leg'|'bank',number>>={},d=p.direction
   uniforms.uSpoons={value:nodes}
   return f=>{
     const length=3.82*p.span*p.size/divisions

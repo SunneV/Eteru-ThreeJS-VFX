@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -55,7 +56,7 @@ test('standalone renderers preserve extension tools, arity and stable cue orderi
   })
   assert.deepEqual([sky.length,ink.length,force.length],[1,3,1])
   for(const tick of [sky,ink,force])tick(.3,.4,-.17)
-  for(const mesh of group.children)for(const attr of Object.values(mesh.geometry.attributes)){
+  for(const mesh of group.children)for(const attr of Object.values((mesh as RenderNode).geometry.attributes)){
     assert.ok(attr.array.every(Number.isFinite),mesh.name)
   }
 })
@@ -69,14 +70,14 @@ test('all nine packs build independently from one frozen descriptor without runt
     try{
       const ticks=groups.map(group=>build(group,descriptor))
       const [a,b]=groups.map(group=>group.children[0])
-      assert.notEqual(a.geometry.attributes.position.array,b.geometry.attributes.position.array,kind)
-      assert.deepEqual(a.geometry.attributes.position.array,b.geometry.attributes.position.array,kind)
-      assert.notEqual(a.material.uniforms,b.material.uniforms,kind)
-      const before=JSON.stringify(b.material.uniforms)
+      assert.notEqual((a as RenderNode).geometry.attributes.position.array,(b as RenderNode).geometry.attributes.position.array,kind)
+      assert.deepEqual((a as RenderNode).geometry.attributes.position.array,(b as RenderNode).geometry.attributes.position.array,kind)
+      assert.notEqual((a as RenderNode).material.uniforms,(b as RenderNode).material.uniforms,kind)
+      const before=JSON.stringify((b as RenderNode).material.uniforms)
       ticks[0](.53,1.1,-.28)
-      assert.equal(JSON.stringify(b.material.uniforms),before,kind)
+      assert.equal(JSON.stringify((b as RenderNode).material.uniforms),before,kind)
       ticks[1](.53,1.1,-.28)
-      assert.equal(JSON.stringify(a.material.uniforms),JSON.stringify(b.material.uniforms),kind)
+      assert.equal(JSON.stringify((a as RenderNode).material.uniforms),JSON.stringify((b as RenderNode).material.uniforms),kind)
     }finally{groups.forEach(disposeTree)}
   }
 })
@@ -131,7 +132,7 @@ test('nested score callbacks keep their original index origins and insertion ord
       return [u,1,2]
     })
   },{psy:true})
-  const ribbon=group.children[0].geometry
+  const ribbon=(group.children[0] as RenderNode).geometry
   assert.equal(ribbon.attributes.position.getX(0),3)
   assert.equal(ribbon.attributes.position.getX(26),0)
   assert.deepEqual([...ribbon.index.array.slice(0,6)],[0,1,2,2,1,3])
@@ -147,7 +148,7 @@ test('nested score callbacks keep their original index origins and insertion ord
     })
     return true
   },{domain:true})
-  const stroke=group.getObjectByName('Spirit · 7').geometry
+  const stroke=(group.getObjectByName('Spirit · 7') as RenderNode).geometry
   // Existing custom scores start indexing before their curve is sampled.
   assert.deepEqual([...stroke.index.array.slice(72,78)],[0,1,2,2,1,3])
   assert.equal(stroke.attributes.position.getX(0),3)
@@ -155,7 +156,7 @@ test('nested score callbacks keep their original index origins and insertion ord
 })
 
 test('technique catalog descriptors can be reused after editing a returned palette or mod list',()=>{
-  for(const [catalog,kind,firstId] of [[curseCatalog,'curse',3501],[breathCatalog,'breath',3801]]){
+  for(const [catalog,kind,firstId] of [[curseCatalog,'curse',3501],[breathCatalog,'breath',3801]] as const){
     const records=catalog(),expected=structuredClone(records)
     assert.equal(records.length,100)
     for(const [index,entry] of records.entries()){

@@ -15,12 +15,12 @@ const screens=[
   [1920,1080,{x:200,y:0,width:1720,height:1080,side:320}],
   [844,390,{x:165,y:36,width:679,height:248,side:165,layout:{}}],
   [390,844,{x:128,y:72,width:262,height:585,side:128,layout:{}}]
-]
+] as const
 
 test('a captain starts near the stern with the full survey and close inspection a wheel gesture away',()=>{
   for(const {key} of yard){
     const lens=director(),battle=view(key,6),ship=battle.units[0]
-    lens.resize(...screens[0])
+    lens.resize(...screens[0] as Parameters<typeof lens.resize>)
     const distance=()=>lens.camera.position.distanceTo(ship)
     function settle(){
       for(let i=0;i<60;i++)lens.tactical(battle,1/30,0)

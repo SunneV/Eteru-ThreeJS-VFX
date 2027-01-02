@@ -7,14 +7,25 @@ import {volume} from '../../combat/volume.js'
 import {channel,paint,vortex} from './palettes.js'
 import {BEAM_SOURCE_Y,BEAM_TARGET_Y} from './profile.js'
 
+interface ShotTiming {
+  variant?:string
+  seed?:number
+  contact?:number
+  hold?:number
+  radius?:number
+  pulsePhase?:number
+}
+
+
 const up=new T.Vector3(0,1,0)
 
 export function createRay(group,colors,emit,detailed){
   const c={type:'beam',variant:'channel',compact:true,fineBeam:true,seed:1024}
-  const shot={
+  const baseShot={
     launch:0,flight:0,slow:0,roll:0,curve:0,defense:'hit',
     origin:new T.Vector3(),end:new T.Vector3(),heading:new T.Vector3(),side:new T.Vector3()
   }
+  const shot:typeof baseShot & ShotTiming=baseShot
   const {origin,end,heading,side}=shot
   const flight=detailed?flightRenderer(group,c,colors,2,emit):null
   const shell=strip(group,colors,2,48)

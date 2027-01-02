@@ -108,7 +108,7 @@ export function sampleSocket(spec,socketName,tSec=0,duration=4){
   return readSocketWorld(kin,socketName,new T.Vector3())
 }
 
-export function createActor(spec,opts={}){
+export function createActor(spec,opts:{palette?:string[],duration?:number}={}){
   const cfg=parseRigSpec(spec)
   const colors=cfg.colors??opts.palette??null
   const visual=buildSkeleton(cfg.weapon)
@@ -186,7 +186,7 @@ export function createActor(spec,opts={}){
     frameDuration=dur
   }
 
-  function update(tSec=0,duration=defaultDuration,windMag=0.45,adjust){
+  function update(tSec=0,duration=defaultDuration,windMag=0.45,adjust?){
     curT=Math.max(0,tSec)
     curDuration=Math.max(1e-5,duration||defaultDuration)
     const pose=stand(Math.min(1,curT/curDuration))

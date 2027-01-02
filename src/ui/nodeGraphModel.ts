@@ -26,14 +26,15 @@ function kind(item){
 }
 
 function flags(item,index,hasSolo){
-  return {index,muted:Boolean(item.mute)||(hasSolo&&!item.solo)}
+  const result={index,muted:Boolean(item.mute)||(hasSolo&&!item.solo)}
+  return result as typeof result & {motions?:unknown[]}
 }
 
 function compositionGraph(doc,binding){
   const {node,link,model}=makeGraph(doc.level||'effect','composition')
   const layers=doc.layers??[{as:doc.name||'Effect',effect:doc}]
   const hasSolo=layers.some(l=>l.solo)
-  const inputs=Object.entries(doc.inputs??{})
+  const inputs=Object.entries<import('../core/parameterTypes.js').DocumentInput>(doc.inputs??{})
   const anchors=Object.keys(doc.anchors??{})
   if(anchors.length)node({id:'root:anchors',title:'Anchors',subtitle:anchors.join(', '),meta:doc.anchors,role:'anchor',column:0})
   const blade=binding?.bindMode==='blade_sweep'
@@ -220,9 +221,9 @@ export function layoutGraph(nodes,edges){
   return {nodes:[...byId.values()],edges:paths,width:(columns.findLastIndex(c=>c.length)+1)*246-16,height,byId}
 }
 
-export function buildGraphModel(doc={},tab='auto',schedule=null,preview=null){
+export function buildGraphModel(doc:{level?:string,inputs?:unknown[]}={},tab='auto',schedule=null,preview=null){
   const scene=tab==='auto'?doc?.level==='scene':tab==='scene'
   const model=scene?sceneGraph(doc||{},schedule):compositionGraph(doc||{},preview)
   const layout=layoutGraph(model.nodes,model.edges)
-  return {...model,...layout,inputs:Object.entries(doc?.inputs??{}).map(([key,v])=>({key,...v}))}
+  return {...model,...layout,inputs:Object.entries<import('../core/parameterTypes.js').DocumentInput>(doc?.inputs??{}).map(([key,v])=>({key,...v}))}
 }

@@ -12,6 +12,19 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {launch,serve} from './cdp.mjs'
 import {decodePNG,encodePNG} from './png.mjs'
 
+interface Comparison {
+  changedRGBA?:number
+  changedPixels?:number
+  changedChannels?:number
+  maxAlpha?:number
+  unexpected?:number
+  renderErrors?:number
+  sameView?:boolean
+  exactMatch?:boolean
+  exactRequired?:boolean
+}
+
+
 const root=fileURLToPath(new URL('../',import.meta.url))
 const args=process.argv.slice(2)
 const option=name=>{const i=args.indexOf(name);return i<0?null:args[i+1]}
@@ -148,11 +161,12 @@ export async function compareShots(baseDir,newDir,out,{exact=false}={}){
   rows.sort((x,y)=>y.mean-x.mean||y.share8-x.share8)
   const worst=k=>rows.reduce((m,r)=>Math.max(m,r[k]),0)
   const failing=rows.filter(r=>r.mean>limits.mean||r.share8>limits.share8||r.max>limits.max)
-  const summary={shots:rows.length,missing:missing.length,changed:rows.filter(r=>r.max>0).length,
+  const baseSummary={shots:rows.length,missing:missing.length,changed:rows.filter(r=>r.max>0).length,
     worstMean:+worst('mean').toFixed(8),worstShare8:+worst('share8').toFixed(8),worstMax:worst('max'),
     limits,failing:failing.length,pass:!failing.length&&!missing.length,
     gpu:[base.gpu?.renderer,next.gpu?.renderer],sameGpu:base.gpu?.renderer===next.gpu?.renderer,
     browser:[base.browser,next.browser],sameBrowser:base.browser===next.browser}
+  const summary:typeof baseSummary & Comparison=baseSummary
   summary.changedRGBA=rows.filter(r=>r.changedPixels).length
   summary.changedPixels=rows.reduce((n,r)=>n+r.changedPixels,0)
   summary.changedChannels=rows.reduce((n,r)=>n+r.changedChannels,0)

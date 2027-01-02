@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Matrix4,Vector3} from 'three'
@@ -25,7 +26,7 @@ function fixture(){
   }
   function read(name,i=0){
     const m=new Matrix4()
-    group.getObjectByName(name).getMatrixAt(i,m)
+    ;(group.getObjectByName(name) as RenderNode).getMatrixAt(i,m)
     return m
   }
   return {draw,read,batches}
@@ -33,7 +34,7 @@ function fixture(){
 
 test('no forces leave the original combat matrices intact, including stroke padding',()=>{
   const {draw,batches}=fixture()
-  const snapshot=()=>batches.map(({mesh})=>mesh.instanceMatrix.array.slice(0,16*mesh.count))
+  const snapshot=()=>batches.map(({mesh})=>(mesh as RenderNode).instanceMatrix.array.slice(0,16*mesh.count))
   draw(()=>{})
   const original=snapshot()
   draw(dynamics({}))

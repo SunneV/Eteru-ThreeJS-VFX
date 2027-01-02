@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   blockMeta,clamp,createTracker,lerp,makeBlockMaterial,paletteUniforms,
@@ -271,7 +272,7 @@ defineBlock({
     const curPt=[0,0,0],nextPt=[0,0,0]
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p
         uniforms.uEnv.value=extra.actor?smoothstep(0,.06,st.p):st.env

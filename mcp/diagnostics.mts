@@ -10,7 +10,7 @@ export function diagnostic(scope,write=line=>console.error(line)){
 // Report the first failure and the recovery. Never include the file contents.
 export function monitor(operation,log=diagnostic('Live')){
   let last
-  return error=>{
+  return (error?)=>{
     const code=error?(error.code||error.name||'Error'):undefined
     if(code===last)return
     if(error)log(operation,'failed',code)

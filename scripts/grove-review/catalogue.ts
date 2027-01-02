@@ -36,9 +36,9 @@ function describe(entry){
 }
 
 export function catalogue(choose){
-  get('size').textContent=entries.length
-  const search=get('search'),filters=get('filters'),cards=new Map()
-  const table=get('oceny'),rows=new Map()
+  get('size').textContent=String(entries.length)
+  const search=get('search') as HTMLInputElement,filters=get('filters'),cards=new Map()
+  const table=get('oceny') as HTMLTableElement,rows=new Map()
   let group='all'
   let visible=records,active,sort=0,marks=location.hash==='#oceny'
   function renderTable(){
@@ -79,7 +79,7 @@ export function catalogue(choose){
       })
       renderTable()
     }
-    for(const f of filters.children)f.setAttribute('aria-pressed',String(f.dataset.key===group))
+    for(const f of filters.children)f.setAttribute('aria-pressed',String((f as HTMLElement).dataset.key===group))
     get('empty').hidden=visible.length!==0
     get('count').textContent=visible.length===records.length?`${entries.length} + ${references.length} wzorce`:String(visible.length)
   }

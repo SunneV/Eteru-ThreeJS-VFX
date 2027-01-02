@@ -13,7 +13,23 @@ import {scenePlayer} from './scenePlayer.js'
 
 export {compileScene} from './sceneSchedule.js'
 
-export function instantiateScene(schedule,opts={}){
+interface StageController {
+  group?:T.Object3D
+  heightAt?:(x:number,z:number)=>number
+  dispose?:()=>void
+}
+interface SceneOptions {
+  createStage?:(stage:unknown,options:SceneOptions)=>StageController
+  createActor?:typeof import('../actors/rig.js').createActor
+  mist?:{volume?:unknown,set:(enabled:boolean)=>void,dispose:()=>void}
+  style?:string
+  palette?:string[]
+  seed?:number
+  aliasesFor?:(...args:never[])=>unknown
+  settings?:Record<string,unknown>
+  lod?:number
+}
+export function instantiateScene(schedule,opts:SceneOptions={}){
   const root=new T.Group()
   root.name=schedule.name||'Scene'
   let stageCtrl=schedule.stage&&opts.createStage?opts.createStage(schedule.stage,opts):null
@@ -78,7 +94,7 @@ export function instantiateScene(schedule,opts={}){
     return frames.get(as)??null
   }
   let cameraAt=sceneCamera(schedule,rigActors,resolveAnchorPoint,shotOf)
-  function getCamera(tDisplay=curT,aspect){
+  function getCamera(tDisplay=curT,aspect?){
     if(disposed)return null
     if(!isolated)return cameraAt(tDisplay,aspect)
     // An effect tied to a socket keeps the still frame around its whole way.

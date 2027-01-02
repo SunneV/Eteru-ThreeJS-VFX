@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   PALETTE_COLOR_FRAG,blockMeta,createTracker,makeBlockMaterial,paletteUniforms,
@@ -61,7 +62,7 @@ defineBlock({
     tracker.mesh('ground-wave',ringGeo,waveMat,3)
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const radius=.25+(params.maxRadius-.25)*(1-(1-st.p)**2.1)

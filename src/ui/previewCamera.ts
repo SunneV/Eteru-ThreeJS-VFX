@@ -4,7 +4,7 @@ import {isFilm} from '../engine/look.js'
 import {frameAt} from '../engine/storyboard.js'
 import {applyLook} from './profiles.js'
 
-export function previewState(preset,style){
+export function previewState(preset,style?){
   const base=stateFor(preset)
   return style?{...base,...applyLook(base,style),lod:1}:{...base,lod:1}
 }

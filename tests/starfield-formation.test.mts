@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -15,7 +16,7 @@ function make(t,index,hangar=false){
 }
 
 function surface(actor){
-  const shader={...T.ShaderLib.standard,uniforms:{}}
+  const shader={...T.ShaderLib.standard,uniforms:{} as {woundCount?:number,breaches?:unknown[]}}
   actor.armor.material.onBeforeCompile(shader)
   return shader.uniforms
 }
@@ -69,7 +70,7 @@ test('six missiles leave individual fighter racks in order without shaking the c
     assert.equal(carrier.pulses.torpedo,0)
     assert.equal(carrier.livePose.release,-Infinity)
     const round=scene.getObjectByName('Battery discharge')
-    const data=round.getObjectByName('Muzzle and payload').material.uniforms
+    const data=(round.getObjectByName('Muzzle and payload') as RenderNode).material.uniforms
     for(const [i,p] of data.releases.value.entries()){
       const world=p.clone().multiplyScalar(round.scale.x).add(round.position)
       if(sites[i]){

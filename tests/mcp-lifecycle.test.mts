@@ -260,6 +260,7 @@ test('HTTP accepts local hosts and origins only',()=>{
 })
 test('Live limits open streams and frees their slots on disconnect',t=>{
   class Client extends EventEmitter{
+    declare code:number
     writes=[]
     writeHead(code){this.code=code;return this}
     write(s){this.writes.push(s)}

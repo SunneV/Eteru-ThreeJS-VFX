@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../src/core/frameTypes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {battleFor,command,tick} from '../src/starfield/battle.js'
@@ -88,7 +89,7 @@ test('a fast lateral turn lets a fighter clear the telegraphed rail shot without
 })
 
 test('tactical framing includes escorts above the controls, with a reversible course projection',()=>{
-  const lens=director(),pos={}
+  const lens=director(),pos:ScreenPoint={}
   lens.chart()
   const battle=battleFor(campaign({ships:['meridian'],ship:'meridian',cleared:7}),7)
   for(const [width,height,top,bottom] of [[1920,1080,110,220],[1280,720,92,170],[390,840,70,230]]){

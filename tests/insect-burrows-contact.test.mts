@@ -53,7 +53,7 @@ test('earwig transfers support in order and never tunnels into the springing cor
   assert.ok(earwig.contact(lift+.04,0)<earwig.contact(lift+.04,2))
   assert.ok(earwig.contact(land-.088,0)>earwig.contact(land-.088,2))
   sweep(earwig,5211,(p,sample)=>{
-    const feet=contacts(earwig.stride(p)),f={}
+    const feet=contacts(earwig.stride(p)),f:{t?:number,stem?:number}={}
     for(let frame=0;frame<=768;frame++){
       f.t=frame/60
       sample(f.t,f)
@@ -71,7 +71,7 @@ test('earwig transfers support in order and never tunnels into the springing cor
 
 test('one tooth follows the shrinking connection and carries the same leaf corner after release',()=>{
   sweep(ant,5214,(p,sample)=>{
-    const f={}
+    const f:Partial<Record<'cut'|'sag'|'x'|'dx'|'y'|'dy'|'z'|'dz'|'haulX'|'haulY'|'haulZ',number>>={}
     for(let i=Math.ceil(60*bite);i<=796;i++){
       const t=i/60
       sample(t,f)
@@ -87,7 +87,7 @@ test('one tooth follows the shrinking connection and carries the same leaf corne
 test('all twelve ant feet stay on their own side of the cut while the minim travels',()=>{
   sweep(ant,5214,(p,sample)=>{
     const large=contacts(ant.stride(p)),small=contacts(ant.stride(p,true))
-    const f={},rider={}
+    const f:{ride?:number,sag?:number}={},rider:{walk?:number,sag?:number}={}
     for(let i=0;i<=804;i++){
       sample(i/60,f)
       rider.walk=f.ride
@@ -107,7 +107,7 @@ test('all twelve ant feet stay on their own side of the cut while the minim trav
 
 test('rolling, climbing and the summit turn exchange contact between sand and sphere',()=>{
   sweep(scarab,5215,(p,sample)=>{
-    const feet=contacts(stride(p)),f={}
+    const feet=contacts(stride(p)),f:Partial<Record<'bx'|'origin'|'spin'|'by',number>>={}
     let previous=Infinity
     for(let i=0;i<=828;i++){
       const t=i/60
@@ -135,7 +135,7 @@ test('rolling, climbing and the summit turn exchange contact between sand and sp
 
 test('each paired excavation widens the passage, the lowest dactyl clears the floor',()=>{
   sweep(mole,5217,(p,sample)=>{
-    const feet=contacts(mole.stride(p)),f={}
+    const feet=contacts(mole.stride(p)),f:{t?:number,face?:number}={}
     let face=-Infinity
     for(let i=0;i<=816;i++){
       f.t=i/60

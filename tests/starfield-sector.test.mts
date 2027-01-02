@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BufferGeometry,Float32BufferAttribute,Matrix4,Scene} from 'three'
@@ -51,7 +52,7 @@ test('one GPU draw uses field colors for all six sectors per survivor and follow
   t.after(()=>disposeTree(scene))
   const [mesh]=scene.children
   assert.equal(scene.children.length,1)
-  const {status,pigment,hint}=mesh.geometry.attributes
+  const {status,pigment,hint}=(mesh as RenderNode).geometry.attributes
   draw(battle,1,1920,1080,-1)
   near(status.getW(0),7.2)
   near(status.getW(6),3.3)
@@ -62,13 +63,13 @@ test('one GPU draw uses field colors for all six sectors per survivor and follow
   assert.ok(command(battle,'target',enemy.id))
   assert.ok(command(battle,'reinforce',2))
   draw(battle,1,1920,1080,2)
-  assert.equal(mesh.geometry.instanceCount,6*battle.units.length)
+  assert.equal((mesh as RenderNode).geometry.instanceCount,6*battle.units.length)
   near(status.getW(6),4.8)
   near(status.getY(2),1.5)
   near(hint.getX(2),1.6)
   enemy.hp=0
   draw(battle,1,1920,1080,-1)
-  assert.equal(mesh.geometry.instanceCount,6*(battle.units.length-1))
+  assert.equal((mesh as RenderNode).geometry.instanceCount,6*(battle.units.length-1))
   draw(battle,0,1920,1080,-1)
   assert.equal(mesh.visible,false)
 })

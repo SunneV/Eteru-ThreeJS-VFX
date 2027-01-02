@@ -451,7 +451,7 @@ test('Creative workspace UI, Open in Creative buttons everywhere, Block Shelf, S
   assert.ok(creativePills.length > 0, 'Library cards render Open in Creative pills')
 
   // 3. Click `Creative` pill on a library card -> switches to Creative workspace & opens composition
-  creativePills[0].click()
+  ;(creativePills[0] as HTMLElement).click()
   await tick()
   await tick()
   assert.equal(document.body.dataset.workspace, 'creative')

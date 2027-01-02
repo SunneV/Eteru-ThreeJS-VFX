@@ -35,7 +35,7 @@ export function interval(at) {
 export function updateNumber(start,edit) {
   return edit.delta === undefined ? numeric(edit.value) : start+numeric(edit.delta)
 }
-export function patch(current,value,allowed) {
+export function patch(current,value,allowed?) {
   requireInput(value && typeof value==='object' && !Array.isArray(value),'Expected an object value.')
   if (allowed) for (const key of Object.keys(value)) requireInput(allowed.includes(key),'Unsupported field '+key)
   return mergePatch(current,value)

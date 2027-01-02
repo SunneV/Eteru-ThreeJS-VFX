@@ -173,7 +173,7 @@ export const GRAMMARS=[
       const kind=pick(kinds,rng)
       const meta=BLOCK_BY_ID[kind]
       const params={}
-      for(const [k,spec] of Object.entries(meta.params||{})){
+      for(const [k,spec] of Object.entries<import('../../src/core/parameterTypes.js').ParameterSpec>(meta.params||{})){
         if(spec.type==='number'&&spec.minimum!=null&&spec.maximum!=null&&k!=='tiltX'&&k!=='tiltZ'&&k!=='pitch'&&k!=='yaw'){
           params[k]=numRange(spec.minimum*0.5+spec.default*0.5,spec.maximum*0.45+spec.default*0.55,rng)
         }else if(spec.type==='integer'&&spec.minimum!=null&&spec.maximum!=null){

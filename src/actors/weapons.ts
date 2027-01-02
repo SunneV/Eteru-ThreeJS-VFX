@@ -304,7 +304,7 @@ const BUILDERS={
   none(){}
 }
 
-export function buildWeaponMesh(weapon='sword',colors){
+export function buildWeaponMesh(weapon='sword',colors?){
   const g=new T.Group()
   g.name='weapon_'+weapon
   const build=BUILDERS[weapon]??BUILDERS.sword

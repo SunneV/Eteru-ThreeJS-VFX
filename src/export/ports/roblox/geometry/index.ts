@@ -1,7 +1,7 @@
 import {geometryFiles} from './files.js'
 import {geometrySpec} from './spec.js'
 
-export function geometryResult(settings,bake,doc){
+export function geometryResult(settings,bake,doc?){
   const files=geometryFiles(settings,bake,doc)
   const spec=JSON.parse(files.find(f=>f.name==='effect.json').data)
   const notes=['Animated MeshParts. Import Eteru3D.rbxmx into Workspace and press Play. Requires Roblox Mesh & Image APIs.',
@@ -24,7 +24,7 @@ export async function geometryPort(s,options,capture,doc=null){
 
 // Entry point for arbitrary Three.js object trees. The callback poses the
 // caller's object at absolute seconds and must support seeking backwards.
-export async function convertThree(object,options={}){
+export async function convertThree(object,options:{update?:(...args:unknown[])=>void}={}){
   if(!object?.isObject3D)throw TypeError('Expected a Three.js Object3D')
   const {name=object.name||'Three.js model',duration=options.update?1:0,fps=30,loop=false,maxVertices=9200}=options
   if(!Number.isFinite(duration)||duration<0||!Number.isFinite(fps)||fps<=0||fps>120)

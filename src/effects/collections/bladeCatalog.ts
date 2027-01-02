@@ -34,7 +34,7 @@ export function bladeCatalog(){
     ["Reaper’s Mark","A broad spectral scythe carves a three-stroke mark. A fourth, tearing slash splits it down the middle.",1.78,"small"],
     ["Phantom Sickle","A crescent of spiritual energy arcs into the distance, turns and returns for a second strike.",2.2,"medium"],
     ["Final Supernova","An accelerating sequence of horizontal and vertical cuts compresses energy into a core that explodes at the end of the combo.",2.91,"epic"]
-  ]
+  ] as const
   const palettes=[
     ["Iron","Metal","Iron","26364a f57a27 fff7ce","Metal filings bounce off the ground just after impact."],
     ["Gust","Air","Gust","243548 a4c9d6 ffeac6","The reverse swing leaves thin trails of compressed air."],

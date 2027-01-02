@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -100,7 +101,7 @@ test('the close-up scowl overrides idle blinks and restores each hero’s origin
   for(const id of ['knight','mage','witch','phantom']){
     const actor=createHeroActor(new T.Group(),id)
     t.after(()=>actor.dispose())
-    const lid=actor.rig.group.getObjectByName('eye_L_glow').geometry.attributes.position
+    const lid=(actor.rig.group.getObjectByName('eye_L_glow') as RenderNode).geometry.attributes.position
     const pose={dt:.016,x:0,z:0,elapsed:1}
     actor.update(pose)
     const opening=()=>lid.getY(19)-lid.getY(18)

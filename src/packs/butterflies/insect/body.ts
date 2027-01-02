@@ -10,7 +10,7 @@ function anatomy({detail,own},outline){
   const pieces=[],ids=[],round=detail.pick(9,7,5)
   function add(id,g){pieces.push(g);ids.push(id)}
   function oval(id,c,r){
-    add(id,new SphereGeometry(1,round,round-1).scale(...r).translate(...c))
+    add(id,new SphereGeometry(1,round,round-1).scale(...r as [number,number,number]).translate(...c as [number,number,number]))
   }
   function stem(id,path,radius,rows){
     add(id,limb(path,{radius,rows,sides:detail.pick(7,6,4)}))

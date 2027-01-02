@@ -5,7 +5,8 @@ import {reduceSurface} from '../src/export/ports/roblox/geometry/surface/index.j
 
 function input(geometry){
   const {attributes:{position,uv},index}=geometry
-  return {positions:position.array,uv:uv?.array,indices:index?.array}
+  const result={positions:position.array,uv:uv?.array,indices:index?.array}
+  return result as typeof result & {colors?:Float32Array}
 }
 
 function check(source,limit){
@@ -100,7 +101,7 @@ test('a displaced periodic seam keeps identical samples along both UV banks',()=
   const {vertices}=check(source,124)
   const banks=[0,1].map(u=>Array.from(vertices).filter(i=>uv[2*i]===u).map(i=>uv[2*i+1]).sort())
   assert.ok(banks[0].length>=2)
-  assert.deepEqual(...banks)
+  assert.deepEqual(...banks as Parameters<typeof assert.deepEqual>)
 })
 
 test('vertex IDs still address the animated wing, UVs and colors after bending',()=>{

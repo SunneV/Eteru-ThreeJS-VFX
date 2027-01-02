@@ -6,7 +6,7 @@ import {ambience} from '../src/survival/audio/bank.js'
 import {events,eventSample} from '../src/survival/audio/events.js'
 
 const folder=new URL('../assets/audio/survival/',import.meta.url)
-const manifest=JSON.parse(readFileSync(new URL('source.json',folder)))
+const manifest=JSON.parse(readFileSync(new URL('source.json',folder),'utf8'))
 const sources=['slash','orbit','wave','dash','bolt','needles','orb','lightning','beam','meteor','shield_parry','aura','moonstep','moon_crown','amber','furrows']
 
 function param(){
@@ -19,7 +19,7 @@ function param(){
   }
 }
 
-function graph({gate,broken,music=0}={}){
+function graph({gate,broken,music=0}:{gate?:Promise<unknown>,broken?:string,music?:number}={}){
   const created=[],requests=[],playing=[],nodes=[]
   function node(fields={}){
     const value={

@@ -93,7 +93,7 @@ export function writeProject(id,change){
     const snapshots=store('projectSnapshots')
     read(projects.get(id),row=>{
       const prior=head(row)
-      function append(doc,restoredFrom){
+      function append(doc,restoredFrom?){
         if(!doc)return
         if(prior&&!restoredFrom&&JSON.stringify(doc)===JSON.stringify(prior.doc)){done(prior);return}
         if(prior){
@@ -101,7 +101,8 @@ export function writeProject(id,change){
           snapshots.add(prior.doc,key)
           store('projectVersions').add(metadata(prior),key)
         }
-        const next={id,versionId:(prior?.versionId??0)+1,doc,updated:Date.now()}
+        const baseNext={id,versionId:(prior?.versionId??0)+1,doc,updated:Date.now()}
+        const next:typeof baseNext & {restoredFrom?:string}=baseNext
         if(restoredFrom)next.restoredFrom=restoredFrom
         projects.put(next)
         done(next)

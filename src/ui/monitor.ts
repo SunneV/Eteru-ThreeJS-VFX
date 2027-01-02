@@ -56,7 +56,7 @@ export function createMonitor(fetchAsset=(url,options)=>fetch(url,options)){
   }
   // Recording has its own output so there is no speaker feedback. A muted
   // preview produces a video-only WebM, with no silent audio track.
-  function recording(s,stream,track){
+  function recording(s,stream,track?){
     if(!on||!prepare(s,track))return
     const out=ctx.createMediaStreamDestination()
     const node=ctx.createBufferSource()

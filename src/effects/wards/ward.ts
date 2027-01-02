@@ -13,7 +13,7 @@ import {buckler,prism,mirror,well,invincible,orbiting,peony} from './relics.js'
 import {shroud} from './cloak.js'
 import {resonator,conductor,fissure,loom,rippleDisc,collapse,overload} from './reactions.js'
 
-const designs=new Map([
+const designs=new Map<number,(g:ReturnType<typeof surface>)=>void>([
   [335,resonator],[538,conductor],[820,fissure],[822,loom],[823,rippleDisc],
   [844,collapse],[845,overload],[849,shroud],
   [718,prism],[804,buckler],[818,mirror],[819,well],[828,invincible],[831,orbiting],[833,peony],

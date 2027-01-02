@@ -51,7 +51,7 @@ async function encode(renderer,request){
         child.stdin.destroy(Error(error))
         child.kill()
       },30000)
-      try{await new Promise((ok,fail)=>child.stdin.write(bytes,e=>e?fail(e):ok()))}
+      try{await new Promise<void>((ok,fail)=>child.stdin.write(bytes,e=>e?fail(e):ok()))}
       finally{clearTimeout(timer)}
     }})
     child.stdin.end()

@@ -87,7 +87,7 @@ export function createVolleyTargets(binding,s,group){
   })
 
   let lastTime=-1,previous=null
-  function update(p,primary){
+  function update(p,primary?){
     const time=p*duration
     if(primary!==previous){
       previous?.userData.setVolleyTargets?.(null)

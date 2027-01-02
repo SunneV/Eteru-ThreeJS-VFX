@@ -8,7 +8,7 @@ import {initial} from '../src/starfield/voyage.js'
 // Isolate purchasing power from the pilot. The career measurement tests
 // actual victories on both the carrier and battleship routes.
 function saveFor(save,...order){
-  const price=quote(save,...order)
+  const price=quote(save,...order as [string,string?])
   assert.notEqual(price,null)
   while(save.credits<price&&save.wins<30){
     const {index,tour}=initial(save)

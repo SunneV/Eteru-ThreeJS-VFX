@@ -1,12 +1,12 @@
 // Lazy manifest loader for offline 2D preview plates under assets/plates/.
-export const plates={}
+export const plates:Record<string,string>={}
 
 let hydrated=false
 let pending=null
 
 export function hydratePlates(manifest,base='./'){
   if(!manifest)return
-  for(const [key,item] of Object.entries(manifest))plates[key]=base+item.file
+  for(const [key,item] of Object.entries<{file:string}>(manifest))plates[key]=base+item.file
   hydrated=true
 }
 

@@ -6,7 +6,7 @@ import {translatedHtml as th} from './dom.js'
 import {icon} from './icons.js'
 import {listeners} from '../engine/listeners.js'
 
-export async function readScene(scene,signal){
+export async function readScene(scene,signal?){
   const res=await fetch('./'+scene.file,{cache:'no-store',signal})
   if(!res.ok)throw Error('HTTP '+res.status)
   return res.json()
@@ -86,7 +86,7 @@ export function createSceneEffects({dialog,showModal,esc}){
       if(active()){failure=error.message;render()}
     }
   }
-  async function open(id,search){
+  async function open(id,search?){
     close()
     if(id!==undefined){scope=id;query=search||''}
     const tabs=['',...SCENES.map(s=>s.id)].map(id=>'<button class="seg" data-fx-scene="'+esc(id)+'"></button>').join('')

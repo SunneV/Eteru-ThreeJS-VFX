@@ -4,7 +4,7 @@ import {hasBlade} from './blades.js'
 export const circle=2*Math.PI
 export const spiral=Math.PI*(3-Math.sqrt(5))
 
-export function step([x,y,z],angle,reach,rise,drift=0){
+export function step([x,y,z]:readonly number[],angle,reach,rise,drift=0){
   const c=Math.cos(angle),s=Math.sin(angle)
   return [x+c*reach-s*drift,y+rise,z+s*reach+c*drift]
 }
@@ -56,7 +56,16 @@ export function twig(g,base,a,reach,rise,radius,flex=.58,bark='bark'){
   return tip
 }
 
-export function sprig(g,base,a,reach,rise,width,options={}){
+interface SprigOptions {
+  form?:string
+  count?:number
+  shade?:number
+  flex?:number
+  color?:unknown
+  botany?:unknown
+  blade?:string
+}
+export function sprig(g,base,a,reach,rise,width,options:SprigOptions={}){
   const tip=step(base,a,reach,rise,g.spread(width*.23))
   const mid=step(base,a,reach*.48,rise*.52+width*.21,g.spread(width*.16))
   const leaf=!options.form||options.form==='leaf'||options.form==='lance'

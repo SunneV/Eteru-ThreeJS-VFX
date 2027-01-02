@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {stoppedRings} from '../combat/space/rotors.js'
 import {disposeTree} from '../core/dispose.js'
@@ -25,13 +26,13 @@ export function frozenRings(actor){
   if(!tick)return
   tick(0)
   const [mesh]=root.children
-  const {position,normal,color,drive}=mesh.geometry.attributes
-  const length=position.count,ends=[],attributes={}
+  const {position,normal,color,drive}=(mesh as RenderNode).geometry.attributes
+  const length=position.count,ends=[],attributes:Record<string,import('three').BufferAttribute>={}
   for(const name of ['position','normal','color'])
     attributes[name]=new T.BufferAttribute(new Float32Array(3*length*mesh.count),3)
   const matrix=new T.Matrix4(),v=new T.Vector3(),shade=new T.Vector3()
   for(let i=0;i<mesh.count;i++){
-    mesh.getMatrixAt(i,matrix)
+    ;(mesh as RenderNode).getMatrixAt(i,matrix)
     const wheel=drive?.getX(i)??0
     for(let j=0;j<length;j++){
       const index=i*length+j

@@ -4,7 +4,7 @@ import {records} from './list.js'
 
 export function strokePlan(form,seed,salt){
   const rules=records.find(r=>r.form===form).seed,roll=dice(seed,salt)
-  return {count:roll.int(...rules.count),layout:roll.int(0,rules.layout-1),direction:roll.sign(),
+  return {count:roll.int(...rules.count as Parameters<typeof roll.int>),layout:roll.int(0,rules.layout-1),direction:roll.sign(),
     size:roll.range(.86,1.12),path:roll.range(.75,1.24),pattern:roll.range(0,37)}
 }
 
@@ -41,7 +41,9 @@ export function grains({roll,detail},counts){
   return copiesOf(detail.copies(detail.pick(...counts),12),()=>[random(),random()])
 }
 
-export function flecks(stage,name,counts,motion,color,{prelude='',...options}={}){
+export function flecks(stage,name,counts,motion,color,{prelude='',...options}:{
+  prelude?:string,copies?:ReturnType<typeof grains>,stretch?:number,blending?:import('three').Blending,order?:number
+}={}){
   const {group,uniforms,detail}=stage
   return motes(group,{name,uniforms,detail,copies:options.copies??grains(stage,counts),fit:true,stretch:3.5,
     mote:paintKit+prelude+`\nvec4 mote(float phase){float t=phase*uDuration;\n`+motion+'\n}',

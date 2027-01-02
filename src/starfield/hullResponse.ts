@@ -58,7 +58,7 @@ export function hullResponse(group,unit,weight){
   }
   // Torque = lever cross impulse. Fire pushes back through the active
   // socket. An incoming round above the keel rolls the struck side up.
-  function impulse(event,other,point){
+  function impulse(event,other,point?){
     const shot=event.type==='shot'
     if(!other||(shot&&(event.ricochet||event.wing)))return
     const center=group.position,from=point??center

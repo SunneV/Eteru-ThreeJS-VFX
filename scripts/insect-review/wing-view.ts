@@ -5,7 +5,7 @@ import {wingMotion} from './wing-motion.js'
 // Follow the line joining the two wing roots, in the same YZX order as
 // the thorax. A symmetric shutter damps bob without lag or playback state.
 function mount(sample,shot,sign){
-  const attitude=new Euler(),point=new Vector3(),target=new Vector3(),f={}
+  const attitude=new Euler(),point=new Vector3(),target=new Vector3(),f:Partial<Record<'bank'|'yaw'|'pitch'|'scale'|'x'|'y'|'z',number>>={}
   function at(t,weight){
     sample(t,f)
     attitude.set(f.bank,-f.yaw,f.pitch,'YZX')

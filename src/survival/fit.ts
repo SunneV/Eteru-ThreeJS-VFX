@@ -17,7 +17,7 @@ export function share(fits,size,least=Math.max(LEAST,Math.min(1,READABLE/size)))
   return 0
 }
 
-function shrink(part,crowded,narrow){
+function shrink(part,crowded,narrow?){
   part.style.fontSize=''
   part.classList.remove('svBreak')
   if(!crowded(part))return

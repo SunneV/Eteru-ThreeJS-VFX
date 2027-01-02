@@ -29,8 +29,9 @@ export function combustion(group,recipe){
   }
   const random=lcg((seed^Math.imul(id,2246822519))>>>0)
   const draw=combustionDraw(group,uniforms,{recipe,kind,mist,chain,lod,random})
-  const setup={recipe,density,mod,sourceKind,blast,jet,candle,torch,narrow,storm,low,physical,
+  const baseSetup={recipe,density,mod,sourceKind,blast,jet,candle,torch,narrow,storm,low,physical,
     chain,lod,luminous,draw,dust,sparks,burst,mist,smoke}
+  const setup:typeof baseSetup & {billows?:(...args:unknown[])=>unknown}=baseSetup
   if(flame)flameRibbons(setup)
   if(smoke||mist||dust||burst){
     setup.billows=bindBillows(setup)

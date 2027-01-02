@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {clamp,degrees,TAU,wrap} from './tactics.js'
 import {planeLevel} from './sectorRings.js'
 
@@ -7,7 +8,7 @@ const heading=a=>String((Math.round(a/degrees)%360+360)%360).padStart(3,'0')+'°
 // A course is an angle, not a homing point. Keep the animated pointer
 // parallel to the ordered track as the ship advances through the turn.
 export function createGuidance(ctx,lens){
-  const u={},v={},tip={},tag={}
+  const u:ScreenPoint={},v:ScreenPoint={},tip:ScreenPoint={},tag:ScreenPoint={}
   function at(ship,angle,radius,point){
     return lens.project(ship.x+cos(angle)*radius,planeLevel(ship),ship.z+sin(angle)*radius,point)
   }

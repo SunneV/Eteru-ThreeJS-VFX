@@ -32,7 +32,7 @@ export function boxes(source,parts){
       uv.push(paint,0)
       return index
     }
-    function quad([a,b,c,d]){faces.push(a,b,c,c,d,a)}
+    function quad([a,b,c,d]:readonly number[]){faces.push(a,b,c,c,d,a)}
     for(let i=0;i<8;i++)add(corner(i),corner(i))
     for(let axis=0;axis<3;axis++)for(const sign of [-1,1]){
       const normal=[0,0,0]
@@ -68,7 +68,7 @@ export function boxes(source,parts){
   }
   const g=source.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
   for(const name of ['seat','trait'])g.setAttribute(name,source.attributes[name])
-  for(const [name,data,size] of [['position',p,3],['normal',n,3],['uv',uv,2],['part',part,1]])
+  for(const [name,data,size] of [['position',p,3],['normal',n,3],['uv',uv,2],['part',part,1]] as const)
     g.setAttribute(name,new BufferAttribute(new Float32Array(data),size))
   return g.setIndex(faces)
 }

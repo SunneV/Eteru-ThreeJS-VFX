@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -8,14 +9,14 @@ import {createBeamFx} from '../src/survival/beamFx.js'
 
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} vs ${b}`)
 const beam=id=>({id,ax:-3,az:2,bx:4,bz:5,radius:.35,age:.31,duration:.85,level:3,tick:.17,next:.39})
-const wave=id=>({id,x:3,z:-2,angle:.54,radius:2.4,arcRad:2.65,vx:4,vz:6,life:.94,age:.22,level:4})
+const wave=id=>{const value={id,x:3,z:-2,angle:.54,radius:2.4,arcRad:2.65,vx:4,vz:6,life:.94,age:.22,level:4};return value as typeof value & {evolved?:boolean,source?:string}}
 
 function fixture(t){
   const scene=new T.Scene(),fx=createBeamFx(scene)
   t.after(()=>fx.dispose())
-  function visible(name){
+  function visible(name?){
     const result=[]
-    scene.traverseVisible(node=>{
+    scene.traverseVisible((node:RenderNode)=>{
       if(name?node.name===name:node.isMesh)result.push(node)
     })
     return result
@@ -37,7 +38,7 @@ test('recorded Combat channels retain their original resolution, pulse frequency
       const width=.65+.64*(.5+.5*Math.cos(time*Math.PI*6))**3
       close(body.scale.x,shot.radius*.57*width)
       const count=2*((compact?16:36)+1)
-      assert.equal(root.children.filter(n=>n.geometry.attributes.position.count===count).length,2)
+      assert.equal(root.children.filter((n:RenderNode)=>n.geometry.attributes.position.count===count).length,2)
     }
     flight.update(shot.hold,shot,null,shot.origin)
     assert.equal(body.visible,false)
@@ -52,10 +53,10 @@ test('recorded cross waves keep their parabolic tips and opposing 0.83 radian pl
   const shot={launch:0,contact:1,flight:1,hold:0,radius:1,variant:'direct',seed:2611,roll:0,curve:0,
     origin:new T.Vector3(0,2,0),end:new T.Vector3(0,2,8),heading:new T.Vector3(0,0,1),side:new T.Vector3(1,0,0)}
   flight.update(.5,shot,{},shot.origin)
-  const ribbons=root.children.filter(n=>n.geometry.attributes.position.count===34)
+  const ribbons=root.children.filter((n:RenderNode)=>n.geometry.attributes.position.count===34)
   assert.equal(ribbons.length,4)
   for(const i of [0,2]){
-    const tip=ribbons[i].geometry.attributes.position
+    const tip=(ribbons[i] as RenderNode).geometry.attributes.position
     close(tip.getX(1),-1.55*Math.cos(.83))
     close(tip.getY(1),2+(i===0?-1:1)*1.55*Math.sin(.83))
     close(tip.getZ(1),4-1.55*.73)
@@ -126,7 +127,7 @@ test('maximum concurrent beams and waves retain every attack and release the ent
     aetherWaves:Array.from({length:MAX_WAVES},(_,i)=>({...wave(i),source:'wave',evolved:true}))
   }
   const resources=new Set()
-  scene.traverse(n=>{
+  scene.traverse((n:RenderNode)=>{
     if(n.isMesh)resources.add(n.geometry).add(n.material)
     if(n.isInstancedMesh)resources.add(n)
   })

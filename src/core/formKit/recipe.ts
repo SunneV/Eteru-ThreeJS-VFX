@@ -19,7 +19,7 @@ export function dice(seed,salt=0){
 // may add claims of its own.
 export function accentPlan(seed,{count,debris}){
   const roll=dice(seed)
-  return {roll,layout:roll.int(0,2),count:roll.int(...count),debris:roll.int(...debris),direction:roll.sign(),
+  return {roll,layout:roll.int(0,2),count:roll.int(...count as Parameters<typeof roll.int>),debris:roll.int(...debris as Parameters<typeof roll.int>),direction:roll.sign(),
     pattern:roll.range(0,40),path:roll.range(.75,1.3),size:roll.range(.94,1.08)}
 }
 
@@ -34,7 +34,7 @@ export function detailOf(recipe){
 }
 
 export function paletteOf(recipe){
-  const cell=(hex,to,amount=0)=>({value:new T.Color(hex).lerp(new T.Color(to??hex),amount)})
+  const cell=(hex,to?,amount=0)=>({value:new T.Color(hex).lerp(new T.Color(to??hex),amount)})
   const [deep,body,glow]=recipe.colors
   return {deep:cell(deep),body:cell(body),glow:cell(glow),mix:cell}
 }

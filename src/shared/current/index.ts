@@ -26,7 +26,7 @@ function inst(base,name,width,array){
   return instancedFromOwned(base,array.length/width,{[name]:[array,width]})
 }
 
-export function current(group,r,hits){
+export function current(group,r,hits?){
   const lod=T.MathUtils.clamp(r.lod|0,0,3)
   const k=r.variant,seed=r.seed??r.id,look={natural:1,stylized:2,toon:3}[r.style]||0
   const U=value=>({value}),[deep,sea,white]=r.colors.map(c=>new T.Color(c))

@@ -22,11 +22,21 @@ export function clockRate(state){
   return factor+(1-factor)*p*p*(3-2*p)
 }
 
+interface VoyageView {
+  orbitRate?:number
+  graphics?:string
+  showPursuit?:boolean
+  freezeOrbits?:boolean
+  graphicsPending?:boolean
+  rate?:number
+  saveIssue?:string
+}
 export function initial(save){
   const tour=currentTour(save)
-  return {save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,fieldPreview:'',tab:'arm',rack:0,bank:'',sample:null,caliber:'',dialog:'',
+  const state={save,view:'dock',tour,index:clearedIn(save,tour),preview:save.ship,fieldPreview:'',tab:'arm',rack:0,bank:'',sample:null,caliber:'',dialog:'',
     slot:0,slow:false,bankSlot:0,battle:null,reward:0,intro:0,backTo:'',showStat:'',
     departure:0,queue:'',standby:null,systems:false,elapsed:0,cursor:null,waypoint:null}
+  return state as typeof state & VoyageView
 }
 
 export function prepareRoute(state){
@@ -53,7 +63,7 @@ export function voyage({state,audio,stage,draw,commit}){
     audio.pause(false)
     draw()
   }
-  function port(view,project){
+  function port(view,project?){
     const wasPlaying=!!state.battle||state.view==='departure'
     if(view!=='map'&&view!=='orbit')state.departure=0
     Object.assign(state,{dialog:'',view,battle:null,intro:0,preview:save.ship,rack:0,bank:'',sample:null,caliber:'',fieldPreview:'',queue:''})

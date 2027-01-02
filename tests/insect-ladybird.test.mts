@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -101,7 +102,7 @@ test('the same folded wing and leaf contact survive a seek, a change of pace and
       const recipe={...ladybird,seed,lod,spellReach,duration:ladybird.duration*pace,hitPower:1.6}
       const tick=play(group,recipe,ladybird,s=>show(varyStage(s,plan(seed))))
       try{
-        const mesh=group.children.find(c=>c.name.includes('Hindwings'))
+        const mesh:RenderNode=group.children.find(c=>c.name.includes('Hindwings'))
         const {uHinges,uTools,uEffort,uLeaf}=mesh.material.uniforms
         const poses=[2.534,6.53,lift,2.534].map(t=>{
           tick(t*pace)

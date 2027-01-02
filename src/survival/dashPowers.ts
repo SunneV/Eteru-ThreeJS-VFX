@@ -23,13 +23,13 @@ export function canLearnDashPower(run,id){
 }
 
 export function dashWaves(run,level){
-  if(level<2||!run.dashPowers)return {}
+  if(level<2||!run.dashPowers)return {} as {extension?:number}
   const {might,area}=run.stats
   const gate=level>=3
   const scale=Math.sqrt(area)*(gate?1.14:1)
   const power=might*(gate?1.19:1)
   const out={extension:dashRank(run,'longstep')*DASH_POWERS.longstep.distance}
-  for(const [id,p] of Object.entries(DASH_POWERS)){
+  for(const [id,p] of Object.entries<import('../core/capabilities.js').VariantValue<typeof DASH_POWERS>>(DASH_POWERS)){
     if(!p.range||level<p.minimum||p.needs?.some(key=>!out[key]))continue
     const rank=dashRank(run,id)
     if(!rank)continue

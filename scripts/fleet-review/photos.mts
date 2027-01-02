@@ -23,7 +23,7 @@ export async function photographs(dir){
   try{
     browser=await launch({profile:join(dir,'profiles','models')})
     const page=await browser.page()
-    await page.goto('http://127.0.0.1:'+server.address().port+'/')
+    await page.goto('http://127.0.0.1:'+(server.address() as import('node:net').AddressInfo).port+'/')
     await page.evaluate('window.bench=Studio.photography();true')
     const library={}
     for(const row of ships){

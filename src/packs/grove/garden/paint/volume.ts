@@ -36,7 +36,7 @@ function extinction(plant,n,step){
     const w=Math.hypot(Math.cos(turn)*r,Math.sin(turn)*rz)
     const d=Math.hypot(Math.sin(turn)*r,Math.cos(turn)*rz)
     const h=Math.hypot(rx*Math.sin(tilt),ry*Math.cos(tilt))
-    dab(...at,w*1.14,h*1.12,d*1.14,(c.density??1)*.92*sy/Math.max(h*.58,sy))
+    dab(...at as [number,number,number],w*1.14,h*1.12,d*1.14,(c.density??1)*.92*sy/Math.max(h*.58,sy))
   }
   for(const s of plant.sprays){
     const {width:w,form,path}=s
@@ -87,7 +87,7 @@ function extinction(plant,n,step){
   return density
 }
 
-function transmit(density,n,sun,[sx,sy,sz]){
+function transmit(density,n,sun,[sx,sy,sz]:readonly number[]){
   // R and G store sun and sky transmittance. B is local optical density.
   const data=new Uint8Array(4*n*n*n)
   const u=sun.x*sy/(sx*sun.y),v=sun.z*sy/(sz*sun.y)

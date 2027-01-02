@@ -13,7 +13,7 @@ test('opposing hull hinges stay inside the shield and rewind with the replay clo
   for(const key of ['rivet','heron','anvil','solstice'])for(const compact of [false,true]){
     const ship=buildShip(root,key,compact)
     const limit=new T.Vector3(...classes[key].radii)
-    const shader={...T.ShaderLib.standard,uniforms:{}}
+    const shader={...T.ShaderLib.standard,uniforms:{} as Record<string,import('three').IUniform>}
     ship.armor.material.onBeforeCompile(shader)
     const {position,joint}=ship.armor.geometry.attributes
     const matrices=shader.uniforms.joints.value

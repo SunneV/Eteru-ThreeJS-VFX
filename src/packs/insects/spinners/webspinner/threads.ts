@@ -14,7 +14,7 @@ export function threads(d,p,at){
   const position=[],normal=[],stamp=[],index=[]
   const points=Array.from({length:n+1},()=>new Vector3())
   const tangent=new Vector3(),across=new Vector3(),out=new Vector3(),radial=new Vector3()
-  const f={},moment=i=>start+(finish-start)*i/n
+  const f:{stroke?:number}={},moment=i=>start+(finish-start)*i/n
   for(const s of [-1,1]){
     for(let i=0;i<=n;i++){
       const t=moment(i)

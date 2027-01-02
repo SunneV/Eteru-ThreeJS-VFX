@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -11,7 +12,7 @@ import {ULTIMATE_DURATION,ULTIMATE_IMPACT,ULTIMATE_WAVE_TIME} from '../src/survi
 const spells=[
   [4926,'angel','angel-strike'],
   [4927,'pillar','dawn-pillar']
-]
+] as const
 const front='Ultimate pressure crest'
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b)
 
@@ -105,7 +106,7 @@ test('turbulence bends the gathered particles with the same seed and population'
       t.after(fx.dispose)
       fx.update(.42)
       const stage=fx.group.getObjectByName('Ultimate')
-      const sparks=stage.children.find(node=>node.isInstancedMesh)
+      const sparks:RenderNode=stage.children.find((node:RenderNode)=>node.isInstancedMesh)
       assert.ok(sparks.count>0)
       return sparks.instanceMatrix.array.slice(0,sparks.count*16)
     })

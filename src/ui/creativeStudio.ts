@@ -26,7 +26,7 @@ export function createCreativeStudio({
   onDragging,
   onSeek,
   notify
-} = {}) {
+}:import('../core/editorPorts.js').EditorPorts = {}) {
   const events=listeners()
   let active = false, disposed = false
   const selectedTracks=new Set()
@@ -114,7 +114,7 @@ export function createCreativeStudio({
   // keyboard edit and the caret even if its inspector row has to be replaced.
   const stopLanguage=onLanguageChange(()=>{
     if(!active||!root)return
-    const focused=document.activeElement
+    const focused=document.activeElement as HTMLInputElement
     const panel=focused?.closest?.('#creativeShelf,#creativeInspector')
     const fields='input,select,textarea'
     const index=panel?[...panel.querySelectorAll(fields)].indexOf(focused):-1
@@ -122,7 +122,7 @@ export function createCreativeStudio({
     render()
     belt.scrollLeft=offset
     if(index<0)return
-    const field=panel.querySelectorAll(fields)[index]
+    const field=panel.querySelectorAll(fields)[index] as HTMLInputElement
     if(!field||field.type!==focused.type)return
     field.value=focused.value
     if(field.type==='checkbox')field.checked=focused.checked

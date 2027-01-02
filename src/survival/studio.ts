@@ -41,9 +41,9 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   stageEl.append(root)
   document.body.classList.add('survivalActive')
   const get=cls=>root.querySelector('.sv'+cls)
-  const screen=get('Screen'),nav=get('TopNav'),bar=get('Hud'),notice=get('Notice')
-  const canvas=get('Canvas'),still=get('Still'),counter=createFpsCounter(get('Fps'))
-  const journey=get('Journey'),threshold=get('Threshold')
+  const screen=get('Screen') as HTMLElement,nav=get('TopNav') as HTMLElement,bar=get('Hud') as HTMLElement,notice=get('Notice') as HTMLElement
+  const canvas=get('Canvas') as HTMLCanvasElement,still=get('Still') as HTMLCanvasElement,counter=createFpsCounter(get('Fps'))
+  const journey=get('Journey') as HTMLElement,threshold=get('Threshold') as HTMLElement
   const engine=createSurvivalEngine({canvas,audio,notify})
   let hud=createHud(bar,engine.project,engine.markers)
   const refreshFullscreen=()=>hud.fullscreen(!!document.fullscreenElement)
@@ -107,7 +107,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     }
     fit(screen)
   }
-  function show(next,render){
+  function show(next,render?){
     bar.classList.toggle('svArrivalHud',page==='passage'&&next==='playing')
     if(page==='passage'){
       journey.hidden=true
@@ -159,7 +159,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     model=engine.showPortrait(selected,save)
     show('welcome',()=>screens.welcome(touch,save.upright))
   }
-  function start(practice=false,seed,entry=['welcome','home','shop'].includes(page)){
+  function start(practice=false,seed?,entry=['welcome','home','shop'].includes(page)){
     notice.hidden=true
     if(!practice&&!save.owned.includes(selected))return
     bank()
@@ -195,7 +195,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       audio.setScene('play')
     }
   }
-  function openShop(next='heroes',id){
+  function openShop(next='heroes',id?){
     if(page!=='shop'){
       bank()
       run=null
@@ -211,7 +211,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     const panel=get('Stock')
     if(stock&&prior===section)panel.scrollTop=scroll
     else{
-      const active=panel.querySelector('[aria-pressed=true]')
+      const active=panel.querySelector<HTMLElement>('[aria-pressed=true]')
       if(active){
         const center=active.getBoundingClientRect().top-panel.getBoundingClientRect().top+active.offsetHeight*.5
         panel.scrollTop=Math.max(0,center-panel.clientHeight*.5)
@@ -224,7 +224,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     show('pause',()=>screens.pause(run,save,touch))
   }
   let inspected
-  function stats(next='skills',id){
+  function stats(next='skills',id?){
     if(!run||run.ended||run.modal)return
     if(page!=='stats'){
       engine.setPaused(true)
@@ -235,7 +235,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     const ranks=get('SkillRanks')
     if(!ranks)return
     ranks.scrollLeft=scroll
-    const active=ranks.querySelector('[aria-pressed=true]')
+    const active=ranks.querySelector<HTMLElement>('[aria-pressed=true]')
     inspected=active.dataset.do.split('/')[1]
     if(ranks.scrollWidth>ranks.clientWidth)active.scrollIntoView({block:'nearest',inline:'nearest'})
   }
@@ -251,10 +251,10 @@ export function startSurvival({stageEl,onClose,fullscreen}){
   function describe(i,comparison=0){
     const c=run.modal.choices[i]
     index=i
-    for(const n of screen.querySelectorAll('[data-preview]')){
+    for(const n of screen.querySelectorAll<HTMLElement>('[data-preview]')){
       n.setAttribute('aria-pressed',String(Number(n.dataset.preview)===i))
     }
-    screen.querySelector('[data-do="banish"]').disabled=!run.banishes||!c.key||c.scope==='global'
+    screen.querySelector<HTMLButtonElement>('[data-do="banish"]').disabled=!run.banishes||!c.key||c.scope==='global'
     get('GiftSymbol').innerHTML=screens.giftSymbol(c)
     get('Preview').innerHTML=screens.previewDescription(run,c,comparison)
     fit(get('PreviewPane'))
@@ -320,7 +320,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     new(){
       if(run||page!=='settings')return
       show('new',()=>screens.newGame(loadSurvivalSave()))
-      screen.querySelector('[data-do="settings"]').focus()
+      screen.querySelector<HTMLElement>('[data-do="settings"]').focus()
     },
     reset(){
       if(run||page!=='new')return
@@ -491,7 +491,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
     }
     if(e.key==='?'&&page==='home'){
       e.preventDefault()
-      root.querySelector('.guideLaunch')?.click()
+      root.querySelector<HTMLElement>('.guideLaunch')?.click()
     }else if(e.code==='Escape'){
       e.preventDefault()
       if(!e.repeat)leave()
@@ -509,7 +509,7 @@ export function startSurvival({stageEl,onClose,fullscreen}){
       if(e.code==='KeyR')actions.reroll()
       if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
         e.preventDefault()
-        actions.details(Number(get('Compare').dataset.stats)+(e.code==='ArrowLeft'?-1:1))
+        actions.details(Number((get('Compare') as HTMLElement).dataset.stats)+(e.code==='ArrowLeft'?-1:1))
       }
       if(e.code==='ArrowUp'||e.code==='ArrowDown'){
         const n=run.modal.choices.length

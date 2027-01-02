@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -13,7 +14,7 @@ async function compareWake(){
   const target=new T.WebGLRenderTarget(192,192)
   const camera=new T.PerspectiveCamera(42,1,.01,420)
   const scene=new T.Scene()
-  const wake=take.group.getObjectByName('Meteor wake')
+  const wake:RenderNode=take.group.getObjectByName('Meteor wake')
   const bounded=wake.material,reference=bounded.clone()
   reference.uniforms=bounded.uniforms
   reference.fragmentShader=bounded.fragmentShader.replace(/float along=clamp\([^;]+;\s*vec2 closest=[^;]+;\s*if\(dot\(closest,closest\)[^;]+;/,'')

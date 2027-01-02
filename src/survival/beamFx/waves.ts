@@ -14,7 +14,7 @@ const skip={draw(){}}
 function bladeVolume(group,flavor,colors){
   const cloud=volume(group,colors,flavor,true)
   const center=new T.Vector3()
-  return (pos,dir,x,y,z,t,gain,form,phase,seed,lateral)=>{
+  return (pos?,dir?,x?,y?,z?,t?,gain?,form?,phase?,seed?,lateral?)=>{
     if(!pos)return cloud()
     center.copy(pos).addScaledVector(dir,-.13*z)
     cloud(center,dir,x,y*.72,z*.76,t,gain*.58,form,phase,seed,lateral)
@@ -31,7 +31,8 @@ export function createWave(group,colors,emit,detailed){
   const body=detailed?bladeVolume(group,0,colors):noVolume
   const crossing=detailed?bladeVolume(group,5,colors):noVolume
   const point=new T.Vector3(),lateral=new T.Vector3(),dir=new T.Vector3()
-  const e={launch:0,heading:dir,side:new T.Vector3(),roll:0,variant:'direct'}
+  const baseE={launch:0,heading:dir,side:new T.Vector3(),roll:0,variant:'direct'}
+  const e:typeof baseE & {seed?:number,contact?:number}=baseE
   const beat={tilt:0,crossTilt:0}
   const p=new T.Vector3(),tangent=new T.Vector3()
   let x=0,z=0,radius=0,angle=0,halfArc=0

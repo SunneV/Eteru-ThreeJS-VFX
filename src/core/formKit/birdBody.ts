@@ -12,7 +12,7 @@ export const ENDS=.83
 export const SPITS={tan:.445,lean:.24}
 const f=x=>x.toFixed(2)
 // `acts` replaces the turns of the head and the moments of a cry, see birdPath.js.
-export function birdBodyOf({take:TAKE,rises:RISES,opens:OPENS,cries:CRIES,leaves:LEAVES,hits:HITS},acts){
+export function birdBodyOf({take:TAKE,rises:RISES,opens:OPENS,cries:CRIES,leaves:LEAVES,hits:HITS},acts?){
 const S=TAKE.toFixed(1)
 const birdSpine=`
 // It grows into its size when the wings open: such wings need a body.

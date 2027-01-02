@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -32,7 +33,7 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} vs ${b}`)
 test('one vitality draw covers every visible mob while detailed actor counts adapt to budget',t=>{
   const {actors,camera,named,visible}=fixture(t)
   const enemies=Array.from({length:MAX_ENEMIES},(_,i)=>enemy(i,entries[i%entries.length]))
-  const bars=named('Enemy vitality')
+  const bars:RenderNode=named('Enemy vitality')
   const {anchor,health}=bars.geometry.attributes
   for(const lod of [2,0,1,2]){
     assert.equal(actors.syncEnemies(enemies,.2,camera,lod),0)
@@ -61,7 +62,7 @@ test('camera culling, reused IDs and altitude apply to the body, bar and ground 
   const g=enemy(1,'elite_gargoyle')
   const offscreen={...enemy(2),x:400}
   const dead={...enemy(3),hp:0}
-  const bar=named('Enemy vitality').geometry
+  const bar=(named('Enemy vitality') as RenderNode).geometry
   const {anchor}=bar.attributes
   actors.syncEnemies([g,offscreen,dead],0,camera)
   assert.equal(bar.instanceCount,1)
@@ -72,7 +73,7 @@ test('camera culling, reused IDs and altitude apply to the body, bar and ground 
   actors.syncEnemies([g],0,camera)
   near(anchor.getY(0),y+2)
   near(actor.position.y,oldY+2)
-  const ground=named('Contact markers').geometry.attributes.center
+  const ground=(named('Contact markers') as RenderNode).geometry.attributes.center
   near(ground.getX(0),g.x)
   near(ground.getY(0),g.z)
   const next=enemy(1,'elite_oracle')
@@ -104,11 +105,11 @@ test('the entire pickup capacity can belong to any one type without clipping or 
 
 test('coffers retain their world transform as wards break and only the beacons rotate',t=>{
   const {actors,named,visible}=fixture(t)
-  const list=Array.from({length:MAX_CHESTS},(_,i)=>({
+  const list=Array.from({length:MAX_CHESTS},(_,i)=>{const value={
     id:i,x:2+i,z:-1.4,rotY:Math.PI*.25,chestType:'barrier',barrierHp:3,barrierMaxHp:12
-  }))
+  };return value as typeof value & {barrierBroken?:boolean}})
   actors.chests.sync(list,.25)
-  const coffer=named('Coffer barrier'),ward=named('Coffer wards')
+  const coffer=named('Coffer barrier'),ward:RenderNode=named('Coffer wards')
   assert.equal(coffer.count,MAX_CHESTS)
   assert.equal(ward.count,MAX_CHESTS)
   const before=matrixAt(coffer)
@@ -140,7 +141,7 @@ test('all orbit shuriken share a draw, retain upgraded size and release all owne
   assert.equal(batch.visible,false)
   actors.syncEnemies(entries.map((name,i)=>enemy(i,name)),.3)
   const resources=new Set()
-  scene.traverse(n=>{
+  scene.traverse((n:RenderNode)=>{
     if(n.isMesh){
       for(const obj of [n.geometry,n.material,n.isInstancedMesh?n:null]){
         if(obj&&!obj.userData?.shared)resources.add(obj)

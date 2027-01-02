@@ -1,3 +1,4 @@
+import type {FilmFrame} from '../core/frameTypes.js'
 import {lookOf} from '../core/registry.js'
 import {inkDown,illustration} from './illustration.js'
 import {sampleTime} from './clock.js'
@@ -122,7 +123,7 @@ export function createFilm(renderer){
   }
   // alpha: true for a picture with alpha, 'black' for the same effect over
   // black, without what a camera adds to the whole picture.
-  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post={},atmosphere){
+  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post:FilmFrame={},atmosphere?){
     const black=alpha==='black'
     if(black)alpha=false
     renderer.getDrawingBufferSize(dims)
@@ -201,7 +202,7 @@ export function createFilm(renderer){
     clean?.dispose()
     for(const obj of [geo,frame,...levels,edges,down,inkReduce,final,cartoon,inkPass])obj.dispose()
   }
-  function prepare(group,camera,scene,sample){
+  function prepare(group,camera,scene,sample?){
     const previous=renderer.getRenderTarget()
     const clear=renderer.autoClear
     // Linked shaders can still stall on the first draw with a particular

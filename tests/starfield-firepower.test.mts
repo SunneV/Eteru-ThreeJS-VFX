@@ -99,7 +99,7 @@ test('an opponent cannot expose a cached weapon rating after the scan expires',(
 
 test('actual trigger intervals and both types of damage match the rating within a step per timer',()=>{
   const cases=[['rook',-1,'yellow'],['flicker',-1,'red'],['avalon',-1,'green'],
-    ['rail',2,'red'],['torpedo',5,'red'],['pulse',0,'red']]
+    ['rail',2,'red'],['torpedo',5,'red'],['pulse',0,'red']] as const
   for(const [name,index,mode] of cases)for(const shield of [true,false]){
     const {battle,gun,shooter,target,station,mark}=lane(name,index,mode)
     target.shields=shield

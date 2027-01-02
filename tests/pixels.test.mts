@@ -13,7 +13,7 @@ async function fixture(t){
   const [base,next,out]=['base','next','out'].map(name=>path.join(root,name))
   const shot={id:1,kind:'dust',look:'toon',time:.41,file:'00001-toon-41.png'}
   const index={shots:[shot],size:[10,10],gpu:{renderer:'Test GPU'},browser:'Test Browser',view:'normal',errors:[]}
-  const save=(dir,meta)=>writeFile(path.join(dir,'index.json'),JSON.stringify({...index,...meta}))
+  const save=(dir,meta?)=>writeFile(path.join(dir,'index.json'),JSON.stringify({...index,...meta}))
   const image=(dir,rgba)=>{
     const data=new Uint8Array(10*10*4)
     data.set(rgba)

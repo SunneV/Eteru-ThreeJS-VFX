@@ -93,7 +93,7 @@ void pose(inout vec3 p,inout vec3 n){
 // A damp lip on the near side catches the recoil. Sample the velocity of
 // the moving leaf at release. The free drop never follows later oscillations.
 export function release(at,sign){
-  const point=new Vector3(),end=hit+.148,f={}
+  const point=new Vector3(),end=hit+.148,f:{stem?:number,roll?:number}={}
   function onBlade(t){
     at(t,f)
     const walk=smooth(2.634,6.17,t)

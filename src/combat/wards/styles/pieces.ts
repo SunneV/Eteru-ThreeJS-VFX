@@ -16,7 +16,7 @@ export function createPieces(root,uniforms,{body,seats,move,skin,size=1,quiet=1}
   geometry.index=shape.index
   for(const key of ['position','normal','trim'])geometry.setAttribute(key,shape.attributes[key])
   if(size!==1)for(let i=0;i<own.length;i++)own[i]*=size
-  for(const [key,data,n] of [['seat',seat,4],['pose',pose,4],['size',own,3],['dice',dice,4]])geometry.setAttribute(key,new T.InstancedBufferAttribute(data,n))
+  for(const [key,data,n] of [['seat',seat,4],['pose',pose,4],['size',own,3],['dice',dice,4]] as const)geometry.setAttribute(key,new T.InstancedBufferAttribute(data,n))
   geometry.instanceCount=count
   const pointed=['thorn','briar','ray','crystal','pike'].includes(body)
   const mesh=new T.Mesh(geometry,fxMaterial({

@@ -123,7 +123,7 @@ test('a frigate can finish the campaign by covering the exposed sector and break
   const purchases=[null,['ship','caldera'],['core','capacitor'],['tech','armor'],
     ['core','flux'],['tech','field'],null,null]
   for(const [index,order] of purchases.entries()){
-    if(order)assert.ok(equip(save,...order))
+    if(order)assert.ok(equip(save,...order as [string,string?]))
     const battle=encounter(index,save),ship=battle.units[0]
     if(index>=5)assert.ok(command(battle,'next'))
     let orderTime=0

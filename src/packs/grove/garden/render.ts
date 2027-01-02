@@ -48,7 +48,7 @@ export function drawGarden(group,plant,r){
   const paleBase=bush?.065:groupName==='conifers'?.48:groupName==='sculpted'?.68:groupName==='broadleaf'?.94:.41
   const glow=light.value.clone().lerp(new Vector3(1,1.26,.382),.45).clampScalar(0,1)
   const moss=light.value.clone().multiply(new Vector3(.593,1.067,.4))
-  const scene={...clock,socket:value(plant.mount?vec(plant.mount.at):new Vector3()),...lightVolume(plant,sun,lod),
+  const scene:Record<string,import('three').IUniform>={...clock,socket:value(plant.mount?vec(plant.mount.at):new Vector3()),...lightVolume(plant,sun,lod),
     shade,body,light,paleBase:value(paleBase),glow:value(glow),moss:value(moss),umber,ochre,sun:value(sun),snow:value(snow),
     uGrit:value(gritTile()),barkRelief:value(barkMap()),sheet:value(leaf),cells:value(['cluster','leaf','bud'].map(k=>new Vector4(...uvRect(k)))),
     grain:value(r.paperGrain??.8),shine:value(r.leafGlow??.52),natural:value(clamp(r.naturalLight??0))}

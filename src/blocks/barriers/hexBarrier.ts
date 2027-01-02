@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {contactPattern,planeRotation} from '../contactPlane.js'
 import {
@@ -304,7 +305,7 @@ defineBlock({
     }
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         panels?.update(st.p)
         if(extra.mist){

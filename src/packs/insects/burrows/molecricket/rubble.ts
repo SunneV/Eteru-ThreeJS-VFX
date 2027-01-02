@@ -40,7 +40,7 @@ export function rubble({group,detail,uniforms,own,loose,roll,power},sample,skin)
   const events=beats(own)
   // Capture both sweeps once. Fragments start at the actual tooth under
   // each seed and load, even if the viewer seeks straight to the burst.
-  const stroke={}
+  const stroke:{t?:number}={}
   const ejections=events.map(beat=>{
     stroke.t=beat+.088/own.rhythm
     skin.pose(sample(stroke.t,stroke))

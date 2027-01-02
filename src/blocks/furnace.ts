@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../core/frameTypes.js'
 import {BILLBOARD_VERT_PREFIX,DEG,clamp,createTracker,makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep,timeState} from './shared.js'
 import {noiseVolume,volumeVertex} from '../core/volume.js'
 import {plume,furnaceFragment} from './furnaceShaders.js'
@@ -115,7 +116,7 @@ export function buildFurnace(ctx,params){
   const inv=new T.Quaternion(),light=new T.Vector3()
   const counterPressure=pressureSampler(ctx,params,{holder,inv,tmp:light})
   return {
-    update(t,extra={}){
+    update(t,extra:BlockFrame={}){
       const st=timeState(t,ctx,params),p=st.p,ts=extra.tScene??t
       const from=resolvePoint(ctx,params.from,ts)
       const to=resolvePoint(ctx,params.to,ts)

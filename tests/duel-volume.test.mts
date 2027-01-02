@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFileSync} from 'node:fs'
@@ -8,7 +9,7 @@ import {exportDoc,extractSceneEffect,instantiate,validate} from '../src/api/inde
 import {motionRails} from '../src/core/rails.js'
 import {solvePose} from '../src/actors/clips.js'
 
-const load=name=>JSON.parse(readFileSync(new URL('../'+name,import.meta.url)))
+const load=name=>JSON.parse(readFileSync(new URL('../'+name,import.meta.url),'utf8'))
 const source=load('scenes/archmage-gothic-duel.scene.json')
 const demo=load('examples/furnace-breath.effect.json')
 
@@ -35,7 +36,7 @@ test('Furnace Breath retains the moving socket and supports seek, LOD and textur
   const box=()=>fx.group.getObjectByName('furnace-breath')
   const sample=time=>{
     fx.update(time)
-    const uniforms=box().material.uniforms
+    const uniforms=(box() as RenderNode).material.uniforms
     return [uniforms.uReach.value,uniforms.uWidth.value,uniforms.uEnv.value,uniforms.uPressure.value]
   }
   const first=sample(2.42)
@@ -45,7 +46,7 @@ test('Furnace Breath retains the moving socket and supports seek, LOD and textur
   assert.equal(first[3],0)
   assert.equal(sample(demo.duration)[2],0)
   let released=0
-  box().material.uniforms.uEddies.value.addEventListener('dispose',()=>released++)
+  ;(box() as RenderNode).material.uniforms.uEddies.value.addEventListener('dispose',()=>released++)
   fx.setLOD(2)
   assert.equal(released,1)
   assert.deepEqual(sample(2.42),first)
@@ -74,7 +75,7 @@ test('the moving water front can cool the plume, a distant or absent front canno
     t.after(()=>fx.dispose())
     return time=>{
       fx.update(time)
-      return fx.group.getObjectByName('furnace-breath').material.uniforms.uPressure.value
+      return (fx.group.getObjectByName('furnace-breath') as RenderNode).material.uniforms.uPressure.value
     }
   }
   const value=await check(scene)
@@ -123,7 +124,7 @@ test('classic and ornate actors share a clock, weapon socket and camera',async t
   fx.update(17.78)
   const count=()=>{
     let n=0
-    fx.group.traverseVisible(node=>{if(node.isMesh)n++})
+    fx.group.traverseVisible((node:RenderNode)=>{if(node.isMesh)n++})
     return n
   }
   const camera=fx.getCamera(17.78)

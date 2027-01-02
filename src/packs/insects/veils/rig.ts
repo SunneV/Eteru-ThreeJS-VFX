@@ -159,10 +159,10 @@ export function cradle(p,f,out){
 }
 
 export function rig(form,p,sample){
-  const skin=skeleton(p.direction),locate=feet(form,p),f={}
+  const skin=skeleton(p.direction),locate=feet(form,p),f:Partial<Record<'time'|'look'|'nod'|'feel'|'probe'|'tail'|'tip'|'rudder'|'sway'|'phase'|'flex'|'bank'|'drive'|'stem'|'curl'|'x'|'y'|'z'|'scale'|'plant'|'fold'|'draw',number>>={}
   const wings=hinges(form,p)
   const leaf=new Vector4(),tail=new Vector3(),tip=new Vector3()
-  const uniforms={...skin.uniforms,...wings.uniforms,uLeaf:{value:leaf},uPin:{value:tail}}
+  const uniforms:Record<string,import('three').IUniform>={...skin.uniforms,...wings.uniforms,uLeaf:{value:leaf},uPin:{value:tail}}
   if(form==='lacewing')uniforms.uStalk={value:tip}
   const stamp=contacts(uniforms)
   function pose(t){

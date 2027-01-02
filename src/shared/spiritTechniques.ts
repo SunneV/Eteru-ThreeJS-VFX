@@ -5,7 +5,7 @@ export function spiritTechniques(rows,palette,words,kind,cat,base,inspiration){
   return techniqueRows(rows,{palette,words,kind,category:cat,firstId:base,inspiration})
 }
 
-export function gestureWindows(r,fallback){
+export function gestureWindows(r,fallback?){
   const score=(r.spiritScore||(fallback?fallback()[r.variant%100].spiritScore:'')).split(' ').filter(Boolean)
   return score.map((token,i)=>{
     const [,onset,shape,rotation]=token.match(/^(\d+)([a-z]+)([-+]\d+)?$/)

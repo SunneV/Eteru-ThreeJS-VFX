@@ -8,7 +8,7 @@ const rows=[
   ['Rain Harp','A drifting curtain splits into falling cords. A pressure wave races beneath the drops.','181442 786aea e5ecff',5.5,.32,.52,.78,'Mist','Descent','Downpour','Resonance'],
   ['Manta Current','Two translucent wings skim the surface. The tips fold inward and fling the wake backwards.','06253d 26c2de fff9cd',5.9,.16,.58,.64,'Breach','Glide','Dive','Wake'],
   ['Riptide Relay','Three slanted crests rear up from separate pools. The last impact flings a spiral of spray overhead.','04132d 2375ae b3fff1',6.8,.13,.38,.72,'Flood','Race','First crest','Last crest']
-]
+] as const
 export function breakerCatalog(){
   return rows.map(([short,name,hex,duration,launch,hit,wave,a,b,c,d],i)=>{
     const contacts=[{at:hit,type:'splash',power:1.04,span:.38,y:-1},{at:wave,type:'wave',power:i===2?1.32:.93,span:.42,y:1}]

@@ -28,7 +28,7 @@ async function host(t){
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(()=>server.close())
-  const origin='http://127.0.0.1:'+server.address().port
+  const origin='http://127.0.0.1:'+(server.address() as import('node:net').AddressInfo).port
   const get=path=>fetch(origin+path)
   const state=async()=>await (await get('/state')).json()
   const send=(data,from=origin)=>fetch(origin+'/note',{method:'POST',headers:{origin:from,
@@ -135,8 +135,9 @@ test('the 1080p reel uses valid scene times and seamless sample-accurate sound c
 
 test('queue skips approved effects, keeps unseen items neutral and reopens only revised work',()=>{
   const list=[1,2,3,4].map(id=>({id,name:'Barrier',old:'still',element:'Water'}))
-  const state={list,notes:[{id:2,mode:'break',at:10,body:'👎 text'},{id:4,mode:'default',at:11,body:'👍'},
+  const baseState={list,notes:[{id:2,mode:'break',at:10,body:'👎 text'},{id:4,mode:'default',at:11,body:'👍'},
     {id:3,mode:'default',at:13,author:'Agent',body:'👍'}],media:{'3-default':1}}
+  const state:typeof baseState & {reviewAt?:Record<number,number>}=baseState
   const review=reviews(state,new Set([1]))
   assert.equal(review.rating(1),'👍')
   assert.equal(review.rating(2),'👎')

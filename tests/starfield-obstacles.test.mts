@@ -6,11 +6,11 @@ import {blockRound,debrisField,moveRocks} from '../src/starfield/obstacles.js'
 
 const steps=[.1,1/60,1/120]
 const target={x:20,y:0,z:0,radius:2}
-const shot=(weapon='pulse',flight=1,serial=1)=>({
+const shot=(weapon='pulse',flight=1,serial=1)=>{const value={
   origin:{x:0,y:0,z:0},source:0,target:1,power:1,time:0,weapon,flight,serial
-})
+};return value as typeof value & {rock?:number,miss?:unknown}}
 const rock=(x,changes={})=>({x,y:0,z:0,vx:0,vz:0,hp:3,radius:1,...changes})
-const field=(...rocks)=>({time:0,events:[],rocks:rocks.map((r,id)=>({...r,id}))})
+const field=(...rocks)=>{const value={time:0,events:[],rocks:rocks.map((r,id)=>({...r,id}))};return value as typeof value & {rockImpacts?:unknown[]}}
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`)
 
 function advance(battle,seconds,dt,step=tick){
@@ -54,7 +54,7 @@ test('the first live surface wins regardless of list order or distance to the ce
 })
 
 test('a missed shot follows its own endpoint, even beyond the ship shield',()=>{
-  const event={...shot(),miss:{x:0,z:20}},battle=field(rock(5),rock(0,{z:19.5}))
+  const baseEvent={...shot(),miss:{x:0,z:20}},event:typeof baseEvent & {rock?:number}=baseEvent,battle=field(rock(5),rock(0,{z:19.5}))
   assert.ok(blockRound(battle,event,target))
   assert.equal(event.rock,1)
   close(event.miss.z,18.5)

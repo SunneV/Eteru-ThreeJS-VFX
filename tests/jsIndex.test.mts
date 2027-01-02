@@ -72,14 +72,14 @@ test('JS modal changes data, copies only matches, then selects the full source o
     showModal(type,title,art,html){dialog.className=type;dialog.innerHTML=html}})
   const $=key=>dialog.querySelector('[data-js="'+key+'"]')
   const change=(key,value)=>{
-    const el=$(key)
+    const el=$(key) as HTMLInputElement
     if(el.tagName==='SELECT')Object.defineProperty(el,'value',{value,configurable:true,writable:true})
     else if(el.type==='checkbox')el.checked=value
     else el.value=value
     el.dispatchEvent(new window.Event(key==='query'?'input':'change',{bubbles:true}))
   }
   app.open()
-  const code=$('source')
+  const code=$('source') as HTMLInputElement
   code.select=()=>{selected=true}
   const initial=parse(code.value)
   assert.equal(initial.length,effects.length)
@@ -87,7 +87,7 @@ test('JS modal changes data, copies only matches, then selects the full source o
   change('query','#4767')
   change('includeId',true)
   assert.deepEqual(parse(code.value),jsRows({includeId:true,query:'#4767'}))
-  $('copy').click()
+  ;($('copy') as HTMLElement).click()
   await Promise.resolve()
   assert.equal(copy,code.value)
   change('query','')
@@ -99,16 +99,16 @@ test('JS modal changes data, copies only matches, then selects the full source o
   t.mock.method(URL,'createObjectURL',value=>{blob=value;return 'blob:test'})
   t.mock.method(window.HTMLAnchorElement.prototype,'click',function(){saved=this.download})
   t.mock.method(globalThis,'setTimeout',()=>0)
-  $('download').click()
+  ;($('download') as HTMLElement).click()
   assert.equal(saved,'Eteru-VFX-effects.js')
   assert.equal(await blob.text(),code.value)
   denied=true
-  $('copy').click()
+  ;($('copy') as HTMLElement).click()
   await Promise.resolve()
   assert.ok(selected)
   assert.match($('status').textContent,/Ctrl\+C/)
   change('query','#999999')
-  assert.equal($('copy').disabled,true)
-  $('clear').click()
+  assert.equal(($('copy') as HTMLButtonElement).disabled,true)
+  ;($('clear') as HTMLElement).click()
   assert.equal(parse(code.value).length,effects.length)
 })

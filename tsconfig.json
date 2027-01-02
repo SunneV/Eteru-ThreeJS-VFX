@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "rootDirs": [".", "tests"],
+    "paths": { "/src/*": ["./src/*"] },
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "incremental": true,
+    "tsBuildInfoFile": "build/typecheck.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts", "src/**/*.mts", "mcp/**/*.ts", "mcp/**/*.mts",
+    "examples/**/*.ts", "examples/**/*.mts", "scripts/**/*.ts", "scripts/**/*.mts",
+    "tests/**/*.ts", "tests/**/*.mts", "tools/**/*.mts", "types/**/*.d.ts"
+  ]
+}

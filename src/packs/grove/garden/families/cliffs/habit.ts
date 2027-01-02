@@ -1,7 +1,7 @@
 import {colour,leeward} from './exposure.js'
 
 const turn=2.39996323
-const move=([x,y,z],a,r,h,s=0)=>[x+r*Math.cos(a)-s*Math.sin(a),y+h,z+r*Math.sin(a)+s*Math.cos(a)]
+const move=([x,y,z]:readonly number[],a,r,h,s=0)=>[x+r*Math.cos(a)-s*Math.sin(a),y+h,z+r*Math.sin(a)+s*Math.cos(a)]
 const lerp=(p,q,t)=>p.map((v,i)=>v+(q[i]-v)*t)
 export function stem(g,at,line,base,options={}){
   const reach=g.between(.96,1.08)*(.83+.17*g.stage)

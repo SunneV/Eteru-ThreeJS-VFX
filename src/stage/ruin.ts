@@ -4,7 +4,10 @@ import {lcg} from '../core/rng.js'
 // What breaks and falls. A path is worked out once, when the stage is built,
 // and only looked up afterwards: any moment can be shown without its past.
 const RATE=30,STEP=1/120,UP=new T.Vector3(0,1,0)
-export function flightOf({at,velocity,turn,spin=[0,0,0],reach,lying=false,ground=0,gravity=9.8,bounce=.26,grip=.62,until=7}){
+export function flightOf({at,velocity,turn,spin=[0,0,0],reach,lying=false,ground=0,gravity=9.8,bounce=.26,grip=.62,until=7}:{
+  at:number[],velocity:number[],turn?:T.Quaternion,spin?:number[],reach:number,lying?:boolean,
+  ground?:number|((x:number,z:number)=>number),gravity?:number,bounce?:number,grip?:number,until?:number
+}){
   const p=at.slice(),v=velocity.slice(),w=new T.Vector3().fromArray(spin),q=turn?turn.clone():new T.Quaternion().setFromEuler(new T.Euler(spin[2]*.31,spin[0]*.47,spin[1]*.23)),step=new T.Quaternion(),axis=new T.Vector3(),flat=new T.Vector3(),lay=new T.Quaternion(),one=new T.Quaternion()
   const path=[],floor=typeof ground==='function'?ground:()=>ground
   let first=-1,still=0,t=0

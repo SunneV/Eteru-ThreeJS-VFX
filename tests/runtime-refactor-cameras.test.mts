@@ -75,7 +75,7 @@ test('external callers can still use the authored movement hooks directly',()=>{
     ['meteor',[0,0,.9978304279883382,.02495007813411085,0,0,0]],
     ['vault',[.25283334758627823,0,.8608,.6177,0,0,0]],
     ['atelier',[-.3299476364183866,.7418550333333332,1,-.2772,0,0,0]]
-  ]
+  ] as const
   for(const [name,expected] of poses){
     const kind=variantId[name]==null?name:'electric'
     const state=Object.freeze({kind,variant:variantId[name]??2,markStyle:'vault-prism'})
@@ -110,8 +110,8 @@ test('barrier contacts use the plan for this state, including simultaneous arriv
     const state={...volley(4549),count:24,interval,healing:.1,damagePerHit:.61}
     const paths=shotPlan(state)
     const expected=paths.filter(p=>!p.passes).map(p=>{
-      const health=integrityAt(state,p.hit,...p.uv)
-      assert.equal(planIntegrity(paths,state,p.hit,...p.uv),health)
+      const health=integrityAt(state,p.hit,...p.uv as [number,number])
+      assert.equal(planIntegrity(paths,state,p.hit,...p.uv as [number,number]),health)
       return [p.i,health<=0]
     })
     assert.deepEqual(volleyContacts(state).map(e=>[e.index,e.breach]),expected)
@@ -119,7 +119,7 @@ test('barrier contacts use the plan for this state, including simultaneous arriv
     assert.notEqual(shotPlan(state),paths)
     for(const entry of volleyContacts(state)){
       const sample=shotPlan(state)[entry.index]
-      assert.equal(entry.breach,integrityAt(state,sample.hit,...sample.uv)<=0)
+      assert.equal(entry.breach,integrityAt(state,sample.hit,...sample.uv as [number,number])<=0)
     }
   }
 })

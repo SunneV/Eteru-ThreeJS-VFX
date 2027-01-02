@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -12,13 +13,13 @@ function build(record,patch={}){
   const [solid,light,mist]=group.children
   assert.equal(group.children.length,[2,3].includes(record.variant)?2:3)
   if(mist){
-    assert.ok(mist.material.transparent&&!mist.material.depthWrite)
-    assert.equal(mist.material.blending,T.NormalBlending)
-    assert.ok(mist.material.userData.softDistance>0)
+    assert.ok((mist as RenderNode).material.transparent&&!(mist as RenderNode).material.depthWrite)
+    assert.equal((mist as RenderNode).material.blending,T.NormalBlending)
+    assert.ok((mist as RenderNode).material.userData.softDistance>0)
   }
-  assert.ok(solid.material.depthWrite)
-  assert.ok(light.material.transparent&&!light.material.depthWrite)
-  assert.ok(light.material.userData.softDistance>0)
+  assert.ok((solid as RenderNode).material.depthWrite)
+  assert.ok((light as RenderNode).material.transparent&&!(light as RenderNode).material.depthWrite)
+  assert.ok((light as RenderNode).material.userData.softDistance>0)
   return {group,tick}
 }
 
@@ -52,16 +53,16 @@ test('all nine clips keep solid relief, contact light and bounded dynamic geomet
   assert.equal(records.length,peaks.length)
   for(const record of records)for(let lod=0;lod<4;lod++){
     const {group,tick}=build(record,{density:2,lod})
-    const buffers=group.children.map(m=>m.geometry.attributes.position.array)
+    const buffers=group.children.map((m:RenderNode)=>m.geometry.attributes.position.array)
     tick(3*peaks[record.variant],2,-1)
     for(const mesh of group.children){
       assertBounds(mesh)
       assert.ok(mesh.frustumCulled)
     }
-    const relief=group.children[0].geometry.boundingBox.getSize(new T.Vector3())
+    const relief=(group.children[0] as RenderNode).geometry.boundingBox.getSize(new T.Vector3())
     assert.ok(Math.min(relief.x,relief.y,relief.z)>.1,record.short)
     for(let i=0;i<=24;i++)tick(i/8,2,-1)
-    group.children.forEach((mesh,i)=>{
+    group.children.forEach((mesh:RenderNode,i)=>{
       assert.equal(mesh.geometry.attributes.position.array,buffers[i])
       assert.equal(mesh.geometry.drawRange.count,0)
       assert.equal(mesh.geometry.boundingSphere.radius,0)
@@ -77,7 +78,7 @@ test('hit, rewind, and a longer take reproduce the same star at contact',()=>{
     return {count:drawRange.count,points:position.array.slice(0,drawRange.count?position.updateRanges[0].count:0)}
   })
   tick(.78)
-  const {ink,uv}=group.children[1].geometry.attributes
+  const {ink,uv}=(group.children[1] as RenderNode).geometry.attributes
   let large=0
   for(let i=0;i<ink.updateRanges[0].count/4;i++){
     if(ink.getZ(i)<.5||ink.getW(i)<=.2)continue
@@ -87,7 +88,7 @@ test('hit, rewind, and a longer take reproduce the same star at contact',()=>{
   assert.ok(large>0&&large%8===0)
   const contact=snapshot(group)
   tick(1.7)
-  assert.notEqual(group.children[0].geometry.drawRange.count,contact[0].count)
+  assert.notEqual((group.children[0] as RenderNode).geometry.drawRange.count,contact[0].count)
   tick(.78)
   assert.deepEqual(snapshot(group),contact)
   const retimed=build(star,{duration:10})
@@ -100,12 +101,12 @@ test('all studies deform in depth, pause without uploads and scrub deterministic
     const {group,tick}=build(record)
     const sample=3*peaks[record.variant]
     tick(sample)
-    const snapshots=()=>group.children.map(({geometry:g})=>{
+    const snapshots=()=>group.children.map(({geometry:g}:RenderNode)=>{
       const positions=g.attributes.position
       return positions.array.slice(0,positions.updateRanges[0].count)
     })
     const before=snapshots()
-    const versions=()=>group.children.map(m=>m.geometry.attributes.position.version)
+    const versions=()=>group.children.map((m:RenderNode)=>m.geometry.attributes.position.version)
     const uploads=versions()
     tick(sample)
     assert.deepEqual(versions(),uploads)
@@ -127,7 +128,7 @@ test('a wide arc just above the view passes sphere culling but skips the draw un
   const {group,tick}=build(fire)
   tick(.34*3)
   const [mesh]=group.children
-  const {geometry}=mesh
+  const {geometry}:RenderNode=mesh
   const {boundingBox,drawRange}=geometry
   const count=drawRange.count
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,30)

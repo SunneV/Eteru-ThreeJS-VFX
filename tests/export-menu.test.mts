@@ -13,7 +13,7 @@ function menu(mode,canRecord=false){
   assert.ok(!document.querySelector('[d="undefined"]'))
   assert.match(document.querySelector('[data-act="save:gif"]').textContent,/A–B · 2.00 s – 3.50 s/)
   assert.match(document.querySelector('[data-act="save:png"]').textContent,/2.40 s/)
-  const groups={}
+  const groups:{Animation?:unknown}={}
   for(const section of document.querySelectorAll('section')){
     groups[section.getAttribute('aria-label')]=[...section.querySelectorAll('button')].map(button=>{
       assert.ok(button.querySelector('.outIcon svg')&&button.getAttribute('aria-label'))

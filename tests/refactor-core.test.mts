@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -87,7 +88,7 @@ test('nested layer fades multiply once and restore the original opaque pass',()=
   shader.dispose()
 })
 test('envelopes reach their exact endpoints and reuse edited materials across LOD swaps',()=>{
-  const root=new T.Group(),mesh=new T.Mesh(),original=mesh.material
+  const root=new T.Group(),mesh=new T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>(),original=mesh.material
   root.add(mesh)
   const layer=bindEnvelopeTree(root)
   for(const alpha of [.00005,0,.99995,1]){
@@ -130,14 +131,14 @@ test('palette tracking survives a refresh with retained colors and replacement m
 test('particle passes own the original grain atlas even after a live texture swap',()=>{
   const root=new T.Group(),replacement=new T.Texture()
   particles(root,{kind:'smoke',colors:['red','gold','orange']})
-  const {grain}=root.children[0].material.uniforms
+  const {grain}=(root.children[0] as RenderNode).material.uniforms
   assert.ok(grain.value.isDataTexture)
   let original=0,swapped=0
   grain.value.addEventListener('dispose',()=>original++)
   replacement.addEventListener('dispose',()=>swapped++)
   grain.value=replacement
   disposeTree(root)
-  root.children[0].material.dispose()
+  ;(root.children[0] as RenderNode).material.dispose()
   assert.equal(original,1)
   assert.equal(swapped,1)
 })
@@ -175,7 +176,7 @@ test('disposing a scene twice leaves stage and actor resources released once',()
   let count=0,updates=0
   const tick=()=>{updates++}
   function factory(){
-    const group=new T.Group(),mesh=new T.Mesh()
+    const group=new T.Group(),mesh=new T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>()
     group.add(mesh)
     mesh.geometry.addEventListener('dispose',()=>count++)
     return {group,update:tick,dispose(){mesh.geometry.dispose();mesh.material.dispose()}}

@@ -21,7 +21,7 @@ const placeOf=(at,T)=>{const p=at(T,new Vector3());return [p.x,p.z]}
 // The crowns these throw up: where, when, how wide and high, how much fire and
 // how much storm goes into the water there.
 export const crowns=()=>{
-  const one=(t,[x,z],wide,high,fire,storm)=>({t,x,z,wide,high,fire,storm})
+  const one=(t,[x,z]:readonly number[],wide,high,fire,storm)=>({t,x,z,wide,high,fire,storm})
   return [...[birdAt,dragonAt].map((at,s)=>one(brakesAt-.02,placeOf(at,brakesAt),9,5.5,s?0:.35,s?.45:0)),one(first+.02,[MEETS.x,MEETS.z],10,6.5,1,1),one(crash,placeOf(middle,crash),9.5,17,1,1),one(LEAVES[0]-.05,placeOf(birdAt,LEAVES[0]),4,9.5,1,0),one(LEAVES[1]-.05,placeOf(dragonAt,LEAVES[1]),6,11,0,1),one(SINKS,placeOf(birdAt,SINKS),6,14,1,0),one(reborn-.04,REBIRTH,7.5,17,1.2,0)]
 }
 // What shines through the water while they are under it: [x, z, width, power, r, g, b].

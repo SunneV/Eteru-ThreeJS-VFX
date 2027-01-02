@@ -8,6 +8,25 @@ import {recoil} from './response.js'
 import {focusOf,vaultHits} from './score.js'
 import {variants} from './variants.js'
 
+interface VaultFrame {
+  pulse?:(p:number,radius?:number)=>void
+  pivot?:number
+  t?:number
+  h?:number
+  w?:number
+  v?:number
+  z?:number
+  wx?:number
+  wz?:number
+  a?:number
+  b?:number
+  c?:number
+  d?:number
+  lag?:number
+  kick?:number
+}
+
+
 const {sin:S,cos:C,PI:pi,min,max}=Math,tau=2*pi
 const cycle=x=>x-Math.floor(x)
 const u=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
@@ -32,7 +51,8 @@ export function vault(group,r){
   const bias=alternate?(random(51)-.5)*.51:0
   group.rotation.y=alternate?(random(91)-.5)*.74:0
   uni.grain.value=seed
-  const kit={uni,corona,detail,steps,random,seed,k,sub,polar,hor,lerp,each,sides,o,floor,globe,u,cycle}
+  const baseKit={uni,corona,detail,steps,random,seed,k,sub,polar,hor,lerp,each,sides,o,floor,globe,u,cycle}
+  const kit:typeof baseKit & VaultFrame=baseKit
   const writer=geometry(kit,buffers,r.loop)
   Object.assign(kit,writer)
   Object.assign(kit,props(kit))

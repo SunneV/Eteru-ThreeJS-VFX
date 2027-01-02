@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -90,7 +91,7 @@ test('cookingVfx builds via fxMaterial, animates cooking -> reveal -> idle, and 
   assert.equal(vfx.group.visible,false)
   assert.equal(vfx.state,'idle')
   let fxMatCount=0
-  vfx.group.traverse(o=>{
+  vfx.group.traverse((o:RenderNode)=>{
     if(o.material?.userData?.fxShaderKey)fxMatCount++
   })
   assert.equal(fxMatCount,4)

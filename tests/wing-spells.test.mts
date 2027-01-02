@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -18,7 +19,7 @@ const build=(r,more={})=>{
   const group=new T.Group(),full={style:'cinematic',quality:'high',lod:0,...r,...more},tick=r.kind==='pyre'?pyre(group,full):mythos(group,full,{fallback:mythosCatalog})
   return {group,tick,meshes:group.children}
 }
-const programs=r=>{const {group,meshes}=build(r),text=meshes.map(m=>m.material.vertexShader).join('\n');disposeTree(group);return text}
+const programs=r=>{const {group,meshes}=build(r),text=meshes.map((m:RenderNode)=>m.material.vertexShader).join('\n');disposeTree(group);return text}
 
 test('every spell with wings or feathers flies them, the others keep their shaders',()=>{
   assert.ok(winged.length>50)
@@ -45,7 +46,7 @@ test('the heaviest stroke lands on the blow of the spell',()=>{
 })
 
 test('a pause stops the wings and the stroke comes after it',()=>{
-  const r=winged.find(r=>holdOf(r)&&cues(r).includes('bird')),hold=holdOf(r),{group,tick,meshes}=build(r),flown=meshes[0].material.uniforms.flown
+  const r=winged.find(r=>holdOf(r)&&cues(r).includes('bird')),hold=holdOf(r),{group,tick,meshes}=build(r),flown=(meshes[0] as RenderNode).material.uniforms.flown
   const at=x=>{tick(x*r.duration);return flown.value}
   const before=at(hold[0]-.01),held=at(hold[0]+.02)
   assert.ok(before<held)
@@ -66,8 +67,8 @@ test('loose feathers hang apart and coarser levels are cheaper',()=>{
   for(const f of some)assert.ok(f.middle[1]>.6&&f.middle[1]<4.2)
   const r=winged.find(r=>cues(r).includes('bird')&&cues(r).includes('feather'))
   const costs=[0,1,2,3].map(lod=>{
-    const {group,meshes}=build(r,{lod}),n=meshes.reduce((sum,m)=>sum+(m.geometry.index?.count??m.geometry.attributes.position.count)*(m.geometry.instanceCount<1e9?m.geometry.instanceCount:1),0)
-    for(const m of meshes)for(const [name,a] of Object.entries(m.geometry.attributes))assert.ok(a.array.every(Number.isFinite),name)
+    const {group,meshes}=build(r,{lod}),n=meshes.reduce((sum,m:RenderNode)=>sum+(m.geometry.index?.count??m.geometry.attributes.position.count)*(m.geometry.instanceCount<1e9?m.geometry.instanceCount:1),0)
+    for(const m of meshes)for(const [name,a] of Object.entries((m as RenderNode).geometry.attributes))assert.ok(a.array.every(Number.isFinite),name)
     disposeTree(group)
     return n
   })

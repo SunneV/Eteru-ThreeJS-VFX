@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -45,12 +46,12 @@ test('the backdrop owns every highland material, the three shared maps and the d
     if(!o.geometry)return
     all.add(o.geometry)
     all.add(o.material)
-    for(const uniform of Object.values(o.material.uniforms??{}))
+    for(const uniform of Object.values<import('three').IUniform>(o.material.uniforms??{}))
       if(uniform.value?.isTexture)textures.add(uniform.value)
   })
   assert.equal(textures.size,3)
   assert.equal(highlands.group.children.length,8)
-  assert.equal(backdrop.dais.children[0].geometry.attributes.position.count,12048)
+  assert.equal((backdrop.dais.children[0] as RenderNode).geometry.attributes.position.count,12048)
   const counts=new Map()
   for(const resource of [...all,...textures]){
     counts.set(resource,0)
@@ -67,7 +68,7 @@ test('the backdrop owns every highland material, the three shared maps and the d
 })
 
 test('every ridge of the highlands has a far side, so a flight over it finds whole mountains',()=>{
-  const {group}=makeHighlands(new T.Scene()),{position,uv}=group.children.find(m=>m.name==='Ridge').geometry.attributes,W=832
+  const {group}=makeHighlands(new T.Scene()),{position,uv}=(group.children.find(m=>m.name==='Ridge') as RenderNode).geometry.attributes,W=832
   for(const ring of [0,1,2]){
     const own=[];for(let i=0;i<position.count;i++)if(uv.getX(i)===ring)own.push(i)
     const row=k=>own.slice(k*W,(k+1)*W),mean=(ids,f)=>ids.reduce((a,i)=>a+f(i),0)/ids.length,high=i=>position.getY(i),far=i=>Math.hypot(position.getX(i),position.getZ(i))

@@ -35,10 +35,10 @@ function fit(save){
   const purchases=[]
   while(orders.length){
     const [part,...args]=orders[0],gun=part==='gun'
-    const cost=gun?armQuote(save,...args):quote(save,part,...args)
+    const cost=gun?armQuote(save,...args as [string,string,number?]):quote(save,part,...args)
     if(cost===null||save.credits<cost)break
     const {credits,fund}=save
-    assert.ok(gun?install(save,...args):equip(save,part,...args),orders[0].join('/'))
+    assert.ok(gun?install(save,...args as [string,string,number?]):equip(save,part,...args),orders[0].join('/'))
     assert.equal(save.credits,credits-cost)
     purchases.push({order:orders.shift(),cost,rebate:Math.max(0,fund-save.fund)})
   }
@@ -81,7 +81,7 @@ function fly(battle){
 }
 
 let seconds=0,save=campaign()
-function record(battle,stats){
+function record(battle?,stats?){
   const {index=-1,tour=0}=battle??{}
   return {system:systems[index]?.name??'Port',ship:save.ship,tour,index,wins:save.wins,
     hours:seconds/3600,credits:save.credits,fund:save.fund,calibration:save.calibration,

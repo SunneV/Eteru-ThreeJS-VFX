@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -36,8 +37,8 @@ test('the rain leader has identical anchors in compact, rewinds and disposes its
   for(const lod of [0,2]){
     const group=new T.Group(),r={...byId.get(518),lod,seed:518}
     const step=conductionSolo(group,r)
-    const bolt=group.getObjectByName('Rain leader')
-    const water=group.getObjectByName('Conductive waterline')
+    const bolt:RenderNode=group.getObjectByName('Rain leader')
+    const water:RenderNode=group.getObjectByName('Conductive waterline')
     assert.ok(water&&bolt)
     const field=water.material.uniforms.field.value
     let disposed=0
@@ -94,7 +95,7 @@ test('the coastline splits one impact, keeps complementary weights and has no dr
       const group=new T.Group()
       const r={...byId.get(4601),seed:4601,lod:compact?2:0,shore}
       const step=shoreSolo(group,r)
-      const curtain=group.getObjectByName('Shore crown')
+      const curtain:RenderNode=group.getObjectByName('Shore crown')
       const mist=group.getObjectByName('Salt spray and steam')
       assert.equal(!!curtain,shore>-1)
       assert.equal(!!mist,shore>-1&&!compact)
@@ -117,7 +118,7 @@ test('a comet cannot eject stones from open water or leave a shoreline contact u
     const take=fight(t,{...config,shore})
     const [e]=take.plan.events
     const sheet=take.group.getObjectByName('Shore crown')
-    const chips=take.group.getObjectByName('Meteor fragments')
+    const chips:RenderNode=take.group.getObjectByName('Meteor fragments')
     const site=take.group.getObjectByName('Shoreline impact')
     take.update(e.strike+.22)
     assert.equal(!!sheet?.visible,shore>-1)
@@ -148,7 +149,7 @@ test('a comet cannot eject stones from open water or leave a shoreline contact u
 
 test('successive comets use their own downrange directions after arbitrary seeks',t=>{
   const take=fight(t,{type:'meteor',variant:'comet',count:2,enemies:1})
-  const water=take.group.getObjectByName('Shore crown')
+  const water:RenderNode=take.group.getObjectByName('Shore crown')
   const [a,b]=take.plan.events
   for(const e of [b,a,b]){
     take.update(e.strike+.31)

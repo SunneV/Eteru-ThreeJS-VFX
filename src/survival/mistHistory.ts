@@ -7,7 +7,7 @@ import {createMistSources} from './mistSources.js'
 // Pressure, advection, force splats and the final volume remain shared.
 export function createMistHistory(heights,u,target){
   const samples=u.samples.value
-  function createBank(geometry){
+  function createBank(geometry?){
     return {
       sources:createMistSources(heights,u.span.value,geometry),
       lighting:createMistLighting(heights,u,target()),
@@ -49,16 +49,16 @@ export function createMistHistory(heights,u,target){
   // Bind once. An emitter cached by the combat systems follows the active
   // bank without rebuilding a dispatch table or packing argument arrays.
   const emitters={
-    emitActor(px,pz,x,z,vx,vz,opts){bank.sources.emitActor(px,pz,x,z,vx,vz,opts)},
+    emitActor(px,pz,x,z,vx,vz,opts?){bank.sources.emitActor(px,pz,x,z,vx,vz,opts)},
     emitArc(w){bank.sources.emitArc(w)},
-    emitBlade(ax,ay,az,bx,by,bz,vx,vz,power){bank.sources.emitBlade(ax,ay,az,bx,by,bz,vx,vz,power)},
+    emitBlade(ax,ay,az,bx,by,bz,vx,vz,power?){bank.sources.emitBlade(ax,ay,az,bx,by,bz,vx,vz,power)},
     emitRotor(x,z,dx,dz,radius,rate){bank.sources.emitRotor(x,z,dx,dz,radius,rate)},
     emitImpulse(x,z,dx,dz,size,peak,bias,turn,time){bank.sources.emitImpulse(x,z,dx,dz,size,peak,bias,turn,time)},
     emitProjectile(ax,ay,az,bx,by,bz,radius,speed,heat){
       bank.sources.emitProjectile(ax,ay,az,bx,by,bz,radius,speed,heat)
     },
-    emitField(x,z,radius,radial,spin,heat){bank.sources.emitField(x,z,radius,radial,spin,heat)},
-    emitLight(x,y,z,radius,color,gain){bank.lighting.emitLight(x,y,z,radius,color,gain)}
+    emitField(x,z,radius,radial,spin?,heat?){bank.sources.emitField(x,z,radius,radial,spin,heat)},
+    emitLight(x,y,z,radius,color,gain?){bank.lighting.emitLight(x,y,z,radius,color,gain)}
   }
   function dispose(){
     play.lighting.dispose()

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {buildWeaponMesh} from '../actors/weapons.js'
 import {smooth} from '../combat/math.js'
@@ -14,7 +15,7 @@ const moon=[0x460797,0x8233ed,0x60efef,0xfcffff].map(c=>new T.Color(c))
 function spectre(root){
   const {group}=buildWeaponMesh('scythe',['#170d4c','#7321db','#e8c1ff'])
   temperScythe(group)
-  group.traverse(mesh=>{
+  group.traverse((mesh:RenderNode)=>{
     if(!mesh.material)return
     mesh.material.transparent=true
     mesh.material.depthWrite=false

@@ -70,7 +70,7 @@ export function createBlastTargets(binding,s,group){
   const radius=max(1.44,(s.cine?.radius??.92)*(s.size??1)+.66)
   const bodies=Array.from({length:4},(_,i)=>impulse(i,height,radius+i*.085))
   const pivot=new T.Object3D(),shade=new T.Color(),matrix=new T.Matrix4()
-  const pose={},lag={},left=new T.Matrix4(),right=new T.Matrix4()
+  const pose:Partial<Record<'settle'|'flash'|'height'|'distance',number>>={},lag={},left=new T.Matrix4(),right=new T.Matrix4()
   const headPose=new T.Matrix4(),rotate=new T.Matrix4()
   const joints={dummy_hand_L:left,dummy_hand_R:right,dummy_head_pivot:headPose}
   const base=new T.Vector3(),low=new T.Vector3(),high=new T.Vector3()

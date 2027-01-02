@@ -1,10 +1,25 @@
 import * as T from 'three'
 import {mulberry32} from '../core/rng.js'
 
+interface ChipMotion {
+  size?:number
+  x?:number
+  dx?:number
+  y?:number
+  dy?:number
+  z?:number
+  dz?:number
+  angle?:number
+  spin?:number
+  width?:number
+  heat?:number
+}
+
+
 // The pool is shared by entrance flakes, trailing spall and breakup slabs.
 // Keep the two cones in world space after detachment from the moving rock.
 export function rockChips(capacity,quality){
-  const pieces=Array.from({length:capacity},()=>({start:Infinity,life:0}))
+  const pieces=Array.from({length:capacity},():{start:number,life:number} & ChipMotion=>({start:Infinity,life:0}))
   const normal=new T.Vector3(),shot=new T.Vector3(),aim=new T.Vector3()
   const across=new T.Vector3(),up=new T.Vector3(),axis=new T.Vector3()
   let head=0

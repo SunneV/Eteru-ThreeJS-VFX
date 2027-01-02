@@ -62,9 +62,9 @@ test('the Tune panel and Creative Motion tab edit the same six fields',async()=>
   })
   try{
     studio.setActive(true)
-    document.querySelector('[data-cr="tab:motion"]').click()
+    document.querySelector<HTMLElement>('[data-cr="tab:motion"]').click()
     for(const key of keys){
-      const input=document.querySelector('[data-cr-field="blkParam:'+key+'"]')
+      const input=document.querySelector<HTMLInputElement>('[data-cr-field="blkParam:'+key+'"]')
       assert.equal(Number(input.value),neutral[key])
       input.value=String(edits[key])
       input.dispatchEvent(new window.Event('input',{bubbles:true}))

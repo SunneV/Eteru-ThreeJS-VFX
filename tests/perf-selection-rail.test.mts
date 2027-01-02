@@ -28,7 +28,7 @@ function picker(t,{defer=false,beforeSelect}={}){
     select(id){calls.push('select '+id);beforeSelect?.(id);if(!defer)select(id)}})
   rail.sync()
   t.after(()=>{rail.dispose();disposeThumbs()})
-  const box=root.querySelector('.railView'),field=root.querySelector('#railQuery')
+  const box=root.querySelector('.railView'),field=root.querySelector<HTMLInputElement>('#railQuery')
   const rect={top:0,height:251}
   Object.defineProperties(box,{
     scrollTop:{get(){calls.push('top');return rect.top},set(v){rect.top=v}},
@@ -44,7 +44,7 @@ function picker(t,{defer=false,beforeSelect}={}){
     assert.ok(event.defaultPrevented)
   }
   const row=id=>root.querySelector('[data-rail-id="'+id+'"]')
-  const selected=()=>Number(root.querySelector('[aria-selected="true"]')?.dataset.railId)
+  const selected=()=>Number(root.querySelector<HTMLElement>('[aria-selected="true"]')?.dataset.railId)
   return {rail,box,field,root,session,calls,select,query,key,row,selected,rect}
 }
 
@@ -57,11 +57,11 @@ test('a covering workspace suspends the rail without resetting a search or a man
   rail.refresh()
   assert.equal(rail.step(1),false)
   assert.equal(rail.visible,false)
-  assert.equal(root.hidden,true)
+  assert.equal((root as HTMLElement).hidden,true)
   assert.deepEqual(calls,[])
   rail.suspend(false)
   assert.equal(rail.visible,true)
-  assert.equal(field.value,'#412')
+  assert.equal((field as HTMLInputElement).value,'#412')
   rail.toggle(false)
   rail.suspend(true)
   rail.suspend(false)
@@ -72,7 +72,7 @@ test('a synchronous cut reads the viewport once before the HUD changes and prese
   const {box,root,session,calls,query,row,selected,rail}=picker(t)
   for(const id of [1,412,515,1537]){
     query('#'+id)
-    const found=row(id)
+    const found=row(id) as HTMLElement
     calls.length=0
     found.click()
     assert.deepEqual(calls,['top','height','select '+id])
@@ -80,7 +80,7 @@ test('a synchronous cut reads the viewport once before the HUD changes and prese
     assert.equal(selected(),id)
     assert.equal(box.getAttribute('aria-activedescendant'),found.id)
     assert.equal(root.querySelector('.railCounter').textContent,'1 / 1')
-    assert.ok(root.querySelector('[data-rail="prev"]').disabled)
+    assert.ok(root.querySelector<HTMLButtonElement>('[data-rail="prev"]').disabled)
     assert.equal(session.recent[0],id)
     calls.length=0
     rail.sync()
@@ -92,7 +92,7 @@ test('a delayed cut remeasures the current viewport after a resize and a query c
   const {rail,box,rect,calls,select,row,selected}=picker(t,{defer:true})
   const ids=[1,412,515,1537,2250,2737,3101,4401,4554,4785]
   rail.setCollection(ids)
-  row(2250).click()
+  ;(row(2250) as HTMLElement).click()
   assert.equal(calls.at(-1),'select 2250')
   rect.height=109
   rail.setCollection(ids.slice(1))
@@ -115,7 +115,7 @@ test('keyboard navigation, quick actions and filtered favorites keep independent
   key(box,'Home')
   key(box,' ')
   assert.equal(selected(),1)
-  row(412).querySelector('[data-act]').click()
+  row(412).querySelector<HTMLElement>('[data-act]').click()
   assert.equal(selected(),1)
   rail.step(-1)
   assert.equal(selected(),4785)
@@ -123,8 +123,8 @@ test('keyboard navigation, quick actions and filtered favorites keep independent
   key(field,'Enter')
   assert.equal(selected(),515)
   session.fav.add(515)
-  root.querySelector('[data-scope="favorites"]').click()
-  assert.equal(row(515).dataset.favorite,'1')
+  root.querySelector<HTMLElement>('[data-scope="favorites"]').click()
+  assert.equal((row(515) as HTMLElement).dataset.favorite,'1')
   assert.equal(selected(),515)
   session.fav.clear()
   rail.sync()
@@ -138,7 +138,7 @@ test('a selection callback may replace the collection before committing the new 
     f.rail.setCollection([412,515,1537,2250,1])
   }})
   f.rail.setCollection([1,412,515])
-  f.row(1).click()
+  ;(f.row(1) as HTMLElement).click()
   assert.equal(f.selected(),1)
   assert.equal(f.rect.top,5*48-109)
   assert.equal(f.box.getAttribute('aria-activedescendant'),'rail-row-4')
@@ -153,11 +153,11 @@ test('group fallback keeps the selected variant and navigation button state in a
   assert.equal(f.session.state.id,variant.id)
   assert.equal(f.selected(),card.id)
   assert.equal(f.root.querySelector('.railCounter').textContent,'1 / 1')
-  assert.ok(f.root.querySelector('[data-rail="next"]').disabled)
+  assert.ok(f.root.querySelector<HTMLButtonElement>('[data-rail="next"]').disabled)
   const toggle=f.root.ownerDocument.getElementById('railToggle')
   for(const shown of [false,true]){
     f.rail.toggle(shown)
-    assert.equal(f.root.hidden,!shown)
+    assert.equal((f.root as HTMLElement).hidden,!shown)
     assert.equal(toggle.getAttribute('aria-controls'),f.root.id)
     assert.equal(toggle.getAttribute('aria-expanded'),String(shown))
   }

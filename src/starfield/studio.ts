@@ -24,7 +24,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
   root.setAttribute('aria-label','Eteru Starfield Command')
   root.innerHTML='<canvas class="sf-space"></canvas><canvas class="sf-range"></canvas>'+
     '<div class="sf-interface"></div><div class="sf-dialog"></div><output class="sf-toast" hidden></output>'
-  const main=root.querySelector('.sf-interface'),dialog=root.querySelector('.sf-dialog'),notice=root.querySelector('.sf-toast')
+  const main=root.querySelector<HTMLElement>('.sf-interface'),dialog=root.querySelector('.sf-dialog'),notice=root.querySelector<HTMLElement>('.sf-toast')
   const state=initial(load())
   state.orbitRate=window.matchMedia('(prefers-reduced-motion: reduce)').matches?.38:1
   const preset=new URLSearchParams(location.search).get('graphics')
@@ -44,7 +44,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
 
   function notify(text,storage=false){
     if(disposed)return
-    const report=storage&&dialog.querySelector('[data-save-status]')
+    const report=storage&&dialog.querySelector('[data-save-status]') as HTMLElement
     if(report){
       report.hidden=false
       report.textContent=text
@@ -68,7 +68,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     if(key){
       const cover=dialog.querySelector('.sf-cover')
       const selector=key==='tutorial'?'[data-sf=engage]':key==='manual'?'[aria-pressed=true]':'button'
-      cover.querySelector(selector)?.focus({preventScroll:true})
+      cover.querySelector<HTMLElement>(selector)?.focus({preventScroll:true})
       if(key==='result')animateReport(cover)
     }
     syncPause()
@@ -128,7 +128,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
     }
     if(name==='orbits'&&state.view==='map'){
       const freeze=state.freezeOrbits=!state.freezeOrbits
-      const key=main.querySelector('[data-sf=orbits]')
+      const key=main.querySelector<HTMLElement>('[data-sf=orbits]')
       key.innerHTML=icon(freeze?'play':'pause')
       key.title=label(freeze?'resume':'pause')+' · '+label('map')
       key.setAttribute('aria-label',key.title)
@@ -145,10 +145,10 @@ export function startStarfield({stageEl,onClose,fullscreen}){
       state.save.graphics=state.graphics=graphicsMode(value)
       stage.selectQuality(state.graphics)
       state.graphicsPending=stage.quality.pending
-      const hint=dialog.querySelector('[data-profile-hint]')
+      const hint=dialog.querySelector<HTMLElement>('[data-profile-hint]')
       if(hint)hint.hidden=!state.graphicsPending
       mission.commit()
-      for(const choice of dialog.querySelectorAll('[data-sf=graphics]')){
+      for(const choice of dialog.querySelectorAll<HTMLElement>('[data-sf=graphics]')){
         choice.setAttribute('aria-pressed',String(choice.dataset.value===state.graphics))
       }
       return
@@ -208,7 +208,7 @@ export function startStarfield({stageEl,onClose,fullscreen}){
       else if(range&&!stage.lens.cinema&&!state.intro&&!state.battle.done)updateRange(range,state.battle)
     }else if(state.view==='departure'){
       mission.advance(elapsed)
-      const meter=main.querySelector('.sf-castoff')
+      const meter=main.querySelector<HTMLElement>('.sf-castoff')
       if(meter)meter.style.setProperty('--released',state.departure*100+'%')
     }
     stage.render(time,dt,state,elapsed)

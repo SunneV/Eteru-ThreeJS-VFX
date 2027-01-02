@@ -12,6 +12,14 @@ import {createDiagram} from '../src/starfield/diagram.js'
 import {sockets} from '../src/starfield/sockets.js'
 import {cycle,sectorAt,TAU,wrap} from '../src/starfield/tactics.js'
 
+interface DiagramCanvas {
+  projected?:Record<string,unknown>
+  canvas?:{width:number,height:number}
+  font?:string
+  fillRect?:(...args:number[])=>void
+}
+
+
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 
 class Path{
@@ -26,23 +34,25 @@ class Path{
 function canvas(){
   const sheets=[],fills=[],texts=[],strokes=[]
   function makeSurface(width){
-    const sheet={width,getContext(type){
+    const baseSheet={width,getContext(type){
       assert.equal(type,'2d')
       return {
         createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),
         putImageData(image){sheet.image=image.data}
       }
     }}
+    const sheet:typeof baseSheet & {image?:unknown}=baseSheet
     sheets.push(sheet)
     return sheet
   }
-  const ctx={
+  const baseCtx={
     save(){},restore(){},translate(){},scale(){},setLineDash(){},
     stroke(path){strokes.push({path,color:this.strokeStyle,width:this.lineWidth})},
     fill(path){fills.push({path,color:this.fillStyle})},
     fillText(label,x,y,w){texts.push({label,x,y,w})},
     drawImage(sheet,x,y,width,height){this.projected={sheet,x,y,width,height}}
   }
+  const ctx:typeof baseCtx & DiagramCanvas=baseCtx
   return {ctx,sheets,fills,texts,strokes,...createDiagram({Path,makeSurface})}
 }
 

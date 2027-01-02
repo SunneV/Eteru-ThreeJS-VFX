@@ -26,7 +26,7 @@ function opening(own,f,pivot){
 // the free face, then tears the hinge once it has folded far enough.
 export function leverFor(own,sample){
   const pivot=(hornTip[1]*own.arm+1.412)*own.size
-  const start=act-.244,state={}
+  const start=act-.244,state:{stem?:number}={}
   const at=t=>opening(own,sample(t,state),pivot)
   let previous=at(start),release=act
   for(let i=1;i<=Math.ceil((act-start)*hz);i++){

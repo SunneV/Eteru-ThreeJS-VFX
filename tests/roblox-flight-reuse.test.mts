@@ -5,8 +5,8 @@ import {flightReader} from '../src/export/ports/roblox/geometry/flight/reuse.js'
 test('An identical atmospheric pass reuses the GPU read until its transform diverges',()=>{
   const geometry={},parent={},matrixWorld={equals:m=>m===matrixWorld}
   const uniforms={uPose:{},uSkin:{},uPane:{},uPaneWay:{}}
-  const createRow=()=>({geometry,object:{parent,matrixWorld},active:1,count:1,n:30,
-    material:{uniforms,fragmentShader:'inTheOpen()',vertexShader:'poseAt()',transparent:true}})
+  const createRow=()=>{const value={geometry,object:{parent,matrixWorld},active:1,count:1,n:30,
+    material:{uniforms,fragmentShader:'inTheOpen()',vertexShader:'poseAt()',transparent:true}};return value as typeof value & {offset?:number}}
   const a=createRow(),twin=createRow(),other=createRow()
   other.material.uniforms={...uniforms}
   let releases=0

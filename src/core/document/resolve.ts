@@ -114,7 +114,7 @@ function valueOf(raw,parent){
 // "layers[*].palette". On a layer, a field it lacks is looked up on its
 // component; on an effect, "params" means render.params.
 function bindInputs(doc){
-  for(const [name,input] of Object.entries(doc.inputs)){
+  for(const [name,input] of Object.entries<import('../parameterTypes.js').DocumentInput>(doc.inputs)){
     const value=input.value??input.default
     if(value===undefined)continue
     checkInput(name,input,value)

@@ -42,15 +42,15 @@ export function layPlant(plant,surplus=0){
     if(lift)centre.addScaledVector(ey,lift)
     cards.push(ex.x,ex.y,ex.z,shade,ey.x,ey.y,ey.z,phase,centre.x,centre.y,centre.z,tint,normal.x,normal.y,normal.z,index)
   }
-  const plane=(w,h,...rest)=>add(w,0,0,0,h,0,...rest)
+  const plane=(w,h,...rest)=>add(w,0,0,0,h,0,...rest as [import('three').Vector3,number,number,number,number])
   // Two planes at a right angle, and an optional third one that lies flat.
   // Without it an observer above the crown would see the cards edge on.
   function tuft(size,[turn,tilt,tiltFirst],flat,...rest){
     plane(size,size,...rest)
     const c=cos(turn*PI)*size,s=sin(turn*PI)*size,v=cos(tilt)*size,w=sin(tilt)*size
-    if(tiltFirst)add(c,0,-s,w*sin(turn*PI),v,w*cos(turn*PI),...rest)
-    else add(c,s*sin(tilt),-s*cos(tilt),0,v,w,...rest)
-    if(flat)add(size*flat,0,0,0,cos(.46*PI)*size*flat,sin(.46*PI)*size*flat,...rest)
+    if(tiltFirst)add(c,0,-s,w*sin(turn*PI),v,w*cos(turn*PI),...rest as [import('three').Vector3,number,number,number,number])
+    else add(c,s*sin(tilt),-s*cos(tilt),0,v,w,...rest as [import('three').Vector3,number,number,number,number])
+    if(flat)add(size*flat,0,0,0,cos(.46*PI)*size*flat,sin(.46*PI)*size*flat,...rest as [import('three').Vector3,number,number,number,number])
   }
   function scale(from,span,unit=1){
     const s=(from+random()*span)*unit
@@ -78,7 +78,7 @@ export function layPlant(plant,surplus=0){
         inLobe(lobe,a.depth[0]+sqrt(random())*a.depth[1])
         dummy.position.copy(at)
         dummy.rotation.set((random()-.5)*a.tumble,random()*TAU,(random()-.5)*a.tumble)
-        const s=scale(...a.scale,lobe[3]/a.unit)
+        const s=scale(...a.scale as [number,number],lobe[3]/a.unit)
         dummy.scale.y=s*(a.squash[0]+random()*a.squash[1])
         tuft(a.size,a.cross,0,lean(a.lean),lobe[6],lobe[7]+random()*1.4,(random()-.5)*2,role.inner)
       }
@@ -89,7 +89,7 @@ export function layPlant(plant,surplus=0){
         around(i,lobe[9],.5,plant.belly)
         inLobe(lobe,.62+random()*.38)
         face(at.x+dir.x,at.y+max(dir.y*a.look[0]+a.look[1],a.look[2]??-Infinity),at.z+dir.z,random()*TAU)
-        const s=scale(...a.scale,lobe[3]/a.unit)
+        const s=scale(...a.scale as [number,number],lobe[3]/a.unit)
         dummy.scale.y=s*(a.squash[0]+random()*a.squash[1])
         tuft(a.size,a.cross,a.crown,lean(a.lean),lobe[6],lobe[7]+random()*1.4,(random()-.5)*2,role.outer)
       }
@@ -101,7 +101,7 @@ export function layPlant(plant,surplus=0){
         dir.set(from[0]+random()*span[0],from[1]+random()*span[1],from[2]+random()*span[2]).normalize()
         at.set(x+dir.x*rx*(k[0]+random()*k[1]),y+dir.y*ry*(k[2]+random()*k[3]),z+dir.z*rz*(k[4]+random()*k[5]))
         face(at.x+dir.x,at.y+dir.y,at.z+dir.z,random()*TAU)
-        scale(...s)
+        scale(...s as [number,number])
         plane(size,size,dir,.2,random()*6.28318,0,role.sunlit)
       }
     },
@@ -149,7 +149,7 @@ export function layPlant(plant,surplus=0){
         at.set(x+(random()-.5)*.42,ground(y+(random()-.5)*.28),z+(random()-.5)*.32)
         face(at.x*1.4,at.y+.12,at.z*1.4+.5,random()*TAU)
         scale(.68,.36)
-        plane(...size,soft.set(0,1,0),-.4,random()*6.28318,0,role.crevice)
+        plane(...size as [number,number],soft.set(0,1,0),-.4,random()*6.28318,0,role.crevice)
       }
     },
     fringe(){
@@ -162,8 +162,8 @@ export function layPlant(plant,surplus=0){
           const spread=k*a.spread,tip=k===0?a.tip:0
           at.set(x+dir.x*tip-dir.y*spread,y+dir.y*tip+dir.x*spread,z+(random()-.5)*a.jitter)
           face(at.x+dir.x,at.y+max(dir.y,down),at.z+dir.z,atan2(dir.y,dir.x)+k*.35+(random()-.5)*.25)
-          scale(...a.scale,k===0?1.12:.92)
-          plane(...a.size,lean(a.lean),lobe[6],phase,0,role.fringe)
+          scale(...a.scale as [number,number],k===0?1.12:.92)
+          plane(...a.size as [number,number],lean(a.lean),lobe[6],phase,0,role.fringe)
         }
       }
     },

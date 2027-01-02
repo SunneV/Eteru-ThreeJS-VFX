@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -129,7 +130,7 @@ test('a climbing turn leaves its true nozzle history behind, including on a fast
   livePose.at(1.5,p,q)
   assert.ok(p.distanceTo(past)<.002)
   assert.ok(q.angleTo(orientation)<.001)
-  const trails=scene.getObjectByName('Ion exhaust')
+  const trails:RenderNode=scene.getObjectByName('Ion exhaust')
   const start=new T.Vector3(...hero.jets[0]).applyQuaternion(group.quaternion).add(group.position)
   assert.ok(p.fromBufferAttribute(trails.geometry.attributes.position,0).distanceTo(start)<1e-5)
   assert.equal(scene.getObjectsByProperty('name','Ion exhaust').length,1)
@@ -182,7 +183,7 @@ test('the title waits for the destination and clears before manual control',()=>
 
 test('the corridor follows the bow, varies by system, reuses one draw and leaves no overlay',()=>{
   const scene=new T.Scene(),front=jump(scene)
-  const mesh=scene.getObjectByName('Slipstream')
+  const mesh:RenderNode=scene.getObjectByName('Slipstream')
   const {time,gas,bow,origin}=mesh.material.uniforms
   const unit={x:22,y:3,z:-17,heading:Math.PI*.5,radius:5}
   assert.equal(scene.children.length,1)

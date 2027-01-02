@@ -14,7 +14,7 @@ export function arms(m,u,tier,{violet,cloth,line}){
     const lateral=unit(cross(forearm,[0,1,.01-.6*forearm[1]])),up=cross(forearm,lateral)
     const point=(p,c,l=1,a=1)=>m.put(p[0],p[1],p[2],c,l,a)
     m.mark('arm'+i)
-    const rings=[[S,.135],[E,.110],[W,.15]]
+    const rings=[[S,.135],[E,.110],[W,.15]] as const
     if(tier)rings.splice(2,0,[plus(W,forearm,-.085),.147])
     m.band(rings.length,n)
     for(const [p,r] of rings)for(let k=0;k<n;k++){
@@ -43,7 +43,7 @@ export function arms(m,u,tier,{violet,cloth,line}){
         const c=plus(plus(plus(b,F,(.175-.022*Math.abs(t))*(.50+.50*g)),R,t*.022*g),U,-(.115-.070*g))
         const s=tier===1?2:3
         m.band(2,s,s>2)
-        for(const [p,r] of [[a,.0185],[b,.014]])for(let k=0;k<s;k++){
+        for(const [p,r] of [[a,.0185],[b,.014]] as const)for(let k=0;k<s;k++){
           const angle=tau*k/s
           point(plus(plus(p,R,r*cos(angle)),U,r*sin(angle)),bone,.65+.55*(k===0))
         }

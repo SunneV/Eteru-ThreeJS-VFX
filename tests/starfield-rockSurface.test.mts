@@ -25,7 +25,7 @@ test('minimum-radius diagonal tunnels stay open across both resolutions',t=>{
         const position=geometry.attributes.position
         if(!compact)high=geometry.index.count
         else assert.ok(geometry.index.count<high)
-        for(const attribute of Object.values(geometry.attributes))assert.ok(attribute.array.every(Number.isFinite))
+        for(const attribute of Object.values<import('three').BufferAttribute>(geometry.attributes))assert.ok(attribute.array.every(Number.isFinite))
         for(let v=0;v<position.count;v+=13){
           const gap=rockSdf(rock,position.getX(v),position.getY(v),position.getZ(v))
           assert.ok(Math.abs(gap)<.065,'vertex diverged from the simulation field')

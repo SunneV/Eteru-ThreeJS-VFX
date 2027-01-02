@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -124,8 +125,8 @@ test('a scrub reproduces the exhaust, moving sockets, camera recoil and drifting
   function sample(seed){
     const take=createCombat({...duel,seed})
     const {from,point,normal,to}=take.ships
-    const trail=take.group.getObjectByName('Ion exhaust')
-    const pieces=take.group.getObjectByName('Molten armor')
+    const trail:RenderNode=take.group.getObjectByName('Ion exhaust')
+    const pieces:RenderNode=take.group.getObjectByName('Molten armor')
     const time=take.plan.strikes[0].contact+.1
     function snapshot(at){
       take.update(at)

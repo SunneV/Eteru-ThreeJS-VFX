@@ -36,7 +36,7 @@ export function plateDetail(mesh,ends){
 export function laminate(style){
   const {finish,cabin}=styles[style],look=finishOf(finish)
   const {bind,prepare,trim}=temper()
-  trim.cabin.value.set(...new T.Color(cabin.color).toArray(),cabin.share)
+  trim.cabin.value.set(...new T.Color(cabin.color).toArray() as [number,number,number],cabin.share)
   // Curved shells carry their own normals, flat plates one per face.
   const m=new T.MeshStandardMaterial({vertexColors:true,fog:false,...look.material})
   const fields='varying vec3 facetPos,facetNormal;\n'
@@ -49,7 +49,8 @@ export function laminate(style){
     bind(program,look.gloss)
   }
   m.customProgramCacheKey=()=>'fleet-'+finish
-  return {material:m,prepare,trim}
+  const result={material:m,prepare,trim}
+  return result as typeof result & {dress?:unknown,tick?:(t:number)=>void}
 }
 
 const vertex=`
@@ -114,7 +115,7 @@ export function launchGuides(lights){
   function guide(phase=0,slope=0){
     lanes.push([lights.ends.at(-2)??0,lights.ends.at(-1),phase,slope])
   }
-  return {guide,lamps:(...args)=>indicators(...args,lanes)}
+  return {guide,lamps:(...args)=>indicators(...args as [unknown,unknown,unknown,unknown],lanes)}
 }
 
 export function indicators(lights,ranges,group,name,style,lanes=[]){

@@ -17,7 +17,7 @@ test('visible preset buttons survive small scrolls and empty filters detach both
   const sample={mount(){}}
   presetList(grid,rows,sample)
   const find=n=>grid.querySelector('[aria-posinset="'+n+'"]')
-  const kept=find(23)
+  const kept=find(23) as HTMLElement
   assert.equal(kept.title,'<img>')
   assert.equal(grid.querySelector('img'),null)
   assert.equal(grid.querySelectorAll('.crPresetRow').length,34)
@@ -28,10 +28,10 @@ test('visible preset buttons survive small scrolls and empty filters detach both
   assert.ok(find(40))
   kept.dispatchEvent(Object.assign(new window.Event('keydown',{bubbles:true}),{key:'End'}))
   assert.ok(find(400))
-  assert.equal(find(400).dataset.cr,'addPreset:399')
+  assert.equal((find(400) as HTMLElement).dataset.cr,'addPreset:399')
   presetList(grid,[rows[9],rows[10]],sample)
   assert.equal(grid.querySelectorAll('.crPresetRow').length,2)
-  assert.equal(find(1).dataset.cr,'addPreset:9')
+  assert.equal((find(1) as HTMLElement).dataset.cr,'addPreset:9')
   presetList(grid,[],sample)
   assert.equal(grid.onscroll,null)
   assert.equal(grid.onkeydown,null)
@@ -46,9 +46,9 @@ test('palette drags retain pin nodes and commit exactly once',()=>{
   const commits=[]
   const bindings=bindPalette(host,{read:()=>colors,preview:next=>{colors=next},commit:before=>commits.push(before)})
   const pins=[...host.querySelectorAll('.palettePins i')]
-  const hue=host.querySelector('[data-hue]')
+  const hue=host.querySelector<HTMLInputElement>('[data-hue]')
   for(const angle of [40,60,80,100]){
-    hue.value=angle
+    hue.value=String(angle)
     hue.dispatchEvent(new window.Event('input',{bubbles:true}))
   }
   hue.dispatchEvent(new window.Event('change',{bubbles:true}))
@@ -56,7 +56,7 @@ test('palette drags retain pin nodes and commit exactly once',()=>{
   assert.deepEqual(commits[0],['#521510','#ed9203','#ffeeac'])
   for(const [index,pin] of pins.entries()){
     assert.equal(host.querySelectorAll('.palettePins i')[index],pin)
-    assert.equal(pin.style.getPropertyValue('--shade'),colors[index])
+    assert.equal((pin as HTMLElement).style.getPropertyValue('--shade'),colors[index])
   }
   bindings.dispose()
 })

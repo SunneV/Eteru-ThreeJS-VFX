@@ -18,7 +18,7 @@ const stone=(x,y,s)=>group('translate('+x+' '+y+') scale('+s+')',
   shape('M-11 5-9-3-3-9 5-8 11 0 9 6 1 9-7 8Z','#858890',ink,2.4)+
   paint('M-8-3-3-8 4-7 0-2-5 0Z','#e7dfc9')+paint('M0-2 4-7 10 0 8 5 1 8Z','#59616f')+
   paint('M-9 4-5 1 1 7-6 7Z','#aaa99f'));
-const icons={
+const baseIcons={
   book:
     shape('M7 21 25 21 32 27 48 21 57 21 62 49 58 53Q42 51 35 58H29Q23 52 6 53L2 49Z','#136158')+
     shape('M7 20Q24 20 32 26Q42 17 57 20L61 48Q40 46 35 55H29Q22 47 3 48Z','#329284',ink,2)+
@@ -61,7 +61,7 @@ const icons={
     paint('M7 28Q10 10 34 7Q47 5 50 16Q42 5 26 12Q14 16 7 28Z','#ffe7a4')+
     paint('M8 35Q12 47 26 48L34 47Q34 55 20 51Q10 47 8 35Z','#c27e49')+
     oval(25,41,4,5,'#fff2ce',{width:1.9})+line('M22 40Q23 35 27 38','#9b632f',1.5)+
-    [[13,35,'#527dcc'],[17,23,'#66ad51'],[28,15,'#ffcb36'],[41,18,'#e94d32']].map(([x,y,c])=>
+    ([[13,35,'#527dcc'],[17,23,'#66ad51'],[28,15,'#ffcb36'],[41,18,'#e94d32']] as const).map(([x,y,c])=>
       oval(x,y,5.25,4.95,c,{width:1.8})+dot(x-1.6,y-1.8,1.35)).join('')+
     group('translate(48 32) rotate(23)',
       shape('M-3-2Q-4-15-2-26Q0-31 2-26Q4-15 3-2Z','#a04929',ink,2.3)+
@@ -120,7 +120,8 @@ const icons={
     group('translate(43 20) rotate(13)',star(0,0,1.13))+
     glint(16,18,.97,'#ba84ef')+glint(46,47,.88,'#9867cb')+glint(32,55,.49)+
     dot(25,7,2.5,honey)+dot(57,36,2.1,honey)
-};
+}
+const icons:typeof baseIcons & {spark?:string}=baseIcons;
 Object.assign(icons,{
   snow:
     Array.from({length:6},(_,i)=>group('rotate('+(i*60)+' 32 32)',

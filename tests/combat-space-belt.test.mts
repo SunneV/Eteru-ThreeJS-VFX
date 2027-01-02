@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -16,25 +17,25 @@ test('a single seeded asteroid mesh follows the mission clock and reserves both 
   const rocks=beltLayout(plan)
   assert.equal(group.children.length,1)
   const [mesh]=group.children
-  assert.ok(mesh.geometry.isInstancedBufferGeometry)
-  assert.equal(mesh.geometry.instanceCount,rocks.length)
+  assert.ok((mesh as RenderNode).geometry.isInstancedBufferGeometry)
+  assert.equal((mesh as RenderNode).geometry.instanceCount,rocks.length)
   assert.ok(rocks.length>100)
   assert.deepEqual(rocks,beltLayout(spacePlan({...battle,compact:true})))
   assert.notDeepEqual(rocks,beltLayout(spacePlan({...battle,seed:106})))
   for(const unit of plan.units)assert.ok(rocks.some(r=>r.marker===unit.id))
   step(1.7)
-  const offset=mesh.material.uniforms.shift.value
+  const offset=(mesh as RenderNode).material.uniforms.shift.value
   step(8.52)
-  assert.ok(mesh.material.uniforms.shift.value>offset)
+  assert.ok((mesh as RenderNode).material.uniforms.shift.value>offset)
   step(1.7)
-  assert.equal(mesh.material.uniforms.shift.value,offset)
+  assert.equal((mesh as RenderNode).material.uniforms.shift.value,offset)
   const rock=rocks[0]
   const center=new T.Vector3(rock.x,rock.y,rock.z-offset),near=center.clone()
   assert.equal(avoidBelt(plan,1.7,near,1.3),near)
   assert.ok(near.distanceTo(center)>=rock.radius+1.3-1e-6)
   assert.equal(beltLayout(spacePlan(deployments.duel)),null)
-  mesh.material.dispose()
-  mesh.geometry.dispose()
+  ;(mesh as RenderNode).material.dispose()
+  ;(mesh as RenderNode).geometry.dispose()
 })
 
 test('drifting stones clear the live hulls and all gun-to-impact lines throughout a spread salvo',()=>{

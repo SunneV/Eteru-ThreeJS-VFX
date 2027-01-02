@@ -7,13 +7,13 @@ import {wardTraits} from './catalog.js'
 
 const {smoothstep}=T.MathUtils
 const cell=value=>({value})
-export function motion(group,r,site,options={}){
+export function motion(group,r,site,options:{cyclone?:boolean,ambient?:boolean}={}){
   const mode=r.shieldMode,hit=struck(mode)
   const traits=wardTraits(r)
   const dissipate=mode==='raise'
   const echo=mode==='impact'&&traits.mirror
   const [ink,tint,flare]=r.colors.map(c=>cell(new T.Color(c)))
-  const uniforms={ink,tint,flare,site:cell(site),turn:cell(0),age:cell(-1),charge:cell(1),
+  const uniforms:Record<string,import('three').IUniform>={ink,tint,flare,site:cell(site),turn:cell(0),age:cell(-1),charge:cell(1),
     blast:cell(hit?(r.force??1)*(traits.damp??1):0),shift:cell(classicHash(r.seed??r.id,191)*6.2831853),
     drain:cell(+(mode==='absorb')),shatter:cell(+(mode==='break')),bounce:cell(Number(!!echo)),
     cyclone:cell(options.cyclone?1:0),rupture:cell(mode==='break'?(r.wardBreak==='implode'?1:r.wardBreak==='cleave'?2:0):0),

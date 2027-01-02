@@ -16,7 +16,7 @@ test('ratings keep a score and a note per version and answer the MCP filters',as
     assert.deepEqual([effects[406][1].score,effects[406][2].score,effects[406][2].note],[5,3,'keep the beam'])
 
     const names={406:'Fire Beam',779:'Hands of the Dead',12:'Spark'},ids=[406,779]
-    const about=id=>({id,name:names[id],versions:ids.includes(id)?[1,2]:[1]}),read=filter=>readRatings(folder,ids,about,filter)
+    const about=id=>({id,name:names[id],versions:ids.includes(id)?[1,2]:[1]}),read=(filter?)=>readRatings(folder,ids,about,filter)
     const low=await read({max_score:4})
     assert.deepEqual([low.general,low.items.map(e=>e.id)],['more sparks',[406]])
     assert.match(ratingLines(low),/fx:406 · Fire Beam · V1 5 · V2 3 \(keep the beam\)/)

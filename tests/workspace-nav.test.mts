@@ -11,22 +11,22 @@ test('Workspace navigation keeps Library and Random in the same order with one a
     const {document}=parseHTML(workspaceNav(key))
     const tabs=[...document.querySelectorAll('.wsTabs [data-act^="switch:"]')]
     assert.deepEqual(tabs.map(b=>b.textContent),['Creative','VFX','Combat','Scenes','Eteru Game'])
-    assert.deepEqual(tabs.map(b=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes','Eteru Game'])
+    assert.deepEqual(tabs.map((b:HTMLElement)=>b.title),['Creative Studio','VFX Catalog','Combat Studio','Scenes','Eteru Game'])
     assert.equal(document.querySelectorAll('[aria-current]').length,1)
-    assert.equal(document.querySelector('[aria-current]').dataset.act,'switch:'+key)
+    assert.equal(document.querySelector<HTMLElement>('[aria-current]').dataset.act,'switch:'+key)
     assert.match(document.querySelector('.wsLogo').getAttribute('aria-label'),/Eteru VFX/)
-    const [library,...rest]=document.querySelectorAll('.wsLibrary>button'),random=rest.find(b=>/random|roll/.test(b.dataset.act??b.dataset.battle))
-    assert.equal(rest[0].dataset.act==='panel:info',key==='effects')
-    assert.match(library.title,/library \(K\)/)
+    const [library,...rest]=document.querySelectorAll('.wsLibrary>button'),random=rest.find((b:HTMLElement)=>/random|roll/.test(b.dataset.act??b.dataset.battle)) as HTMLElement
+    assert.equal((rest[0] as HTMLElement).dataset.act==='panel:info',key==='effects')
+    assert.match((library as HTMLElement).title,/library \(K\)/)
     assert.match(random.title,/Random .* \(L\)/)
-    assert.equal(library.dataset.act??library.dataset.battle,key==='scenes'?'scenes':'catalog')
+    assert.equal((library as HTMLElement).dataset.act??(library as HTMLElement).dataset.battle,key==='scenes'?'scenes':'catalog')
     assert.equal(random.dataset.act??random.dataset.battle,key==='context'?'roll':'random')
   }
   const surv=parseHTML(workspaceNav('survival')).document
-  assert.equal(surv.querySelector('[aria-current]').dataset.act,'switch:games')
+  assert.equal(surv.querySelector<HTMLElement>('[aria-current]').dataset.act,'switch:games')
   assert.ok(surv.querySelector('.wsSurvivalTag'))
   const {document}=parseHTML(sceneLooks())
-  assert.deepEqual([...document.querySelectorAll('[data-scene-look]')].map(b=>b.dataset.sceneLook),Object.keys(looks))
+  assert.deepEqual([...document.querySelectorAll('[data-scene-look]')].map((b:HTMLElement)=>b.dataset.sceneLook),Object.keys(looks))
 })
 
 test('Scene search, saved entries and random playback use the same filtered results',()=>{
@@ -36,13 +36,13 @@ test('Scene search, saved entries and random playback use the same filtered resu
   const scene=createSceneCatalog({dialog,scenes:[first,second],showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html},
     play:id=>{played=id},current:()=>first.id,getFavorites:()=>new Set([second.id])})
   scene.open()
-  const input=dialog.querySelector('#scQuery')
+  const input=dialog.querySelector<HTMLInputElement>('#scQuery')
   input.value='cathedral'
   input.dispatchEvent(new Event('input',{bubbles:true}))
   assert.equal(dialog.querySelector('#scQuery'),input)
   assert.equal(dialog.querySelectorAll('.scListCard').length,1)
   scene.action('scSaved')
-  assert.ok(dialog.querySelector('[data-act="scRandom"]').disabled)
+  assert.ok(dialog.querySelector<HTMLButtonElement>('[data-act="scRandom"]').disabled)
   scene.action('scRandom')
   assert.equal(played,null)
   scene.action('scReset')

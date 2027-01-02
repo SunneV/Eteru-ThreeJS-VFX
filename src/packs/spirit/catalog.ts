@@ -121,9 +121,10 @@ Day Without Sky|Dark bands collide above the ground. A fracture uncovers the sun
     const [short,name,notes]=row.split('|')
     const [pal,duration,scale,...beats]=notes.split(' ')
     const [element,...swatches]=palette[pal].split(' ')
-    const entry={id:2801+i,cat:'spirit-arts',kind:'spirit',short,name,colors:swatches.map(s=>'#'+s),
+    const baseEntry={id:2801+i,cat:'spirit-arts',kind:'spirit',short,name,colors:swatches.map(s=>'#'+s),
       mods:[],size:1,energy:1,duration:+duration,loop:false,variant:i,element,
       scaleTag:{S:'small',M:'medium',L:'epic'}[scale],inspiration:'Spirit Blades',spiritScore:beats.join(' ')}
+    const entry:typeof baseEntry & {motif?:string,glintScale?:number}=baseEntry
     if(motifs[i])entry.motif=motifs[i]
     if(glintScales[i]!==undefined)entry.glintScale=glintScales[i]
     return entry

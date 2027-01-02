@@ -114,7 +114,7 @@ export function createHud(root,project,markers){
   let revision,hero,items=[],charges=[],evades=[],prior
   // A language change creates a fresh HUD. Cache raw values here to keep
   // number formatting and text replacement out of unchanged animation frames.
-  const taken=[],last={},tags=new Map(),stamps=new WeakMap(),pool=[],overlayLabels=createOverlayLabels()
+  const taken=[],last:Record<string,string|number|boolean>={},tags=new Map(),stamps=new WeakMap(),pool=[],overlayLabels=createOverlayLabels()
   let sealReady=false,turn=0,w=0,h,mapLeft,mapTop,mapBottom,mapHidden
   function mount(run){
     hero=run.hero

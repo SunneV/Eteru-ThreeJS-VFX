@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -11,7 +12,7 @@ const GIFT=4962,stateOf=patch=>({...defaultState(GIFT),...patch}),{render}=runti
 const built=state=>{
   const root=new Group(),tick=render(root,state),meshes=[]
   tick(OPEN+.5,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   return {root,tick,meshes}
 }
 

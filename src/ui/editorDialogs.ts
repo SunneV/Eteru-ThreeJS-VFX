@@ -37,7 +37,7 @@ export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release
     const {state,speed}=read()
     settingMenu(menu,name,name==='speed'?speed:state.quality,qualityLabels)
   }
-  function showModal(type,title,image,html,footer='',versionText){
+  function showModal(type,title,image,html,footer='',versionText?){
     if(modal==='workspaces')visits.stop()
     release(modal)
     sound.stop()

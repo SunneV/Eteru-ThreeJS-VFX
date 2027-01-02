@@ -97,7 +97,7 @@ export function presetList(grid,rows,sample){
 }
 
 const requests=new WeakMap()
-export async function savedList(grid,projects,query,scroll){
+export async function savedList(grid,projects,query,scroll?){
   const ticket=(requests.get(grid)??0)+1
   requests.set(grid,ticket)
   grid.dataset.query=query

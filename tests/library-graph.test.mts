@@ -69,7 +69,7 @@ test('Every effect in catalog yields a valid component breakdown and solo part d
 
 test('summon subgroups keep portals and shields in their own branches',()=>{
   const {groupNamed,sectionOf}=libraryGroups()
-  for(const [id,title] of [[4237,'rytuały'],[867,'portale'],[4510,'bariery'],[3956,'błyskawice'],[3918,'Ice & crystals']]){
+  for(const [id,title] of [[4237,'rytuały'],[867,'portale'],[4510,'bariery'],[3956,'błyskawice'],[3918,'Ice & crystals']] as const){
     const section=groupNamed(title)
     assert.ok(section,title)
     assert.equal(sectionOf(cards.find(e=>e.id===id)),section)
@@ -128,12 +128,12 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   assert.equal(dialog.querySelectorAll('.sections [data-section^="use~"]').length,9)
   assert.ok(dialog.querySelector('.sections [data-act="sceneEffects"]'))
   assert.ok(dialog.querySelector('.familyPicker [data-act="sceneEffects"]'))
-  assert.ok(dialog.querySelector('#libraryFilters').hidden)
+  assert.ok(dialog.querySelector<HTMLElement>('#libraryFilters').hidden)
   lib.action('filters')
-  assert.equal(dialog.querySelector('#libraryFilters').hidden,false)
+  assert.equal(dialog.querySelector<HTMLElement>('#libraryFilters').hidden,false)
   lib.action('filters')
   const searchLibrary=value=>{
-    const input=dialog.querySelector('#query')
+    const input=dialog.querySelector<HTMLInputElement>('#query')
     input.value=value
     input.dispatchEvent(new window.Event('input',{bubbles:true}))
     return lib.currentResults().map(e=>e.id)
@@ -146,7 +146,7 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   assert.ok(close>2)
   lib.action('browse','use~melee~hands')
   assert.deepEqual(lib.currentResults().map(e=>e.id).sort(),[264,265])
-  assert.equal(dialog.querySelector('.libraryBack').dataset.act,'browse:use~melee')
+  assert.equal(dialog.querySelector<HTMLElement>('.libraryBack').dataset.act,'browse:use~melee')
   assert.deepEqual(searchLibrary('#4601'),[4601])
   lib.action('browse','use~melee')
   assert.equal(lib.currentResults().length,close)
@@ -157,7 +157,7 @@ test('createLibrary Graph View expands Meteors family into sub-effects, Tier 3 p
   assert.deepEqual(searchLibrary('meteor'),[])
   assert.ok(dialog.querySelector('[data-act="browse:everywhere"]'))
   lib.action('browse','everywhere')
-  assert.equal(dialog.querySelector('#query').value,'meteor')
+  assert.equal(dialog.querySelector<HTMLInputElement>('#query').value,'meteor')
   assert.ok(lib.currentResults().some(e=>e.id===4601))
   lib.action('browse','bolide')
   assert.equal(lib.getViewMode(),'list')

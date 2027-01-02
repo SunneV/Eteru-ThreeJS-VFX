@@ -12,7 +12,7 @@ while(milestones.length<100){
 }
 const maximum=milestones.at(-1)
 
-export function roster(saved){
+export function roster(saved?){
   return Object.fromEntries(stations.map(key=>{
     const xp=saved?.[key]
     return [key,Number.isSafeInteger(xp)&&xp>0?Math.min(xp,maximum):0]
@@ -65,7 +65,7 @@ export function applyCrew(model,crew){
 // is paid until settlement. Reuse its counters between bridge updates.
 export const contractXP=battle=>14+Math.min(battle.index,7)*2+
   (battle.tour?Math.min(12,4+Math.floor(battle.tour/4)):0)
-export function activityXP(battle,points={}){
+export function activityXP(battle,points:Partial<Record<'helm'|'gunnery'|'shields'|'reactor'|'repair',number>>={}){
   const {repair,faults,breaches}=battle.units[0]
   const activity=battle.practice??{}
   points.helm=Math.floor((activity.distance??0)/3+(activity.turn??0)*4)

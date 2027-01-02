@@ -50,7 +50,7 @@ export function createStudioWorkspace({stageEl,session,clock,documents,creative,
       layers[index]={...layers[index],solo:!layers[index].solo}
       onCommitDoc({...before,layers},before)
     },
-    onMutateLayer(as,mutator,opts={}){
+    onMutateLayer(as,mutator,opts:{cancelFrom?:string,commitFrom?:string,preview?:boolean}={}){
       const raw=getDoc()?.raw
       if(!raw?.layers)return
       if(opts.cancelFrom){onPreviewDoc(opts.cancelFrom);clearDraft();return}

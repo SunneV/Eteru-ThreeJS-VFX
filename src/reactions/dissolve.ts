@@ -11,7 +11,7 @@ const {clamp}=T.MathUtils
 // lighting, toon ramp, cape animation and weapon recolouring callbacks.
 function surfaceMask(root,extras,hue){
   const uCutPlane={value:new T.Vector4(0,0,0,10)},uToActor={value:new T.Matrix4()}
-  const materials=new Set(),shadows=new Set()
+  const materials=new Set<import('three').Material>(),shadows=new Set<import('three').Material>()
   const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
   const distance=new T.MeshDistanceMaterial()
   function attach(mesh){

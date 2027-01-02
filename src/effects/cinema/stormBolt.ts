@@ -15,7 +15,7 @@ export function leaders({group,recipe,seed,density,turbulence,mod,natural,lod,de
   const geo=new T.BufferGeometry()
   const coords=new Float32Array(capacity*6),tangents=new Float32Array(capacity*6),props=new Float32Array(capacity*8)
   const ix=capacity>32767?new Uint32Array(capacity*6):new Uint16Array(capacity*6)
-  const attrs=[['position',coords,3],['axisL',tangents,3],['strengthL',props,4]]
+  const attrs=[['position',coords,3],['axisL',tangents,3],['strengthL',props,4]] as const
   for(const [name,arr,sz] of attrs)geo.setAttribute(name,new T.BufferAttribute(arr,sz).setUsage(T.DynamicDrawUsage))
   geo.setIndex(new T.BufferAttribute(ix,1).setUsage(T.DynamicDrawUsage))
   mesh(parent,geo,`

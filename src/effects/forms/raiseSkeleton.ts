@@ -43,7 +43,7 @@ function skeleton({roll,count,pose},fine){
     add(merged([bone(elbow,wrist,.021,{sides,rows}),bone(side(elbow,1.4),side(wrist,-1.2),.018,{sides,rows,bend:.015})]),elbow.map((v,i)=>(v+wrist[i])/2),.8+.05*k)
     const way=wrist.map((v,i)=>v-elbow[i]),up=new Vector4(...way,0).normalize(),g=hand(roll,{curl:[.7,.35,.5,.6][pose],sides:Math.max(4,sides-2),rows:fine>1?9:fine?6:4}).scale(.86,.86,.86)
     // The hand carries on in the direction of the forearm.
-    g.rotateX(Math.atan2(up.z,Math.hypot(up.x,up.y))).rotateZ(-Math.atan2(up.x,up.y)).translate(...wrist)
+    g.rotateX(Math.atan2(up.z,Math.hypot(up.x,up.y))).rotateZ(-Math.atan2(up.x,up.y)).translate(...wrist as [number,number,number])
     add(g,wrist,.9+.05*k,s>0?3:4)
     const hip=[s*.125,.86,.01],knee=[s*.15,.48,.05],ankle=[s*.13,.09,-.02]
     plain(hip,knee,.042,.26+.06*k,.02)

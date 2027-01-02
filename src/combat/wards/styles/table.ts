@@ -39,9 +39,9 @@ export const pieceSets={
   spores:{body:'spore',seats:'swarm',move:'gather',skin:'radiant'},
   dust:{body:'spore',seats:'swarm',move:'scatter',skin:'metal',quiet:.6}
 }
-const of=(sheet,outline,more)=>({sheet,outline,...more})
-const solid=(set,more)=>({pieces:set,...more})
-const both=(sheet,pieces,outline,more)=>({sheet,pieces,outline,...more})
+const of=(sheet,outline,more?)=>({sheet,outline,...more})
+const solid=(set,more?)=>({pieces:set,...more})
+const both=(sheet,pieces,outline,more?)=>({sheet,pieces,outline,...more})
 
 // A row of the same name in ten versions: the same matter, another movement.
 const directions=['source','reverse','sweep','counter','rise','low-arc','cascade','weave','blade','crescendo']
@@ -144,7 +144,7 @@ const resistances={
   amber:of('force','disc',{lean:.5}),embers:of('fire','crown'),frost:both('aurora',{set:'dust',skin:'ice',move:'gather'},'disc'),jade:both('force','leaves','eye'),
   amethyst:of('hush','crown'),crimson:of('blood','eye'),storm:of('magnet','disc',{letters:1}),eclipse:of('void','crown')
 }
-for(const [name,row] of Object.entries(spells))table['empower:enchanted-armor-'+name]=both(...row)
+for(const [name,row] of Object.entries(spells))table['empower:enchanted-armor-'+name]=both(...row as Parameters<typeof both>)
 for(const [name,row] of Object.entries(resistances))table['empower:resistance-'+name]=row
 
 // A barrier that joins the catalogue later is judged by its element.

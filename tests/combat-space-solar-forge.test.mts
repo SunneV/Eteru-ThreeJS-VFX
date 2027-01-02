@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -28,7 +29,7 @@ test('travelling lamps follow their rigid carriers within the field and the nozz
   t.after(()=>disposeTree(root))
   for(const key of hulls)for(const compact of [false,true]){
     const ship=buildShip(root,key,compact)
-    const shader={...T.ShaderLib.standard,uniforms:{}}
+    const shader={...T.ShaderLib.standard,uniforms:{} as Record<string,import('three').IUniform>}
     ship.armor.material.onBeforeCompile(shader)
     const matrices=shader.uniforms.joints.value
     const light=ship.group.children.find(item=>item.geometry.attributes.nozzle)
@@ -70,7 +71,7 @@ test('Aureole uses opposite differential speeds in one draw and rewinds the ligh
   for(const compact of [false,true]){
     const actor={group:new T.Group(),unit:{key:'aureole',id:1}}
     const update=sunDrive(root,[actor],{config:{compact,seed:529},rate:1})
-    const wheel=root.children.at(-1),matrix=new T.Matrix4()
+    const wheel:RenderNode=root.children.at(-1),matrix=new T.Matrix4()
     const {channel}=wheel.geometry.attributes
     const angle=i=>{
       wheel.getMatrixAt(i,matrix)

@@ -72,8 +72,8 @@ export function stripLayout(src){
 // carry most of their visible energy. Keep instance attributes untouched.
 export function stripGrid(src,{ends,rows,columns=2}){
   const n=src.attributes.position.count/columns
-  const g=src.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
-  for(const [name,a] of Object.entries(src.attributes)){
+  const g:BufferGeometry & Partial<Pick<InstancedBufferGeometry,'instanceCount'|'isInstancedBufferGeometry'>>=src.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
+  for(const [name,a] of Object.entries<import('../../../../../core/renderNode.js').RenderAttribute>(src.attributes)){
     if(a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer){g.setAttribute(name,a);continue}
     const size=a.itemSize,values=new Float32Array(3*n*size)
     for(let i=0;i<n;i++)for(let j=0;j<size;j++){

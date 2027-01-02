@@ -14,7 +14,7 @@ const held=x=>Math.min(1,Math.max(0,x)),eased=(a,b,x)=>{const u=held((x-a)/(b-a)
 // stand, feathers in a row, silhouette, rhythm of the strokes.
 export function pinionPlan(seed,{count=[9,13],size=[.86,1.0]}={}){
   const roll=dice(seed)
-  return {roll,layout:roll.int(0,2),count:roll.int(...count),size:roll.range(...size),shape:roll.next(),rhythm:roll.int(0,2),path:roll.range(.7,1.3),pattern:roll.range(0,40),direction:roll.sign()}
+  return {roll,layout:roll.int(0,2),count:roll.int(...count as Parameters<typeof roll.int>),size:roll.range(...size as Parameters<typeof roll.range>),shape:roll.next(),rhythm:roll.int(0,2),path:roll.range(.7,1.3),pattern:roll.range(0,40),direction:roll.sign()}
 }
 
 // Rows from the back to the front: the hand, the arm, three rows of coverts.

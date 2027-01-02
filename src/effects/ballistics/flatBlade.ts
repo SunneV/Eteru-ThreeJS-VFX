@@ -26,7 +26,7 @@ function sequence(variant,sample){
   function trace(start,duration,width,path,{role=0,decay=.32}={}){
     actions.push({type:'trace',start,duration,width,path,role,decay})
   }
-  function cut(start,duration,width,path,hero){
+  function cut(start,duration,width,path,hero?){
     trace(start,duration,width,path,{decay:(hero?.43:.34)+(accent===9?.089:0)})
   }
   function hit(at,point=center,power=1,axis=[0,0]){

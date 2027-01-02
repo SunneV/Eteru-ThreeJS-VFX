@@ -15,10 +15,10 @@ const spells=[...finishers.filter(s=>s.key!=='angel'),{
   key:'meteors',build:meteorRain,tones:[0x440811,0xf32e0c,0xff8e21,0xfff6c2,0xff5124]
 }]
 
-export function createUltimateFx(parent,light){
+export function createUltimateFx(parent,light?){
   const field=createUltimateStage(parent,spells)
   const angel=createFalcon(parent,light)
-  function sync(cast,lod,unit){
+  function sync(cast,lod?,unit?){
     field.sync(cast,lod)
     angel.sync(cast,unit,lod)
   }

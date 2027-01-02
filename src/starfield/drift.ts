@@ -58,7 +58,7 @@ export function drift(scene,quality){
     flash.value.copy(color).convertLinearToSRGB()
     impulse.value=power
   }
-  function update(pilot,clock,width,height,flight,camera){
+  function update(pilot,clock,width,height,flight?,camera?){
     const dt=mesh.visible&&pilot?clock-time.value:-1
     mesh.visible=!!pilot
     if(!pilot){

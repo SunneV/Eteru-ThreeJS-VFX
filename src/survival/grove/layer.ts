@@ -197,7 +197,7 @@ export function createGrove(root,{field,contact,flow}){
     return front>0&&side<3.12+wide?smooth(c.blend,.08,.72):0
   }
 
-  const eye=new T.Vector3(),pose={}
+  const eye=new T.Vector3(),pose:Partial<Record<'stem'|'crown'|'droop'|'flutter',number>>={}
   function sync(run,dt,lod,portrait,view){
     group.visible=!portrait
     if(portrait)return

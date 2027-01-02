@@ -18,7 +18,7 @@ const shares={slash:.49,wave:1,beam:.9,lightning:.92,orb:1,volley:.52,bow:.62,cr
 const turns={fire:-.018,wind:.085,light:-.075,ice:.085,eclipse:-.14,lunar:.07}
 
 export function accentOf(colors,skin,out=new T.Color()){
-  const hsl={}
+  const hsl:{h?:number,s?:number,l?:number}={}
   colors[1].getHSL(hsl)
   return out.setHSL((hsl.h+(turns[skin]??.16)+1)%1,Math.max(.72,hsl.s),Math.min(.62,Math.max(.5,hsl.l)))
 }

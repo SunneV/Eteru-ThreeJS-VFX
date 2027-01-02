@@ -9,7 +9,8 @@ export const scytheLead=.68
 export const scytheFade=.14
 
 export function createReap(){
-  return {active:false,age:0,turn:0,progress:0,bearing:0,hits:0,hitIds:new Set()}
+  const result={active:false,age:0,turn:0,progress:0,bearing:0,hits:0,hitIds:new Set()}
+  return result as typeof result & {start?:number}
 }
 
 export function startReap(run,profile){

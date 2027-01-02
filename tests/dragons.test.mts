@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -18,7 +19,7 @@ const seeds=Array.from({length:40},(_,i)=>i*7919+3)
 function built(state){
   const root=new Group(),tick=render(root,state),meshes=[]
   tick(state.duration*.7,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   const copies=m=>m.geometry.instanceCount<1e9?m.geometry.instanceCount??1:1
   const out={draws:meshes.length,names:meshes.map(m=>m.name),vertices:meshes.reduce((n,m)=>n+m.geometry.attributes.position.count*copies(m),0),
     print:JSON.stringify(meshes.map(m=>[m.name,copies(m),...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,200),x=>+x.toFixed(4)).join():'')])),picture:root.userData.picture}
@@ -83,7 +84,7 @@ test('it flies with weight: bones keep their length, nothing jumps',()=>{
     // Only the ground may stop it at once.
     const at=[0,1,2].map(()=>v()),chest=rest[bones.indexOf('chest')]
     for(let i=2;i<f.count-2;i++){
-      const t=i/HZ;[-1,0,1].forEach((d,j)=>f.point('chest',at[j].set(...chest),t+d/HZ,at[j]))
+      const t=i/HZ;[-1,0,1].forEach((d,j)=>f.point('chest',at[j].set(...chest as [number,number,number]),t+d/HZ,at[j]))
       const turn=at[0].add(at[2]).addScaledVector(at[1],-2).length()*HZ
       assert.ok(turn<(Math.abs(t-slams)<.25?9:4),`chest at ${t.toFixed(2)}: ${turn.toFixed(1)} m/s in one frame`)
     }
@@ -115,7 +116,7 @@ test('the breath is a needle first and then a river',()=>{
 test('it stands on the ground and never sinks into it',()=>{
   const f=fly({}),p=v()
   for(let t=slams+.3;t<leaps-.1;t+=.1)for(const paw of ['forepawL','forepawR','hindpawL','hindpawR']){
-    f.point(paw,p.set(...rest[bones.indexOf(paw)]),t,p)
+    f.point(paw,p.set(...rest[bones.indexOf(paw)] as [number,number,number]),t,p)
     assert.ok(p.y>-.05&&p.y<.75,`${paw} at ${t.toFixed(1)}: ${p.y.toFixed(2)}`)
   }
   for(let t=0;t<take;t+=.1)for(const w of [0,1])for(let j=0;j<11;j++)assert.ok(f.joint(w,j,t,p).y>-.12,`joint ${j} at ${t.toFixed(1)}: ${p.y.toFixed(2)}`)
@@ -126,7 +127,7 @@ test('the camera stays over the ground and keeps the dragon in the picture',()=>
   for(const seed of seeds.slice(0,8)){
     const s=stateOf({seed,viewMode:'cinema'}),{side,wide}=plan(seed),f=fly({side,wide,scale:SCALE})
     for(let i=0;i<=100;i++){
-      const t=i/100*take,{eye,aim,lens}=frame(s,i/100),to=v().set(...aim).sub(v().set(...eye)),body=f.point('chest',v().set(...rest[bones.indexOf('chest')]),t,v()).multiplyScalar(SCALE).sub(v().set(...eye))
+      const t=i/100*take,{eye,aim,lens}=frame(s,i/100),to=v().set(...aim as [number,number,number]).sub(v().set(...eye as [number,number,number])),body=f.point('chest',v().set(...rest[bones.indexOf('chest')] as [number,number,number]),t,v()).multiplyScalar(SCALE).sub(v().set(...eye as [number,number,number]))
       assert.ok(eye[1]>1.5,'eye at '+t.toFixed(1)+': '+eye[1])
       assert.ok(to.angleTo(body)<lens*Math.PI/360*1.05,`seed ${seed} at ${t.toFixed(1)}: ${(to.angleTo(body)*57.3).toFixed(0)}° off`)
     }

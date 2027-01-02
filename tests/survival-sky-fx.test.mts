@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -31,7 +32,7 @@ function frame(scene,fx,run,lod){
       assert.ok(mesh.instanceMatrix.array.subarray(0,mesh.count*16).every(Number.isFinite))
     }else{
       const n=mesh.geometry.instanceCount
-      for(const attr of Object.values(mesh.geometry.attributes)){
+      for(const attr of Object.values<import('../src/core/renderNode.js').RenderAttribute>(mesh.geometry.attributes)){
         if(!attr.isInstancedBufferAttribute)continue
         assert.ok(n<=attr.count)
         assert.ok(attr.array.subarray(0,n*attr.itemSize).every(Number.isFinite))
@@ -90,8 +91,10 @@ test('blind fire emits no aim lines, locked shards mark each live target only on
 test('rocks share hazard kinematics, distinguish hostile fire and skip echoes',()=>{
   const scene=new T.Scene(),fx=createSkyFx(scene)
   const run=encounter()
-  const ally={hazardType:'meteor',x:1,z:4,radius:3.3,delay:.9,t:.64}
-  const foe={...ally,hazardType:'boss_meteor',x:-3,hostile:true}
+  const baseAlly={hazardType:'meteor',x:1,z:4,radius:3.3,delay:.9,t:.64}
+  const ally:typeof baseAlly & {offset?:number,height?:number,hostile?:boolean}=baseAlly
+  const baseFoe={...ally,hazardType:'boss_meteor',x:-3,hostile:true}
+  const foe:typeof baseFoe & {height?:number}=baseFoe
   hazardPosition(ally)
   run.hazards=[ally,foe,{...ally,echo:true},{...ally,hazardType:'lightning'},{...ally,t:1}]
   const rocks=frame(scene,fx,run,2).filter(mesh=>mesh.name==='Ablating mantle')
@@ -114,8 +117,9 @@ test('ordinary stones grow with blast radius and reach ground before removal',t=
   t.after(fx.dispose)
   const run=encounter()
   let previous=0
-  for(const [radius,evolved] of [[1.35,false],[2.25,false],[3.3,false],[3.3,true]]){
-    const h={hazardType:'meteor',x:3,z:-6,radius,evolved,delay:.9,t:.89999}
+  for(const [radius,evolved] of [[1.35,false],[2.25,false],[3.3,false],[3.3,true]] as const){
+    const baseH={hazardType:'meteor',x:3,z:-6,radius,evolved,delay:.9,t:.89999}
+    const h:typeof baseH & {offset?:number,height?:number}=baseH
     run.hazards=[h]
     const body=frame(scene,fx,run,2).find(mesh=>mesh.name==='Ablating mantle')
     const {heads,roots,tails}=body.material.uniforms
@@ -139,15 +143,16 @@ test('Meteor Rain places every mantle on its world-space crater as the damage fr
   t.after(fx.dispose)
   const point=new T.Vector3(),scale=new T.Vector3()
   for(const level of [5,1,2,4,3]){
-    const cast={id:'meteors',level,seed:179+level,x:13.6,z:-29.1,radius:6.25+1.5*level,
+    const baseCast={id:'meteors',level,seed:179+level,x:13.6,z:-29.1,radius:6.25+1.5*level,
       impact:ULTIMATE_IMPACT,duration:ULTIMATE_DURATION}
+    const cast:typeof baseCast & {age?:number}=baseCast
     const count=forEachMeteor(cast,(x,z,radius,seconds,index)=>{
       assert.ok(seconds>=0&&seconds<ULTIMATE_WAVE_TIME)
       assert.equal(seconds===0,index===0)
       cast.age=cast.impact+seconds
       assert.ok(Math.abs(ultimateWave(cast)-Math.hypot(x-cast.x,z-cast.z))<1e-8)
       fx.sync(cast,index%3)
-      const body=scene.getObjectByName('Ablating mantle')
+      const body:RenderNode=scene.getObjectByName('Ablating mantle')
       const {heads,roots}=body.material.uniforms
       const h=heads.value[index],r=roots.value[index]
       assert.ok(h.w>.99&&Math.abs(r.z)<1e-8)
@@ -182,7 +187,7 @@ test('simultaneous attack caps remain batched and cleanly reset after use',()=>{
   run.needles.length=run.hazards.length=0
   assert.equal(frame(scene,fx,run,2).length,0)
   let released=0,owned=0
-  scene.traverse(mesh=>{
+  scene.traverse((mesh:RenderNode)=>{
     if(mesh.isMesh){
       owned++
       mesh.geometry.addEventListener('dispose',()=>released++)

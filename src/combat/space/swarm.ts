@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import * as T from 'three'
 import {drydock} from './drydock.js'
 import {plating} from './plating.js'
@@ -67,7 +68,7 @@ function squadron(group,pilots,left){
   if(!wing.length)return null
   const hull=scout(left)
   for(const pilot of wing)pilot.armor=hull[0]
-  const batches=hull.map(source=>{
+  const batches=hull.map((source:RenderNode)=>{
     source.material.onBeforeCompile=nearCamera
     const mesh=new T.InstancedMesh(source.geometry,source.material,wing.length)
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)

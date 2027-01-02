@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {CHEST_TYPES,ENEMIES,HEROES,PASSIVES,PICKUP_CATEGORIES,SHIELD_LEVELS,SLASH_UPGRADES,STAGES,UPGRADE_TIERS,WEAPONS,WAVES,getHero,waveForTime} from '../src/survival/data.js'
@@ -170,7 +171,7 @@ test('createRealPhysicsCape pins high at neck, trails behind movement, enforces 
 
   const cape=createRealPhysicsCape(scene)
   cape.reset(torso)
-  const posAttr=cape.group.children[0].geometry.attributes.position
+  const posAttr=(cape.group.children[0] as RenderNode).geometry.attributes.position
   const nx=11,ny=12
 
   // Top center pin attaches high near neck collar (y > 0.88).

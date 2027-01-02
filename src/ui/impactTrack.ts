@@ -49,11 +49,11 @@ const clamp=(key,x)=>Math.min(maximum(key),Math.max(0,Math.round(x)))
 
 export function bindImpact(root,change,seek){
   const graph=root.querySelector('#impactGraph'),enable=graph.querySelector('.enableShot')
-  const rows=Array.from(graph.querySelectorAll('.curve'),(el,i)=>({
+  const rows=Array.from(graph.querySelectorAll('.curve'),(el:HTMLElement,i)=>({
     line:el.querySelector('.trace'),handle:el.querySelector('.peak'),
     output:root.querySelector('.impactField.'+channels[i].key+' em')
   }))
-  const fields=Array.from(root.querySelectorAll('[data-shot]'))
+  const fields=Array.from<HTMLInputElement>(root.querySelectorAll('[data-shot]'))
   let state,track,total,drag=null
   function paint(s){
     const sample=shotCurves(s,track)

@@ -3,6 +3,14 @@
 import {releaseResources} from '../core/dispose.js'
 import {BLOCK_BY_ID} from './catalog.js'
 
+interface AdditionalUniforms {
+  uLobes?:import('three').IUniform
+  uIrid?:import('three').IUniform
+  uGlyph?:import('three').IUniform
+  uDoppler?:import('three').IUniform
+}
+
+
 export const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 export const lerp=(a,b,t)=>a+(b-a)*t
 export const smoothstep=(e0,e1,x)=>{const t=clamp((x-e0)/Math.max(1e-6,e1-e0),0,1);return t*t*(3-2*t)}
@@ -15,7 +23,7 @@ export function gaussianPulse(delta,width){
 
 export function paletteUniforms(ctx){
   const T=ctx.T
-  return {
+  const result={
     uShadow:{value:new T.Color(ctx.palette[0])},
     uMid:{value:new T.Color(ctx.palette[1])},
     uHigh:{value:new T.Color(ctx.palette[2])},
@@ -25,6 +33,7 @@ export function paletteUniforms(ctx){
     uSeed:{value:(ctx.seed%997)*0.137+1.0},
     uIntensity:{value:1}
   }
+  return result as typeof result & AdditionalUniforms
 }
 
 export function timeState(t,ctx,params,playback='once'){

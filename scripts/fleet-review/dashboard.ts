@@ -20,7 +20,11 @@ function tile(row,image){
 
 export function dashboard(host){
   const root=document.getElementById('eteru-fleet-review')
-  const ui=Object.fromEntries([...root.querySelectorAll('[data-ui]')].map(el=>[el.dataset.ui,el]))
+  const ui=Object.fromEntries([...root.querySelectorAll('[data-ui]')].map((el:HTMLElement)=>[el.dataset.ui,el])) as
+    Record<string,HTMLElement> & {
+      note:HTMLTextAreaElement, plain:HTMLTextAreaElement,
+      share:HTMLButtonElement, export:HTMLButtonElement
+    }
   const images=JSON.parse(root.querySelector('[data-images]').textContent)
   const buttons=[...root.querySelectorAll('[data-vote]')]
   const tiles=new Map()
@@ -72,7 +76,7 @@ export function dashboard(host){
     const text=state.drafts[row.key]??review?.note??''
     if(ui.note.value!==text)ui.note.value=text
     ui.undo.hidden=!review
-    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.vote===review?.vote))
+    for(const button of buttons)button.setAttribute('aria-pressed',String((button as HTMLElement).dataset.vote===review?.vote))
     const pin=state.pin?'Odepnij rzut':'Przypnij rzut do porównania'
     ui.pin.setAttribute('aria-pressed',String(!!state.pin))
     ui.pin.setAttribute('aria-label',pin)
@@ -167,7 +171,7 @@ export function dashboard(host){
   ui.previous.onclick=()=>step(-1)
   ui.next.onclick=()=>step(1)
   ui.undo.onclick=()=>decide(null)
-  for(const button of buttons)button.onclick=()=>decide(button.dataset.vote)
+  for(const button of buttons)(button as HTMLElement).onclick=()=>decide((button as HTMLElement).dataset.vote)
   ui.report.onclick=ui.close.onclick=()=>{
     if(!busy){summary=!summary;message('');render()}
   }
@@ -183,7 +187,7 @@ export function dashboard(host){
     finally{ui.share.disabled=false}
   }
   root.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches('input,textarea,select')||summary||ui.deck.hidden)return
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||(e.target as Element).matches('input,textarea,select')||summary||ui.deck.hidden)return
     if(e.key==='ArrowRight')step(1)
     else if(e.key==='ArrowLeft')step(-1)
     else if(e.key==='ArrowUp')decide('ok')

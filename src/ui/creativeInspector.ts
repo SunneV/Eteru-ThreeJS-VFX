@@ -117,7 +117,7 @@ function renderMotionTab(layer, gizmos) {
   const physics=dynamics?Object.entries(dynamics).map(([key,[label,min,max,step,unit,initial]])=>
     slider('blkParam:'+key,parameter(label),blockParams[key]??initial,min,max,step,unit)).join(''):''
 
-  const blockFieldsHtml = blockDef ? Object.entries(blockDef.params || {}).map(([pk, spec]) => {
+  const blockFieldsHtml = blockDef ? Object.entries<import('../core/parameterTypes.js').ParameterSpec>(blockDef.params || {}).map(([pk, spec]) => {
     const cur = blockParams[pk] ?? spec.default
     if (spec.type === 'boolean') {
       return `<label class="crCheckRow"><input type="checkbox" data-cr-field="blkParam:${esc(pk)}" ${cur ? 'checked' : ''}><span>${esc(parameter(spec.label || pk))}</span></label>`

@@ -13,6 +13,7 @@ function setup(prepareDocument=async value=>value){
   let connection,frame=0
   const frames=new Set(),stages=[],disposed=[]
   class EventSource extends EventTarget{
+    declare readyState:number
     constructor(){super();connection=this}
     close(){this.readyState=2}
   }

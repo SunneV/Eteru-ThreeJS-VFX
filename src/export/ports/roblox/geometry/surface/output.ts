@@ -13,7 +13,7 @@ function components(mesh){
     seen.add(first)
     for(let i=0;i<group.length;i++){
       const face=group[i]
-      const n=cross(...face.nodes)
+      const n=cross(...face.nodes as Parameters<typeof cross>)
       area+=Math.hypot(n.x,n.y,n.z)
       for(const id of face.ids)ids.add(id)
       for(const node of face.nodes){
@@ -85,7 +85,7 @@ export function trim(mesh,limit){
   }
 }
 
-export function compact({positions,indices},mesh,limit){
+export function compact({positions,indices},mesh?,limit?){
   const table=new Uint32Array(positions.length/3),vertices=[],out=[]
   function append(i,j,k){
     if(i===j||j===k||k===i)return
@@ -97,17 +97,17 @@ export function compact({positions,indices},mesh,limit){
   if(!mesh){
     for(let i=0;i<indices.length;i+=3)append(indices[i],indices[i+1],indices[i+2])
   }else if(mesh.count<=limit){
-    for(const face of mesh.faces)if(face.ids)append(...face.ids)
+    for(const face of mesh.faces)if(face.ids)append(...face.ids as Parameters<typeof append>)
   }else{
     const parts=components(mesh)
     for(const {group,size} of parts)if(vertices.length+size<=limit){
-      for(const face of group)append(...face.ids)
+      for(const face of group)append(...face.ids as Parameters<typeof append>)
     }
     if(!vertices.length&&parts.length){
       for(const {ids} of parts[0].group){
         let cost=0
         for(const id of ids)if(!table[id])cost++
-        if(vertices.length+cost<=limit)append(...ids)
+        if(vertices.length+cost<=limit)append(...ids as Parameters<typeof append>)
       }
     }
   }

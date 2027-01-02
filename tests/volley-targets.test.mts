@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -29,7 +30,7 @@ for(const [key,scenario,count,payload] of [
     const {s,plan}=fixture(key,scenario,{count,payload})
     const fx=createVFX(s),preview=createActionPreview(plan,s),glow=new T.PointLight()
     const primary=fx.group.children[0].children[0]
-    const torso=preview.group.getObjectByName('Volley targets · dummy_torso')
+    const torso:RenderNode=preview.group.getObjectByName('Volley targets · dummy_torso')
     const n=scenario==='crowd'?10:1
     assert.ok(torso.isInstancedMesh)
     assert.equal(torso.count,n)
@@ -51,10 +52,10 @@ for(const [key,scenario,count,payload] of [
         torso.getColorAt(index,shade)
         assert.ok(shade.r>1&&shade.g<.2)
         seen.add(index)
-        const layers=primary.children.filter(node=>node.geometry?.attributes.actorTarget)
+        const layers=primary.children.filter((node:RenderNode)=>node.geometry?.attributes.actorTarget)
         assert.ok(layers.length>=6)
         for(const node of layers){
-          const attr=node.geometry.attributes.actorTarget
+          const attr=(node as RenderNode).geometry.attributes.actorTarget
           assert.equal(attr.getW(path.i),1)
           world.fromBufferAttribute(attr,path.i).applyMatrix4(node.matrixWorld)
           let min=Infinity
@@ -76,7 +77,7 @@ for(const [key,scenario,count,payload] of [
     }finally{
       preview.dispose()
       for(const layer of primary.children){
-        const attr=layer.geometry?.attributes.actorTarget
+        const attr=(layer as RenderNode).geometry?.attributes.actorTarget
         if(attr)assert.ok(attr.array.every(v=>v===0))
       }
       fx.dispose()

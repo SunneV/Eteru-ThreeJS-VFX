@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -50,7 +51,7 @@ test('one light strike chips a wall and leaves it standing, untouched opponents 
     const e=f.plan.events[0]
     assert.deepEqual(e.barrier,{mode:'shatter',damage:.5,breaks:false})
     assert.equal(f.group.getObjectByName('Barrier fracture 2'),undefined)
-    const root=f.group.getObjectByName('Barrier shatter 1'),panel=root.getObjectByName('Barrier pane')
+    const root=f.group.getObjectByName('Barrier shatter 1'),panel:RenderNode=root.getObjectByName('Barrier pane')
     const {crack,damage}=panel.material.uniforms
     f.update(e.contact-.02)
     assert.equal(crack.value,0)
@@ -69,12 +70,12 @@ test('one light strike chips a wall and leaves it standing, untouched opponents 
 test('beam holds its barrier until the end of the channel and fragments stay on the original plane after replay',()=>{
   const f=fixture({type:'beam',variant:'vortex',count:3,enemies:1,defenses:['fracture']})
   const root=f.group.getObjectByName('Barrier fracture 1')
-  const panel=root.getObjectByName('Barrier pane'),shards=root.getObjectByName('Barrier shards')
+  const panel:RenderNode=root.getObjectByName('Barrier pane'),shards:RenderNode=root.getObjectByName('Barrier shards')
   // The splinters are the pieces of the pane, not a second set of shapes.
   assert.equal(panel.geometry,shards.geometry)
   const disposed=[]
   const owned=new Set()
-  root.traverse(obj=>{if(obj.isMesh)owned.add(obj.geometry).add(obj.material)})
+  root.traverse((obj:RenderNode)=>{if(obj.isMesh)owned.add(obj.geometry).add(obj.material)})
   for(const res of owned)res.addEventListener('dispose',()=>disposed.push(res))
   const u=panel.material.uniforms
   try{

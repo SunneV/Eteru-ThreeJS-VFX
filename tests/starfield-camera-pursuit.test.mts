@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../src/core/frameTypes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -24,7 +25,7 @@ function setup(key='shrike'){
 
 test('banking creates room ahead of the bow and releases it after the rudder centres',()=>{
   const {lens,battle,pilot}=setup()
-  const pos={},camera=lens.camera
+  const pos:ScreenPoint={},camera=lens.camera
   const distance=camera.position.distanceTo(pilot)
   const origin=camera.position.clone()
   const dt=1/60
@@ -167,7 +168,7 @@ test('a full zoom eases in, holds real capital hulls in frame and resets on the 
     assert.ok(Math.abs(lens.camera.fov-before)<.05)
     for(let i=0;i<150;i++)lens.tactical(battle,1/60,0)
     assert.ok(lens.camera.fov>=30&&lens.camera.fov<before-3)
-    const pos={}
+    const pos:ScreenPoint={}
     for(let i=0;i<geometry.count;i++){
       lens.project(geometry.getX(i),geometry.getY(i),geometry.getZ(i),pos)
       assert.ok(pos.visible&&pos.x>180&&pos.x<1920&&pos.y>0&&pos.y<1080,key)

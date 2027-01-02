@@ -5,6 +5,15 @@ import {DASH_LEVELS,ELEMENTS,EVOLUTIONS,GUARD_MODS,MAX_ULTIMATE_LEVEL,PASSIVES,S
 import {canLearnDashPower,DASH_POWERS,dashRank} from './dashPowers.js'
 import {emptyBonusStats,emptySlashState,refreshProfiles} from './stats.js'
 
+interface UpgradeInfo {
+  level?:number
+  nextLevel?:number
+  traitId?:string
+  powerGain?:number
+  delta?:Record<string,number>
+}
+
+
 export const projectileSkills=['orb','bolt','meteor','lightning','orbit','needles','beam','wave','furrows','amber','moon_crown','moonstep']
 const EXTRA_SHOT={beam:itemsText.extraRay,wave:itemsText.extraCrescent,orbit:itemsText.extraShuriken,
   lightning:itemsText.extraBolt,meteor:itemsText.extraMeteor,furrows:itemsText.extraBlade,
@@ -33,10 +42,11 @@ export function rollUpgradeTier(luck=0,minRarity='common',rng=Math.random){
 }
 
 function card(optionType,id,def,tier,weight,extra={}){
-  return {
+  const result={
     optionType,id,key:optionType+'/'+id,title:def.name,subtitle:def.description||def.summary,
     accent:tier.color,rarity:tier.id,weight,icon:id,target:id,...extra
   }
+  return result as typeof result & UpgradeInfo
 }
 
 export function slashChoice(id,tier){
@@ -185,7 +195,7 @@ export function applyUpgradeChoice(run,choice){
 }
 
 // Clone only progression. Enemy arrays, the scene and RNG streams never enter a preview.
-export function previewBuild(run,choice){
+export function previewBuild(run,choice?){
   const copy={
     hero:run.hero||getHero('knight'),ultimateId:run.ultimateId,ultimateLevel:run.ultimateLevel||0,
     level:run.level,spells:run.spells,relic:run.relic,banished:run.banished,

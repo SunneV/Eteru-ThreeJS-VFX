@@ -34,8 +34,8 @@ function attackCard({id,type,config,title,summary,school}){
     '<button data-star>'+icon('star')+'</button>'+
     '<div class="acText"><b></b><small></small><p></p><div>'+
     '<button data-play>'+icon('play')+'<span></span></button><button data-apply></button></div></div>'
-  const cover=element.firstElementChild,star=element.querySelector('[data-star]')
-  const play=element.querySelector('[data-play]'),apply=element.querySelector('[data-apply]')
+  const cover=element.firstElementChild as HTMLElement,star=element.querySelector<HTMLElement>('[data-star]')
+  const play=element.querySelector<HTMLElement>('[data-play]'),apply=element.querySelector<HTMLElement>('[data-apply]')
   cover.dataset.play=play.dataset.play=star.dataset.star=apply.dataset.apply=id
   cover.querySelector('img').setAttribute('src','./assets/stills/attacks/'+id+'.png')
   function translate(){
@@ -78,7 +78,7 @@ export function attackLibrary(root,apply,roll){
     $('[data-stars]').title=t('combatLibrary.savedAttacks')
     $('[data-stars] span').textContent=t('combatLibrary.saved')
     $('.acActions b').textContent=t('combatLibrary.power')
-    for(const button of dialog.querySelectorAll('[data-power]')){
+    for(const button of dialog.querySelectorAll<HTMLElement>('[data-power]')){
       const key=button.dataset.power
       button.title=t('combatLibrary.setPower')
       button.textContent=key==='preset'?t('combatLibrary.preset'):term(powerNames[key])
@@ -109,7 +109,7 @@ export function attackLibrary(root,apply,roll){
         '<section>'+group(key,esc(term(key)),counts.get(key)||0,type==='all'&&family===key)+
         Array.from(schools,([kind,label])=>group(kind,equipmentIcon(icons[kind])+esc(term(label)),counts.get(kind)||0,type===kind)).join('')+'</section>'
       ).join(''))
-    dialog.querySelectorAll('[data-power]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.power===power)))
+    dialog.querySelectorAll('[data-power]').forEach((el:HTMLElement)=>el.setAttribute('aria-pressed',String(el.dataset.power===power)))
     $('[data-random]').disabled=!rows.length
     $('[data-shuffle]').disabled=rows.length<2
     updateMarkup($('.acInfo'),'<b>'+th('combatLibrary.variants',{shown:rows.length,total:combatCatalog.length})+

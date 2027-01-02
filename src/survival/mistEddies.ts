@@ -1,8 +1,19 @@
 // Detached rolls take over when a crest stops driving the air. Age and
 // rotation use the fixed pressure tick. Never tie shedding to the display FPS.
+
+interface EddyMotion {
+  size?:number
+  spin?:number
+  seed?:number
+  x?:number
+  dx?:number
+  dz?:number
+  z?:number
+}
+
 const CAPACITY=22
 export function createEddyTrail(){
-  const rolls=Array.from({length:CAPACITY},()=>({age:1,life:0}))
+  const rolls=Array.from({length:CAPACITY},():{age:number,life:number} & EddyMotion=>({age:1,life:0}))
   let serial=0
   function shed(x,z,dx,dz,size,spin,life){
     let target,threshold=size*Math.abs(spin)

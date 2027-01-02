@@ -36,7 +36,7 @@ export function hydrateStills(manifest,base='./'){
   if(!manifest?.sets)return
   for(const [name,target] of pairTargets){
     const entries=manifest.sets[name]||{}
-    for(const [id,item] of Object.entries(entries)){
+    for(const [id,item] of Object.entries<{file:string,width?:number,height?:number}>(entries)){
       const pair=[item.time,base+item.file]
       if(target)target[id]=pair
       stills[id]=pair
@@ -44,7 +44,7 @@ export function hydrateStills(manifest,base='./'){
   }
   for(const [name,target] of urlTargets){
     const entries=manifest.sets[name]||{}
-    for(const [id,item] of Object.entries(entries))target[id]=base+item.file
+    for(const [id,item] of Object.entries<{file:string,width?:number,height?:number}>(entries))target[id]=base+item.file
   }
   hydrated=true
 }

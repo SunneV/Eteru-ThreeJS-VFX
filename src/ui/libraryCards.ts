@@ -14,7 +14,7 @@ const equipmentActions=new Set(['melee','archery','guard','throw'])
 const preview=stillFor
 
 export function createLibraryCards({btn,esc,artFor,exactId,sectionOf,collapsed}){
-  function thumbnail(e,context){
+  function thumbnail(e,context?){
     const src=preview(e)
     if(src)return '<img loading="lazy" decoding="async" class="thumb" src="'+esc(src)+'" alt=""/>'
     const tags=context??contextTags(e)

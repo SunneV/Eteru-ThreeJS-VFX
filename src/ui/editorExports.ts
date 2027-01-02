@@ -84,7 +84,7 @@ export function createEditorExports({read,dialog,btn,icon,esc,showModal,closeMod
     setWorking(true)
     try{
       dialog.querySelectorAll('button').forEach(b=>b.disabled=true)
-      const update=(_text,args)=>{
+      const update=(_text?,args?)=>{
         if(read().disposed)return
         const key=!args?'delivery.prepare':k==='sheet'?'delivery.sheetFrame':'delivery.recording'
         progress={key,args}

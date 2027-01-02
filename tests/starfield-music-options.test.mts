@@ -42,11 +42,11 @@ test('port and pause use the local music label and the same accessible percentag
   for(const entry of languages){
     await setLanguage(entry.code)
     const {survivalMenu}=await entry.load()
-    for(const [dialog,music] of [['display',0],['pause',.58],['pause',1]]){
+    for(const [dialog,music] of [['display',0],['pause',.58],['pause',1]] as const){
       const {document}=parseHTML(popup({dialog,save:campaign({music})}))
       const controls=document.querySelectorAll('input[data-sf-music]')
       assert.equal(controls.length,1)
-      const input=controls[0],row=input.parentElement
+      const input=controls[0] as HTMLElement,row=input.parentElement
       const label=row.querySelector('label'),output=row.querySelector('output[data-sf-music-value]')
       assert.equal(label.textContent.trim(),survivalMenu.music)
       assert.ok(label.querySelector('svg[aria-hidden=true]'))

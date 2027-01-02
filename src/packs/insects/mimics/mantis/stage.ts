@@ -21,7 +21,7 @@ export default function show(s){
   const key=s.recipe.seed+'/'+s.power
   const path=paths.borrow(key,()=>hunt(s.own,s.power)),actor=rig(s.own,path)
   Object.assign(s.uniforms,actor.uniforms)
-  function piece(name,form,pose,paint,copies){
+  function piece(name,form,pose,paint,copies?){
     bodies(s.group,{name,geometry:form(s.detail),uniforms:s.uniforms,detail:s.detail,
       pose:frame+bodyFrame+pose,paint,side:DoubleSide,copies})
   }

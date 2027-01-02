@@ -47,14 +47,45 @@ function place(group,name,geometry,material,order){
   group.add(mesh)
   return mesh
 }
-const octaves=detail=>({OCTAVES:detail.pick(4,3,1)})
+interface Part {
+  name:string
+  uniforms:Record<string,T.IUniform|((...args:never[])=>unknown)>
+  detail:{pick:(high:number,medium:number,low:number)=>number}
+  order?:number
+  blending?:T.Blending
+}
+interface PaintedPart extends Part {
+  paint:string
+  copies?:ReturnType<typeof copiesOf>
+  transparent?:boolean
+  side?:T.Side
+}
+interface Sheet extends PaintedPart {
+  columns:number
+  rows:number
+  shape:string
+  premultiplied?:boolean
+  closed?:boolean
+  flat?:boolean
+  hides?:boolean
+}
+interface Body extends PaintedPart {
+  geometry:T.BufferGeometry
+  pose:string
+}
+interface GroundMark extends Part {
+  paint:string
+  radius:number
+  y?:number
+}
+const octaves=(detail:Part['detail'])=>({OCTAVES:detail.pick(4,3,1)})
 const alone=()=>copiesOf(1,()=>[[0,0,0,0],[.5,.5,.5,.5]])
 
 // A bent sheet, tube or shell: `vec3 surface(vec2 uv)` in object space.
 // Normals follow from the surface itself. `flat` for light without a surface:
 // it saves the two neighbours that a normal costs.
-export function surface(group,{name,columns,rows,copies=alone(),uniforms,detail,shape,paint,
-  transparent=false,premultiplied=false,blending,order,side=T.DoubleSide,closed=false,flat=false,hides=false}){
+export function surface(group:T.Object3D,{name,columns,rows,copies=alone(),uniforms,detail,shape,paint,
+  transparent=false,premultiplied=false,blending,order,side=T.DoubleSide,closed=false,flat=false,hides=false}:Sheet){
   const grid=new T.PlaneGeometry(1,1,columns,rows)
   grid.deleteAttribute('normal')
   const geometry=instancedFromOwned(grid,copies.count,{seat:copies.seat,trait:copies.trait})
@@ -80,7 +111,7 @@ void main(){
 
 // Rigid copies of one closed body. `void pose(inout vec3 p,inout vec3 n)`
 // moves a vertex and turns its normal. Hide a copy with p=vec3(0.).
-export function bodies(group,{name,geometry,copies=alone(),uniforms,detail,pose,paint,transparent=false,blending,order,side=T.FrontSide}){
+export function bodies(group:T.Object3D,{name,geometry,copies=alone(),uniforms,detail,pose,paint,transparent=false,blending,order,side=T.FrontSide}:Body){
   const hasPart=Boolean(geometry.attributes.part),hasRim=Boolean(geometry.attributes.rim)
   const instanced=instancedFromOwned(geometry,copies.count,{seat:copies.seat,trait:copies.trait})
   const vertex=varyings+seated+(hasPart?'attribute float part;\n':'')+(hasRim?'attribute vec3 rim;\n':'')+eyePoint+noise3+wander+pose+`
@@ -97,7 +128,7 @@ void main(){
 
 // A drawing that lies on the ground: `vec4 mark(vec2 p,float r,float a)`
 // with p in metres. Alpha has to reach zero before the rim.
-export function mark(group,{name,radius,uniforms,detail,paint,blending,order=1,y=.022}){
+export function mark(group:T.Object3D,{name,radius,uniforms,detail,paint,blending,order=1,y=.022}:GroundMark){
   const disc=new T.CircleGeometry(radius,detail.pick(48,32,20)).rotateX(-Math.PI/2)
   const vertex='varying vec2 spot;void main(){spot=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
   const fragment='varying vec2 spot;\n'+noise3+wander+lighting+paint+`
@@ -115,7 +146,14 @@ void main(){
 // a moment of `life` (size 0 hides it). Fast motes stretch along their way.
 // `vec4 speck(vec2 face,float speed)` paints one, face runs from -1 to 1. With
 // `fit` they grow and shrink with the actor. Without it they keep their size.
-export function motes(group,{name,copies,uniforms,detail,mote,speck,fit=false,stretch=1.6,blending=T.AdditiveBlending,order=6}){
+interface Motes extends Part {
+  copies:ReturnType<typeof copiesOf>
+  mote:string
+  speck:string
+  fit?:boolean
+  stretch?:number
+}
+export function motes(group:T.Object3D,{name,copies,uniforms,detail,mote,speck,fit=false,stretch=1.6,blending=T.AdditiveBlending,order=6}:Motes){
   const quad=new T.PlaneGeometry(2,2)
   quad.deleteAttribute('normal')
   const geometry=instancedFromOwned(quad,copies.count,{seat:copies.seat,trait:copies.trait})
@@ -196,7 +234,7 @@ void main(){
     if(sunk)material.depthTest=!soft.value
   }
   const mesh=place(group,name,new T.BoxGeometry(2,2,2),material,order)
-  mesh.position.set(...centre)
-  mesh.scale.set(...radii)
+  mesh.position.set(...centre as [number,number,number])
+  mesh.scale.set(...radii as [number,number,number])
   return mesh
 }

@@ -5,6 +5,27 @@ import {contacts} from '../../contact.js'
 import {blade} from './motion.js'
 import {hit,duration} from './score.js'
 
+interface MantisPose {
+  scale?:number
+  t?:number
+  bank?:number
+  turn?:number
+  tilt?:number
+  look?:number
+  tail?:number
+  wind?:number
+  flutter?:number
+  stem?:number
+  roll?:number
+  wave?:number
+  lift?:number
+  fold?:number
+  claw?:number
+  yaw?:number
+  walk?:number
+}
+
+
 function walk(p,i,f,chain,back,bend,axis){
   const k=5*i,s=i%2?1:-1,hind=i>=4,row=i>>1
   const root=chain[k],knee=chain[k+1],ankle=chain[k+2],pad=chain[k+3],tip=chain[k+4]
@@ -69,7 +90,7 @@ export function rig(p,at){
   const pads=contacts(uniforms),bones=uniforms.uBones.value
   const neck=new Matrix3(),head=new Matrix3(),top=new Vector3(),fly=new Vector4()
   const euler=new Euler(),m=new Matrix4(),origin=new Vector3(),caught=new Vector3()
-  const target=[],f={scale:p.size},flight=new Vector4()
+  const target=[],f:MantisPose={scale:p.size},flight=new Vector4()
   Object.assign(uniforms,{uNeck:{value:neck},uFace:{value:head},uTop:{value:top},uMidge:{value:fly},uBuzz:{value:flight}})
   function locate(i,f,bones,back,bend,axis){
     if(i<2)arm(p,i,f,bones,neck)

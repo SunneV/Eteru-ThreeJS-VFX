@@ -58,6 +58,6 @@ export const script=(kind,name,source,children=[],properties={})=>{
   if(source.length>LIMIT)throw Error('Roblox scripts hold 200,000 characters, '+name+' has '+source.length)
   return {class:kind,name,properties:{Source:{ProtectedString:source},...properties},children}
 }
-export const moduleScript=(name,source,children)=>script('ModuleScript',name,source,children)
+export const moduleScript=(name,source,children?)=>script('ModuleScript',name,source,children)
 // RunContext 2: a client script that also runs inside of Workspace.
 export const clientScript=(name,source)=>script('Script',name,source,[],{RunContext:{token:2}})

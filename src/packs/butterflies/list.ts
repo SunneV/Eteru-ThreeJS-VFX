@@ -1,6 +1,6 @@
 // Times are authored seconds, height is the centre of the first power stroke.
 // A species owns its point of emergence, palette and landing count.
-function species(form,short,element,colors,description,keywords,events,count,type,framing={}){
+function species(form,short,element,colors,description,keywords,events,count,type,framing:Partial<Record<'opening'|'handoff'|'end'|'lift'|'crest',number>>={}){
   const [birth,origin,hit,height,release,duration]=events
   // Each gesture holds its silhouette before the scales leave for the habitat.
   const shed=hit+release,home=duration-1.12

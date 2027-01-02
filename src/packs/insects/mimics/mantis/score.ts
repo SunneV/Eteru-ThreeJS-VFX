@@ -31,7 +31,7 @@ export const mantis={
 
 export function plan(seed){
   const r=dice(seed,15903)
-  return {count:r.int(...mantis.seed.count),layout:r.int(0,3),
+  return {count:r.int(...mantis.seed.count as Parameters<typeof r.int>),layout:r.int(0,3),
     direction:r.sign(),size:r.range(.934,1.058),pattern:r.range(0,40),
     path:r.range(.79,1.17),rhythm:r.range(.89,1.126),load:r.range(.91,1.116),
     lobe:r.range(.87,1.15),bow:r.range(-.085,.128),curl:r.range(-.09,.125),

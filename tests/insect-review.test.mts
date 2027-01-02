@@ -31,7 +31,7 @@ test('the gallery and continuous tour visit every published insect once, without
 })
 
 test('each study has four actions and six detail cues inside its own cycle',()=>{
-  for(const [book,records] of [[insects,animals],[meadow,plants]]){
+  for(const [book,records] of [[insects,animals],[meadow,plants]] as const){
     const labels=book.collection.flatMap(row=>row.slice(1)).map(([,form])=>form).filter(Boolean)
     assert.deepEqual(labels.sort(),records.map(r=>r.form).sort())
     for(const {form,duration} of records){

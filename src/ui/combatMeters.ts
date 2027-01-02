@@ -32,7 +32,7 @@ export function combatMeters(root){
     const fold=host.querySelector('button')
     const refresh=()=>{
       fold.setAttribute('aria-expanded',String(!collapsed))
-      host.querySelector('.cbHPs').hidden=collapsed
+      host.querySelector<HTMLElement>('.cbHPs').hidden=collapsed
     }
     fold.onclick=()=>{collapsed=!collapsed;refresh()}
     refresh()

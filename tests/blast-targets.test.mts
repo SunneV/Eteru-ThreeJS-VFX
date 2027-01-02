@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -70,8 +71,8 @@ test('four independent radial impulses have gravity, hand lag, a ground bounce a
         samples[i].push(center)
         if(n%4)continue
         for(const mesh of parts){
-          const positions=mesh.geometry.attributes.position
-          mesh.getMatrixAt(i,matrix)
+          const positions=(mesh as RenderNode).geometry.attributes.position
+          ;(mesh as RenderNode).getMatrixAt(i,matrix)
           for(let j=0;j<positions.count;j++){
             v.fromBufferAttribute(positions,j).applyMatrix4(matrix)
             if(v.y<-.001)assert.fail(mesh.name+' intersects ground at '+n*.01+'s')

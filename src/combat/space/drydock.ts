@@ -97,7 +97,8 @@ function batch(scale){
     group.add(mesh)
     return mesh
   }
-  return {loft,panel,plate,facets,tube,shard,mount,ends,shape}
+  const result={loft,panel,plate,facets,tube,shard,mount,ends,shape}
+  return result as typeof result & {drive?:number}
 }
 
 // limb: sway at this vertex, inner light, a number of its own, jaw travel.
@@ -120,7 +121,7 @@ function weave(geometry,grown){
 
 export const machine=()=>batch(1)
 
-export function drydock(group,name,tint,scale=1,style='steel',rig){
+export function drydock(group,name,tint,scale=1,style='steel',rig?){
   const hull=batch(scale),lights=batch(scale),jets=[],ranges=[]
   function housing(x,y,z,r){
     hull.loft('#192437',[x,y,z,r,r],[x+r*.5,y,z,r*1.14,r*1.14],[x+r*2,y,z,r*1.2,r*1.2])

@@ -59,7 +59,7 @@ export function createDome(group,plan,cast){
     line.addScaledVector(n,-line.dot(n))
     return line.lengthSq()>1e-4?line.normalize():line.set(1,0,0)
   })
-  if(edges.length)u.slit.value.set(...edges.at(-1).toArray(),shape.half)
+  if(edges.length)u.slit.value.set(...edges.at(-1).toArray() as [number,number,number],shape.half)
 
   function update(t){
     const after=t-breach,raise=wardRise(field,t),last=lastContact(hits,t)

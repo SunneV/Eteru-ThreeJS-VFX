@@ -14,7 +14,7 @@ function param(){
     setTargetAtTime(value){this.value=value}
   }
 }
-function graph({gate,broken}={}){
+function graph({gate,broken}:{gate?:unknown,broken?:boolean}={}){
   const nodes=[],requests=[],playing=[]
   const node=props=>{
     const item={connect(out){this.out=out;return out},disconnect(){this.closed=true},...props}

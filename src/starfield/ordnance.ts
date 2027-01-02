@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {disposeTree} from '../core/dispose.js'
 import {applyPlayEnvelope} from '../core/material.js'
@@ -52,7 +53,7 @@ function projectile(parent,id,seed){
   const path={releases:vectors(),intercepts},muzzle=new T.Vector3(),socket=new T.Vector3()
   const fx=createSpaceWeapon(group,{id,seed,from:muzzle,point:points[0],normal:normals[0],targets,path,
     mode:'impact',quality:'eco',lod:2,combat:true})
-  group.traverse(mesh=>{
+  group.traverse((mesh:RenderNode)=>{
     if(!mesh.isMesh)return
     if(mesh.material.transparent)applyPlayEnvelope(mesh.material,fade)
     else solids.push(mesh)
@@ -64,15 +65,15 @@ function projectile(parent,id,seed){
   const finish=batteryOptics(group,profile)
   const route=throughRock(group,linked)
   group.traverse(specializeRound)
-  const trace=group.getObjectByName('Muzzle and payload').material.uniforms
-  const shock=group.getObjectByName('Contact star').material.uniforms.shockSize
+  const trace=(group.getObjectByName('Muzzle and payload') as RenderNode).material.uniforms
+  const shock=(group.getObjectByName('Contact star') as RenderNode).material.uniforms.shockSize
   const radius=shock.value,blast=profile==='solar'?1.92:profile==='rail'?1.52:1.25
   const emitter=new T.Vector3(),release=new T.Vector3()
   let actor,gun,wing,fighters,released,start,travel,landed,missing,freeze,previous,locked,miss
   let beam,station,tube,bounce,plateVersion,magnitude,rock,retained,aimPoint,anchor
   // Project the launcher into ellipsoid space before introducing the
   // small fire-control offset. The gradient gives the physical normal.
-  function aim(hit){
+  function aim(hit?){
     if(miss)return
     const unit=actor.unit,body=actor.group
     const mark=anchor?axis.copy(anchor).applyQuaternion(body.quaternion).add(body.position):emitter
@@ -246,7 +247,7 @@ function projectile(parent,id,seed){
   return {id,group,trace,launch,strike,draw,get landed(){return Math.min(landed,missing)}}
 }
 
-export function createOrdnance(parent,actors,sparks){
+export function createOrdnance(parent,actors,sparks?){
   const root=new T.Group()
   root.name='Starfield ordnance'
   parent.add(root)

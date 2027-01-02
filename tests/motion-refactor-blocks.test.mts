@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -27,7 +28,7 @@ test('forged parts keep all authored bones and independent identity padding at m
     const group=new T.Group()
     const update=frontierCraft(group,{variant,lod:2},{},'',hits,wards,strokes)
     try{
-      const mesh=group.children[0]
+      const mesh:RenderNode=group.children[0]
       const frames=mesh.material.uniforms.frames.value
       const body=mesh.geometry.attributes.metalPart
       const used=new Set()
@@ -60,7 +61,7 @@ test('temporary geometry is released after copying, borrowed geometry stays live
 
 test('block metadata is immutable and the volume and deflection parameters keep their order',()=>{
   for(const block of BLOCK_CATALOG){
-    for(const spec of Object.values(block.params)){
+    for(const spec of Object.values<import('../src/core/parameterTypes.js').ParameterSpec>(block.params)){
       assert.ok(Object.isFrozen(spec))
       if(spec.enum)assert.ok(Object.isFrozen(spec.enum))
     }
@@ -74,7 +75,7 @@ test('block metadata is immutable and the volume and deflection parameters keep 
 test('static contacts skip uploads and a backwards seek clears old impacts exactly',t=>{
   for(const shape of ['wall','single']){
     const fx=block(t,'blk-hex-barrier',{shape,count:16,impactAt:.35,lastImpactAt:.85})
-    const mesh=fx.group.getObjectByName('hex-barrier')
+    const mesh:RenderNode=fx.group.getObjectByName('hex-barrier')
     const hit=mesh.geometry.attributes.aContact
     const initial=hit.version
     fx.update(.21)
@@ -92,7 +93,7 @@ test('static contacts skip uploads and a backwards seek clears old impacts exact
     assert.ok(hit.array.every(v=>v===0))
     assert.ok(mesh.material.vertexShader.includes('vContact'))
   }
-  const dome=block(t,'blk-hex-barrier',{shape:'dome'}).group.getObjectByName('hex-barrier')
+  const dome:RenderNode=block(t,'blk-hex-barrier',{shape:'dome'}).group.getObjectByName('hex-barrier')
   assert.ok(!dome.material.fragmentShader.includes('vContact'))
   assert.ok(!dome.material.vertexShader.includes('vContact'))
 })
@@ -102,7 +103,7 @@ test('all seven Atelier instance buffers are released on LOD swaps including nes
   for(const id of ['aether-loom','chrono-astrolabe','mycelium-bloom','ferro-crucible']){
     const fx=block(t,'blk-'+id)
     const releases=new Map()
-    fx.group.traverse(o=>{
+    fx.group.traverse((o:RenderNode)=>{
       if(!o.isInstancedMesh)return
       releases.set(o,0)
       o.addEventListener('dispose',()=>releases.set(o,releases.get(o)+1))
@@ -116,9 +117,9 @@ test('all seven Atelier instance buffers are released on LOD swaps including nes
 
 test('forge particles reuse stable buffers, seek through the bounce and keep one flux geometry',t=>{
   const fx=block(t,'blk-ferro-crucible',{sparkCount:180})
-  const matrix=fx.group.getObjectByName('ferro-forge-sparks').instanceMatrix
+  const matrix=(fx.group.getObjectByName('ferro-forge-sparks') as RenderNode).instanceMatrix
   const flux=fx.group.getObjectByName('ferro-flux-cage').children
-  assert.equal(new Set(flux.map(mesh=>mesh.geometry)).size,1)
+  assert.equal(new Set(flux.map((mesh:RenderNode)=>mesh.geometry)).size,1)
   fx.update(.2)
   const version=matrix.version
   fx.update(.3)
@@ -196,9 +197,9 @@ test('flame and charge shells share programs and preserve per-layer uniforms',t=
     ['blk-inferno-plume',{flameSheets:12},'inferno-shell-',12,2],
     ['blk-inferno-plume',{flameSheets:7},'inferno-shell-',7,1],
     ['blk-charge-orb',{ringCount:4},'charge-ring-',4,1]
-  ]){
+  ] as const){
     const fx=block(t,kind,params)
-    const materials=Array.from({length:count},(_,i)=>fx.group.getObjectByName(prefix+i).material)
+    const materials=Array.from({length:count},(_,i)=>(fx.group.getObjectByName(prefix+i) as RenderNode).material)
     assert.equal(new Set(materials.map(m=>m.userData.fxShaderKey)).size,variants)
     const draws=materials.map(material=>{
       const shader={uniforms:material.uniforms}
@@ -222,10 +223,10 @@ test('a repeated frame avoids buffer uploads while changes to sockets and wind s
     ['blk-motion-trail',{aura:true,from:'left'},'flight-aura','position'],
     ['blk-aether-loom',{from:'left',to:'right'},'loom-thread-0','position'],
     ['blk-zoltraak-barrage',{from:'left',to:'right',shieldSplash:true},'barrage-impact','aHit']
-  ]){
+  ] as const){
     const fx=createComposition({format:'eteru-vfx/1',level:'effect',name:kind,duration:1,seed:42,render:{kind,params}},{anchors})
     t.after(()=>fx.dispose())
-    const buffer=fx.group.getObjectByName(name).geometry.attributes[attribute]
+    const buffer=(fx.group.getObjectByName(name) as RenderNode).geometry.attributes[attribute]
     fx.update(.46)
     const original=buffer.array.slice(),version=buffer.version
     fx.update(.46)
@@ -239,8 +240,8 @@ test('a repeated frame avoids buffer uploads while changes to sockets and wind s
     assert.deepEqual(buffer.array,original,kind)
   }
   const mushrooms=block(t,'blk-mycelium-bloom')
-  const cap=mushrooms.group.getObjectByName('mycelium-chalices').instanceMatrix
-  const spores=mushrooms.group.getObjectByName('mycelium-medusa-spores').instanceMatrix
+  const cap=(mushrooms.group.getObjectByName('mycelium-chalices') as RenderNode).instanceMatrix
+  const spores=(mushrooms.group.getObjectByName('mycelium-medusa-spores') as RenderNode).instanceMatrix
   mushrooms.update(.6,[0,0])
   const capVersion=cap.version,sporeVersion=spores.version
   mushrooms.update(.6,[0,0])
@@ -286,7 +287,7 @@ test('field-dependent blocks reuse one probe per instance and read the current f
         frame=1
         effect.update(.41)
         assert.ok(sample)
-        const uniforms=ctx.group.children[0].material.uniforms
+        const uniforms=(ctx.group.children[0] as RenderNode).material.uniforms
         const initial=id==='blk-fracture-debris'?uniforms.uGravity.value:uniforms.uWind.value.x
         frame=2
         effect.update(.41)
@@ -305,11 +306,12 @@ test('changing a furnace coolant source at a fixed clock refreshes pressure afte
   const params={...defaultsForBlock(name),breath:true,quenchSource:'water.crest',
     pitch:0,yaw:90,plumeReach:6,radius:2,from:'',to:''}
   const inst=blockOf(name).build(ctx,params)
-  const water={as:'water',position:[0,0,0],at:[.35,.96],speed:1,scale:1,
+  const baseWater={as:'water',position:[0,0,0],at:[.35,.96],speed:1,scale:1,
     doc:{duration:2.5,render:{params:{coilHeight:4,radius:2.4,turns:1.55}}}}
+  const water:typeof baseWater & {muted?:boolean}=baseWater
   const distant={...water,as:'far',position:[40,0,0]}
   const extra={schedule:{duration:4,actors:[water,distant]},tScene:2.84,tDisplay:2.84}
-  const uniforms=ctx.group.getObjectByName('furnace-breath').material.uniforms
+  const uniforms=(ctx.group.getObjectByName('furnace-breath') as RenderNode).material.uniforms
   function pressure(){
     inst.update(2.84,extra)
     return uniforms.uPressure.value
@@ -346,7 +348,7 @@ test('biome preserves both strip edges and the shared dust timeline on seek',t=>
   const update=biome(group,{variant:0,id:1,duration:4,lod:0,style:'cinematic',
     colors:['#123456','#abcdef','#ffffff']},{fallback:()=>[{cues:'hail:10:85'}]})
   const [lines,dust]=group.children
-  const {position,axis,profile,schedule}=lines.geometry.attributes
+  const {position,axis,profile,schedule}=(lines as RenderNode).geometry.attributes
   const [count,mode,,path]=shapes.hail
   const segments=position.count/(count*2)-1
   const sample=i=>{
@@ -367,8 +369,8 @@ test('biome preserves both strip edges and the shared dust timeline on seek',t=>
   const before=position.array.slice()
   for(const s of [.19,.82,.22]){
     update(4*s,.3,-.4)
-    assert.equal(lines.material.uniforms.phase.value,s)
-    assert.equal(dust.material.uniforms.phase.value,s)
+    assert.equal((lines as RenderNode).material.uniforms.phase.value,s)
+    assert.equal((dust as RenderNode).material.uniforms.phase.value,s)
     assert.deepEqual(position.array,before)
   }
 })

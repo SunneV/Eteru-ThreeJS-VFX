@@ -9,7 +9,8 @@ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' differs from '+b)
 
 function fixture(live=true){
   const skin=temper(),anchors=[],damage=[]
-  const unit={damage,destroyed:Infinity,capacity:344}
+  const baseUnit={damage,destroyed:Infinity,capacity:344}
+  const unit:typeof baseUnit & {hullRatio?:number}=baseUnit
   if(live)Object.assign(unit,{hullRatio:1,livePose:{}})
   for(let i=0;i<10;i++){
     anchors.push(new T.Vector3((i-5)*.527,.219,0))

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -9,7 +10,7 @@ const recipe={seed:721,duration:2.3,loop:true,density:1,turbulence:1,lod:0,color
 function build(patch={}){
   const group=new T.Group(),update=lotus(group,{...recipe,...patch})
   const part=name=>group.children.find(o=>o.name===name)
-  return {group,update,part,uniforms:part('Crown').material.uniforms}
+  return {group,update,part,uniforms:(part('Crown') as RenderNode).material.uniforms}
 }
 
 test('Lotus of Light selects the bloom through data',()=>{
@@ -20,7 +21,7 @@ test('Lotus of Light selects the bloom through data',()=>{
 })
 
 test('a petal takes the place of the one born a cycle earlier',()=>{
-  const {seat,trait}=build().part('Crown').geometry.attributes
+  const {seat,trait}=(build().part('Crown') as RenderNode).geometry.attributes
   assert.equal(seat.count,petalsPerCycle*(petalCycles+1))
   for(let i=0;i+petalsPerCycle<seat.count;i++){
     const j=i+petalsPerCycle
@@ -47,7 +48,7 @@ test('a single take grows from a bud and wilts at the end',()=>{
 })
 
 test('distant levels keep every petal on a coarser grid',()=>{
-  const near=build().part('Crown').geometry,far=build({lod:2}).part('Crown').geometry
+  const near=(build().part('Crown') as RenderNode).geometry,far=(build({lod:2}).part('Crown') as RenderNode).geometry
   assert.equal(far.instanceCount,near.instanceCount)
   assert.deepEqual([...far.attributes.seat.array],[...near.attributes.seat.array])
   assert.ok(far.index.count*3<near.index.count)

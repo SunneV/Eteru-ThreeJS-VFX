@@ -5,7 +5,7 @@ import {launchRail} from './carrier.js'
 import {traffic,bakeCourse} from './screenCourse.js'
 
 const {min,max,floor}=Math
-const point=(x,y,z)=>new T.Vector3(x,y,z)
+const point=(x?,y?,z?)=>new T.Vector3(x,y,z)
 
 // Catapults remain tied to the moving hangar. Smaller escorts peel away
 // from an existing echelon alongside their leader after the jump.

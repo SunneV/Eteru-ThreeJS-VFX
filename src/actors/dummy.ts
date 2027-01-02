@@ -223,7 +223,7 @@ function attachShadows(dummyRoot,torsoPivot){
   }
 }
 
-export function evalExpressions(expressions,tSec,duration=4,seedHash=0,st={}){
+export function evalExpressions(expressions,tSec,duration=4,seedHash=0,st:Partial<Record<'eyeOpen'|'browFurrow'|'browRaise'|'tears'|'tearDrop'|'pupil'|'manaSpark'|'mouth'|'smile'|'gazeX'|'gazeY'|'talk',number>>={}){
   st.eyeOpen=1
   st.browFurrow=0.18
   st.browRaise=0

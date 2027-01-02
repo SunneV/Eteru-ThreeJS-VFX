@@ -23,7 +23,7 @@ function lensAcross(widths,u,aspect){
   return Math.atan(Math.tan((a+(b-a)*(x-i))*Math.PI/360)/aspect)*360/Math.PI
 }
 
-export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
+export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf?){
   const {impacts=[]}=schedule,placeOf=hitPlace(schedule,resolveAnchorPoint)
   function resolveShotAim(targetSpec,tQ,smoothWindow,aimOffset){
     let res
@@ -101,7 +101,7 @@ export function sceneCamera(schedule,rigActors,resolveAnchorPoint,viewOf){
     return {eye,aim,fov,roll,u,e}
   }
 
-  return function getCamera(tDisplay,aspect){
+  return function getCamera(tDisplay,aspect?){
     if(!schedule.shots.length)return null
     const p=clamp(tDisplay/Math.max(1e-5,schedule.duration),0,1)
     let shotIdx=schedule.shots.findIndex(s=>p>=s.at[0]-1e-6&&(p<s.at[1]-1e-6||s.at[1]>=1))

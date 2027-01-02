@@ -90,7 +90,7 @@ export function frame(s,t){
 
 // A curve receives [0,1] and writes into the same reusable vector at each
 // sample. Width is the full feathered contour, in local metres.
-export function paths(state,line,section){
+export function paths(state,line,section?){
   const {s,p,f,a,L,H,W,step,clock:t,age,wave,life,grow,charge,kick,hit,burst,turn,θ,A,wide,close,gates}=state
   if(life<=0)return
   const detail=s.lod<2,N=detail?13:7

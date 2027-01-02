@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Color,Group,Vector3,Vector4} from 'three'
@@ -31,7 +32,7 @@ function scene(){
   storm({down:1,burns:.8})
   group.updateWorldMatrix(true,true)
   const meshes=[]
-  group.traverse(o=>{if(o.geometry?.type==='BoxGeometry')meshes.push(o)})
+  group.traverse((o:RenderNode)=>{if(o.geometry?.type==='BoxGeometry')meshes.push(o)})
   for(const m of meshes)m.name=''
   return {meshes,group,arms,actors,storm,river,a,b,at,uniforms}
 }

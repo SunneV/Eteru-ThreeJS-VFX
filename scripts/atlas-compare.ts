@@ -80,12 +80,12 @@ function sequence(spec,values,send){
 }
 
 function controls(side,params,defaults,player){
-  const host=get(side+'Fields'),reset=get(side+'Reset')
-  const initial=Object.fromEntries(Object.entries(params).map(([k,p])=>[k,defaults?.[k]??p.default]))
+  const host=get(side+'Fields'),reset=get(side+'Reset') as HTMLButtonElement
+  const initial=Object.fromEntries(Object.entries<import('../src/core/parameterTypes.js').ParameterSpec>(params).map(([k,p])=>[k,defaults?.[k]??p.default]))
   let pending=null
   function build(){
     host.replaceChildren()
-    for(const [key,spec] of Object.entries(params)){
+    for(const [key,spec] of Object.entries<import('../src/core/parameterTypes.js').ParameterSpec>(params)){
       const send=v=>{pending??={};pending[key]=v}
       const value=structuredClone(initial[key])
       host.append(spec.type==='array'?sequence(spec,value,send):field(key,spec,value,send))
@@ -107,7 +107,7 @@ async function start(){
   const url=new URL(location.href)
   const entry=entries.find(item=>item.id===Number(url.searchParams.get('fx')))??entries[0]
   if(!entry)throw Error('No matching effects.')
-  const select=get('effect')
+  const select=get('effect') as HTMLInputElement
   for(const item of entries){
     const option=node('option','#'+item.id+' · '+item.title+' / '+item.name)
     option.value=item.id
@@ -119,8 +119,8 @@ async function start(){
   get('reference').textContent=entry.name
   get('title').textContent=entry.title
   get('number').textContent='Eteru · #'+entry.id
-  get('origin').href='https://00gamedevs.com/en/effects/'+encodeURIComponent(entry.slug)+'/'
-  get('editor').href='../?fx='+entry.id+'&view=cinema&repeat=1'
+  ;(get('origin') as HTMLAnchorElement).href='https://00gamedevs.com/en/effects/'+encodeURIComponent(entry.slug)+'/'
+  ;(get('editor') as HTMLAnchorElement).href='../?fx='+entry.id+'&view=cinema&repeat=1'
   document.title=entry.title+' / '+entry.name+' · Volume Atlas'
 
   let source,local,animation,closed=false
@@ -147,7 +147,7 @@ async function start(){
   function run(){
     const left=controls('source',entry.parameters,entry.defaults,source)
     const right=controls('local',localParams,null,local)
-    const play=get('play'),restart=get('restart')
+    const play=get('play') as HTMLButtonElement,restart=get('restart') as HTMLButtonElement
     let running=true,previous=performance.now()
     play.disabled=restart.disabled=false
     play.onclick=()=>{

@@ -25,14 +25,14 @@ export function wonder(group,recipe,own,{spots=[[0,0,0]],style=SOFT,axis,uniform
   return {...a,crowd,thin,group,M:at,H:'uniform float life;\n'+at,G,s:t=>t/recipe.duration}
 }
 
-export const common=(seed,extra=()=>({}))=>{
+export const common=<T extends object=Record<never,never>>(seed:number,extra?:(roll:ReturnType<typeof dice>)=>T)=>{
   const roll=dice(seed)
-  return {roll,direction:roll.sign(),size:roll.range(.94,1.06),path:roll.range(.75,1.3),pattern:roll.range(0,40),...extra(roll)}
+  return {roll,direction:roll.sign(),size:roll.range(.94,1.06),path:roll.range(.75,1.3),pattern:roll.range(0,40),...extra?.(roll)}
 }
 
 const ease=u=>{const v=Math.min(1,Math.max(0,u));return v*v*(3-2*v)}
 // cues: {at,rise,fall,power,place:[x,y,z] or t => place}. The strongest wins.
-export function lamp(w,cues,update=()=>{}){
+export function lamp(w,cues,update:(t:number,...wind:number[])=>void=()=>{}){
   const tick=(t,...wind)=>{
     w.tick(t,...wind)
     update(t,...wind)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -39,7 +40,7 @@ test('the titan carries two opposed pairs of turning rings on the physical react
     try{
       const model=buildShip(root,'meridian',compact)
       const update=turbineRings(root,[{...model,unit:{key:'meridian',id:0}}],{config:{compact,seed:79},rate:1})
-      const mesh=root.getObjectByName('Differential drive rings')
+      const mesh:RenderNode=root.getObjectByName('Differential drive rings')
       const axis=new T.Vector3(),center=new T.Vector3(),matrix=new T.Matrix4()
       const anchor=reactor('meridian')
       const snapshots=[]

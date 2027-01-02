@@ -17,7 +17,7 @@ const [pack,records,runtime,{pages,collection}]=garden?[meadow,plants,flora,leav
 
 const forms=garden?plantsByForm:insectsByForm
 const get=id=>document.getElementById(id)
-const seed=get('seed'),time=get('time'),speed=get('speed'),weight=get('weight')
+const seed=get('seed') as HTMLInputElement,time=get('time') as HTMLInputElement,speed=get('speed') as HTMLSelectElement,weight=get('weight') as HTMLInputElement
 const play=get('play'),full=get('full'),screen=get('screen')
 const compare=get('compare')
 const detail=get('detail')
@@ -44,7 +44,7 @@ function mark(name){
     action=''
     address()
   }
-  for(const button of shots)button.setAttribute('aria-pressed',String(button.dataset.shot===name))
+  for(const button of shots)button.setAttribute('aria-pressed',String((button as HTMLElement).dataset.shot===name))
   showRate()
 }
 function run(on){
@@ -166,13 +166,13 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   seed.value=String(validSeed(number)?number:active.id)
   weight.value=String(power>=.4&&power<=1.6?power:1)
   get('number').textContent='#'+active.id+' · V1'
-  const frames=get('frames')
+  const frames=get('frames') as HTMLAnchorElement
   if(frames&&!garden){
     frames.href='anatomia.html#'+active.id
     frames.setAttribute('aria-label','Klatka po klatce · '+page.label)
     frames.hidden=false
   }
-  const rating=get('rating')
+  const rating=get('rating') as HTMLAnchorElement
   if(rating){
     rating.href='ratings.html#fx'+active.id
     rating.setAttribute('aria-label','Oceń film · '+page.label)
@@ -190,7 +190,7 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   else applySeed()
   selectCamera('film')
   if(!automatic)speed.value=paired?'.25':'1'
-  const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
+  const jumpTo=[...document.querySelectorAll('[data-cue]')].find((button:HTMLElement)=>button.dataset.cue===start) as HTMLElement
   if(!garden&&(start==='nasady'||start==='zblizenie'))selectCamera(detail.dataset.shot)
   else if(jumpTo)jumpTo.click()
   else playFrom(paired&&!automatic?record.hit-.48:0,speed.value)
@@ -202,7 +202,7 @@ function bind(){
   get('next').onclick=()=>{run(false);jump(t+1/60)}
   time.oninput=()=>{run(false);jump(Number(time.value))}
   speed.onchange=()=>{showRate();run(true)}
-  for(const button of shots)button.onclick=()=>selectCamera(button.dataset.shot)
+  for(const button of shots)(button as HTMLElement).onclick=()=>selectCamera((button as HTMLElement).dataset.shot)
   get('seeds').onsubmit=e=>{e.preventDefault();applySeed()}
   seed.oninput=()=>seed.setCustomValidity('')
   get('dice').onclick=()=>{
@@ -214,7 +214,7 @@ function bind(){
   weight.oninput=()=>get('factor').textContent=fixed(weight.value,1)+'×'
   weight.onchange=change
   compare.onclick=()=>{
-    if(!get('seeds').reportValidity()||!validSeed(Number(seed.value)))return
+    if(!(get('seeds') as HTMLInputElement).reportValidity()||!validSeed(Number(seed.value)))return
     paired=!paired
     change()
     if(paired&&screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
@@ -226,10 +226,10 @@ function bind(){
     full.setAttribute('aria-label',full.title)
   }
   document.addEventListener('visibilitychange',()=>{last=0})
-  document.querySelector('.jump').onclick=e=>{e.preventDefault();get('gatunki').scrollIntoView()}
+  document.querySelector<HTMLElement>('.jump').onclick=e=>{e.preventDefault();get('gatunki').scrollIntoView()}
   window.addEventListener('hashchange',()=>{
     if(location.hash==='#gatunki')return
-    open(...readLink(location.hash))
+    open(...readLink(location.hash) as Parameters<typeof open>)
   })
 }
 try{
@@ -237,7 +237,7 @@ try{
   bind()
   nav=navigatorFor(lineup(collection,records,catalogue,pages),open,cycle)
   const plan=location.hash==='#gatunki'
-  open(...readLink(location.hash))
+  open(...readLink(location.hash) as Parameters<typeof open>)
   if(plan)get('gatunki').scrollIntoView()
   requestAnimationFrame(draw)
 }catch(error){

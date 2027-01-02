@@ -25,7 +25,7 @@ test('browser: launch, scan, fight, buy, resume a save and switch back to the ga
     }
     assert.fail('Missing '+selector)
   }
-  async function click(key,value){
+  async function click(key,value?){
     const selector='[data-sf='+key+']'+(value==null?'':'[data-value="'+value+'"]')
     await shown(selector)
     const result=await run('(()=>{const b=document.querySelector('+JSON.stringify(selector)+');if(b.disabled)return false;b.click();return true})()')

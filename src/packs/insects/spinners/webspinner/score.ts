@@ -31,7 +31,7 @@ export const webspinner={
 
 export function plan(seed){
   const r=dice(seed,92514)
-  return {count:r.int(...webspinner.seed.count),layout:r.int(0,3),
+  return {count:r.int(...webspinner.seed.count as Parameters<typeof r.int>),layout:r.int(0,3),
     direction:r.sign(),size:r.range(.939,1.048),path:r.range(.901,1.109),
     rhythm:r.range(.886,1.104),pattern:r.range(0,40),load:r.range(.911,1.103),
     roof:r.range(.936,1.047),curl:r.range(.81,1.24),shell:r.range(.721,1.071),

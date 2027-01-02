@@ -79,7 +79,7 @@ function editLayer(source,action,arg,value){
 
 // Commands never modify the installed document. Unchanged layers and their
 // embedded effects stay shared until the editor installs a new snapshot.
-export function layerCommand(doc,source,action,arg,value){
+export function layerCommand(doc,source,action,arg?,value?){
   if(!source)return
   const index=doc.layers.indexOf(source)
   if(index<0)return

@@ -19,7 +19,8 @@ export function createFlatStage(canvas,initial){
   const {picture,resize,magnify,reset}=view
   // What a kind's flat drawer gets besides the recipe: alpha capture, plates
   // and per-stage state (kind.flat(ctx, recipe, t, wx, wz, kit)).
-  const kit={alpha:false,picture,state:new Map()}
+  const baseKit={alpha:false,picture,state:new Map()}
+  const kit:typeof baseKit & {mod?:boolean}=baseKit
   function render(ctx,time,alpha){
     kit.alpha=alpha
     const {w,h,unit,seconds,frame,unitView,movement,center,cy}=view.project(ctx,time)

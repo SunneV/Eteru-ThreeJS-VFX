@@ -107,7 +107,7 @@ function touchdown(mass,study){
   }
 }
 
-export function flight(p,power,study){
+export function flight(p,power,study?){
   const mass=.663+.39*p.load*power,route=(study?.route??routeOverPond)(p,mass),aim=[0,0,0,0]
   const {lift,skim,release,pass}=study??defaults
   const actuate=jointDrive(p,study?.land??land,lift,mass)

@@ -10,11 +10,13 @@ const point=(x=1,y=0,z=0)=>new Vector3(x,y,z)
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 
 function fixture(){
-  const unit={hp:200,spec:{hp:200},heading:0}
+  const baseUnit={hp:200,spec:{hp:200},heading:0}
+  const unit:typeof baseUnit & {shields?:boolean,faults?:Record<string,number>}=baseUnit
   const group=new Group()
   group.position.set(13,2,-6)
   group.rotation.set(.16,.7,-.48)
-  const actor={group,unit,radii:point(5,2,3)}
+  const baseActor={group,unit,radii:point(5,2,3)}
+  const actor:typeof baseActor & {armor?:unknown}=baseActor
   const registry=hullWounds(unit,88)
   const calls=[]
   const spray={breach:(...args)=>calls.push(args)}

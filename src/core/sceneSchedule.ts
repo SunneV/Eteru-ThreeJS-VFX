@@ -143,7 +143,7 @@ function scheduleLinks(doc,actorMap,events,resolveActorAnchor){
   return {linksFired,linkSpawns}
 }
 
-export function compileScene(doc,{actorSolver}={}){
+export function compileScene(doc,{actorSolver}:{actorSolver?:typeof import('../actors/index.js').actorSolver}={}){
   const duration=doc.duration??6
   const seed=(doc.seed??1)>>>0
   const timeWarp=buildTimeWarp(doc.timeWarp,duration)

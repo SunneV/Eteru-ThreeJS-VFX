@@ -64,7 +64,7 @@ export function gallery(s,at){
     detail,uniforms,copies,pose:spin,paint:silkColor,side:DoubleSide,transparent:true,order:4})
   surface(group,{name:'Silk · gallery wall',columns:detail.pick(186,94,46),
     rows:detail.pick(55,31,16),detail,uniforms,shape:tunnel,paint:film,transparent:true})
-  const f={}
+  const f:{walk?:number}={}
   return t=>{
     at(Math.min(finish,t),f)
     head.value=-.411+.46*Math.max(0,f.walk-1)

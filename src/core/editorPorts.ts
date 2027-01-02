@@ -1,0 +1,90 @@
+// Structural contracts keep the editor and its test hosts independent of a
+// specific DOM, WebGL renderer, project store or input device.
+interface EditableLayer {
+  as:string
+  motion?:unknown
+  transform?:unknown
+  [field:string]:unknown
+}
+interface Project {
+  level?:string
+  name?:string
+  duration?:number
+  layers?:EditableLayer[]
+  [field:string]:unknown
+}
+interface DocumentView {
+  raw?:Project
+  resolved?:Project
+  [field:string]:unknown
+}
+interface EditorState {
+  duration?:number
+  short?:string
+  id?:number
+  [field:string]:unknown
+}
+interface Stage {
+  invalidate?:()=>void
+  getSceneInstance?:()=>{layers?:unknown[],getDiagnostics?:()=>unknown,[field:string]:unknown}
+  stats?:()=>Record<string,unknown>
+  getRendererInfo?:()=>Record<string,unknown>
+}
+export interface EditorPorts {
+  stageEl?:HTMLElement
+  getDoc?:()=>DocumentView
+  getState?:()=>EditorState
+  getTime?:()=>number
+  getDuration?:()=>number
+  getStage?:()=>Stage
+  getRevision?:()=>unknown
+  getSchedule?:()=>unknown
+  getPreviewBinding?:()=>unknown
+  getSelectedLayer?:()=>string
+  getFps?:()=>number
+  onSeek?:(seconds:number)=>void
+  onClose?:()=>void
+  onDragging?:(active:boolean)=>void
+  onHoverLayer?:(name:string)=>void
+  onSelectLayer?:(name:string,...args:unknown[])=>void
+  onToggleSolo?:(name:string)=>void
+  onToggleStateLayer?:(name:string,modifier:boolean)=>void
+  onMutateLayer?:(name:string,edit:(layer:EditableLayer)=>void,options?:object)=>unknown
+  onPathChange?:()=>void
+  onMutateDoc?:(next:Project,before?:Project)=>unknown
+  onPreviewDoc?:(next:Project)=>unknown
+  onCommitDoc?:(...args:unknown[])=>unknown
+  onLiveRecolor?:(...args:unknown[])=>unknown
+  onAddLayer?:(...args:unknown[])=>unknown
+  onDropLayer?:(...args:unknown[])=>unknown
+  pauseCamera?:()=>void
+  previewCamera?:()=>void
+  projects?:object
+  openProject?:(...args:unknown[])=>unknown
+  prepareDocument?:(...args:unknown[])=>unknown
+  notify?:(message:string,...args:unknown[])=>void
+  canvas?:HTMLElement
+  overlayHost?:HTMLElement
+  gizmos?:{setEnabled:(active:boolean)=>void}
+  debugGizmos?:{flags?:Record<string,boolean>,setFlags:(flags:Record<string,boolean>)=>void,getReadout?:()=>unknown}
+}
+export interface TrackData {
+  doc?:DocumentView
+  schedule?:{duration?:number}
+  state?:EditorState
+  duration?:number
+  revision?:unknown
+}
+
+export interface LivePorts {
+  stageEl?:HTMLElement
+  projects?:object
+  onDocument?:(...args:unknown[])=>unknown
+  onPlayback?:(...args:unknown[])=>unknown
+  snapshot?:()=>{mode?:string,[field:string]:unknown}
+  preview?:(...args:unknown[])=>unknown
+  releasePreview?:(...args:unknown[])=>unknown
+  cookingVfx?:{setState:(state:string)=>void,triggerReveal:()=>void}
+  onStatusChange?:(status:{connected:boolean,state:string,message:string})=>void
+  notify?:(message:string,...args:unknown[])=>void
+}

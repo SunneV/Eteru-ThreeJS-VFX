@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -42,7 +43,7 @@ test('bodies carry finite geometry and a description of every vertex',()=>{
 test('the seed lays a barrier out anew, the same seed repeats it, a phone gets fewer pieces',()=>{
   const seats=(id,options)=>{
     const group=new Group(),layer=bindBarrierOverlay(group,id,options),out=[]
-    group.traverse(o=>{if(o.geometry?.attributes.seat)out.push(...o.geometry.attributes.seat.array)})
+    group.traverse((o:RenderNode)=>{if(o.geometry?.attributes.seat)out.push(...o.geometry.attributes.seat.array)})
     layer.dispose()
     return out
   }

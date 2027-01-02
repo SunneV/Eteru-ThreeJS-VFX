@@ -13,8 +13,8 @@ export function sculpt({detail,own}){
   }
   const face=detail.pick(30,18,11),round=detail.pick(12,9,6)
   function dome(id,centre,radii,tilt=0,turn=0){
-    const g=new SphereGeometry(1,round,round-1).scale(...radii).rotateX(tilt).rotateY(turn)
-    add(id,g.translate(...centre))
+    const g=new SphereGeometry(1,round,round-1).scale(...radii as [number,number,number]).rotateX(tilt).rotateY(turn)
+    add(id,g.translate(...centre as [number,number,number]))
   }
   function sweep(id,r,points,flat=1){
     const rows=Math.max(points.length,detail.pick(13,9,5))
@@ -34,7 +34,7 @@ export function sculpt({detail,own}){
   add(socket,loft([[.03,-.127,.196,.112,.088],[.235,-.148,.237,.086,.058],
     [.415,-.111,.176,.05,.019],[.829,-.126,.165,.036,.027]],{sides:face}))
   for(const s of [-1,1]){
-    const curl=(id,r,points,flat)=>sweep(id,r,points.map(([x,y,z])=>[s*x,y,z]),flat)
+    const curl=(id,r,points,flat?)=>sweep(id,r,points.map(([x,y,z])=>[s*x,y,z]),flat)
     dome(socket,[s*.312,.119,.23],[.1,.105,.174],.36,-s*.31)
     dome(iris,[s*.352,.131,.255],[.062,.07,.128],.35,-s*.35)
     curl(bone,.072,[[.212,.139,.419],[.283,.182,.331],[.346,.243,.22],[.427,.288,.043],[.574,.426,-.318]],.8)

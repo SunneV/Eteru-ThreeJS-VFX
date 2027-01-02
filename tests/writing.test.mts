@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -19,7 +20,7 @@ const nameText=code=>setText(nameOf(code),{space:.12})
 function built(patch,id=4966){
   const state={...defaultState(id),lod:0,...patch},root=new Group(),tick=runtimeOf(state.kind).render(root,state),meshes=[]
   tick(3,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   return {meshes,own:meshes.filter(m=>names.includes(m.name)),free(){tick.dispose();disposeTree(root)}}
 }
 
@@ -109,7 +110,7 @@ test('without a greeting nothing is made, with one there are three draws for eac
   for(const b of [none,low,high,far])b.free()
 })
 
-const words=5058,wordsOf=patch=>({...defaultState(words),lod:0,...patch})
+const words=5058,wordsOf=(patch?)=>({...defaultState(words),lod:0,...patch})
 test('Words of Fire writes any text at its own moments',async()=>{
   const entry=byId.get(words),{contacts,duration}=entry
   assert.deepEqual([entry.kind,entry.short,duration],['firewords','Words of Fire',TITLE.last])

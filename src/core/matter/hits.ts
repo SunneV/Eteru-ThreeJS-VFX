@@ -34,7 +34,7 @@ export const slotChunk=/* glsl */`
 export function instanced(source,perSlot,slots=live,seed=1){
   const geometry=new T.InstancedBufferGeometry()
   geometry.index=source.index
-  for(const [key,value] of Object.entries(source.attributes))geometry.setAttribute(key,value)
+  for(const [key,value] of Object.entries<import('three').BufferAttribute>(source.attributes))geometry.setAttribute(key,value)
   const random=stream(seed,907),count=perSlot*slots
   const dice=new Float32Array(count*4),slot=new Float32Array(count)
   for(let i=0;i<count;i++){

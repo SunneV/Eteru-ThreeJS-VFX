@@ -74,7 +74,7 @@ export function pull(p,power){
 }
 
 export function rig(p,at){
-  const f={},arc=[],ref={}
+  const f:Partial<Record<'turn'|'head'|'bob'|'neck'|'tail'|'sag'|'flux'|'hind'|'feel'|'rear'|'front'|'throat'|'lure'|'wave'|'grip'|'gulp'|'theta'|'length'|'travel',number>>={},arc=[],ref={}
   const hook=new Vector3(),end=new Vector3(),fly=new Vector4(),buzz=new Vector4()
   const head=new Vector4(),pulse=new Vector4(),jaw=new Vector4(),lamp=new Vector3()
   const anchor=new Vector3(),offset=new Vector3(),muscles=new Vector4()

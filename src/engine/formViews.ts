@@ -8,7 +8,7 @@ const seconds=(take,keys)=>Object.assign(keys.map(([t,...k])=>[t/take,...k]),{fl
 const wide=(keys,fit=1.2)=>Object.assign(keys,{fit})
 // Wings are met from close below while they open, walked round, and seen from
 // the front when the heaviest stroke lands; the gust drives the eye back.
-const wings=(high=0,far=1,fit=1.2)=>wide(seconds(1,[[0,[0,2.3,8.6],[0,2.2,0]],[.14,[-1.8,2.2,9.2],[0,2.4,0]],[.3,[-4.6,2.5,10.4],[0,2.7,0]],[.43,[-1.7,2.1,11.2],[0,2.9,0]],[.51,[.2,2,10.9],[0,2.9,0]],[.6,[1.7,2.1,12.2],[0,2.8,0]],[.78,[4.5,2.6,10.8],[0,2.7,0]],[1,[2.4,2.4,10.2],[0,2.5,0]]]
+const wings=(high=0,far=1,fit=1.2)=>wide(seconds(1,([[0,[0,2.3,8.6],[0,2.2,0]],[.14,[-1.8,2.2,9.2],[0,2.4,0]],[.3,[-4.6,2.5,10.4],[0,2.7,0]],[.43,[-1.7,2.1,11.2],[0,2.9,0]],[.51,[.2,2,10.9],[0,2.9,0]],[.6,[1.7,2.1,12.2],[0,2.8,0]],[.78,[4.5,2.6,10.8],[0,2.7,0]],[1,[2.4,2.4,10.2],[0,2.5,0]]] as const)
   .map(([t,[x,y,z],[ax,ay,az]])=>[t,[x*far,y+high*.5*t,z*far],[ax,ay+high*Math.min(1,t*3),az]])),fit)
 const round=wide(seconds(1,[[0,[-3.6,2.4,10.8],[0,2.7,0]],[.25,[-1.8,2.1,11.2],[0,2.8,0]],[.5,[2.2,2.1,11.4],[0,2.8,0]],[.75,[3.6,2.5,10.8],[0,2.7,0]],[1,[-3.6,2.4,10.8],[0,2.7,0]]]),1.4)
 const views={

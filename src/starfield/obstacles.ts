@@ -80,7 +80,7 @@ function openBore(span,rock,line,time,stop){
   span.far=Math.max(span.far,skin.far)
 }
 
-export function coverAlong(battle,line,stop=1,serial=Infinity,span){
+export function coverAlong(battle,line,stop=1,serial=Infinity,span?){
   const hits=[]
   if(!line)return hits
   for(const rock of battle.rocks??[]){
@@ -127,7 +127,7 @@ function schedule(battle,event,line,rock,hit,work){
 
 // Both the sight and the projectile spend the same energy budget, in
 // contact order. Inspecting the sight never schedules damage.
-export function penetrationPlan(battle,line,event,gun,stop=1,span){
+export function penetrationPlan(battle,line,event,gun,stop=1,span?){
   const path=coverAlong(battle,line,stop,event.serial,span)
   let retained=1
   for(let i=0;i<path.length;i++){
@@ -139,7 +139,7 @@ export function penetrationPlan(battle,line,event,gun,stop=1,span){
   return path
 }
 
-export function blockRound(battle,event,target,gun){
+export function blockRound(battle,event,target,gun?){
   const origin=event.origin,end=event.miss??target
   if(!battle.rocks?.length||!origin||!end)return false
   const line=shotLine(origin,end,event.flight)

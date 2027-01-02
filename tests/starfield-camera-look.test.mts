@@ -17,7 +17,7 @@ function trial(key='shrike',heading=0,tracked=false){
   pilot.heading=heading
   enemy.x=32*Math.cos(heading)
   enemy.z=32*Math.sin(heading)
-  rig.resize(...screen)
+  rig.resize(...screen as Parameters<typeof rig.resize>)
   const frame=(dt=1/60,wall=dt)=>rig.tactical(battle,dt,0,wall)
   frame(0)
   const rear=()=>wrap(angleTo(pilot,rig.camera.position)-Math.PI)
@@ -32,7 +32,7 @@ test('small helm corrections leave the camera steady with or without a target, e
     for(let i=1;i<=180;i++){
       pilot.heading=wrap(start+3.75*degrees*Math.sin(.11*i))
       pilot.turn=.43*Math.cos(.11*i)
-      if(i%17===0)rig.resize(...screen)
+      if(i%17===0)rig.resize(...screen as Parameters<typeof rig.resize>)
       frame()
       assert.ok(camera.position.distanceTo(position)<1e-7,key)
       assert.ok(camera.quaternion.angleTo(direction)<1e-6,key)

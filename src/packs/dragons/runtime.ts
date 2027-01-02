@@ -41,7 +41,7 @@ function render(root,recipe){
   const own=plan(recipe.seed??recipe.id),flight=flightOf(own),a=accentOf(root,recipe,own,{spots:[[0,0,0]]}),group=new Group(),{detail}=a
   group.name='Storm dragon';group.scale.setScalar(sizeOf(recipe))
   root.add(group)
-  const uniforms={...a.uniforms,...lightUniforms(),uPose:{value:flight.map},uSkin:{value:flight.skin},uFrame:{value:0},uSpark:{value:0}},roll=dice(own.seed*7+3)
+  const uniforms:Record<string,import('three').IUniform>={...a.uniforms,...lightUniforms(),uPose:{value:flight.map},uSkin:{value:flight.skin},uFrame:{value:0},uSpark:{value:0}},roll=dice(own.seed*7+3)
   dragonBody(group,{uniforms,detail})
   dragonWings(group,{roll,uniforms,detail})
   dragonAura(group,{roll:dice(own.seed*3+5),uniforms,detail})

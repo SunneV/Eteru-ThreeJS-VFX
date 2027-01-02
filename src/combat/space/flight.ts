@@ -33,7 +33,7 @@ export function flightPath(plan,unit){
 
 // Cameras, escorts and obstacle clearance query exactly the same trajectory
 // without writing to a live hull or its exhaust history.
-export function flightAt(plan,unit,time,position,quaternion){
+export function flightAt(plan,unit,time,position,quaternion?){
   return flightPath(plan,unit).at(time,position,quaternion)
 }
 

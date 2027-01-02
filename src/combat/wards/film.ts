@@ -6,12 +6,13 @@ import {frontGLSL,hallGLSL,heatGLSL,hits} from './glsl.js'
 // barrier paints it. The sheet knows how a blow dents it, how the ripples run
 // and how far below its surface something lies.
 export function wardUniforms(palette,seed=0){
-  return {
+  const result={
     strikes:{value:Array.from({length:hits},()=>new T.Vector4(0,0,0,-1))},
     blows:{value:Array.from({length:hits},()=>new T.Vector4(1,0,0,0))},
     span:{value:1.15},blunt:{value:0},clock:{value:0},gain:{value:0},rise:{value:1},seed:{value:seed},
     deep:{value:new T.Color(palette[0])},body:{value:new T.Color(palette[1])},pale:{value:new T.Color(palette[2])}
   }
+  return result as typeof result & {contact?:number,age?:number}
 }
 
 export const toEyeGLSL=`

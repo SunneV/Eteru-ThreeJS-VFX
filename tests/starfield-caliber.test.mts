@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -25,11 +26,11 @@ test('every mark fires from its physical barrel, also at the recoil stop',()=>{
     try{
       group.position.copy(ship)
       group.rotation.y=-ship.heading
-      const {position,normal,socket,travel}=mesh.geometry.attributes
+      const {position,normal,socket,travel}=(mesh as RenderNode).geometry.attributes
       assert.ok(normal.array.every(Number.isFinite))
       for(const [index,mount] of fitted.mounts.entries()){
         const origin=new Vector3().copy(mount.pivot),mark=new Vector3()
-        const aim=mesh.material.uniforms.bearings.value[index+1]
+        const aim=(mesh as RenderNode).material.uniforms.bearings.value[index+1]
         let end=0,kick
         for(let i=0;i<position.count;i++){
           if(socket.getW(i)!==index+1||!travel.getY(i))continue
@@ -61,7 +62,7 @@ test('the maximum compatible mixture of mounts stays inside one draw and 2400 tr
       const {mesh,group}=rack(gun,seat)
       try{
         assert.equal(group.children.length,1)
-        return mesh.geometry.attributes.position.count/3/seat.mounts.length
+        return (mesh as RenderNode).geometry.attributes.position.count/3/seat.mounts.length
       }finally{disposeTree(group)}
     })
     return {model:gun.model,triangles}
@@ -85,7 +86,7 @@ test('railgun shoulders and hull recoil grow with caliber, while the port distin
     assert.notEqual(key(pair[0]),key(pair[1]))
     const {mesh,group}=rack(pair[0],seat)
     try{
-      const {position,socket}=mesh.geometry.attributes
+      const {position,socket}=(mesh as RenderNode).geometry.attributes
       let cross=0
       for(let i=0;i<position.count;i++)if(socket.getW(i))cross=Math.max(cross,Math.abs(position.getZ(i)-socket.getZ(i)))
       assert.ok(cross>width,size)

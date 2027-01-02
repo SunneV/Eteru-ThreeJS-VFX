@@ -11,7 +11,7 @@ function add(stock,key,grade){
   pair[grade]++
 }
 function readStock(data,ship,cleared,sockets){
-  const stock={}
+  const stock:Record<string,number>={}
   // Preserve the five-copy allowance of older holds even on small hulls.
   const limit=Math.max(5,ship.slots.length+sockets)
   for(const key of armKeys){

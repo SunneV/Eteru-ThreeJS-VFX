@@ -63,12 +63,25 @@ function restoreRange(){
 // The ink attribute stores palette position, radiance, surface and extrusion width.
 // Fixed-size streaming buffers let a complete cast reuse two GPU allocations.
 export class Batch {
-  constructor(parent,material,limit,detail,name){
+  declare limit:number
+  declare detail:number
+  declare sides:number
+  declare vertices:number
+  declare count:number
+  declare geometry:T.BufferGeometry
+  declare position:T.BufferAttribute
+  declare normal:T.BufferAttribute
+  declare uv:T.BufferAttribute
+  declare ink:T.BufferAttribute
+  declare index:T.BufferAttribute
+  declare streams:(T.BufferAttribute|T.InterleavedBufferAttribute)[]
+  declare mesh:T.Mesh
+  constructor(parent:T.Object3D,material:T.Material,limit:number,detail:number,name:string){
     this.limit=limit
     this.detail=detail
     this.sides=detail<.65?6:10
     const geometry=this.geometry=new T.BufferGeometry()
-    const stream=(size,items=limit,Type=Float32Array)=>
+    const stream=(size:number,items=limit,Type:Float32ArrayConstructor|Uint16ArrayConstructor=Float32Array)=>
       new T.BufferAttribute(new Type(items*size),size).setUsage(T.DynamicDrawUsage)
     this.position=stream(3)
     this.normal=stream(3)

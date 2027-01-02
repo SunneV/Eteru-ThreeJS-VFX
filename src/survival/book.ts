@@ -8,7 +8,7 @@ export function createBook({engine,canvas,events,show,write,back}){
   let origin,source,save,found,id,preview,drag,currentAction
   const render=()=>fieldGuide(found,id,currentAction,t(labels[origin]))
 
-  function select(key,action){
+  function select(key,action?){
     if(!origin||!species.includes(key))return
     id=key
     drag=null

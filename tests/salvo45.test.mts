@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -39,7 +40,7 @@ test('pressure, debris and the opening in the shield agree across seeks',()=>{
   const fx=createVFX(s)
   try{
     const get=name=>fx.group.getObjectByName(name)
-    const field=get('Localized impact surface')
+    const field:RenderNode=get('Localized impact surface')
     const original=field.geometry.attributes.position.array.slice()
     const sample=t=>{
       fx.update(t,[9,-7])
@@ -53,7 +54,7 @@ test('pressure, debris and the opening in the shield agree across seeks',()=>{
     assert.deepEqual(sample(plan[0].hit-.02),before)
     assert.deepEqual(sample(plan[3].hit+.05),after)
     assert.deepEqual(field.geometry.attributes.position.array,original)
-    const surface=get('Reflected pressure · spiral charge')
+    const surface:RenderNode=get('Reflected pressure · spiral charge')
     const attr=surface.geometry.getAttribute('glyph')
     for(const [i,p] of plan.entries()){
       assert.equal(attr.getY(i),+chart[i].breach)

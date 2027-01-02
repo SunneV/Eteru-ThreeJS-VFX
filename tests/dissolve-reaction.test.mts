@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -8,7 +9,7 @@ import {dissolveSolo} from '../src/reactions/dissolve.js'
 import {bakeCut,sampleSurface} from '../src/reactions/dissolveSurface.js'
 
 function uniforms(mesh){
-  const shader={...T.ShaderLib.toon,uniforms:{}}
+  const shader={...T.ShaderLib.toon,uniforms:{} as Record<string,import('three').IUniform>}
   mesh.material.onBeforeCompile(shader)
   assert.match(shader.fragmentShader,/cutGap<0/)
   return shader.uniforms
@@ -20,12 +21,12 @@ test('disintegration clips every part of the rig and keeps the same surface poin
     const update=dissolveSolo(group,{duration:2.4,seed:977,lod,colors:['#ffd271']})
     t.after(()=>disposeTree(group))
     const rig=group.getObjectByName('Dissolve subject')
-    const flakes=group.getObjectByName('Surface flakes')
+    const flakes:RenderNode=group.getObjectByName('Surface flakes')
     const mask=uniforms(rig.getObjectByName('dummy_torso'))
     for(const name of ['dummy_torso_ink','dummy_head','eye_L_glow','dummy_hand_R','dummy_physics_cape','weapon_katana']){
       const part=rig.getObjectByName(name)
       let checked=0
-      part.traverse(o=>{
+      part.traverse((o:RenderNode)=>{
         if(!o.isMesh)return
         assert.equal(uniforms(o).uCutPlane,mask.uCutPlane)
         checked++
@@ -96,7 +97,7 @@ test('teleport and blink hide the complete rig between cuts without scaling it o
     const frames=take.plan.beats.map(b=>b.start+.31*(b.ready-b.start))
     const read=time=>{
       take.update(time)
-      const flakes=take.group.getObjectByName('Surface flakes')
+      const flakes:RenderNode=take.group.getObjectByName('Surface flakes')
       return [torso.uCutPlane.value.toArray(),...flakes.geometry.attributes.anchor.array]
     }
     const before=read(frames[0])

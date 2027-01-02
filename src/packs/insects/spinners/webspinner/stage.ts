@@ -18,7 +18,7 @@ export default function show(s){
   const key=s.recipe.seed+'/'+s.power
   const path=paths.borrow(key,()=>spin(s.own,s.power)),actor=rig(s.own,path)
   Object.assign(s.uniforms,actor.uniforms)
-  function piece(name,geometry,pose,paint,copies){
+  function piece(name,geometry,pose,paint,copies?){
     bodies(s.group,{name,geometry,uniforms:s.uniforms,detail:s.detail,
       pose:frame+bodyFrame+pose,paint,side:DoubleSide,copies})
   }

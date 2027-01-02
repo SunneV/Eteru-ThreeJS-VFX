@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {createActor} from '../actors/index.js'
 import {clipPeak} from '../actors/clips.js'
@@ -35,11 +36,12 @@ function buildHero(scene,hero){
     left:find('hand_L'),right:find('hand_R'),body:find('torso')}
   const shield=dressHero(nodes)
   const cape=createRealPhysicsCape(scene,{id,fabric:outfit.fabric,trim:outfit.trim,drape:outfit.drape,
-    gradientMap:nodes.body.material.gradientMap})
+    gradientMap:(nodes.body as RenderNode).material.gradientMap})
   const progress=createHeroProgress(nodes,cape)
   const grip=createHeroGrip(nodes)
-  const state={leftShadow:find('shadow_handL'),rightShadow:find('shadow_handR'),
+  const baseState={leftShadow:find('shadow_handL'),rightShadow:find('shadow_handR'),
     cut:false,mirror:false,cast:0,guard:0,dash:0,recoil:0,swing:0,hop:0,ultimate:0,phase:0,leanX:0,leanZ:0}
+  const state:typeof baseState & {reap?:unknown}=baseState
   scene.add(rig.group)
   const adorn=charms(nodes),silk=windRibbons(nodes)
   fuseRigid(rig.group)
@@ -55,7 +57,7 @@ export function createHeroActor(scene,heroId){
   const flames=id==='phantom'?shadowFlame(torso,cape):null
   const ascension=createAscension(rig,body,motion,outfit.weapon)
   const basicWeapon=hero.startWeapon
-  const baseColor=body.material.color.clone()
+  const baseColor=(body as RenderNode).material.color.clone()
   const headOffset=new T.Vector3(),prior=new T.Quaternion(),delta=new T.Quaternion()
   const base=new T.Vector3(),tip=new T.Vector3(),segment={base,tip}
   let walk=0,move=0,pitch=0,roll=0,yawReady=false,visibility=1,disposed=false
@@ -98,7 +100,7 @@ export function createHeroActor(scene,heroId){
     index=0
     silk?.reset()
     trail.reset()
-    body.material.color.copy(baseColor)
+    ;(body as RenderNode).material.color.copy(baseColor)
     if(shield)shield.visible=false
     setVisibility(1)
     cape.reset(null)
@@ -234,7 +236,7 @@ export function createHeroActor(scene,heroId){
     }
     grip(state)
     if(shield)shield.visible=!!shieldUnlocked
-    body.material.color.copy(baseColor).lerp(rush,state.dash*.43).lerp(hit,flash/.23)
+    ;(body as RenderNode).material.color.copy(baseColor).lerp(rush,state.dash*.43).lerp(hit,flash/.23)
     const flare=Math.max(state.cast,ultimate,state.recoil,state.dash*.53,
       state.cut?Math.sin(phase*Math.PI):0)
     progress.update(elapsed,state.cast,flare,entry)

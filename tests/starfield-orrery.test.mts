@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tmpdir} from 'node:os'
@@ -10,14 +11,14 @@ import {skySystems} from '../src/starfield/sky.js'
 test('orbit and portrait share the flight atmosphere, tilt and phase without leaving resources in battle',()=>{
   const scene=new Scene(),quality={density:1},chart=orrery(scene,quality)
   const [root]=scene.children,[solar,worlds]=root.children
-  const {body,axis,sky}=worlds.geometry.attributes
-  const uniforms=worlds.material.uniforms
+  const {body,axis,sky}=(worlds as RenderNode).geometry.attributes
+  const uniforms=(worlds as RenderNode).material.uniforms
   assert.equal(root.visible,false)
-  assert.equal(solar.material.uniforms.grain.value,uniforms.grain.value)
+  assert.equal((solar as RenderNode).material.uniforms.grain.value,uniforms.grain.value)
   const sun={x:305,y:290,r:22},portrait={x:808,y:193,r:63}
   const bodies=Array.from({length:8},(_,i)=>({x:44+61*i,y:107,r:14+i}))
   chart.draw({sun,portrait,bodies,selected:5},960,540,2.1)
-  assert.equal(worlds.geometry.instanceCount,9)
+  assert.equal((worlds as RenderNode).geometry.instanceCount,9)
   assert.deepEqual(uniforms.viewSize.value.toArray(),[960,540])
   assert.deepEqual(uniforms.star.value.toArray(),[305,290,22])
   for(const [i,{x,y,r}] of [...bodies,portrait].entries()){
@@ -47,10 +48,10 @@ test('orbit and portrait share the flight atmosphere, tilt and phase without lea
   quality.density=.39
   chart.draw({sun,bodies},320,740,10)
   assert.equal(root.visible,true)
-  assert.equal(worlds.geometry.instanceCount,8)
+  assert.equal((worlds as RenderNode).geometry.instanceCount,8)
   assert.equal(uniforms.detail.value,.39)
   const released=[]
-  for(const resource of [solar.geometry,solar.material,worlds.geometry,worlds.material,uniforms.grain.value]){
+  for(const resource of [(solar as RenderNode).geometry,(solar as RenderNode).material,(worlds as RenderNode).geometry,(worlds as RenderNode).material,uniforms.grain.value]){
     resource.addEventListener('dispose',()=>released.push(resource))
   }
   chart.dispose()

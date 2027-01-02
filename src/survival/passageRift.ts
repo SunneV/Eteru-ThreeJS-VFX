@@ -46,7 +46,8 @@ export function createPassageRift(scene,world,bodies){
   gate.scale.set(.98,.665,.69)
   track.add(gate)
   const pixels=new T.Vector2(),target=new T.WebGLRenderTarget(1,1)
-  const view={texture:target.texture,pixels}
+  const baseView={texture:target.texture,pixels}
+  const view:typeof baseView & {colors?:string[]}=baseView
   const tick=rift(gate,{
     variant:0,lod:1,seed:684,colors:getStage().rift,duration:5.88,
     aperture:1.08,turbulence:.84,realm:1,style:'cinematic'

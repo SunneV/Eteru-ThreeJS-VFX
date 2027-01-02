@@ -100,7 +100,7 @@ export function falling(plant){
   const mesh=plant.group.getObjectByName('Drift'),items=[]
   if(!mesh)return items
   const {geometry:g,material}=mesh,a=g.attributes
-  const u=Object.fromEntries(Object.entries(material.uniforms).map(([k,v])=>[k,v.value]))
+  const u=Object.fromEntries(Object.entries<import('three').IUniform>(material.uniforms).map(([k,v])=>[k,v.value]))
   for(let i=0;i<g.instanceCount;i++){
     const item=a.anchor?shoot(plant,u,a,i):original(u,a,i)
     if(item)items.push(item)

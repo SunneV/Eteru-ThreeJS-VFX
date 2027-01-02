@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {disposeTree} from '../core/dispose.js'
 
-export function createTrainingArena(params={},opts={}){
+export function createTrainingArena(params:{radius?:number,pylons?:number,accentColor?:string}={},opts={}){
   const radius=params.radius??6.4
   const pylonCount=params.pylons??8
   const accentHex=params.accentColor??'#4db8ff'

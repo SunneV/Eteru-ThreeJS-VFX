@@ -1,3 +1,4 @@
+import type {FilmFrame} from '../../core/frameTypes.js'
 import {smooth} from '../plan.js'
 import {strikeHush} from './hush.js'
 
@@ -58,7 +59,7 @@ function standing(marks,t){
 
 export function strikePost(marks,nature){
   const look={dip:.3,early:.2,flash:0,bloom:.3,blur:1,impact:1,rush:0,veil:0,hush:1,shaft:1,...nature.picture}
-  const out={},delay=nature.delay??0,hush=strikeHush(marks,marks[0]?.power??'normal',look.hush)
+  const out:FilmFrame={},delay=nature.delay??0,hush=strikeHush(marks,marks[0]?.power??'normal',look.hush)
   return t=>{
     const mark=leading(marks,t,look.early+delay)
     out.hush=hush(t)

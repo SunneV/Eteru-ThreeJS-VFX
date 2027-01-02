@@ -15,7 +15,7 @@ const flights=[{swing:1.6,winding:.08,lift:.4},{swing:1.0,winding:.95,lift:.5},{
 const hit=(at,place,matter,radius,power,normal,floor=true)=>[
   {block:'blk-impact-burst',at:[at,at+2.6],place,params:{matter,radius,power,normalX:normal[0],normalY:normal[1],normalZ:normal[2]}},
   ...(floor?[{block:'blk-impact-mark',at:[at+.02,at+4.5],place:[place[0],0,place[2]],params:{matter,radius:radius*.8}}]:[])]
-const circle=(at,place,facing,params,palette)=>({block:'blk-spell-circle',at,place,facing,palette,params:{tiltX:90,tiltY:-90,...params}})
+const circle=(at,place,facing,params,palette?)=>({block:'blk-spell-circle',at,place,facing,palette,params:{tiltX:90,tiltY:-90,...params}})
 
 const list=[
   {short:'Dawnlance',shot:true,element:'Light',scale:'epic',colors:GOLD,duration:4.9,hits:[[1.98,1]],

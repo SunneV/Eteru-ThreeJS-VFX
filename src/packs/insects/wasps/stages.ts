@@ -18,7 +18,7 @@ function stage({form,id,short,seed:claims}){
   function plan(seed){
     const rng=dice(seed,id)
     return {
-      count:rng.int(...claims.count),layout:rng.int(0,claims.layout-1),direction:rng.sign(),
+      count:rng.int(...claims.count as Parameters<typeof rng.int>),layout:rng.int(0,claims.layout-1),direction:rng.sign(),
       size:build.size*rng.range(.931,1.057),span:build.span*rng.range(.954,1.06),
       girth:build.girth*rng.range(.927,1.086),length:build.length*rng.range(.957,1.047),
       path:rng.range(.899,1.118),rhythm:build.rhythm*rng.range(.932,1.069),

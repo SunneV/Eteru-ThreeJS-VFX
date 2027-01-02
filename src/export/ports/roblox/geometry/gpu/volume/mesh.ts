@@ -1,8 +1,8 @@
 import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry,InstancedBufferGeometry} from 'three'
 
 function geometry(source,xyz,uv,indices){
-  const g=source.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
-  for(const [name,attribute] of Object.entries(source.attributes)){
+  const g:BufferGeometry & Partial<Pick<InstancedBufferGeometry,'instanceCount'|'isInstancedBufferGeometry'>>=source.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
+  for(const [name,attribute] of Object.entries<import('../../../../../../core/renderNode.js').RenderAttribute>(source.attributes)){
     if(attribute.isInstancedBufferAttribute||attribute.data?.isInstancedInterleavedBuffer)g.setAttribute(name,attribute)
   }
   g.setAttribute('position',new Float32BufferAttribute(xyz,3))

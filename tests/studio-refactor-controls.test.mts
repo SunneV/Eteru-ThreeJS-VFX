@@ -79,7 +79,7 @@ test('modal focus wraps, work locks dismissal, and changing dialogs releases the
   dialogs.showModal('about','<img>','info','<button>Last</button>','','<svg>')
   assert.equal(dialog.querySelector('h2').textContent,'<img> <svg>')
   assert.equal(dialog.querySelector('h2 img,h2 svg'),null)
-  assert.equal(document.querySelector('#notice').hidden,true)
+  assert.equal(document.querySelector<HTMLElement>('#notice').hidden,true)
   const buttons=dialog.querySelectorAll('button')
   let wrapped=false
   buttons[0].focus=()=>{wrapped=true}
@@ -110,7 +110,7 @@ test('closing the editor detaches retry and export handlers and ignores late fai
   assert.equal(notice.textContent,'<img>')
   let saves=0
   status.fail(Error('startup'),()=>saves++)
-  const retry=loader.querySelector('#retry'),pack=loader.querySelector('#pack')
+  const retry=loader.querySelector<HTMLElement>('#retry'),pack=loader.querySelector<HTMLElement>('#pack')
   pack.click()
   assert.equal(saves,1)
   status.dispose()
@@ -157,11 +157,11 @@ test('the compass applies both azimuth and heading and rebinds when the HUD remo
   const options={pic:()=>'',timeline:{template:()=>'',connect(){}},liveBridge:{}}
   const update=mountHud(hud,options)
   update(stage,10)
-  assert.equal(hud.querySelector('#rose').style.transform,'rotate(90deg)')
-  assert.equal(hud.querySelector('#needle').style.transform,'rotate(100deg)')
+  assert.equal(hud.querySelector<HTMLElement>('#rose').style.transform,'rotate(90deg)')
+  assert.equal(hud.querySelector<HTMLElement>('#needle').style.transform,'rotate(100deg)')
   update(stage,-30)
-  assert.equal(hud.querySelector('#needle').style.transform,'rotate(60deg)')
+  assert.equal(hud.querySelector<HTMLElement>('#needle').style.transform,'rotate(60deg)')
   mountHud(hud,options)(stage,-30)
-  assert.equal(hud.querySelector('#needle').style.transform,'rotate(60deg)')
+  assert.equal(hud.querySelector<HTMLElement>('#needle').style.transform,'rotate(60deg)')
   assert.equal(document.querySelectorAll('#creatorMark').length,1)
 })

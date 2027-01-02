@@ -84,7 +84,7 @@ export function siege(group,r){
     const mesh=new T.Mesh(geo,mat)
     mesh.name=name;mesh.renderOrder=order;mesh.frustumCulled=false;group.add(mesh)
   }
-  const plane=n=>new T.PlaneGeometry(2,2,n||1,1)
+  const plane=(n?)=>new T.PlaneGeometry(2,2,n||1,1)
   const glyphs=[],spray=[],ribbons=[],facets=[],walls=[],collars=[]
   const kinds=['wall','cannon','lens','mine','well','gate']
   const dist=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])

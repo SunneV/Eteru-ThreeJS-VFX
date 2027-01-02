@@ -7,7 +7,7 @@ export function escapeHtml(value){
     .replaceAll('"','&quot;').replaceAll("'","&#39;")
 }
 
-export const translatedHtml=(id,args,count)=>escapeHtml(t(id,args,count))
+export const translatedHtml=(id:string,args?:Record<string,unknown>,count?:number)=>escapeHtml(t(id,args,count))
 
 // Callers provide trusted templates with escaped data. Keep focus and listeners
 // when the generated controls have not changed. Another owner (Combat Studio)

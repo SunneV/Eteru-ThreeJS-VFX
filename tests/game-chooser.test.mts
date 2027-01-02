@@ -40,7 +40,7 @@ test('in every language, both games have an illustrated accessible play button a
     const buttons=[...document.querySelectorAll('.gameTile')]
     assert.deepEqual(buttons.map(b=>b.querySelector('strong').textContent),titles)
     for(const b of buttons){
-      const game=b.dataset.act.split(':')[1]
+      const game=(b as HTMLElement).dataset.act.split(':')[1]
       assert.equal(b.querySelector('small').textContent,t('workspace.'+game+'Summary'))
       assert.equal(b.querySelector('.gamePlay').textContent,t('workspace.playGame'))
       assert.match(b.querySelector('img').src,/^\.\/assets\/stills\/studio\//)
@@ -55,7 +55,8 @@ function fixture(ctx){
   globalThis.document=document
   const pending=[],events=[]
   const selection=createEditorSelection({})
-  const session={stage:{invalidate(){}},inScene:()=>false}
+  const baseSession={stage:{invalidate(){}},inScene:()=>false}
+  const session:typeof baseSession & {starfield?:()=>Promise<unknown>,survival?:()=>Promise<unknown>}=baseSession
   const record=message=>events.push(message)
   const load=key=>()=>new Promise((resolve,reject)=>pending.push({key,resolve,reject}))
   const noop=()=>{}

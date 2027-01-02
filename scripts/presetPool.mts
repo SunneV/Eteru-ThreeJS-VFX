@@ -11,7 +11,7 @@ export async function presetPool(url,workerData,{
   const pool=[],results=new Map()
   let queue,cursor=0
   function start(){
-    return new Promise((resolve,reject)=>{
+    return new Promise<void>((resolve,reject)=>{
       const worker=new Worker(url,{workerData})
       pool.push(worker)
       let closing=false,started=false,assigned=null

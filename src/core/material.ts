@@ -22,7 +22,16 @@ function prependChunks(source,chunks){
   return code?code+'\n'+source:source
 }
 
-export function compileShaderPair({vertex,fragment,vertexChunks,fragmentChunks,chunks,colorspace=true,envelope=false}){
+interface ShaderPair {
+  vertex:string
+  fragment:string
+  vertexChunks?:readonly string[]
+  fragmentChunks?:readonly string[]
+  chunks?:readonly string[]
+  colorspace?:boolean
+  envelope?:boolean
+}
+export function compileShaderPair({vertex,fragment,vertexChunks,fragmentChunks,chunks,colorspace=true,envelope=false}:ShaderPair){
   const vAll=[...(chunks||[]),...(vertexChunks||[])]
   const fAll=[...(chunks||[]),...(fragmentChunks||[])]
   // Lengths delimit arbitrary GLSL sources without escaping both strings.
@@ -68,7 +77,13 @@ export function bindDrawUniforms(material,uniforms){
   return material
 }
 
-export function fxMaterial(opts={}){
+type MaterialOptions=T.ShaderMaterialParameters & Partial<Omit<ShaderPair,'envelope'>> & {
+  look?:string|number|T.IUniform
+  envelope?:boolean|T.IUniform
+  blend?:T.Blending
+  depth?:boolean
+}
+export function fxMaterial(opts:MaterialOptions={}){
   const {
     vertex=opts.vertexShader,
     fragment=opts.fragmentShader,
@@ -96,7 +111,7 @@ export function fxMaterial(opts={}){
       finalUniforms.uPlayEnvelope=typeof envelope==='object'&&'value' in envelope?envelope:{value:1}
     }
   }
-  const params={
+  const params:T.ShaderMaterialParameters={
     ...rest,
     vertexShader:compiled.vertexShader,
     fragmentShader:compiled.fragmentShader

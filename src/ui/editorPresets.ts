@@ -63,7 +63,7 @@ export function createEditorSelection({read,apply,toast,loading}){
     onCancel=null
     release?.()
   }
-  function begin(cancelPending){
+  function begin(cancelPending?){
     cancel()
     onCancel=cancelPending
     const ticket=generation
@@ -75,7 +75,7 @@ export function createEditorSelection({read,apply,toast,loading}){
     if(closed||!rec)return
     const {state,working,currentDoc,combat}=read()
     if(working||currentDoc||combat||state.id===id)return
-    const job={}
+    const job:{timer?:ReturnType<typeof setTimeout>}={}
     preview=job
     // A single search result can be selected immediately with Enter. Start
     // only the module fetch here. The heavier GPU preview stays debounced.

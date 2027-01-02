@@ -131,11 +131,11 @@ export function block({size=[1,1,1],bevel=.06,taper=1}){
   }
   const signs=[-1,1]
   for(let k=0;k<3;k++)for(const s of signs){
-    const at=(u,v)=>{const q=[0,0,0];q[k]=s;q[(k+1)%3]=u;q[(k+2)%3]=v;return corner(...q,k)}
+    const at=(u,v)=>{const q=[0,0,0];q[k]=s;q[(k+1)%3]=u;q[(k+2)%3]=v;return corner(...q as [number,number,number],k)}
     face(at(-1,-1),at(1,-1),at(1,1),at(-1,1))
   }
   if(bevel)for(let k=0;k<3;k++)for(const u of signs)for(const v of signs){
-    const i=(k+1)%3,j=(k+2)%3,at=(s,axis)=>{const q=[0,0,0];q[k]=s;q[i]=u;q[j]=v;return corner(...q,axis)}
+    const i=(k+1)%3,j=(k+2)%3,at=(s,axis)=>{const q=[0,0,0];q[k]=s;q[i]=u;q[j]=v;return corner(...q as [number,number,number],axis)}
     face(at(-1,i),at(1,i),at(1,j),at(-1,j))
   }
   if(bevel)for(const x of signs)for(const y of signs)for(const z of signs)face(corner(x,y,z,0),corner(x,y,z,1),corner(x,y,z,2))
@@ -157,7 +157,13 @@ export function slab({steps=6,high=.2,bevel=.04}={}){
 
 // A closed limb swept along points: ribs, horns, roots, fingers, handles.
 // `radius(v)` gives the thickness, `flat` squeezes it across the bend.
-export function limb(points,{sides=7,rows=10,radius=()=>.05,flat=1}={}){
+interface LimbShape {
+  sides?:number
+  rows?:number
+  radius?:(position:number)=>number
+  flat?:number
+}
+export function limb(points:number[][],{sides=7,rows=10,radius=()=>.05,flat=1}:LimbShape={}){
   const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),frames=curve.computeFrenetFrames(rows)
   const position=[],normal=[],index=[]
   for(let r=0;r<=rows;r++){
@@ -255,7 +261,7 @@ export function turned(profile,segments=16){
 
 // Join parts into one draw. `part` tells the material which body it paints.
 export const joined=parts=>merged(parts,(g,i,index)=>index)
-export function merged(sources,partOf=(g,i)=>g.attributes.part?.array[i]??0){
+export function merged(sources:T.BufferGeometry[],partOf:(g:T.BufferGeometry,i:number,index:number)=>number=(g,i)=>g.attributes.part?.array[i]??0){
   const position=[],normal=[],part=[],rim=[]
   sources.forEach((source,index)=>{
     const g=source.index?source.toNonIndexed():source,count=g.attributes.position.count
@@ -308,7 +314,7 @@ export function reshaped(g,at){
 // The other hand of a body: turned over in x, faces still look outwards.
 export function mirrored(source){
   const g=source.index?source.toNonIndexed():source.clone()
-  for(const [name,a] of Object.entries(g.attributes)){
+  for(const [name,a] of Object.entries<import('three').BufferAttribute>(g.attributes)){
     const s=a.itemSize,v=a.array
     for(let i=0;i<v.length;i+=s*3)for(let c=0;c<s;c++)[v[i+s+c],v[i+2*s+c]]=[v[i+2*s+c],v[i+s+c]]
     if(name==='position'||name==='normal')for(let i=0;i<v.length;i+=s)v[i]*=-1

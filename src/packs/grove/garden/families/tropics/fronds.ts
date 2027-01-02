@@ -17,6 +17,8 @@ export function feather(g,base,angle,length,launch,bend,width,{flex,count,shade,
 
 export function fan(g,base,angle,stalk,blade,pitch,width,{
   drape,unfold,count,flex=.8,shade,bark='green',aperture,color
+}:{drape:number,unfold:number,count:number,flex?:number,shade:number,bark?:string,
+  aperture?:number,color?:string|number
 }){
   const lift=pitch+g.between(.08,.26),roll=g.spread(.52)
   const arch=stalk*.083

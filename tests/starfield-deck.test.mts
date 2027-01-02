@@ -56,7 +56,7 @@ test('the three bridge stations keep the contact empty until a lock, an order, o
 test('timer, selected mount and emergency button follow the faulty circuit through recovery',()=>{
   const {root,state,battle,sync,hero,action}=flight()
   const [a,b]=hero.spec.loadout
-  const quick=root.querySelector('.sf-quick')
+  const quick=root.querySelector<HTMLElement>('.sf-quick')
   sync()
   assert.ok(quick.hidden)
   hero.wait[a.id]=cycle(hero,a)*.25
@@ -105,7 +105,7 @@ test('a failed reactor reduces actual net output and quick orders work with no s
   const row=root.querySelector('.sf-generator')
   assert.ok(row.classList.contains('sf-fault'))
   assert.ok(value()<before&&value()>0)
-  const quick=root.querySelector('.sf-quick')
+  const quick=root.querySelector<HTMLElement>('.sf-quick')
   assert.equal(quick.dataset.value,'reactor')
   action('quickRepair',quick.dataset.value)
   assert.equal(hero.repair.focus,'reactor')

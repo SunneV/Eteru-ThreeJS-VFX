@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -16,7 +17,7 @@ function fixture(t){
   function draw(dashes,preview=null,lod=2){
     fx.sync({dashes,dashPreview:preview},1,.016,lod)
     const active=[]
-    scene.traverseVisible(node=>{
+    scene.traverseVisible((node:RenderNode)=>{
       if(node.isInstancedMesh&&node.count)active.push(node)
     })
     return active
@@ -84,7 +85,7 @@ test('movement effects ignore invalid short routes, freeze while paused and rese
   assert.equal(draw([{...d,bx:d.ax,bz:d.az}]).length,0)
   draw([d])
   fx.reset()
-  scene.traverseVisible(node=>assert.ok(!node.isMesh))
+  scene.traverseVisible((node:RenderNode)=>assert.ok(!node.isMesh))
   assert.ok(draw([d]).length>0)
   fx.dispose()
   fx.dispose()

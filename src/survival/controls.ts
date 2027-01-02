@@ -41,11 +41,11 @@ export function steer(stick,x,y){
   stick.y=y-stick.dy
 }
 
-export function createControls(canvas,rig,active,notify){
+export function createControls(canvas,rig,active,notify?){
   const events=listeners(),keys=new Set(),fingers=new Map()
   const markers=Object.fromEntries(indicators.map(([id])=>[id,true]))
   let source=null,stick=null,aim=null,gap=0
-  function reset(state,keepKeys=false){
+  function reset(state?,keepKeys=false){
     if(!keepKeys)keys.clear()
     if(!keepKeys||!state?.arrival)stick=null
     source=null

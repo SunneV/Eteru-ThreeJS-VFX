@@ -98,7 +98,7 @@ function browserContext(){
 export function createAudio({createContext=browserContext,fetchAsset=globalThis.fetch,music=.65,wins=0}={}){
   const controller=new AbortController(),{signal}=controller
   const volume=.685
-  const bank=new Map(),turn=new Map(),pending=new Map(),voices=new Set(),deadline=new Map(),next=lcg(4181)
+  const bank=new Map(),turn=new Map(),pending=new Map(),voices=new Set<{source:AudioBufferSourceNode,level:GainNode,panner:StereoPannerNode,group:unknown}>(),deadline=new Map(),next=lcg(4181)
   let score,flight
   let ctx,master,limiter,motor,enabled=true,paused=false,thrust=0,bearing=0,driveTone=1
 
@@ -109,7 +109,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     voice.level.disconnect()
     voice.panner.disconnect()
   }
-  function connect(buffer,group){
+  function connect(buffer,group?){
     const source=ctx.createBufferSource(),level=ctx.createGain(),panner=ctx.createStereoPanner()
     source.buffer=buffer
     level.gain.value=0
@@ -174,7 +174,7 @@ export function createAudio({createContext=browserContext,fetchAsset=globalThis.
     level.gain.linearRampToValueAtTime(amplitude,t+.002)
     source.start(t)
   }
-  function play(type,{pan=0,power=1,weapon,enemy=false,mass=1}={}){
+  function play(type,{pan=0,power=1,weapon,enemy=false,mass=1}:{pan?:number,power?:number,weapon?:string,enemy?:boolean,mass?:number}={}){
     if(signal.aborted)return
     pan=Number.isFinite(pan)?clamp(pan,-.88,.88):0
     power=Number.isFinite(power)?clamp(power,0,1):0

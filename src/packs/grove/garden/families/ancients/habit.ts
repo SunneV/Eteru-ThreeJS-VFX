@@ -24,7 +24,7 @@ export function lift(s,i){
 
 // Split the apparent horizon of a shelf. A narrow, upward-growing inner
 // shoot supports the part of the crown seen between two old boughs.
-export function tier(g,s,p,a,r,shade,main){
+export function tier(g,s,p,a,r,shade,main?){
   const spread=s.wave?1.31:s.aurora?1.32:s.spire?.91:1.04
   const depth=s.spire?1.04:s.aurora?.44:s.wave?.52:s.draped?.62:.70
   const yaw=g.spread(.34),lean=g.spread(.27)+(main?.17:0)

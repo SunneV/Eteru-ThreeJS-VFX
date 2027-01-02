@@ -3,7 +3,7 @@
 // them. A value or option list may be a function of (state, ui), where ui
 // gives records, byId and names.
 export const range=key=>({type:'range',key})
-export const select=(key,label,options,value)=>({type:'select',key,label,options,value})
+export const select=(key,label,options,value?)=>({type:'select',key,label,options,value})
 // A field for free text. It is taken over when the reader leaves it.
 export const text=(key,label,longest)=>({type:'text',key,label,longest})
 export const hint=text=>({type:'hint',text})
@@ -13,7 +13,7 @@ export const when=(test,...rows)=>rows.map(row=>({...row,when:test}))
 // Clip pickers of the studies: the motif (six compositions each, from
 // `start`) or, for water, every record of the water pool.
 const motifs={4761:'Light vaults',4767:'Water ribbons',4773:'Fire orbs',4779:'Hearths'}
-export function studyClip(start,pool){
+export function studyClip(start,pool?){
   const list=(s,ui)=>pool?ui.records.filter(pool):[0,1,2,3,4,5].map(i=>ui.byId.get(start(s)+i)).filter(Boolean)
   return [
     select('studyClip','Motif',motifs,s=>pool?4767:start(s)),

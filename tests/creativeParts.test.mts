@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -24,7 +25,7 @@ test('Tunnel Threads exposes independent original geometry without duplicating d
   const scene=createComposition(doc)
   scene.update(doc.duration*.5)
   const names=[]
-  scene.group.traverseVisible(o=>{if(o.geometry)names.push(o.name)})
+  scene.group.traverseVisible((o:RenderNode)=>{if(o.geometry)names.push(o.name)})
   assert.deepEqual(names,['Fracture / Threads'])
   scene.dispose()
 })
@@ -34,12 +35,12 @@ test('snow and mist retain all original instance rows in distinct editable bands
     const base=presetToCreativeDoc(id)
     const fx=createComposition(base)
     let total=0
-    fx.group.traverse(o=>{if(o.geometry)total+=o.geometry.instanceCount})
+    fx.group.traverse((o:RenderNode)=>{if(o.geometry)total+=o.geometry.instanceCount})
     const doc=await split(id)
     assert.equal(doc.layers.length,2)
     const divided=createComposition(doc)
     const rows=[]
-    divided.group.traverse(o=>{if(o.geometry)rows.push(o.geometry.instanceCount)})
+    divided.group.traverse((o:RenderNode)=>{if(o.geometry)rows.push(o.geometry.instanceCount)})
     assert.equal(rows.length,2)
     assert.ok(rows.every(n=>n>0))
     assert.equal(rows[0]+rows[1],total)
@@ -65,7 +66,7 @@ test('edges run once on the track clock and preserve the authored envelope',asyn
   const part=scene.group.children[0].children[0]
   assert.ok(Math.abs(part.scale.x-.5)<1e-6)
   let mat
-  part.traverse(o=>{if(o.material)mat=o.material})
+  part.traverse((o:RenderNode)=>{if(o.material)mat=o.material})
   assert.ok(Math.abs(mat.uniforms.uLayerOpacity.value-.5)<1e-6)
   assert.equal(mat.transparent,true)
   scene.update(doc.duration*.4)

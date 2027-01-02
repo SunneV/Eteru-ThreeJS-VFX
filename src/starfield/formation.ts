@@ -107,7 +107,7 @@ function launch(fx,actor,defender,entry,response){
   }
 }
 
-export function formation(scene,units,index,battle,quality,response){
+export function formation(scene,units,index,battle?,quality?,response?){
   const root=new T.Group(),seed=battle?.seed??529+index*61
   scene.add(root)
   const world=panorama(seed)

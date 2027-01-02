@@ -23,7 +23,7 @@ export function duelCues(plan,el){
   const heavy=breaksGround(c.power),force=c.force/100
   const loud={quick:.82,normal:1,heavy:1.14,ultimate:1.26}[c.power]
   const deep={quick:1.08,normal:1,heavy:.93,ultimate:.87}[c.power]
-  function cue(id,at,place,gain,pitch=1,more){
+  function cue(id,at,place,gain,pitch=1,more?){
     const pan=nearest(place[0]/(c.distance*.62),-1,1)*wide
     list.push({id,at:more?.swell?at:Math.max(0,at),pan,gain,pitch:pitch*(.96+random()*.08),...more})
   }

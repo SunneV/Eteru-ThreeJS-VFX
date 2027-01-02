@@ -25,7 +25,7 @@ function form(detail){
   m.oval(3.2,[.916,-.065,0],[.081,.162,.169],.25)
   m.oval(8,[.93,.208,0],[.04,.046,.048])
   for(const s of [-1,1]){
-    const path=(tag,pts,fn,rows)=>m.line(tag,pts.map(([x,y,z])=>[x,y,z*s]),fn,rows)
+    const path=(tag,pts,fn,rows?)=>m.line(tag,pts.map(([x,y,z])=>[x,y,z*s]),fn,rows)
     path(2.2,[[-.057,.267,.242],[.049,.291,.281],[.226,.267,.269],[.445,.282,.242]],()=>.019)
     m.oval(3.4,[.755,.238,s*.241],[.149,.192,.112],-.354,-s*.275,detail.pick(26,17,10))
     m.oval(4,[.774,.248,s*.256],[.143,.173,.124],-.334,-s*.281,detail.pick(35,21,11))

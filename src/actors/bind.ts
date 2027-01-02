@@ -41,7 +41,7 @@ export const PREVIEW_MODES=Object.freeze({
   guard:'Block',ward:'Magic shield',aura:'On character',slam:'Ground strike',dash:'Dash',summon:'Summon'
 })
 
-export function planActorBinding(settings={},mode='auto',contactList=[],profile){
+export function planActorBinding(settings:{kind?:string,type?:string,shieldMode?:string,scale?:number,element?:string,duration?:number}={},mode='auto',contactList=[],profile?){
   if(!mode||mode==='off')return null
   const type=settings.type
   const meta=profile??{action:({slash:'melee',barrier:'ward',aura:'self',impact:'impact'})[type]??'cast'}
@@ -63,7 +63,8 @@ export function planActorBinding(settings={},mode='auto',contactList=[],profile)
   const tool=armed?(dark?'crystal_staff':'crescent_staff'):guard?'shield':self&&meta.weapon?meta.weapon:'none'
   const colors=pickPalette(settings,style)
   const rig={type:style,style,weapon:tool,cloak:armed,colors,motions:[]}
-  const out={rig,profile:meta,position:[0,0,0],rotation:[0,0,0],scale,bindMode:'world',socket:'origin'}
+  const baseOut={rig,profile:meta,position:[0,0,0],rotation:[0,0,0],scale,bindMode:'world',socket:'origin'}
+  const out:typeof baseOut & {events?:number[],scenario?:string,target?:boolean,previewDuration?:number,strike?:number,distance?:number}=baseOut
   const play=(clip,at=[0,1],extra={})=>rig.motions.push({clip,at,...extra})
   if(guard||action==='ward'){
     if(!guard){

@@ -32,8 +32,9 @@ function nursery(spec,seed,stage){
     key:spec.key,seed,stage,random,sap:spec.sap,
     between:(lo,hi)=>lo+(hi-lo)*random(),spread:amp=>amp*(2*random()-1),
     count:(lo,hi)=>lo+Math.floor(random()*(hi-lo+1)),pick:a=>a[Math.floor(random()*a.length)],
-    branch:(path,base,tip,o={})=>{
-      const b={...o,path:path.map(point),base:base*scale,tip:tip*scale}
+    branch:(path,base,tip,o:{profile?:string}={})=>{
+      const baseB={...o,path:path.map(point),base:base*scale,tip:tip*scale}
+      const b:typeof baseB & {ancient?:boolean}=baseB
       if(o.profile)b.profile=point(o.profile)
       if(spec.group==='ancients')b.ancient=true
       return branches.push(b)
@@ -43,7 +44,8 @@ function nursery(spec,seed,stage){
     accent:(at,radius,o={})=>accents.push({...o,at:point(at),radius:radius*scale})
   }
   growers[spec.group](api)
-  return {branches,sprays,clouds,accents,stream,streams:crownPlan(stream),scale,mount}
+  const result={branches,sprays,clouds,accents,stream,streams:crownPlan(stream),scale,mount}
+  return result as typeof result & {twigs?:unknown[]}
 }
 
 function bounds({branches,sprays,clouds,accents,mount}){

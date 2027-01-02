@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
@@ -129,9 +130,9 @@ test('a large wing batches all three layers and removes each lost engine and rac
   t.after(()=>fleet.dispose())
   const {wing}=fleet.actors[0]
   const layers=['armor','lights','launchers'].map(name=>scene.getObjectByName('Strike wing · '+name))
-  const sparks=scene.getObjectByName('Ion spray and incandescent fragments')
+  const sparks:RenderNode=scene.getObjectByName('Ion spray and incandescent fragments')
   const ports=scene.getObjectByName('Point defense')
-  assert.ok(layers.every(layer=>layer.isInstancedMesh))
+  assert.ok(layers.every((layer:RenderNode)=>layer.isInstancedMesh))
   assert.equal(ports.count,battle.units[1].ports.length)
   let losses=0
   for(let i=0;i<148;i++){

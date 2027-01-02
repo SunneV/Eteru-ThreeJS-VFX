@@ -20,7 +20,7 @@ const graphite='#1a2531',joint='#0c1521',shell='#536676',alloy='#8494a2',silver=
 
 function casting(compact,fork){
   const d=machine()
-  const cast=(c,n,m,rows,roundness=.88,up)=>sweep(d,c,rows,{sides:compact?m:n,roundness,up})
+  const cast=(c,n,m,rows,roundness=.88,up?)=>sweep(d,c,rows,{sides:compact?m:n,roundness,up})
   // A round foot disappears into the ship's existing pivot. Its lower
   // face stays at the same depth on dorsal, ventral and flank seats.
   cast(graphite,9,6,[[0,-.196,0,.171,.171],[0,-.113,0,.19,.19],[0,-.057,0,.124,.124]],1,[1,0,0])

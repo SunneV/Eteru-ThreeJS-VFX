@@ -60,11 +60,12 @@ export function kilnCatalog(){
     ]:[]
     const shotProfile={fire:!sphere,centre:centres[variant],flat:flatShots.has(variant),wide:wideShots.has(variant),
       hit:variant===3?.93:0,lightY:sphere?1.72:1.08,lightPower:sphere?25:16}
-    const entry={id:4773+variant,kind:'kiln',cat:'living-fire',variant,short,name,duration,loop,
+    const baseEntry={id:4773+variant,kind:'kiln',cat:'living-fire',variant,short,name,duration,loop,
       colors:palette.split(' ').map(s=>'#'+s),element:'Fire',mods:[],size:1,energy:1,
       scaleTag:sphere||variant===8||variant===11?'epic':'medium',inspiration:'Fire & Plasma',
       keywords:sphere?'fireball sphere fire orb plasma sun flames ember glow':'fire embers wind smoke wildfire curl campfire hearth flame',
       phases:steps,contacts,cine,shotProfile}
+    const entry:typeof baseEntry & {note?:Record<string,string>}=baseEntry
     if(directNotes[variant])entry.note=directNotes[variant]
     return entry
   })

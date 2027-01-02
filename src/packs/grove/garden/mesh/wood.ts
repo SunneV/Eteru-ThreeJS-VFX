@@ -51,7 +51,7 @@ function close(out,b,node,role,rgb,first,sides){
   for(let j=0;j<sides;j++)out.triangle(k,first+j,first+j+1)
 }
 
-function build(out,b,idx,height,lod,fine,strips){
+function build(out,b,idx,height,lod,fine,strips?){
   const {path,base,bark,rings=0}=b
   const role=Math.max(0,species.indexOf(bark)),root=bark==='root',low=lod>1
   const main=!fine&&(idx===0||base>height*.031),bough=!fine&&base>height*.008

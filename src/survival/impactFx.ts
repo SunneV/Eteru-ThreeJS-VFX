@@ -7,6 +7,33 @@ import {createLightning} from '../combat/lightning.js'
 import {volume} from '../combat/volume.js'
 import {elements} from '../combat/plan.js'
 
+interface SparkMotion {
+  x?:number
+  y?:number
+  z?:number
+  color?:import('three').Color
+  vx?:number
+  vz?:number
+  vy?:number
+  size?:number
+}
+
+interface BlastState {
+  x?:number
+  z?:number
+  r?:number
+  electric?:boolean
+  seed?:number
+}
+
+interface BoltTiming {
+  launch?:number
+  contact?:number
+  radius?:number
+  seed?:number
+}
+
+
 const palette=colors=>colors.map(c=>new T.Color(c))
 export const frost=palette(elements.ice.colors)
 const flame=palette(elements.fire.colors)
@@ -19,10 +46,10 @@ export function createImpactFx(parent){
   const point=new T.Vector3(),dir=new T.Vector3(),caster=new T.Vector3()
   const ailments=statusFx(root)
   const particles=sparks(root,720),rng=stream(128,87)
-  const motes=Array.from({length:500},()=>({age:1,life:0}))
+  const motes=Array.from({length:500},():{age:number,life:number} & SparkMotion=>({age:1,life:0}))
   const lightning=createLightning(root,frost,particles.emit,true)
   const timing={ready:0,release:0,power:1}
-  const bolts=[],cache=Array.from({length:maxBolts},()=>({
+  const bolts=[],cache=Array.from({length:maxBolts},():{variant:string,origin:import('three').Vector3,end:import('three').Vector3,hold:number} & BoltTiming=>({
     variant:'thunder',origin:new T.Vector3(),end:new T.Vector3(),hold:0.215
   }))
   const ringGeo=new T.RingGeometry(0.963,1,72).rotateX(-Math.PI/2)
@@ -31,9 +58,10 @@ export function createImpactFx(parent){
     const mesh=new T.Mesh(ringGeo,mat)
     root.add(mesh)
     mesh.visible=false
-    return {mesh,age:1}
+    const result={mesh,age:1}
+    return result as typeof result & {radius?:number}
   })
-  const blasts=Array.from({length:6},()=>({
+  const blasts=Array.from({length:6},():{fire:ReturnType<typeof volume>,ice:ReturnType<typeof volume>,age:number} & BlastState=>({
     fire:volume(root,flame,0,true),ice:volume(root,frost,1,true),age:1
   }))
   let seed=0,nextRing=0,nextMote=0,nextBlast=0,detail=2

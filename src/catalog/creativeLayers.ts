@@ -67,7 +67,7 @@ function cleanRecordFromState(rec, stateObj, palette, loop) {
 
 export function layerParams(kind, source, scaleDensity = false) {
   const allowed = allowedKeys(kind)
-  const filtered = {}
+  const filtered:Record<string,unknown> = {}
   for (const [key, value] of Object.entries(source ?? {})) {
     if (allowed.has(key)) filtered[key] = value
   }

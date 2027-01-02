@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DoubleSide,Group,Raycaster,Vector3} from 'three'
@@ -73,12 +74,12 @@ test('an expanded ship still uses one draw, including all 16 independently recoi
     })
     const bank=createBatteries(group,key,loadout),[mesh]=group.children
     let releases=0
-    for(const item of [mesh.geometry,mesh.material])item.addEventListener('dispose',()=>releases++)
+    for(const item of [(mesh as RenderNode).geometry,(mesh as RenderNode).material])item.addEventListener('dispose',()=>releases++)
     try{
       assert.equal(group.children.length,1)
-      const bearings=mesh.material.uniforms.bearings.value
-      assert.equal(mesh.material.defines.BEARING_COUNT,bearings.length)
-      assert.ok(mesh.geometry.attributes.position.count/3<=5600)
+      const bearings=(mesh as RenderNode).material.uniforms.bearings.value
+      assert.equal((mesh as RenderNode).material.defines.BEARING_COUNT,bearings.length)
+      assert.ok((mesh as RenderNode).geometry.attributes.position.count/3<=5600)
       let barrel=0
       for(const gun of loadout)for(const [tube,mount] of gun.mounts.entries()){
         const angle=mount.center+Math.sign(mount.center||1)*.67*mount.half

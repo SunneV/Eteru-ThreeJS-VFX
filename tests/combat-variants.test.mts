@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parseHTML} from 'linkedom'
@@ -41,7 +42,7 @@ test('all attack variants remain seekable and use live palette changes without r
         }
       }
       // The specials keep the old cloud, every other cast is made of spell layers.
-      const cloud=take.group.getObjectByName('Spell gather')??take.group.getObjectByName('Energy volume')
+      const cloud:RenderNode=take.group.getObjectByName('Spell gather')??take.group.getObjectByName('Energy volume')
       const {uBody:paint=cloud.material.uniforms.body}=cloud.material.uniforms
       const previous=paint.value.getHexString()
       const before=events.map(e=>[...e.end.toArray(),e.contact])

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -11,7 +12,7 @@ function inspect(id,options,visit){
   const fx=createVFX(state),list={}
   try{
     fx.update(state.duration*.58,[0,0])
-    fx.group.traverse(o=>{
+    fx.group.traverse((o:RenderNode)=>{
       if(!o.isMesh||!o.material.isShaderMaterial)return
       const count=o.instanceMatrix?.count??o.geometry.instanceCount??1
       const shape=volumeSource(o,o.material,count)
@@ -38,7 +39,7 @@ function checkFaces(g,closed){
 }
 
 const tree=['Boughs','Gifts','Lamps','Tinsel'],glitch=['Slices','Cubes']
-for(const [id,names] of [[4962,[...tree,...glitch,'Gift']],[4961,tree],[4960,glitch]]){
+for(const [id,names] of [[4962,[...tree,...glitch,'Gift']],[4961,tree],[4960,glitch]] as const){
   test('seeded gift surfaces in world space '+id,()=>inspect(id,{},list=>{
     assert.deepEqual(Object.keys(list).sort(),[...names].sort())
     for(const [name,{o,count,shape}] of Object.entries(list)){

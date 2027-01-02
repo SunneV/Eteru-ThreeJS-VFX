@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {disposeTree} from '../core/dispose.js'
 import {createSpaceField,createSpaceTargets,createSpaceWeapon} from '../packs/space/fleet.js'
@@ -32,7 +33,7 @@ function emitter(parent,common,magnitude,variant,serial,gun){
   }
   finish(gun,serial)
   group.traverse(specializeRound)
-  const mouth=group.getObjectByName('Muzzle and payload').material.uniforms.mouth
+  const mouth=(group.getObjectByName('Muzzle and payload') as RenderNode).material.uniforms.mouth
   function update(time,age,travel,tip){
     if(mouth)mouth.value.copy(tip).divideScalar(magnitude)
     bolt.update(time,age,travel)

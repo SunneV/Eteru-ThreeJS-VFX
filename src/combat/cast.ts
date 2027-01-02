@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {opponentPoses} from './opponentPose.js'
 import {byBeat,byTarget} from './events.js'
@@ -11,6 +12,14 @@ import {clipPeak} from '../actors/clips.js'
 import {layCircle} from './phoenix.js'
 import {alignAngelPath,approach,fromSky,isAngelic,isBlade,isRanged,offset,sat,smooth,yawTo} from './plan.js'
 
+interface MotionKeys {
+  from?:number[]
+  yaw?:number
+  aimAt?:number[]
+  reverse?:boolean
+}
+
+
 const v=a=>new T.Vector3().fromArray(a)
 const staffAxis=new T.Vector3(),aimAxis=new T.Vector3(),orientation=new T.Quaternion(),swing=new T.Quaternion()
 const up=new T.Vector3(0,1,0)
@@ -19,16 +28,18 @@ export function actorAt(plan,t){
 }
 
 function makeUnit(parent,name,style,weapon){
-  const motion={clip:'idle_ready',at:[0,1]}
+  const baseMotion={clip:'idle_ready',at:[0,1]}
+  const motion:typeof baseMotion & MotionKeys=baseMotion
   const rig=createActor({as:name,rig:{style,weapon,cloak:style==='mage',motions:[motion]}},{duration:1})
-  const torso=rig.group.getObjectByName('dummy_torso')
+  const torso:RenderNode=rig.group.getObjectByName('dummy_torso')
   if(style==='archmage_dusk')torso.material.color.set('#8598bc')
   parent.add(rig.group)
   // Update just the socket's ancestor chain. Keep independently owned
   // positions for callers that retain a launch or contact pose.
   const point=(key,out=new T.Vector3())=>(rig.sockets[key]??rig.sockets.origin).getWorldPosition(out)
-  const unit={rig,point,pose,torso}
-  function pose(clip,u,pos,yaw,options={}){
+  const baseUnit={rig,point,pose,torso}
+  const unit:typeof baseUnit & {backFrame?:unknown}=baseUnit
+  function pose(clip,u,pos,yaw,options:{aim?:number[],reverse?:boolean,adjust?:unknown,deferWorld?:boolean}={}){
     motion.clip=clip
     motion.from=pos
     motion.yaw=yaw
@@ -43,7 +54,7 @@ function makeUnit(parent,name,style,weapon){
 
 // Positions are evaluated in world units. The seed affects approach and
 // spacing before any VFX geometry is allocated.
-export function createCast(plan,group,colors,moves=byBeat(plan)){
+export function createCast(plan,group,colors?,moves=byBeat(plan)){
   const c=plan.config,blade=isBlade(c.type),melee=c.type==='slash'
   const ranged=isRanged(c.type),sweep=c.variant==='sweep'
   const vertical=c.variant==='thunder'||c.variant==='cloud'||c.variant==='pillar'

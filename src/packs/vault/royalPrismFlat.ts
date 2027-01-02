@@ -79,7 +79,7 @@ export function drawRoyalPrism(ctx,s,time,wx=0,wz=0){
       path(Array.from({length:34},(_,j)=>xy(.12+j*.017,.31*S(j*.86))))
       stroke('#ffefbb',a*.84,.016)
     }
-    glint(...xy(.98,0),.21,color,.7*a)
+    glint(...xy(.98,0) as [number,number],.21,color,.7*a)
   }
   ctx.globalCompositeOperation='source-over'
   ctx.save()
@@ -109,7 +109,7 @@ export function drawRoyalPrism(ctx,s,time,wx=0,wz=0){
     const z=at(a,i%2?1:1.13,i%2?.67:.99)
     path([at(a-.17,.97,.22),z,at(a+.17,.97,.22)]);fill(gold)
     path([at(a,.98,.18),z]);stroke('#ffe7a4',.92,.025)
-    glint(...z,.115,'#53d4ff',.96)
+    glint(...z as [number,number],.115,'#53d4ff',.96)
     if(i%2===0){path([at(a-.15,.97,.16),at(a,.55,-.65),at(a+.15,.97,.16)]);fill(gold)}
   }
   const arc=y=>Array.from({length:33},(_,i)=>at(pi*i/32,.97,y))

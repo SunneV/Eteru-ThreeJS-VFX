@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -7,12 +8,13 @@ import {MAX_ENEMY_ORBS,MAX_FIRE_ORBS,MAX_SHIELD_LAYERS,ORB_HEIGHT,layerRadius,sh
 function fixture(t){
   const scene=new T.Scene(),fx=createCombatFx(scene)
   t.after(()=>fx.dispose())
-  const run={x:4,z:-7,shieldHitsMax:2,shieldHits:2,shieldRadius:2.1,shieldPct:1,fireOrbs:[],enemyOrbs:[]}
+  const baseRun={x:4,z:-7,shieldHitsMax:2,shieldHits:2,shieldRadius:2.1,shieldPct:1,fireOrbs:[],enemyOrbs:[]}
+  const run:typeof baseRun & {shieldLayersMax?:number,shieldLayers?:number,shieldIntegrity?:number}=baseRun
   const dome=scene.getObjectByName('Ward hex')
   const batch=scene.getObjectByName('Distant orbs')
   const visible=()=>{
     const meshes=[]
-    scene.traverseVisible(node=>{if(node.isMesh)meshes.push(node)})
+    scene.traverseVisible((node:RenderNode)=>{if(node.isMesh)meshes.push(node)})
     return meshes
   }
   return {scene,fx,run,dome,batch,visible}
@@ -22,7 +24,7 @@ const orb=i=>({x:4+i*.3,y:ORB_HEIGHT,z:-7,vx:8,vz:3,radius:.4,age:.31})
 
 test('a live strike lights the correct hexes on the spherical interception surface',t=>{
   const {fx,run,dome}=fixture(t)
-  const u=dome.material.uniforms
+  const u=(dome as RenderNode).material.uniforms
   fx.sync(run,0,.01,2)
   run.shieldHits--
   fx.block(-3,4,false)
@@ -40,7 +42,7 @@ test('a live strike lights the correct hexes on the spherical interception surfa
 
 test('a broken shell stays at the impact point until its shards fade, then regrows on the player',t=>{
   const {fx,run,dome,visible}=fixture(t)
-  const u=dome.material.uniforms
+  const u=(dome as RenderNode).material.uniforms
   fx.sync(run,0,.016,2)
   run.shieldHits=run.shieldPct=0
   fx.block(0,0,true)
@@ -76,8 +78,8 @@ test('only depleted layers fracture and each hit uses the radius at its own cont
   charge(4)
   fx.sync(run,0,.01,2)
   assert.equal(live().length,4)
-  assert.equal(new Set(shells.map(s=>s.geometry)).size,1)
-  assert.equal(new Set(shells.map(s=>s.material.uniforms.strikes.value)).size,4)
+  assert.equal(new Set(shells.map((s:RenderNode)=>s.geometry)).size,1)
+  assert.equal(new Set(shells.map((s:RenderNode)=>s.material.uniforms.strikes.value)).size,4)
   fx.block(-1,0,true)
   fx.block(0,1,true)
   fx.block(1,0,false)
@@ -85,7 +87,7 @@ test('only depleted layers fracture and each hit uses the radius at its own cont
   fx.sync(run,.1,.1,1)
   assert.equal(live().length,2)
   for(let i=1;i<=4;i++){
-    const shell=shells[i-1]
+    const shell:RenderNode=shells[i-1]
     const r=layerRadius(3.12,i,4)
     const u=shell.material.uniforms
     assert.ok(Math.abs(u.radius.value*shell.parent.scale.x-r)<1e-6)
@@ -121,11 +123,11 @@ test('LOD always covers the entire volley and gives detailed slots to nearby sho
   run.fireOrbs=Array.from({length:MAX_FIRE_ORBS},(_,i)=>orb(i)).reverse()
   run.enemyOrbs=Array.from({length:MAX_ENEMY_ORBS},(_,i)=>orb(i+1))
   run.enemyOrbs[0].reflected=true
-  const {center,flight}=batch.geometry.attributes
+  const {center,flight}=(batch as RenderNode).geometry.attributes
   for(const lod of [2,0,1,2,0]){
     fx.sync(run,1,.016,lod)
     const heads=visible().filter(n=>n.material.uniforms?.uSeed&&n.geometry.type==='IcosahedronGeometry')
-    assert.equal(heads.length+batch.geometry.instanceCount,MAX_FIRE_ORBS+MAX_ENEMY_ORBS)
+    assert.equal(heads.length+(batch as RenderNode).geometry.instanceCount,MAX_FIRE_ORBS+MAX_ENEMY_ORBS)
     if(lod){
       assert.ok(heads.some(h=>Math.abs(h.position.x-run.x)<1e-5))
     }else{
@@ -140,7 +142,7 @@ test('LOD always covers the entire volley and gives detailed slots to nearby sho
 test('impact burst buffers stay bounded, reset cleanly and release owned resources once',t=>{
   const {scene,fx,run,visible}=fixture(t)
   const resources=new Set()
-  scene.traverse(node=>{
+  scene.traverse((node:RenderNode)=>{
     if(node.isInstancedMesh)resources.add(node)
     if(node.isMesh)resources.add(node.geometry).add(node.material)
   })

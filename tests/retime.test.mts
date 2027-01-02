@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -30,7 +31,7 @@ test('duration in seconds fits the complete native cycle, even at non-unit energ
     near(s.duration,tide.duration)
     fx.update(clipSeconds*7.53/tide.duration)
     let stamp
-    fx.group.traverse(o=>{stamp??=o.material?.uniforms?.seconds?.value})
+    fx.group.traverse((o:RenderNode)=>{stamp??=o.material?.uniforms?.seconds?.value})
     near(stamp,7.29)
     const files=portFiles(s,layout(s,{}),null,'bevy')
     const read=name=>JSON.parse(files.find(f=>f.name===name).data)
@@ -65,7 +66,7 @@ test('phase timing is reversible, cycle-local and invertible across speed change
 test('exported effect, atlas, project and phase manifest keep the edited contact',()=>{
   const fx=createVFX(edited)
   try{
-    const stamp=()=>{let age;fx.group.traverse(o=>{age??=o.material?.uniforms?.seconds?.value});return age}
+    const stamp=()=>{let age;fx.group.traverse((o:RenderNode)=>{age??=o.material?.uniforms?.seconds?.value});return age}
     fx.update(7.53);near(stamp(),7.29)
     fx.update(9.4);fx.setLOD(2);fx.update(7.53);near(stamp(),7.29)
     fx.setTransform(1,0,2);fx.update(7.53/2);near(stamp(),7.29)

@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../core/frameTypes.js'
 import {defineBlock} from '../core/blocks.js'
 import {blockMeta,clamp,createTracker,makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep,timeState} from './shared.js'
 import {contactPattern,planeRotation} from './contactPlane.js'
@@ -221,7 +222,7 @@ defineBlock({
     const defaultFrom=normal.clone().multiplyScalar(4).add(new T.Vector3(0,1.2,0)).toArray()
     const defaultTo=normal.clone().multiplyScalar(-4).add(new T.Vector3(0,1.2,0)).toArray()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params),at=sampleTime(extra,st)
         ctx.group.updateWorldMatrix(true,false)
         inverse.copy(ctx.group.matrixWorld).invert()

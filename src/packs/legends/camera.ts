@@ -26,7 +26,7 @@ const staging=[
   [1.80,.16,.22],[1.87,-.08,.20],[1.85,.32,.26],
   [1.05,-.33,.38],[1.55,.25,.23],[1.36,-.24,.27]
 ]
-function frame(s,p,seconds,shot){
+function frame(s,p,seconds?,shot?){
   let [y,yaw,elevation]=staging[s.variant]??staging[0]
   const travel=automatic(s)?travelGain(s):0
   let lens=42

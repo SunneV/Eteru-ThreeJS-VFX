@@ -20,7 +20,7 @@ const cardShare=[1,1,.86,.72]
 function instanced(base,data,floats,names){
   const geometry=new T.InstancedBufferGeometry()
   geometry.setIndex(base.index)
-  for(const [name,attribute] of Object.entries(base.attributes))geometry.setAttribute(name,attribute)
+  for(const [name,attribute] of Object.entries<import('three').BufferAttribute>(base.attributes))geometry.setAttribute(name,attribute)
   const buffer=new T.InstancedInterleavedBuffer(data,floats)
   names.forEach((name,i)=>geometry.setAttribute(name,new T.InterleavedBufferAttribute(buffer,4,i*4)))
   geometry.instanceCount=data.length/floats

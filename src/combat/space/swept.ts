@@ -21,7 +21,7 @@ function section(n,roundness,arc){
 
 // Rows are [x,y,z,halfHeight,halfSpan]. A partial arc makes an actual
 // skin with a return on its underside, not a transparent decal.
-export function sweep(batch,color,rows,{sides=10,steps=1,roundness=1,arc,up}={}){
+export function sweep(batch,color,rows,{sides=10,steps=1,roundness=1,arc,up}:{sides?:number,steps?:number,roundness?:number,arc?:number[],up?:number[]}={}){
   const rim=section(sides,roundness,arc)
   const {faces,normals}=sleeve({rim,steps,up},rows)
   const corners=[]
@@ -31,7 +31,7 @@ export function sweep(batch,color,rows,{sides=10,steps=1,roundness=1,arc,up}={})
 
 export const pair=[-1,1]
 export function yard(d,small){
-  function body(color,rows,n=10,steps=1,roundness=1,up){
+  function body(color,rows,n=10,steps=1,roundness=1,up?){
     sweep(d,color,rows,{sides:small?Math.max(5,Math.round(n*.65)):n,steps:small?1:steps,roundness,up})
   }
   function line(color,rows,n=5,steps=1){

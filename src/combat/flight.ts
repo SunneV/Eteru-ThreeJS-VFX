@@ -111,7 +111,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
     halo(null,null,0,0,0)
     for(const strip of strips)strip.mesh.visible=false
   }
-  function update(t,e,b,muzzle){
+  function update(t,e,b?,muzzle?){
     const age=t-e.launch,after=t-e.contact
     const missed=e.defense==='evade'
     const appear=type==='volley'?e.launch-b.release+Math.min(.53,b.release-b.ready)-.19*e.index/c.shots:orb?.46:.012

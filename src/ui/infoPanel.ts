@@ -52,13 +52,13 @@ export function createRatings({events,editor,session,toast}){
   const current=()=>({id:session.state.id,version:versionOf(session.state)})
   const ratingOf=({id,version})=>ratings.effects[id]?.[version]??{}
 
-  async function call(change,keepalive=false){
+  async function call(change?,keepalive=false){
     const response=await fetch(LIVE_NS+'/ratings',{method:change?'POST':'GET',mode:'same-origin',redirect:'error',cache:'no-store',keepalive,
       headers:{'X-Eteru-Studio':'ratings',...(change?{'Content-Type':'application/json'}:{})},body:change&&JSON.stringify(change)})
     if(!response.ok)throw Error(await response.text())
     ratings=await response.json()
   }
-  const save=(change,keepalive)=>call(change,keepalive).then(sync,()=>toast(t('navigation.ratingNotSaved')))
+  const save=(change,keepalive?)=>call(change,keepalive).then(sync,()=>toast(t('navigation.ratingNotSaved')))
   function flush(keepalive=false){
     clearTimeout(timer)
     const change=draft

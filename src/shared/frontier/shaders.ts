@@ -276,7 +276,7 @@ function shaders(fine){
       return max(vec3(0.),pal);
     }
   `
-  function pass([vs,fs,more=''],ribbon=false){
+  function pass([vs,fs,more='']:readonly string[],ribbon=false){
     return {
       vertex:shared+more+`
       attribute vec3 coord;

@@ -17,7 +17,8 @@ export function weightOf(stem,parent,height){
   const arm=stem.length/height
   const radius=(stem.base??stem.width*.028)/height
   const area=stem.width?stem.width/height*arm*.42:0
-  return {stem,parent,arm,radius,area,mass:arm*radius*radius*1.42+area*.012}
+  const result={stem,parent,arm,radius,area,mass:arm*radius*radius*1.42+area*.012}
+  return result as typeof result & {knots?:unknown[]}
 }
 
 function compliance({stem,arm,radius,mass,area},height){

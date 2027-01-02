@@ -13,7 +13,7 @@ const HOUR=0,MINUTE=1,STONE=10,POINT=30,WHEEL=50
 // foot to the tip: [half width, height].
 function blade(edge,{round=12,holes=[],deep=.05,bevel=.016}){
   const shape=new Shape(),left=edge.slice(1,-1).reverse().map(([x,y])=>[-x,y])
-  shape.moveTo(...edge[0])
+  shape.moveTo(...edge[0] as [number,number])
   for(const [x,y] of [...edge.slice(1),...left])shape.lineTo(x,y)
   shape.closePath()
   for(const [x,y,rx,ry] of holes){const hole=new Path();hole.absellipse(x,y,rx,ry,0,Math.PI*2,true);shape.holes.push(hole)}
@@ -44,7 +44,7 @@ function wheel(teeth,radius,spokes){
   for(let i=0;i<spokes;i++){
     const hole=new Path(),half=Math.PI/spokes,at=(r,k,wide)=>{const a=(i+.5)*2*half+k*(half-wide/r)-.35*(r-.2)/radius;return [Math.cos(a)*r,Math.sin(a)*r]}
     const way=[...[-1,-.6,-.2,.2,.6,1].map(k=>at(inner,k,.026)),...[1,0,-1].map(k=>at(.17+.02,k,.05))]
-    way.forEach((p,j)=>hole[j?'lineTo':'moveTo'](...p));hole.closePath();shape.holes.push(hole)
+    way.forEach((p,j)=>hole[j?'lineTo':'moveTo'](...p as [number,number]));hole.closePath();shape.holes.push(hole)
   }
   return new ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false,curveSegments:8})
 }

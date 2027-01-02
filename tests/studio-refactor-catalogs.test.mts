@@ -33,7 +33,7 @@ test('attack favorites, power and search preserve cards and the selected recipe'
     assert.equal(card.querySelector('b').textContent,entry.title)
     assert.equal(card.querySelector('p').textContent,entry.summary)
     assert.equal(card.querySelector('img').getAttribute('src'),'./assets/stills/attacks/'+entry.id+'.png')
-    assert.equal(card.querySelector('.acStill').dataset.play,entry.id)
+    assert.equal(card.querySelector<HTMLElement>('.acStill').dataset.play,entry.id)
   }
   const favorite=get('[data-star]')
   favorite.click()
@@ -60,14 +60,14 @@ test('barrier cards keep matching nodes across filters and report the active sco
   assert.equal(cards.length,barrierCatalog.length)
   for(const [index,entry] of barrierCatalog.entries()){
     assert.equal(cards[index].querySelector('b').textContent,entry.name)
-    assert.equal(cards[index].dataset.shield,String(entry.id))
+    assert.equal((cards[index] as HTMLElement).dataset.shield,String(entry.id))
     assert.ok(cards[index].querySelector('i').style.background.includes(entry.colors[0]))
   }
   const first=barrierCatalog[0]
   get('[data-scope="ward"]').click()
   search('#'+first.id)
   assert.equal(get('[data-shield]'),cards[0])
-  cards[0].click()
+  ;(cards[0] as HTMLElement).click()
   assert.equal(library.open,false)
   assert.equal(applied.length,1)
   assert.equal(applied[0][0].id,first.id)

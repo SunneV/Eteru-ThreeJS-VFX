@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import {defineBlock} from '../core/blocks.js'
 import {createCombat} from '../combat/runtime.js'
 import {angelRecipe} from './angelPlan.js'
@@ -25,8 +26,8 @@ defineBlock({
       const part=name==='Attacker'?'attacker':name.startsWith('Opponent')?'target':
         name.startsWith('angel-wing')?'wings':name==='Angelic target halos'?'target-halos':
         name==='Impact terrain'?'crater':name==='Angelic Strike impact'?'impact':
-        node.isInstancedMesh?'sparks':node.material?.isMeshBasicMaterial?'shadows':'details'
-      node.traverse(o=>{
+        (node as RenderNode).isInstancedMesh?'sparks':(node as RenderNode).material?.isMeshBasicMaterial?'shadows':'details'
+      node.traverse((o:RenderNode)=>{
         if(!o.geometry||o.userData.renderPart)return
         o.userData.renderPart=part==='impact'&&impactParts.has(o.name)?o.name:part
       })

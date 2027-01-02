@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Euler,Vector3} from 'three'
@@ -16,7 +17,7 @@ const snapshotGroup=group=>{
   group.traverse(o=>{
     const uniforms={}
     if(o.material?.uniforms){
-      for(const [k,u] of Object.entries(o.material.uniforms)){
+      for(const [k,u] of Object.entries<import('three').IUniform>(o.material.uniforms)){
         const v=u?.value
         if(typeof v==='number')uniforms[k]=+v.toFixed(6)
         else if(v?.isVector2)uniforms[k]=[+v.x.toFixed(6),+v.y.toFixed(6)]
@@ -121,7 +122,7 @@ test('all blocks instantiate via createComposition, seek deterministically, supp
 
     const disposedGeos=new Set(),disposedMats=new Set()
     const expectedGeos=new Set(),expectedMats=new Set()
-    inst.group.traverse(o=>{
+    inst.group.traverse((o:RenderNode)=>{
       if(o.geometry&&!expectedGeos.has(o.geometry)){
         expectedGeos.add(o.geometry)
         const orig=o.geometry.dispose.bind(o.geometry)
@@ -174,7 +175,7 @@ test('blk-ribbon-slash and blk-motion-trail sample ctx.anchors.sample determinis
     assert.ok(sampled.some(s=>s[0]==='hero.weapon_tip'),kind+' should sample to anchor')
 
     // Verify head vertex matches sampled tip at t = 0.75
-    const mesh=inst.group.children[0]
+    const mesh:RenderNode=inst.group.children[0]
     const arr=mesh.geometry.attributes.position.array
     const lastBaseIdx=arr.length-6
     const expBase=[Math.cos(0.75*2),1.0+0.2*0.75,Math.sin(0.75*2)]
@@ -277,7 +278,7 @@ test('blk-cloud-parting-blast emits peak whiteout/light and blk-butterfly-flower
   bf.dispose()
 })
 
-function combatEffect(kind,params,anchors){
+function combatEffect(kind,params,anchors?){
   return createComposition({format:FORMAT,level:'effect',name:kind,duration:1,render:{kind,params}},{anchors})
 }
 
@@ -299,8 +300,8 @@ test('a barrage samples the release pose and stops in the tilted contact plane e
     wakes.length=0
     shots.update(t,[],{mist,actor:{at:[0.2,0.6],speed:1},schedule:{duration:10,displayToSim:d=>d*0.5}})
   }
-  const {aHead,aTail}=shots.group.getObjectByName('barrage-bolts').geometry.attributes
-  const {aHit}=shots.group.getObjectByName('barrage-impact').geometry.attributes
+  const {aHead,aTail}=(shots.group.getObjectByName('barrage-bolts') as RenderNode).geometry.attributes
+  const {aHit}=(shots.group.getObjectByName('barrage-impact') as RenderNode).geometry.attributes
   const at=(attr,i)=>shots.group.localToWorld(new Vector3().fromBufferAttribute(attr,i))
   seek(0.13)
   assert.ok(at(aTail,0).distanceTo(new Vector3(5,1,0))<1e-5)
@@ -333,7 +334,7 @@ test('thirteen panels react in sequence while a single emergency shield has one 
     const shield=combatEffect('blk-hex-barrier',{
       shape,breach:true,breachAt:0.76,radius:1,spread:0.57,count:shape==='wall'?7:1,impactAt:0.3,lastImpactAt:0.6
     })
-    const mesh=shield.group.getObjectByName('hex-barrier')
+    const mesh:RenderNode=shield.group.getObjectByName('hex-barrier')
     assert.equal(mesh.geometry.instanceCount,shape==='wall'?13:1)
     assert.ok(shield.group.getObjectByName('hex-breach-shards'))
     assert.ok(!shield.group.getObjectByName('hex-barrier-ring'))
@@ -358,7 +359,7 @@ test('reflected beam waits for contact and obeys the world-space law of reflecti
   const beam=combatEffect('blk-beam-tube',{
     from:'staff',to:'shield',reflectLength:7,normalYaw:90,normalPitch:0,sootSheath:0.9,dashed:0.3
   },{sample:ref=>ref==='staff'?[4,4,0]:[0,1,0]})
-  const bounced=beam.group.getObjectByName('beam-reflection-core')
+  const bounced:RenderNode=beam.group.getObjectByName('beam-reflection-core')
   beam.group.position.set(2,-1,3)
   beam.group.rotation.x=0.5
   const wakes=[]
@@ -384,7 +385,7 @@ test('inferno scales from the moving socket to a world anchor inside a transform
   const flame=combatEffect('blk-inferno-plume',{from:'staff',to:'wall'},{sample:(ref,t)=>ref==='staff'?[t,2,1]:[5,0,-1]})
   flame.group.position.set(2,-1,3)
   flame.group.rotation.y=0.43
-  const core=flame.group.getObjectByName('inferno-furnace-core')
+  const core:RenderNode=flame.group.getObjectByName('inferno-furnace-core')
   for(const t of [0.4,0.7,0.4]){
     flame.update(t)
     assert.ok(core.getWorldPosition(new Vector3()).distanceTo(new Vector3(t,2,1))<1e-6)
@@ -414,7 +415,7 @@ test('atelier blocks enforce stasis/rewind physics, socket stitching, clearCente
     duration:4.0,loop:false,seed:77,render:{kind:'blk-chrono-astrolabe',params:{freezeAt:0.25,rewindAt:0.70,shardCount:24}}
   }
   const astro=createComposition(astroDoc,{lod:0,style:'cinematic'})
-  const shards=astro.group.getObjectByName('astrolabe-chrono-shards')
+  const shards:RenderNode=astro.group.getObjectByName('astrolabe-chrono-shards')
   const meanRadius=t=>{
     astro.update(t)
     const m=shards.instanceMatrix.array
@@ -438,7 +439,7 @@ test('atelier blocks enforce stasis/rewind physics, socket stitching, clearCente
   }
   const myc=createComposition(mycDoc,{lod:0,style:'cinematic'})
   myc.update(2.0)
-  const caps=myc.group.getObjectByName('mycelium-chalices')
+  const caps:RenderNode=myc.group.getObjectByName('mycelium-chalices')
   for(let i=0;i<caps.count;i++){
     const m=caps.instanceMatrix.array
     const dist=Math.hypot(m[i*16+12],m[i*16+14])
@@ -452,7 +453,7 @@ test('atelier blocks enforce stasis/rewind physics, socket stitching, clearCente
     duration:3.6,loop:false,seed:99,render:{kind:'blk-ferro-crucible',params:{eruptAt:0.50,sparkCount:32}}
   }
   const ferro=createComposition(ferroDoc,{lod:0,style:'cinematic'})
-  const forgeSparks=ferro.group.getObjectByName('ferro-forge-sparks')
+  const forgeSparks:RenderNode=ferro.group.getObjectByName('ferro-forge-sparks')
   for(const t of [1.9,2.4,3.1]){
     ferro.update(t)
     const m=forgeSparks.instanceMatrix.array

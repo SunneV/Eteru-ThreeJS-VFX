@@ -14,7 +14,7 @@ const nature={dome:{...slagBall,black:true},plume:{...soot,puffs:9,late:.72,char
 // `matter` changes the parts, `dome:false` leaves out the ball. `hold`: seconds in
 // which something still feeds the ball: it grows and goes off at the end.
 // `matter.wait`: when the cloud comes out, below zero while the ball still stands.
-export function createBlast(group,{tones,compact=false,reach=7,pace=.6,seed=1,matter={},skin='fire',hold=0}){
+export function createBlast(group,{tones,compact=false,reach=7,pace=.6,seed=1,matter={} as Partial<Record<'dome'|'plume'|'rubble'|'wait',number>>,skin='fire',hold=0}){
   const n={dome:matter.dome??nature.dome,plume:{...nature.plume,...matter.plume},rubble:{...nature.rubble,...matter.rubble}},before=n.dome?matter.wait??wait:0
   const root=new T.Group(),place=new T.Vector3(),uniforms=hitUniforms(),slots={uniforms,count:1}
   root.name='Blast'

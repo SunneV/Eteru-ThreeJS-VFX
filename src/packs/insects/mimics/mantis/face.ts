@@ -14,7 +14,7 @@ export function head(d){
   m.oval(.3,[.134,.129,0],[.062,.087,.07],.07)
   m.oval(2.2,[.176,.068,0],[.025,.022,.021])
   for(const s of [-1,1]){
-    const path=(id,pts,radius,rows,sides)=>m.line(id,pts.map(([x,y,z])=>[x,y,z*s]),radius,rows,sides)
+    const path=(id,pts,radius,rows?,sides?)=>m.line(id,pts.map(([x,y,z])=>[x,y,z*s]),radius,rows,sides)
     m.oval(.7,[.009,.073,s*.219],[.142,.128,.116],.33,s*.111,d.pick(28,15,8))
     m.oval(2,[.066,.084,s*.249],[.13,.106,.102],.416,-.217*s,d.pick(38,23,11))
     path(.8,[[-.025,.14,.223],[-.036,.201,.263],[-.047,.236,.297]],v=>.061*(1-v)+.003)

@@ -17,7 +17,7 @@ const damage={
 const scales={quick:.75,normal:1,heavy:1.5,ultimate:2.4}
 export const initialHP=150
 
-export function attackDamage(c,e={}){
+export function attackDamage(c,e:{rawDamage?:number,variant?:string,index?:number,secondary?:boolean,flight?:number,blastRadius?:number}={}){
   if(c.type==='space')return e.rawDamage??spaceDamage(c)
   const variants=damage[c.type]
   const variant=e.variant??c.variant

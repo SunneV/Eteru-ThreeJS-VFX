@@ -18,7 +18,7 @@ const HEAD=[0,2.90,.10,.80],away=(s,i,x,y,z,r,much=1)=>{
 }
 function clear(s){
   for(const [i,e] of [[0,-1],[3,1]]){
-    away(s,i,...HEAD)
+    away(s,i,...HEAD as [number,number,number,number])
     // The chest is a pillar, its arm reaches only so far.
     const flat=Math.hypot(s[i],s[i+2])||1e-6,least=s[i+1]<2.5?.42:.30
     if(flat<least){s[i]*=least/flat;s[i+2]*=least/flat}

@@ -27,7 +27,7 @@ function barrierCard(entry){
   const element=document.createElement('button')
   element.dataset.shield=entry.id
   element.innerHTML='<i>'+equipmentIcon('shield')+'</i><span><b></b><small></small></span>'
-  element.firstElementChild.style.background='linear-gradient(112deg,'+entry.colors.map(hexColor).join(',')+')'
+  ;(element.firstElementChild as HTMLElement).style.background='linear-gradient(112deg,'+entry.colors.map(hexColor).join(',')+')'
   element.querySelector('b').textContent=entry.name
   return {element,description:element.querySelector('small')}
 }

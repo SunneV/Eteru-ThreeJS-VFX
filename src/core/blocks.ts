@@ -1,3 +1,4 @@
+import type {FieldSample} from './frameTypes.js'
 // One-file native VFX Block plug-in registry (architecture contract §1 + Step 8).
 // A block implements { id, name, archetype, role, params, anchors, events, actions, budgets, build(ctx, params) }.
 // Every registered block automatically integrates with schema(), validate(), Node Graph, Timeline, Inspector, Debug, and MCP.
@@ -54,7 +55,7 @@ export function registerBlockLight(list=[...blockSpecs.values()]){
     search:{taxonomy:{type:b.type,role:b.role,archetype:b.archetype},collection:'Native Blocks'},
     params:b.params,
     interface:{
-      inputs:Object.fromEntries(Object.entries(b.params).map(([k,s])=>[k,{type:s.type||'number',min:s.minimum,max:s.maximum,default:s.default,enum:s.enum,label:s.label||k}])),
+      inputs:Object.fromEntries(Object.entries<import('./parameterTypes.js').ParameterSpec>(b.params).map(([k,s])=>[k,{type:s.type||'number',min:s.minimum,max:s.maximum,default:s.default,enum:s.enum,label:s.label||k}])),
       anchors:Object.keys(b.anchors),
       events:b.events.map(e=>e.type),
       actions:b.actions
@@ -100,7 +101,7 @@ export function defaultsForBlock(specOrId){
   const b=typeof specOrId==='string'?blockSpecs.get(specOrId):specOrId
   if(!b)return {}
   const out={}
-  for(const [k,s] of Object.entries(b.params??{}))if(s&&'default' in s)out[k]=s.default
+  for(const [k,s] of Object.entries<import('./parameterTypes.js').ParameterSpec>(b.params??{}))if(s&&'default' in s)out[k]=s.default
   return out
 }
 
@@ -112,7 +113,7 @@ function retintHex(hex,style){
   return '#'+col.getHexString()
 }
 
-function stillFields(_pos,out={}){
+function stillFields(_pos,out:FieldSample={}){
   out.wind??=[0,0]
   out.gravity??=[0,-9.81,0]
   out.vortex=null
@@ -124,13 +125,28 @@ export function fieldProbe(ctx,y){
   return ()=>ctx.fields(position,sample)
 }
 
-export function createBlockContext(opts={}){
+interface BlockOptions {
+  group?:T.Group
+  palette?:string[]
+  style?:string
+  lod?:number
+  seed?:number
+  size?:number
+  scale?:number
+  duration?:number
+  anchors?:{get:(...args:unknown[])=>unknown,sample:(...args:unknown[])=>unknown,set:(...args:unknown[])=>void}
+  fields?:(point:number[],out:FieldSample)=>FieldSample
+  emitLight?:(...args:unknown[])=>void
+  emitPost?:(post:import('./frameTypes.js').FilmFrame)=>void
+  debug?:(...args:unknown[])=>void
+}
+export function createBlockContext(opts:BlockOptions={}){
   const group=opts.group??new T.Group()
   const palette=(opts.palette??['#201438','#ff7722','#fff4d0']).map(h=>retintHex(h,opts.style||'cinematic'))
   const lod=Math.max(0,Math.min(3,Number(opts.lod??0)|0))
   const lodFactor=[1,0.7,0.42,0.2][lod]
   const rng=lcg((opts.seed??1)>>>0)
-  return {
+  const result={
     T,
     group,
     glsl,
@@ -155,6 +171,7 @@ export function createBlockContext(opts={}){
     emitPost:opts.emitPost??(()=>{}),
     debug:opts.debug??(()=>{})
   }
+  return result as typeof result & {pathMotion?:unknown,bendPath?:unknown,loop?:boolean}
 }
 
 export const blockOf=id=>blockSpecs.get(id)??null

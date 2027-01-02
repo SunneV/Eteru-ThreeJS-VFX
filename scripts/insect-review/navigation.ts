@@ -40,7 +40,7 @@ function item(row,index,open){
   return li
 }
 export function navigatorFor(rows,open,cycle){
-  const pick=get('species'),tour=get('tour')
+  const pick=get('species') as HTMLInputElement,tour=get('tour')
   let index=0,touring=false,group,options,list
   const links=[]
   for(const [i,row] of rows.entries()){

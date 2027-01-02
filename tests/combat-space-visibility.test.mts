@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -12,7 +13,7 @@ test('each missile and the live muzzle stay inside their own camera bounds on a 
   const take=createSpaceCombat(missile)
   try{
     const {path,salvo,from}=take.ships.packets[0]
-    const body=take.group.getObjectByName('Guided missile')
+    const body:RenderNode=take.group.getObjectByName('Guided missile')
     const flame=take.group.getObjectByName('Muzzle and payload')
     assert.ok(body.frustumCulled&&flame.frustumCulled)
     const center=new T.Vector3(),edge=new T.Vector3()
@@ -73,7 +74,7 @@ test('wide and close cameras can query the same battle without touching visibili
       camera.updateMatrixWorld()
       frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
       let culled=0
-      take.group.traverseVisible(mesh=>{
+      take.group.traverseVisible((mesh:RenderNode)=>{
         if(!mesh.isMesh||!Object.hasOwn(mesh,'intersectsFrustum'))return
         const sortingBounds=mesh.geometry.boundingSphere
         const seen=mesh.intersectsFrustum(frustum)

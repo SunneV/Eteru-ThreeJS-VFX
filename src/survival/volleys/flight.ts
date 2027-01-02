@@ -3,13 +3,22 @@ import {missilePoint} from '../../combat/flight.js'
 import {firstContact} from '../targeting.js'
 import {wallContact} from '../arena.js'
 
+interface VolleyState {
+  settled?:number
+  cast?:unknown
+  bonus?:boolean
+  skip?:Set<unknown>
+}
+
+
 const next=new Vector3()
 export const living=target=>target&&!target.barrierBroken&&!(target.hp<=0)
 
 export function trajectory(id,variant,p,target,launch,index){
   const origin=new Vector3(),end=new Vector3(),side=new Vector3()
-  return {id,variant,p,target,origin,end,side,launch,index,
+  const result={id,variant,p,target,origin,end,side,launch,index,
     age:0,flight:0,contact:0,x:0,y:0,z:0,radius:p.radius,roll:0,curve:0,targetHit:null}
+  return result as typeof result & VolleyState
 }
 
 export function lift(s,x,y,z){

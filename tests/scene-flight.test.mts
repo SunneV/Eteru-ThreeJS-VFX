@@ -7,7 +7,7 @@ function setup(t){
   const before={window:globalThis.window,document:globalThis.document}
   globalThis.window=new EventTarget()
   globalThis.document=new EventTarget()
-  const canvas=Object.assign(new EventTarget(),{style:{},dataset:{},clientHeight:540})
+  const canvas=Object.assign(new EventTarget(),{style:{} as Record<string,string>,dataset:{} as Record<string,string>,clientHeight:540})
   const controls={enabled:true},camera=new PerspectiveCamera(47,1,.05,900)
   camera.position.set(1,2,6)
   const flight=sceneFlight(canvas,controls,()=>{})
@@ -42,7 +42,7 @@ test('flight inherits the displayed lens, direction and roll, then restores orbi
   const {eye,aim,roll,fov}=flight.pose
   const pose=new PerspectiveCamera()
   pose.position.fromArray(eye)
-  pose.lookAt(...aim)
+  pose.lookAt(...aim as [number,number,number])
   pose.rotateZ(roll*Math.PI/180)
   assert.equal(fov,camera.fov)
   assert.deepEqual(eye,camera.position.toArray())

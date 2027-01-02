@@ -41,7 +41,7 @@ export const hornet={
 export function plan(seed){
   const rng=dice(seed,6631)
   return {
-    count:rng.int(...hornet.seed.count),layout:rng.int(0,hornet.seed.layout-1),
+    count:rng.int(...hornet.seed.count as Parameters<typeof rng.int>),layout:rng.int(0,hornet.seed.layout-1),
     direction:rng.sign(),size:rng.range(.898,1.02),path:rng.range(.882,1.126),
     rhythm:rng.range(.929,1.063),pattern:rng.range(0,40),span:rng.range(.922,1.051),
     girth:rng.range(.91,1.088),length:rng.range(.94,1.065),load:rng.range(.916,1.069)

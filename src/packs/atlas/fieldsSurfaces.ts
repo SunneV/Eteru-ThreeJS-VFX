@@ -15,7 +15,7 @@ function cutPrism(mesh){
   for(let i=0;i<6;i++){
     for(let j=1;j<bevels.length;j++){
       const lo=bevels[j-1],hi=bevels[j]
-      const a=rim(i,...lo),b=rim(i+1,...lo),c=rim(i+1,...hi),d=rim(i,...hi)
+      const a=rim(i,...lo as [number,number]),b=rim(i+1,...lo as [number,number]),c=rim(i+1,...hi as [number,number]),d=rim(i,...hi as [number,number])
       vertices.push(...a,...b,...c,...c,...d,...a)
     }
     vertices.push(...rim(i,.71,.9),...rim(i+1,.71,.9),0,0,1.08)

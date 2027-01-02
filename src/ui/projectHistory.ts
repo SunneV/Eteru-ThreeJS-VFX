@@ -130,7 +130,7 @@ function elements(dialog){
     copy:find('.historyCopy'),restore:find('.historyRestore')}
 }
 
-function setStatus(ui,key,args){
+function setStatus(ui,key,args?){
   ui.statusKey=key
   ui.statusArgs=args
   ui.status.textContent=t(key,args)
@@ -159,7 +159,7 @@ function localize(ui){
   }
 }
 
-function versionList(list,versions,selected){
+function versionList(list,versions,selected?){
   const buttons=versions.map(row=>{
     const button=document.createElement('button')
     button.type='button'

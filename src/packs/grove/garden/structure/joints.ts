@@ -32,7 +32,7 @@ function nearest(spans,p){
     gap:Math.sqrt(limit),order:s.order}
 }
 
-function bindPath(stem,joints,parent,end,radius,order,bones,height,spans){
+function bindPath(stem,joints,parent,end,radius,order,bones,height,spans?){
   const {path}=stem,n=path.length-1,weights=[]
   const lengths=[0]
   for(let i=1;i<=n;i++)lengths[i]=lengths[i-1]+length(path[i],path[i-1])

@@ -16,7 +16,7 @@ export const languages=Object.freeze([
   {code:'cs',locale:'cs-CZ',flag:'cz',name:'Čeština',load:()=>import('./cs/index.js')},
   {code:'hu',locale:'hu-HU',flag:'hu',name:'Magyar',load:()=>import('./hu/index.js')},
   {code:'ru',locale:'ru-RU',flag:'ru',name:'Русский',load:()=>import('./ru/index.js')}
-].map(Object.freeze))
+].map(entry=>Object.freeze(entry)))
 export const defaultLanguage=languages[0]
 const byCode=new Map(languages.map(entry=>[entry.code,entry]))
 export function languageFor(value){

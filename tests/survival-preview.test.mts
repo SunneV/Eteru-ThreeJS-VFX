@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -32,7 +33,7 @@ test('each passive previews its own stat effect without any cast, attack, or tar
         if(f%25===0){
           fx.sync(state,f%3)
           let visible=0
-          parent.traverseVisible(mesh=>{
+          parent.traverseVisible((mesh:RenderNode)=>{
             if(!mesh.isInstancedMesh)return
             visible+=mesh.count
             assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))

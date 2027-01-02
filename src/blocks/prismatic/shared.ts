@@ -21,11 +21,11 @@ varying vec3 vPos;
 export function definePrismatic({id,description,build}){
   const spec=blockMeta(id)
   const params={}
-  for(const [key,{description:help,...field}] of Object.entries(spec.params)){
+  for(const [key,{description:help,...field}] of Object.entries<import('../../core/parameterTypes.js').ParameterSpec>(spec.params)){
     if(field.enum)field.enum=field.enum.slice()
     params[key]=field
   }
-  const anchors=Object.fromEntries(Object.entries(spec.anchors).map(([key,point])=>[key,point.slice()]))
+  const anchors=Object.fromEntries(Object.entries<number[]>(spec.anchors).map(([key,point])=>[key,point.slice()]))
   defineBlock({
     ...spec,description:description??spec.description,params,anchors,
     events:spec.events.map(event=>({...event})),budgets:undefined,build

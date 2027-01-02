@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -17,7 +18,7 @@ test('debug markers and bounds are pooled, update live positions and hide stale 
   const anchors=debug.group.getObjectByName('debugAnchors')
   const bounds=debug.group.getObjectByName('debugBounds')
   assert.equal(anchors.children.length,96)
-  assert.equal(new Set(anchors.children.map(o=>o.geometry)).size,2)
+  assert.equal(new Set(anchors.children.map((o:RenderNode)=>o.geometry)).size,2)
   assert.equal(bounds.children.length,1)
   const ids=anchors.children.map(o=>o.id)
   const box=bounds.children[0]
@@ -25,7 +26,7 @@ test('debug markers and bounds are pooled, update live positions and hide stale 
   assert.equal(initial.sockets.length,32)
   assert.deepEqual(initial.bounds.min,[-1,-1,-1])
   const tracked=new Set()
-  debug.group.traverse(o=>{
+  debug.group.traverse((o:RenderNode)=>{
     if(o.geometry)tracked.add(o.geometry)
     if(o.material)tracked.add(o.material)
   })
@@ -46,7 +47,7 @@ test('debug markers and bounds are pooled, update live positions and hide stale 
   assert.equal(box.visible,false)
   assert.equal(debug.getReadout().bounds,null)
   assert.equal(anchors.children.filter(o=>o.visible).length,2)
-  const fallbackColor=anchors.children[0].material
+  const fallbackColor=(anchors.children[0] as RenderNode).material
   fallbackColor.addEventListener('dispose',()=>releases++)
   debug.setDocument(doc)
   debug.update(instance,0)
@@ -59,12 +60,13 @@ test('debug markers and bounds are pooled, update live positions and hide stale 
   group.material.dispose()
 })
 
-function creativeFixture({canvas,overlayHost}={}) {
+function creativeFixture({canvas,overlayHost}:{canvas?:HTMLElement,overlayHost?:HTMLElement}={}) {
   const camera = new T.PerspectiveCamera(38,1.5,.1,100)
   camera.position.set(0,4,10)
   camera.lookAt(0,1,0)
-  const layer = {as:'arrow',transform:{position:[0,1,0]},
+  const baseLayer = {as:'arrow',transform:{position:[0,1,0]},
     motion:{mode:'spline',points:[[-2,1,-1],[0,2,0],[2,1,1]]}}
+  const layer:typeof baseLayer & {array?:Record<string,unknown>}=baseLayer
   const raw = {level:'composition',layers:[layer]}
   const clones = [[0,0,0],[1,.1,1],[2,1,1]]
   const instance = {
@@ -86,9 +88,9 @@ test('wire uploads respond to real coordinate edits, including in-place spline c
   frame()
   const paths = g.group.getObjectByName('creativePaths')
   const handles = g.group.getObjectByName('creativeHandles')
-  const [cloneLine,curve] = paths.children.filter(o=>o.isLine)
-  const fan = handles.children.find(o=>o.isLine)
-  const attrs = [cloneLine,curve,fan].map(o=>o.geometry.attributes.position)
+  const [cloneLine,curve] = paths.children.filter((o:RenderNode)=>o.isLine)
+  const fan = handles.children.find((o:RenderNode)=>o.isLine)
+  const attrs = [cloneLine,curve,fan].map((o:RenderNode)=>o.geometry.attributes.position)
   const versions = attrs.map(a=>a.version)
   for (let i=0;i<120;i++) frame()
   assert.deepEqual(attrs.map(a=>a.version),versions)
@@ -99,22 +101,23 @@ test('wire uploads respond to real coordinate edits, including in-place spline c
   assert.deepEqual(attrs.map(a=>a.version),versions.map(v=>v+1))
   assert.equal(attrs[0].getY(1),4)
   assert.equal(attrs[1].getY((attrs[1].count-1)/2),9)
-  assert.ok(cloneLine.geometry.boundingSphere.containsPoint(new T.Vector3(...clones[1])))
+  assert.ok((cloneLine as RenderNode).geometry.boundingSphere.containsPoint(new T.Vector3(...clones[1])))
   let releases = 0
-  const old = cloneLine.geometry
+  const old = (cloneLine as RenderNode).geometry
   old.addEventListener('dispose',()=>releases++)
   clones.push([0,2,3])
   frame()
   assert.equal(releases,1)
-  assert.notEqual(cloneLine.geometry,old)
-  assert.equal(cloneLine.geometry.attributes.position.count,4)
+  assert.notEqual((cloneLine as RenderNode).geometry,old)
+  assert.equal((cloneLine as RenderNode).geometry.attributes.position.count,4)
   g.dispose()
   assert.equal(releases,1)
 })
 
 test('radius and angle drag previews only replace edited branches of the snapshot',()=>{
   const effect = {render:{params:{maxRadius:1}}}
-  const initial = {effect,transform:{position:[0,0,0]}}
+  const baseInitial = {effect,transform:{position:[0,0,0]}}
+  const initial:typeof baseInitial & {array?:Record<string,unknown>}=baseInitial
   const gesture = {initial,tag:'scale:radius',origin:new T.Vector3(),delta:new T.Vector3(),start:new T.Vector3()}
   const draft = () => moveDraft(gesture,{},new T.Vector3(2,0,0),{}).layer
   const first = draft()
@@ -163,7 +166,7 @@ test('label and guide layout batches reads, tracks moved and replaced panels, an
     panel.getBoundingClientRect = () => {reads++;return panelBox}
   }
   frame()
-  const label = host.querySelector('[data-cr-pin="arrow"]')
+  const label = host.querySelector<HTMLElement>('[data-cr-pin="arrow"]')
   assert.equal(label.style.left,'379.0px')
   assert.equal(label.style.top,'261.0px')
   assert.ok(host.querySelector('[data-guide="height"]'))

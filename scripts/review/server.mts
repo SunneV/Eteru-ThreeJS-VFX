@@ -25,7 +25,7 @@ function library(dir,editor){
     const next=statSync(media).mtimeMs
     if(stamp!==next){
       const files=readdirSync(media,{withFileTypes:true})
-      const found={}
+      const found:Record<string,string>={}
       for(const file of files)if(file.isFile()&&/^\d+-[a-z]+\.gif$/.test(file.name)){
         found[file.name.slice(0,-4)]=Math.floor(statSync(join(media,file.name)).mtimeMs)
       }
@@ -119,5 +119,5 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const port=Number(process.env.PORT??8732)
   if(!existsSync(join(dir,'list.json')))throw Error('Run npm run review:prepare before starting a review.')
   const server=reviewServer(dir,Number(process.env.VFX_EDITOR_PORT||8731))
-  server.listen(port,host,()=>log('Listening on http://'+host+':'+server.address().port))
+  server.listen(port,host,()=>log('Listening on http://'+host+':'+(server.address() as import('node:net').AddressInfo).port))
 }

@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../core/frameTypes.js'
 import {makeBlockMaterial,paletteUniforms,resolvePoint,smoothstep} from './shared.js'
 
 // A socket leaves a continuous volume in world space. Transport the cross
@@ -63,7 +64,7 @@ export function flightAura(ctx,p,tracker){
   const mesh=tracker.mesh('flight-aura',geo,mat,4)
   let lastTime
   return {
-    update(t,extra={}){
+    update(t,extra:BlockFrame={}){
       const time=extra.tScene??t
       ctx.group.updateWorldMatrix(true,false)
       inverse.copy(ctx.group.matrixWorld).invert()

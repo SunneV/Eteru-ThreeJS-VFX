@@ -20,7 +20,7 @@ export function skillInfo(run,id){
     p.traps||p.returning||p.orders?heroText(run.hero.summary):
     id==='dash'?skillText(p.description)+' '+(p.element?skillText(p.element.description):t('survivalBuild.dashGuide')):
     skillText(p.evolved?EVOLUTIONS[id].description:def.description)
-  const metrics={}
+  const metrics:Record<string,string|number>={}
   if(id==='ultimate'){
     const timing=ultimateTiming(p.id)
     metrics.Impact=seconds(number(timing.impact))

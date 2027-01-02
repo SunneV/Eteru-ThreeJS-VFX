@@ -9,6 +9,20 @@ import {flakPorts} from './pointDefense.js'
 import {flightDeck} from './squadrons.js'
 import {angleTo,bearing,clamp,degrees,distance,wrap} from './tactics.js'
 
+interface FlightState {
+  batteryPower?:number
+  lock?:{gun:unknown,at:number,seconds:number,x:number,y:number,z:number}
+  inbound?:boolean
+  wingTarget?:number
+  course?:number
+  contacts?:unknown[]
+  detour?:{rock:number,hand:number}
+  blockedBy?:number
+  blockedUntil?:number
+  fromX?:number
+}
+
+
 export {boundary}
 
 // Keep ordinary pursuit inside the overlapping firing bands. A captain
@@ -30,10 +44,10 @@ export function pilot(spec,id,count){
   const enemy=id!==0
   const {radii}=classes[spec.key]
   const radius=Math.max(radii[0],radii[2])*.81
-  return {id,spec,key:spec.key,radius,hp:spec.hp,energy:spec.capacity,pursuitRange:pursuitRange(spec),
+  const result={id,spec,key:spec.key,radius,hp:spec.hp,energy:spec.capacity,pursuitRange:pursuitRange(spec),
     sectors:Array(6).fill(spec.shield),cool:Array(6).fill(0),flash:Array(6).fill(0),
     wait:Object.fromEntries(spec.loadout.map((gun,i)=>[gun.id??gun.key,enemy?1.2+.67*id+i*.55:i*.29])),
-    faults:{},hangar:flightDeck(spec),ports:flakPorts(spec),flakWait:0,
+    faults:{} as Record<string,number>,hangar:flightDeck(spec),ports:flakPorts(spec),flakWait:0,
     x:enemy?20+Math.abs(id-1)*5:-22,z:enemy?(id-(count+1)/2)*19:0,
     y:0,climb:0,lane:0,rise:radii[1],slideX:0,slideZ:0,routing:initialPower(enemy?'red':'yellow'),reserve:0,
     repair:enemy?null:repairState({spec}),
@@ -41,6 +55,7 @@ export function pilot(spec,id,count){
     alert:enemy?'red':'yellow',shields:true,warm:0,scan:0,scanned:0,boost:0,
     jetTurn:0,jetWait:0,jetHeld:0,jetSide:0,jetArmed:true,jetBurn:0,
     recoil:0,gate:0,sortie:spec.wings?3.1+id:Infinity,wingTime:-100,deadAt:Infinity}
+  return result as typeof result & FlightState
 }
 
 function autoCourse(battle,unit,target){

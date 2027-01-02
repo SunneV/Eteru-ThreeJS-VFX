@@ -45,7 +45,7 @@ function swaying(f,t,p,mass){
 }
 
 export function motion(p,power=1){
-  const mass=.577+.406*p.load*power,course=routeOf(p,...anchors(p)),key=[0,0,0,0]
+  const mass=.577+.406*p.load*power,course=routeOf(p,...anchors(p) as [number[],number[]]),key=[0,0,0,0]
   const steer=steering(.79,mass),stem=joint(),secondStem=joint(),fan=joint()
   const state={...initial,first:0,second:0,feed:0,draw:0,wind:0,press:0,push:0,bend:0,lean:0,fluff:0}
   return track(end,state,(t,f)=>{

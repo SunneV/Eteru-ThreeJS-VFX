@@ -81,7 +81,7 @@ export async function fleetServer(dir,images){
     res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'")
     const address=server.address()
     if(!address)return res.writeHead(503).end()
-    if(req.headers.host!==host+':'+address.port)return res.writeHead(403).end()
+    if(req.headers.host!==host+':'+(address as import('node:net').AddressInfo).port)return res.writeHead(403).end()
     try{
       if(req.method==='GET'){
         if(req.url==='/'||req.url.startsWith('/?'))return res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'}).end(html)
@@ -106,6 +106,6 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const dir=reviewPath()
   const server=await fleetServer(dir,await library(dir))
   server.listen(Number(process.env.PORT??8733),host,()=>{
-    console.log('Eteru VFX fleet review http://'+host+':'+server.address().port+'/#caldera')
+    console.log('Eteru VFX fleet review http://'+host+':'+(server.address() as import('node:net').AddressInfo).port+'/#caldera')
   })
 }

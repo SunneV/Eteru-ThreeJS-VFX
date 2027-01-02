@@ -8,7 +8,7 @@ import {localLiveHost,resolveLiveEndpoints,parseLiveEvent,LIVE_NS} from './liveP
 import {openLiveStream} from './liveStream.js'
 export {encodeDocHash,decodeDocHash,parseLiveEvent,localLiveHost,liveClientConfig,resolveLiveEndpoints} from './liveProtocol.js'
 
-export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview,releasePreview,cookingVfx,onStatusChange,notify,projects}={}){
+export function createLiveBridge({stageEl,onDocument,onPlayback,snapshot,preview,releasePreview,cookingVfx,onStatusChange,notify,projects}:import('../core/editorPorts.js').LivePorts={}){
   const available=localLiveHost(globalThis.location,globalThis.document)
   const endpoints=resolveLiveEndpoints(typeof location!=='undefined'?location.search:'')
   let source=null

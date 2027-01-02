@@ -70,7 +70,7 @@ export function pathGuides(host){
     }
     return shift(origin,35,0)
   }
-  return (canvas,camera,info,layout)=>{
+  return (canvas,camera,info,layout?)=>{
     const display=info&&camera?'':'none'
     if(svg.style.display!==display)svg.style.display=display
     if(!info||!camera)return
@@ -100,7 +100,7 @@ export function pathGuides(host){
       }
       line('travel',d,'#ffe49e')
       const axis=spec.motion.frontAxis??'+Z'
-      const face=frontAxis(axis).applyEuler(rotationEuler.set(...rotation))
+      const face=frontAxis(axis).applyEuler(rotationEuler.set(...rotation as [number,number,number]))
       const q=project(sample.copy(pos).addScaledVector(face,.1))
       if(q){
         const scale=68/Math.max(.0001,length(q,eye))

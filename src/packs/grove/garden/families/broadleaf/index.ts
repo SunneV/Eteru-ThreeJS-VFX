@@ -16,7 +16,7 @@ export function grow(g){
   // Keep the architecture stream independent of the number of brush marks.
   const brush=mulberry32(g.seed^0xb54cda56),detail=mulberry32(g.seed^0x7f4a7c15)
   const cloud=(at,[x,y,z],o={})=>{
-    const {shade=0,tilt=0}=o
+    const {shade=0,tilt=0}:{shade?:number,tilt?:number}=o
     const span=.88+.22*brush(),depth=.86+.23*brush()
     const radii=[x*span,y*(.86+.25*brush()),z*depth]
     return g.cloud(at,radii,{...o,openCore:true,tilt:tilt+(brush()-.5)*.25,shade:shade+(brush()-.5)*.17})

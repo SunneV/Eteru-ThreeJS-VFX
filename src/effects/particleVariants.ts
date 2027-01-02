@@ -56,8 +56,8 @@ export const particlePresets={
 }
 
 const firstStationaryDust=27
-const membership=ids=>ids.map(id=>'code=='+id+'.').join('||')
+const membership=(ids:number[])=>ids.map(id=>'code=='+id+'.').join('||')
 export const particleConditions=Object.freeze({
   walkDust:'code<'+firstStationaryDust+'.',
-  ...Object.fromEntries(Object.entries(particlePresets).map(([name,ids])=>[name,membership(ids)]))
+  ...Object.fromEntries(Object.entries(particlePresets).map(([name,ids])=>[name,membership(ids)])) as Record<keyof typeof particlePresets,string>
 })

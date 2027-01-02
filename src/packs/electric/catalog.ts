@@ -99,11 +99,12 @@ export function electricCatalog(){
       const [tag,f]=row.split('.')
       return [f?Number('0.'+f):0,titles[tag]]
     })
-    const entry={id:4785+variant,kind:'electric',cat:'electricity',short,name,duration,variant,loop:looped.has(variant),
+    const baseEntry={id:4785+variant,kind:'electric',cat:'electricity',short,name,duration,variant,loop:looped.has(variant),
       colors:palette[tone].split(' ').map(c=>'#'+c),branches,voltage,width,
       phases,contacts:contactsFor(variant),
       element:'Lightning',energy:1,size:1,scaleTag:variant===variantId.contactSpark?'small':[variantId.vertical,variantId.helix,variantId.horizontal,variantId.tesla,variantId.ballLightning,variantId.aura,variantId.ladder].includes(variant)?'medium':'epic',
       inspiration:'Electricity',mods:[],keywords:'spark arc electricity lightning thunder bolt vertical tesla discharge'}
+    const entry:typeof baseEntry & {note?:Record<string,string>}=baseEntry
     if(directNotes[variant])entry.note=directNotes[variant]
     return entry
   })

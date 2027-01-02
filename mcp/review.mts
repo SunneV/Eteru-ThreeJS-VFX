@@ -16,7 +16,7 @@ export const reviewTool={
   }}
 }
 const round=n=>+n.toFixed(5)
-export function reviewTimes(doc,duration,contact){
+export function reviewTimes(doc,duration,contact?){
   const cue=doc.beats?.find(b=>/^(impact|contact|hit)$/i.test(b.id))?.at??
     doc.cameraTrack?.at??doc.events?.find(e=>e.type==='impact')?.at
   const impact=contact??(cue===undefined?null:cue*duration)
@@ -28,7 +28,7 @@ export function reviewTimes(doc,duration,contact){
   return {times,contact:impact==null?null:round(impact)}
 }
 
-export function inspectFrame(frame,previous){
+export function inspectFrame(frame,previous?){
   const {width:w,height:h,data}=frame
   let x0=w,x1=-1,y0=h,y1=-1,visible=0,edge=0,white=0,change=0,energy=0
   for(let i=0;i<data.length;i+=4){
@@ -45,7 +45,7 @@ export function inspectFrame(frame,previous){
     whitePercentOfEffect:visible?round(100*white/visible):0,bounds:visible?[x0,y0,x1,y1]:null,
     energy:round(energy/(255*w*h)),change:previous?round(change/(255*w*h)):null}
 }
-export function qualityChecks(metrics,contact){
+export function qualityChecks(metrics,contact?){
   const checks=[]
   const warn=(code,frames,detail)=>{if(frames.length)checks.push({code,times:frames.map(f=>f.time),detail})}
   const lit=metrics.filter(m=>m.visiblePixels>0)
@@ -94,8 +94,9 @@ export function reviewHandler(deps){
     const metrics=frames.map((frame,i)=>({time:times[i],...inspectFrame(frame,frames[i-1])}))
     const checks=qualityChecks(metrics,contact)
     const sheet=api.composeAtlas(frames,{size,pad:0,columns:3,rows:Math.ceil(frames.length/3)})
-    const data={name:doc.name,contact,duration,times,metrics,checks,hasSignal:metrics.some(row=>row.visiblePixels>0),
+    const baseData={name:doc.name,contact,duration,times,metrics,checks,hasSignal:metrics.some(row=>row.visiblePixels>0),
       note:'Judgment requires viewing the frames. Samples use the isolated effect over black.'}
+    const data:typeof baseData & {look?:unknown,quality?:unknown}=baseData
     const images=[{mimeType:'image/png',data:Buffer.from(await api.encodePng(sheet)).toString('base64')}]
     if(seen){
       data.look=seen.look

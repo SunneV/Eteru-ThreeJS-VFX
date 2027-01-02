@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {Vector3} from 'three'
 import {classes} from '../combat/space/classes.js'
 import {clamp} from './tactics.js'
@@ -34,7 +35,7 @@ export function collisionCourse(battle){
 }
 
 export function rockSight(ctx,lens){
-  const far=new Vector3(),point={},label={}
+  const far=new Vector3(),point:ScreenPoint={},label:ScreenPoint={}
   let aim=null,width=0,height=0,activeSlot=0
   function clear(){aim=null}
   function pick(battle,x,y,limit=Infinity){
@@ -88,7 +89,7 @@ export function rockSight(ctx,lens){
     ctx.fillText(text,label.x,label.y+1,2*w-10)
     return true
   }
-  function mark(x,y,r,tint,text,short){
+  function mark(x,y,r,tint,text,short?){
     if(x<lens.safe.side||x>width||y<0||y>height)return
     ctx.save()
     ctx.setLineDash([])

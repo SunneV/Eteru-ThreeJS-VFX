@@ -7,7 +7,7 @@ float litAt(){return again>.5?when.z:when.z*smoothstep(when.x,when.x+.05,life)*s
 `
 const ahead2='float runs(vec4 seat,vec4 trait,float v){return fract(life*seat.y+trait.x)*(1.+lane.w)-v*lane.w;}\n'
 const uniformsOf=(lane,during,power)=>({lane:{value:lane},when:{value:[...during,power]}})
-const turnsOf=(a,[lo,hi],seconds)=>Math.max(1,Math.round(a.roll.range(lo,hi)*seconds))
+const turnsOf=(a,[lo,hi]:readonly number[],seconds)=>Math.max(1,Math.round(a.roll.range(lo,hi)*seconds))
 
 // Tongues that climb out of the ground around a spot. radius, height, how much
 // they twist and how long one is.

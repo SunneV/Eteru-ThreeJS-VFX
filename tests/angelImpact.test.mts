@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -14,11 +15,12 @@ function setup(compact=false){
     impact.update(age,point,power,blocked,missed)
     scene.updateMatrixWorld(true)
     const result=[]
-    scene.traverseVisible(o=>{
+    scene.traverseVisible((o:RenderNode)=>{
       if(!o.geometry)return
-      const {geometry,material}=o
+      const {geometry,material}:RenderNode=o
       const count=o.isInstancedMesh?o.count:geometry.instanceCount??1
-      const row={name:o.name,count,pose:o.matrixWorld.toArray(),uniforms:JSON.stringify(material.uniforms)}
+      const baseRow={name:o.name,count,pose:o.matrixWorld.toArray(),uniforms:JSON.stringify(material.uniforms)}
+      const row:typeof baseRow & {instances?:number[],colors?:number[]}=baseRow
       if(o.isInstancedMesh){
         row.instances=Array.from(o.instanceMatrix.array.subarray(0,count*16))
         row.colors=Array.from(o.instanceColor.array.subarray(0,count*3))
@@ -48,7 +50,7 @@ test('the first warning, hot contact, airborne debris and cooling fissures repla
   const pos=mesh('Angelic Strike impact').position
   assert.deepEqual(pos.toArray(),[point.x,STUDIO_FLOOR_Y+.033,point.z])
   const resources=new Set()
-  scene.traverse(o=>{
+  scene.traverse((o:RenderNode)=>{
     if(o.geometry){resources.add(o.geometry);resources.add(o.material)}
     if(o.isInstancedMesh)resources.add(o)
   })
@@ -71,8 +73,8 @@ test('power expands the wave, column and fragment count with a bounded compact p
     assert.ok(wave>width && height>altitude && count>pieces)
     width=wave;altitude=height;pieces=count
     assert.ok(compact.mesh('Ejected basalt').count<count)
-    assert.ok(compact.mesh('Expanding dust bank').geometry.instanceCount<full.mesh('Expanding dust bank').geometry.instanceCount)
-    assert.ok(full.mesh('Expanding dust bank').geometry.instanceCount<=51)
+    assert.ok((compact.mesh('Expanding dust bank') as RenderNode).geometry.instanceCount<(full.mesh('Expanding dust bank') as RenderNode).geometry.instanceCount)
+    assert.ok((full.mesh('Expanding dust bank') as RenderNode).geometry.instanceCount<=51)
     assert.deepEqual(full.sample(duration,tier),[])
   }
   full.impact.dispose();compact.impact.dispose()
@@ -81,7 +83,7 @@ test('power expands the wave, column and fragment count with a bounded compact p
 test('guards and misses never break terrain and the contact dims when damage is avoided',()=>{
   const {mesh,sample,impact,colors}=setup()
   sample(.05)
-  const flash=mesh('White contact').material.uniforms.flash
+  const flash=(mesh('White contact') as RenderNode).material.uniforms.flash
   const peak=flash.value
   const blocked=sample(.05,'ultimate',true)
   const guarded=flash.value

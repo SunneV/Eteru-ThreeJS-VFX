@@ -4,7 +4,7 @@ import {combatCatalog,filterCombatCatalog} from '../src/combat/catalog.js'
 import {attacks,combatConfig,planCombat,powers,variants} from '../src/combat/plan.js'
 import {combatLink,readCombat} from '../src/combat/links.js'
 
-const ids=filter=>filterCombatCatalog(filter).map(e=>e.id)
+const ids=(filter?)=>filterCombatCatalog(filter).map(e=>e.id)
 const matches=query=>ids({query})
 
 test('All 39 combat variants have unique, compact descriptions and canonical playable configurations',()=>{

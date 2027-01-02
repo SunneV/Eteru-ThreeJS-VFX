@@ -69,7 +69,7 @@ function breakdown(key,detail){
     '</tr></thead><tbody>'+detail+'</tbody></table><small>'+label('crewLegend')+'</small>'
 }
 
-export function dutyList(save,model,unit=null,rate){
+export function dutyList(save,model,unit=null,rate?){
   const data=crewRatings(save,model,unit,rate)
   const cards=manifest(save,model,data)
   const duties=stations.map(key=>{

@@ -9,7 +9,7 @@ function shadowMode(renderer,scene,enabled){
   const shadow=renderer.shadowMap
   if(shadow.enabled!==enabled){
     shadow.enabled=enabled
-    const receivers=new Set()
+    const receivers=new Set<import('three').Material>()
     scene.traverse(node=>{
       if(!node.receiveShadow||!node.material)return
       if(Array.isArray(node.material)){

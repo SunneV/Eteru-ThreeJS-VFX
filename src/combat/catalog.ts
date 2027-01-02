@@ -128,7 +128,7 @@ const index=combatCatalog.map(e=>{
     ...keys,schools[e.type][2],...keys.map(k=>aliases[k]??'')].join(' ')).split(' ')
 })
 
-export function filterCombatCatalog({family='all',type='all',query='',aliasesFor}={}){
+export function filterCombatCatalog({family='all',type='all',query='',aliasesFor}:{family?:string,type?:string,query?:string,aliasesFor?:(entry:typeof combatCatalog[number])=>string}={}){
   const terms=normalize(query).split(' ').filter(Boolean)
   const group=normalize(family),attack=normalize(type)
   const id=terms.join('-')

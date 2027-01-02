@@ -74,7 +74,7 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
   // A connection event must not replace the live comparison or reset playback.
   function syncConnection(connected,source){
     popover.querySelector('.liveConnection').textContent=connected?t('live.connected'):source?t('live.connecting'):t('live.offline')
-    const button=popover.querySelector('.livePopActions button')
+    const button=popover.querySelector<HTMLElement>('.livePopActions button')
     button.dataset.live=source?'disconnect':'connect'
     button.textContent=source?t('live.disconnect'):t('live.connect')
     button.classList.toggle('green',!source)
@@ -102,7 +102,7 @@ export function createLivePanel({stageEl,connect,disconnect,simulate,openPopover
   function localize(){
     if(popover.hidden)return
     popover.querySelector('header strong').textContent=t('live.mcp')
-    const test=popover.querySelector('.liveTest')
+    const test=popover.querySelector<HTMLElement>('.liveTest')
     test.title=t('live.testTip')
     test.textContent=t('live.test')
     popover.querySelector('[data-live="close"]').setAttribute('aria-label',t('live.close'))

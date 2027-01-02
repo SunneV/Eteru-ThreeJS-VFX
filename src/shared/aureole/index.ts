@@ -28,8 +28,9 @@ function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defau
   const [gem,metal,pearl]=r.colors.map(c=>new T.Color(c))
   const seed=(r.seed??r.id)*.01363%1
   const stylePower={natural:.78,stylized:1.04,toon:1.19}[r.style]??1
-  const entries={insignia:legacy?r.id:0,restore:1,gem,metal,pearl,seed,stylePower,hand,hitA:new T.Vector3(...a),hitB:new T.Vector3(...b),
+  const baseEntries={insignia:legacy?r.id:0,restore:1,gem,metal,pearl,seed,stylePower,hand,hitA:new T.Vector3(...a),hitB:new T.Vector3(...b),
     wind:new T.Vector2(),zt:0,p:0,openWard:0,tear:0,afterglow:0,phaseA:0,phaseB:0,forceA:0,forceB:0}
+  const entries:typeof baseEntries & {inlay?:import('three').Vector4}=baseEntries
   const profile=!legacy&&r.variationProfile
   if(profile)entries.inlay=new T.Vector4(profile.spin,profile.density,profile.depth,profile.height)
   if(petals)Object.assign(entries,{petalTurn:0,petalSplit:0,petalBreak:0})

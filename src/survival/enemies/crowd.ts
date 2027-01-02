@@ -106,7 +106,7 @@ export function createEnemyActorPool(scene,view=createView()){
     return count
   }
 
-  function sync(enemies,elapsed,camera,lod=2,falling=null,showBars=true,arrival=null){
+  function sync(enemies,elapsed,camera?,lod=2,falling=null,showBars=true,arrival=null){
     if(disposed)return 0
     view.update(camera)
     const count=select(enemies,lod,arrival)

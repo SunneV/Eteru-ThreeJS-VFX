@@ -192,7 +192,7 @@ test('both render paths share the build, strike and recovery clock and support a
   assert.equal(barrierTime(s,s.duration).build,0)
   const still=state(14,'still')
   assert.deepEqual(barrierTime(still,.5),barrierTime(still,3))
-  const draw=(mode,time,wardBreak,variant=2)=>{
+  const draw=(mode,time,wardBreak?,variant=2)=>{
     const coords=[]
     const ctx=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})},{
       get:(obj,key)=>obj[key]??((...args)=>{coords.push(...args)})

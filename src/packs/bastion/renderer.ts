@@ -38,7 +38,7 @@ export function bastion(group,r){
   if(facing!==restYaw)group.rotation.y=facing
   const raven=form===6
   const {wrap}=profiles[form]
-  const u=value=>({value}),uniforms={sparkScale:u(raven?.71:form===2&&r.shieldMode==='powered'?.66:1),pulse:u(new T.Vector4(...pulsePattern(r))),build:u(1),fracture:u(0),clock:u(0),cycle:u(0),crack:u(0),shine:u(0),hit:u(-1),force:u(r.force??1),seed:u(((r.seed??r.id??0)%999)*.313),
+  const u=value=>({value}),uniforms:Record<string,import('three').IUniform>={sparkScale:u(raven?.71:form===2&&r.shieldMode==='powered'?.66:1),pulse:u(new T.Vector4(...pulsePattern(r))),build:u(1),fracture:u(0),clock:u(0),cycle:u(0),crack:u(0),shine:u(0),hit:u(-1),force:u(r.force??1),seed:u(((r.seed??r.id??0)%999)*.313),
     flow:u(new T.Vector2()),a:u(new T.Color(r.colors[0])),b:u(new T.Color(r.colors[1])),c:u(new T.Color(r.colors[2]))}
   if(r.variationProfile)uniforms.cellPattern=u(new T.Vector2(r.variationProfile.density,r.variationProfile.spin))
   const surface=shell(form,r.lod)

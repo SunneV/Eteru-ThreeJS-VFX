@@ -9,7 +9,7 @@ export const flooded=preset=>preset==='still-water'
 
 // The look controls shading. The selected background owns visibility, except
 // when an authored stage or the combat arena supplies its own ground.
-export function backdropFor(mood,platform,stagePreset,combat=false){
+export function backdropFor(mood,platform,stagePreset?,combat=false){
   if(combat)return {landscape:false,floor:true,dais:false}
   if(flooded(stagePreset))return {landscape:mood!=='none',floor:false,dais:false}
   if((stagePreset&&stagePreset!=='none')||mood==='none')return {landscape:false,floor:false,dais:false}

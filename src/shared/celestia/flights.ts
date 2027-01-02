@@ -32,10 +32,10 @@ function blowsOf(r,score,key,least){
 // One flight for every cue that has weight. `centres(key)` are the feathers of
 // a flock. Gives the uniforms and what the shader needs of each.
 export function scoreFlights(r,score,centres){
-  const list=[],uniforms={},gusts=[],fades=[.62,.62,.62,.62]
+  const list=[],uniforms:Record<string,import('three').IUniform>={},gusts=[],fades=[.62,.62,.62,.62]
   score.forEach((name,key)=>{
     if(typeof name!=='string'||!carries(name)||key>3)return
-    const {form,...build}=flights[name],flight={form,name:form+key,key},seconds=r.loop?r.duration:lengths[key]*r.duration
+    const {form,...build}=flights[name],baseFlight={form,name:form+key,key},flight:typeof baseFlight & {plan?:unknown}=baseFlight,seconds=r.loop?r.duration:lengths[key]*r.duration
     list.push(flight)
     if(form==='sail')return
     // After a late blow there is no time to leave: it swings over in the light

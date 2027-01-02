@@ -54,7 +54,8 @@ function showLoader(loader,{name,entry,effect,compact}){
     loader.classList.remove('effectSwitch')
     loader.replaceChildren()
   }
-  return {progress,close}
+  const result={progress,close}
+  return result as typeof result & {id?:string}
 }
 
 export async function withSceneLoader(loader,options,load){

@@ -10,7 +10,7 @@ export const axes = [
   ['x',colors.axisX,new T.Vector3(1,0,0)],
   ['y',colors.green,new T.Vector3(0,1,0)],
   ['z',colors.cyan,new T.Vector3(0,0,1)]
-]
+] as const
 
 export function radiusOf(spec) {
   const p = spec.effect?.render?.params

@@ -56,7 +56,7 @@ const scores=[
   ['Pressure Chamber','Collapsing rings channel energy vertically upward.',3,1.9,6.7,25,55,66,'2952cf 23efc7 d8f5ff'],
   ['Pericentre Tear','At its narrowest point the orbit breaks into diagonal cuts.',4,2.53,5.2,19,52,60,'8117df f74146 fffcb8'],
   ['Well of Two Suns','Twin stellar coronas collapse into a singularity and flare again.',7,2.54,7.1,26,54,67,'fe6734 4583fe fff2b5']
-]
+] as const
 const charge=['Rising tide','Uplift','Ionisation','Gale','Wind-up','Sprouting','Refraction','Orbit']
 const reaction=['Fountain','Crystallisation','Discharge','Cyclone','Severance','Bloom','Spectrum','Collapse']
 export function confluxCatalog(){

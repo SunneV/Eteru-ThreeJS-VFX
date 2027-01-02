@@ -2,9 +2,9 @@ import * as T from 'three'
 
 function populate(g,count,attributes){
   g.instanceCount=count
-  for(const [name,spec] of Object.entries(attributes)){
+  for(const [name,spec] of Object.entries<import('./attributes.js').AttributeSpec>(attributes)){
     if(!spec)continue
-    if(spec.isInstancedBufferAttribute||spec.isBufferAttribute){g.setAttribute(name,spec);continue}
+    if('isBufferAttribute' in spec&&spec.isBufferAttribute){g.setAttribute(name,spec);continue}
     const [data,size,dynamic]=Array.isArray(spec)?spec:[spec.array,spec.size,spec.dynamic]
     const arr=data instanceof Float32Array?data:new Float32Array(data)
     const attr=new T.InstancedBufferAttribute(arr,size||4)

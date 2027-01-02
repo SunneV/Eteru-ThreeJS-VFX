@@ -7,13 +7,13 @@ import {GIANT,SHAPES,SPREAD,STORM} from './score.js'
 const RATE=120,{atan2,hypot,sqrt,PI,sin,cos,ceil,floor,max,min}=Math
 
 // Points of a lobe from its hinge to its rim, one per `gap` of its area.
-function seats(rim,k,gap,jitter,taken){
+function seats(rim,k,gap,jitter,taken?){
   const found=[],at=n=>[rim[4*n+2*k],rim[4*n+2*k+1]]
   for(let row=-40;row<=40;row++)for(let col=0;col<44;col++){
     const x=(col+.5*(row&1)+.3)*gap+jitter()*gap*.2,y=row*gap*.866+jitter()*gap*.2,a=atan2(y,x)
     // The rim runs clockwise, so its angle only ever falls.
     let lo=0,hi=steps
-    if(a>atan2(...at(0).reverse())||a<atan2(...at(steps).reverse()))continue
+    if(a>atan2(...at(0).reverse() as [number,number])||a<atan2(...at(steps).reverse() as [number,number]))continue
     while(hi-lo>1){const mid=(lo+hi)>>1,[px,py]=at(mid);if(atan2(py,px)>a)lo=mid;else hi=mid}
     const [px,py]=at(hi),s=hypot(x,y)/max(1e-6,hypot(px,py))
     if(s>1||s<.07||taken?.(x,y))continue

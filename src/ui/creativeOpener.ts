@@ -18,7 +18,7 @@ function projectForSelection({currentDoc,state}){
 // Prepare dependencies and editable parts without altering the installed
 // document. Only the most recent request may replace the active session.
 export function createCreativeOpener({read,selection,openDocument,activate,closeModal,toast}){
-  async function enterCreative(sourceDoc=null,projectId=null,request){
+  async function enterCreative(sourceDoc=null,projectId=null,request?){
     const context=read()
     if(context.disposed||context.warming||context.creativeMode&&!sourceDoc)return false
     const current=request??selection.begin()

@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   BILLBOARD_VERT_PREFIX,DEG,PALETTE_COLOR_FRAG,blockMeta,createTracker,createLocalLight,
@@ -282,7 +283,7 @@ defineBlock({
     }
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const src=resolvePoint(ctx,params.from,extra.tScene??t)
         const dst=resolvePoint(ctx,params.to,extra.tScene??t)
         if(src&&dst){

@@ -1,6 +1,6 @@
 export const tau=Math.PI*2
 export const turn=2.39996323
-export const out=([x,y,z],a,r,h=0,side=0)=>[
+export const out=([x,y,z]:readonly number[],a,r,h=0,side=0)=>[
   x+r*Math.cos(a)-side*Math.sin(a),y+h,z+r*Math.sin(a)+side*Math.cos(a)
 ]
 export const polar=(a,r,h)=>out([0,0,0],a,r,h)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Euler,PerspectiveCamera, Vector3} from 'three'
@@ -10,17 +11,17 @@ import {pathGuides} from '../src/engine/pathGuides.js'
 import {parseHTML} from 'linkedom'
 
 const origin = [0,1,0]
-const makeLayer = () => ({as:'arrow',transform:{position:origin.slice()},at:[0,1]})
+const makeLayer = () => {const value={as:'arrow',transform:{position:origin.slice()},at:[0,1]};return value as typeof value & {motion?:Record<string,unknown>}}
 const path = [[-2,1,-1],[0,2,0],[2,1,1]]
 
 function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {
   const handlers = {}, controls = {enabled:true}
   const camera = new PerspectiveCamera(38,1.5,.1,100)
   camera.position.set(4,5,9)
-  camera.lookAt(...origin)
+  camera.lookAt(...origin as [number,number,number])
   camera.updateMatrixWorld()
   const canvas = {
-    style:{},dataset:{},
+    style:{} as Record<string,string>,dataset:{} as Record<string,string>,
     getBoundingClientRect:()=>({left:11,top:17,width:900,height:600}),
     addEventListener:(type,fn)=>{handlers[type] = fn},
     removeEventListener:type=>{delete handlers[type]}
@@ -38,7 +39,7 @@ function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {
     canvas, getStage:()=>({camera,controls}), getDoc:()=>({raw:doc}), getSelectedLayer:()=>layer.as,
     onSelectLayer:as=>selected.push(as),
     onDragging:value=>pauses.push(value),
-    onMutateLayer(as,mutate,{preview:live,cancelFrom,commitFrom}={}) {
+    onMutateLayer(as,mutate,{preview:live,cancelFrom,commitFrom}:{preview?:boolean,cancelFrom?:unknown,commitFrom?:unknown}={}) {
       if (cancelFrom) {preview=null;return}
       if (commitFrom) {undo.push(commitFrom);doc=preview;preview=null;return}
       const next = structuredClone(doc)
@@ -56,7 +57,7 @@ function viewport(layer = makeLayer(), anchorOffset = [0,0,0]) {
     const list = g.group.getObjectByName('creativeHandles').children
     return list.filter(o=>o.userData.handleTag===tag).at(-1)
   }
-  const event = (type,[x,y],extra={})=>{
+  const event = (type,[x,y]:readonly number[],extra={})=>{
     handlers[type]({clientX:x,clientY:y,pointerId:1,button:0,preventDefault(){},stopImmediatePropagation(){},...extra})
     frame()
   }
@@ -77,7 +78,7 @@ test('all ruler labels stay distinct at overlapping knots and update during edit
   const draw=pathGuides(host)
   const measures=Array.from({length:16},(_,i)=>new Vector3(0,i===0?0:1,0))
   const info={pos:measures[0],measures,focus:1,allHeights:true}
-  const visible=()=>[...host.querySelectorAll('[data-node]')].filter(el=>el.style.display!=='none')
+  const visible=()=>[...host.querySelectorAll('[data-node]')].filter((el:HTMLElement)=>el.style.display!=='none')
   draw(host,camera,info)
   const labels=visible()
   assert.equal(labels.length,16)
@@ -180,7 +181,7 @@ test('insertion, numeric edits, translation and deletion keep explicit endpoints
 
 test('axis hover, capture, repeated preview and release form one undo without picking another layer',()=>{
   const v=viewport()
-  const tip=v.handle('move:x'),start=v.toClient(tip.position)
+  const tip:RenderNode=v.handle('move:x'),start=v.toClient(tip.position)
   const end=v.toClient(tip.position.clone().add(new Vector3(1,0,0)))
   v.event('pointermove',start)
   assert.equal(v.canvas.dataset.crHandle,'move:x')

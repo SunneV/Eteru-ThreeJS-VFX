@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -150,7 +151,7 @@ test('broadside keeps wide decks clear at minimum range and sizes the gate for t
       assert.equal(ships.attacker.guns.length,8)
       const arrival=plan.right[0].arrival
       scene.update(arrival)
-      const gate=group.getObjectByName('Jump aperture')
+      const gate:RenderNode=group.getObjectByName('Jump aperture')
       if(entry==='none')assert.equal(gate,undefined)
       else{
         assert.ok(gate.visible)

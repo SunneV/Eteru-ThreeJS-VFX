@@ -49,7 +49,7 @@ export function electric(group,r){
       if(lod<2&&l%2===0)lines.push([...path,l+1,1])
     }
   })
-  const plane=n=>new T.PlaneGeometry(2,2,n||1,1)
+  const plane=(n?)=>new T.PlaneGeometry(2,2,n||1,1)
   if(k===variantId.summit){
     const rows=[]
     for(let j=0;j<Math.ceil(detail*23);j++){

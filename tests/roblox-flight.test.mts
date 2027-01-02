@@ -5,10 +5,20 @@ import {feathers} from '../src/export/ports/roblox/geometry/flight/feathers.js'
 import {studySail,sails,fingers} from '../src/export/ports/roblox/geometry/flight/sails.js'
 import {gather} from '../src/export/ports/roblox/geometry/pose.js'
 
+interface MeshData {
+  material?:Record<string,unknown>
+  colors?:Float32Array
+  world?:Float32Array
+  sailMask?:unknown
+  active?:number
+}
+
+
 function chart(count,w,h){
   const n=w*h,uv={count:n,getX:i=>(i%w)/(w-1),getY:i=>1-Math.floor(i/w)/(h-1)}
   const geometry={attributes:{uv,seat:{count,itemSize:4}}}
-  return {count,peak:count,n,indices:[0,w,1],geometry,object:{geometry}}
+  const result={count,peak:count,n,indices:[0,w,1],geometry,object:{geometry}}
+  return result as typeof result & MeshData
 }
 function check(a,shape,limit){
   const {indices,vertices}=shape

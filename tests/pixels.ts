@@ -6,7 +6,7 @@ import {createStage} from '../src/engine/scene.js'
 import {effects,durationFor} from '../src/catalog/collection.js'
 import {looks,applyLook} from '../src/ui/profiles.js'
 
-const canvas=document.getElementById('view')
+const canvas=document.getElementById('view') as HTMLCanvasElement
 // Same context attributes as src/ui/app.js.
 canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
 const byId=new Map(effects.map(e=>[e.id,e]))

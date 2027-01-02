@@ -157,7 +157,7 @@ export function ejecta(group,r,hits,shared){
     const geo=new T.InstancedBufferGeometry().copy(geometry)
     geometry.dispose()
     geo.instanceCount=ids.length
-    for(const [key,data,width] of [['originTime',anchors,4],['axisPower',normals,4],['order',ids,1]])
+    for(const [key,data,width] of [['originTime',anchors,4],['axisPower',normals,4],['order',ids,1]] as const)
       geo.setAttribute(key,new T.InstancedBufferAttribute(new Float32Array(data),width))
     const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,
       depthWrite:false,blending:isShell?T.AdditiveBlending:T.NormalBlending,vertex:vs,fragment:fs})

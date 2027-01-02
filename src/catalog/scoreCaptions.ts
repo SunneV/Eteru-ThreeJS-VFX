@@ -1,5 +1,5 @@
 // Descriptions keyed by renderer stages and gestures.
-export const shared={
+export const shared:Record<string,string>={
   trail:'Trail/Extension/Afterimage/Decay',
   wind:'Gust/Sweep/Curl/Wake',
   leaves:'Lift/Gust/Tumble/Drift',
@@ -131,7 +131,7 @@ const aureole={
   Deflection:'The second impulse glances off the shield.',
   Afterglow:'The last marks of the seal fade from the ground.'
 }
-export const directed={siege,conflux,fracture,aureole}
+export const directed:Record<string,Record<string,string>>={siege,conflux,fracture,aureole}
 directed.current={
   Arch:'Two water ribbons reach across the arch.',
   Weave:'The first stream winds around the other.',

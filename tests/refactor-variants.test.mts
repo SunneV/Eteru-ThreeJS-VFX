@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -30,7 +31,7 @@ test('each physical particle variant references a catalog entry and builds a sin
     const group=new T.Group()
     particles(group,{kind,style:'cinematic',colors})
     for(const mesh of group.children){
-      const code=mesh.material.vertexShader+mesh.material.fragmentShader
+      const code=(mesh as RenderNode).material.vertexShader+(mesh as RenderNode).material.fragmentShader
       assert.doesNotMatch(code,/undefined|\$\{|if\((?:false|true)\)/)
     }
     disposeTree(group)
@@ -53,7 +54,7 @@ test('lightning updates continuous motion without re-uploading a stationary disc
   const group=new T.Group()
   const update=magic(group,{kind:'bolt',seed:42,colors,quadLightning:true})
   let attributes
-  group.traverse(o=>{if(o.geometry?.attributes.stroke)attributes=o.geometry.attributes})
+  group.traverse((o:RenderNode)=>{if(o.geometry?.attributes.stroke)attributes=o.geometry.attributes})
   const {stroke,position}=attributes
   update(.01,.12,.43)
   const original=position.array.slice(),strength=stroke.array.slice()
@@ -75,14 +76,14 @@ test('lightning updates continuous motion without re-uploading a stationary disc
   disposeTree(group)
 })
 test('seed and blossom timing stay independent while sharing compiled shader sources',()=>{
-  for(const [make,kind,key] of [[storm,'bolt','dischargeOffset'],[magic,'crystals','bloomRate']]){
+  for(const [make,kind,key] of [[storm,'bolt','dischargeOffset'],[magic,'crystals','bloomRate']] as const){
     const programs=new Set(),values=new Set()
     for(const seed of [1,2,7,23]){
       const group=new T.Group()
       const duration=2.731629*seed
       make(group,{kind,seed,duration,blossomGrowth:true,colors})
       let bound=0,texture,released=0
-      group.traverse(o=>{
+      group.traverse((o:RenderNode)=>{
         if(!o.material)return
         const m=o.material
         texture??=m.uniforms?.fieldS?.value
@@ -112,7 +113,7 @@ test('camera-driven detail retains two levels, keeps exact thresholds and frees 
   const fx=createComposition({level:'effect',name:'test',duration:2.5,render:{kind,params:{}}})
   const group=fx.group,stage=new T.Group()
   stage.add(group)
-  const first=group.children[0]
+  const first:RenderNode=group.children[0]
   let freed=0
   first.geometry.addEventListener('dispose',()=>freed++)
   fx.setDistance(14.2)
@@ -163,7 +164,7 @@ test('field queries can reuse a caller-owned buffer without exposing mutable def
     {type:'sphereCollider',position:[1,0,0]},{type:'vortex',radius:8},
     {type:'floorBounce',bounce:.94},{type:'turbulence',strength:2.43}]
   const center=(field,t)=>{assert.equal(t,.47);return field.position}
-  const sample=(pos,out)=>sampleSceneFields(fields,.1,.47,center,pos,out)
+  const sample=(pos,out?)=>sampleSceneFields(fields,.1,.47,center,pos,out)
   const probe=fieldProbe({fields:sample},1.2)
   const a=probe(),snapshot=sample([0,1.2,0])
   const first=a.attractors[0],sphere=a.sphereColliders[0]

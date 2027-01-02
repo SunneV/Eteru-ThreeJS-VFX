@@ -21,7 +21,7 @@ function form(d){
       [x+.012,y,w,.133,.115],[x+.094,y,.86*w,.1,.085]])
   }
   for(const s of [-1,1]){
-    const path=(n,points,r,k)=>m.line(n,points.map(([x,y,z])=>[x,y,s*z]),r,k)
+    const path=(n,points,r,k?)=>m.line(n,points.map(([x,y,z])=>[x,y,s*z]),r,k)
     m.oval(4,[.763,.071,s*.217],[.094,.088,.068],-.17,-.41*s,d.pick(29,17,9))
     path(5,[[.807,.051,.167],[.966,.126,.216],[1.227,.153,.351],
       [1.587,.241,.529],[1.973,.148,.684]],q=>.028-.018*q+.004*Math.cos(q*92.),d.pick(95,49,22))

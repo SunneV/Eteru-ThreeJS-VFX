@@ -37,7 +37,7 @@ test('volleys use physical launch, contact, local breach and pass-through times 
     s.duration=durationFor(s)
     const paths=shotPlan(s),timeline=phaseScore(s)
     const at=tag=>timeline.find(slot=>slot.title===tag)?.start
-    const broken=paths.find(p=>!p.passes&&integrityAt(s,p.hit,...p.uv)<=0)
+    const broken=paths.find(p=>!p.passes&&integrityAt(s,p.hit,...p.uv as [number,number])<=0)
     const pass=paths.find(p=>p.passes)
     assert.equal(timeline[1].start,paths[0].launch/s.duration)
     assert.equal(at('Shield hit'),paths[0].hit/s.duration)

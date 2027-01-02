@@ -5,7 +5,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
   const pending=new Map(),listeners=new Set(),waiting=new Set()
   let next=1,closed=false
 
-  function finish(id,error,result){
+  function finish(id,error,result?){
     const call=pending.get(id)
     if(!call)return
     clearTimeout(call.timer)
@@ -21,7 +21,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
     listeners.clear()
     ws.close()
   }
-  await new Promise((resolve,reject)=>{
+  await new Promise<void>((resolve,reject)=>{
     const fail=message=>{
       clearTimeout(timer)
       const error=Error(message)
@@ -54,7 +54,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
     }else for(const listener of listeners)listener(message)
   }
   return {
-    async send(method,params={},sessionId,limit=commandTimeout){
+    async send(method,params={},sessionId?,limit=commandTimeout){
       if(closed)throw Error('CDP connection closed')
       const id=next++
       const payload=JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})})
@@ -69,7 +69,7 @@ export async function connect(url,{timeout=15000,commandTimeout=+process.env.VFX
       return new Promise((resolve,reject)=>{
         if(closed)throw Error('CDP connection closed')
         signal?.throwIfAborted()
-        const done=(error,params)=>{
+        const done=(error,params?)=>{
           clearTimeout(timer)
           signal?.removeEventListener('abort',abort)
           listeners.delete(receive)

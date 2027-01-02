@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {departure,release as pinch} from '../src/packs/meadow/lens.js'
@@ -65,7 +66,7 @@ test('the gust bows the stem before release and pollen leaves on the return stro
 test('three outer petals keep their own release pose through gusts, seeks and detail changes',()=>{
   const {plan,oscillation}=forms.cornflower
   for(const seed of seeds){
-    const own=plan(seed),{duration}=bloom,sample=oscillation(own,1),uniforms={}
+    const own=plan(seed),{duration}=bloom,sample=oscillation(own,1),uniforms:Record<string,import('three').IUniform>={}
     const exits=departures(own,duration)
     const mark=falling({own,duration,uniforms},sample,2.05,1)
     assert.equal(new Set(exits.map(e=>e.index)).size,3)
@@ -107,7 +108,7 @@ test('every splash crest sheds a seeded drop in all three levels of detail',()=>
     try{
       const tick=meadow.kinds[0].render(group,{...defaultState(dew.id),seed,lod})
       tick(dew.hit+.07)
-      const spray=group.getObjectByName('Rain · two impacts and eleven fans of spray')
+      const spray:RenderNode=group.getObjectByName('Rain · two impacts and eleven fans of spray')
       const {seat,trait}=spray.geometry.attributes
       const phase=spray.material.uniforms.uImpact.value.z
       assert.equal(seat.count,2+teeth*[4,2,1][lod])
@@ -139,7 +140,7 @@ test('airborne rain is drawn only around each impact, even on a seek back throug
     const crown=group.getObjectByName('Rain · fluted crown at the midrib')
     const visible=t=>{
       tick(t)
-      return [drops,crown].map(mesh=>mesh.geometry.drawRange.count>0)
+      return [drops,crown].map((mesh:RenderNode)=>mesh.geometry.drawRange.count>0)
     }
     assert.deepEqual(visible(.7),[false,false])
     assert.deepEqual(visible(dew.echoes[0][0]),[true,false])

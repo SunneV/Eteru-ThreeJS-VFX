@@ -63,7 +63,7 @@ export function createSurvivalAudio({createContext=browserContext,fetchAsset=glo
     voices?.slowmo(amount)
   }
 
-  function cue(id,pan=0,pitch=1,source){
+  function cue(id,pan=0,pitch=1,source?){
     if(!enabled||!volume||!ctx||!Object.hasOwn(events,id))return
     const menu=events[id].group.bus==='menu'
     if(!menu&&mode!=='play')return

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -72,7 +73,7 @@ test('tiny domes contain the staff and the narrowest shell keeps hands clear thr
 
 test('guard glass tests opaque depth without writing depth into the transparent gaps',t=>{
   const {s,step,fx}=setup(t,4502)
-  const skin=fx.group.getObjectByName('Rigid contact surface')
+  const skin:RenderNode=fx.group.getObjectByName('Rigid contact surface')
   const inlay=fx.group.getObjectByName('Subsurface inlay')
   const solo=skin.material.blending
   step(.42)

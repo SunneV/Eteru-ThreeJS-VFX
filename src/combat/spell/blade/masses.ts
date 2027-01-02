@@ -23,7 +23,7 @@ const lens=(L,W)=>`
     float d=over>0.?length(vec2(max(0.,abs(z)-belly),over)):abs(z)-belly;
     x=(u-.16)*3.;share=smoothstep(0.,.5,f);`
 const reach=.85
-const of=(matter,wide,shape,more)=>({...matter,wide,lift:0,wall:null,begin:'',shape:edge+shape,...more})
+const of=(matter,wide,shape,more?)=>({...matter,wide,lift:0,wall:null,begin:'',shape:edge+shape,...more})
 // Matter that is looked through: the place on the blade comes first, so that the
 // flow knows how far behind the edge it is.
 const airy=(L,W,scale)=>lens(L,W)+flow+`

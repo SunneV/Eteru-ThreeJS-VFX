@@ -8,7 +8,7 @@ export function meterHalfWidth(width,height,span=Infinity){
 
 // Keep the full combat view on a desktop. On a touch device, the helm
 // is fixed to the viewport and cannot move with the projected stern.
-export function touchFrame(root,view,panel,helm,hand,tools,toast){
+export function touchFrame(root,view,panel,helm,hand,tools,toast?){
   const x=panel.right-root.left,y=view.top-root.top
   const right=view.right-root.left
   const top=helm.height?helm.top-root.top:view.bottom-root.top

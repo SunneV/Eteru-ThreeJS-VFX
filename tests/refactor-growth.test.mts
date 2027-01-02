@@ -15,7 +15,7 @@ test('growth rings close on their own stem and each leaf owns its samples',()=>{
     [{wall:true,energy:true},{},24,0],[{molten:true},{},24,0],
     [{vines:true,roots:true},{},24,12],[{vines:true},{cinematic:true,sparseLeaves:true},39,10],
     [{vines:true},{cinematic:true},39,29],[{blossom:true},{detail:false},16,0],[{blossom:true},{},31,0]
-  ]){
+  ] as const){
     const geometry=growthGeometry(context(settings),{...shape,count,sides})
     const {position,uv,normal}=geometry.attributes,index=geometry.index.array
     const rings=sides*(steps+1),stride=rings+leaves*(settings.cinematic?33:4)

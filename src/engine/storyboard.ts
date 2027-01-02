@@ -133,7 +133,7 @@ function tune(s,path,p){
   return path
 }
 const breakerOverheads=new Set([6,10,13])
-export function frameAt(s,t,motion){
+export function frameAt(s,t,motion?){
   if(hasView(s))return viewAt(s,isAutomatic(s)?cameraPhase(s,t):0)
   const cam=cameraOf(s)
   if(cam.rail&&(cam.battle?cam.battle(s):true)){

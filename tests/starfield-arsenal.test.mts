@@ -7,6 +7,15 @@ import {fieldTypes} from '../src/starfield/fieldTypes.js'
 import {contractTotal,inspectProject,projectId,research} from '../src/starfield/research.js'
 import {battleFor} from '../src/starfield/battle.js'
 
+interface ArsenalState {
+  tab?:string
+  sample?:number
+  rack?:number
+  bank?:string
+  fieldPreview?:string
+}
+
+
 const restore=save=>campaign(JSON.parse(JSON.stringify(save)))
 const career=(n,key='meridian')=>campaign({ship:key,ships:[key],credits:1e8,
   cleared:Math.min(systems.length,n),patrol:Math.max(n-systems.length,0)})
@@ -58,7 +67,7 @@ test('there is no free duplicate when a gun is mounted or when a requested upgra
   assert.deepEqual(outfit(save).loadout.map(g=>g.id),['rail','rail:1'])
   const old=structuredClone(save)
   for(const request of [[1,'rook'],[0,'rook',1],[0,'daybreak'],[1,'pulse'],[2,'rook'],[1,'toString']]){
-    assert.equal(install(save,...request),false)
+    assert.equal(install(save,...request as [string,string,number?]),false)
     assert.deepEqual(save,old)
   }
   assert.ok(install(save,0,null))
@@ -121,7 +130,8 @@ test('the project card previews only the intended hardware, with no charge or ph
     assert.equal(next,projects.filter(p=>p.at>n).sort((a,b)=>a.at-b.at)[0]?.at)
     for(const part of offers){
       assert.equal(part.at,next)
-      const state={save}
+      const baseState={save}
+      const state:typeof baseState & ArsenalState=baseState
       inspectProject(state,projectId(part))
       if(part.family){
         assert.equal(state.tab,'arm')

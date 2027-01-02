@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -28,8 +29,8 @@ for(const compact of [false,true])test('capital machinery stays attached and rev
   })
   const plan={config:{seed:529,compact},rate:.8}
   const tick=turbineRings(root,actors,plan)
-  const drives=root.getObjectByName('Differential drive rings')
-  const gear=root.getObjectByName('Fleet actuators')
+  const drives:RenderNode=root.getObjectByName('Differential drive rings')
+  const gear:RenderNode=root.getObjectByName('Fleet actuators')
   assert.equal(root.children.length,2)
   const count=mesh=>Array.from({length:mesh.count},(_,i)=>matrixAt(mesh,i))
   const vanes=compact?6:10,shoes=compact?20:32
@@ -78,6 +79,6 @@ for(const compact of [false,true])test('capital machinery stays attached and rev
   t.after(()=>disposeTree(frozen))
   stoppedRings(frozen,actors[0],plan)(0)
   assert.ok(drives.geometry.attributes.wellPart.array.includes(2))
-  assert.ok(frozen.children[0].geometry.attributes.wellPart.array.every(v=>v===0))
+  assert.ok((frozen.children[0] as RenderNode).geometry.attributes.wellPart.array.every(v=>v===0))
   assert.equal(stoppedRings(frozen,actors[2],plan),null)
 })

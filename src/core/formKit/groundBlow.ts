@@ -105,7 +105,7 @@ export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach
   return T=>{
     root.visible=T>=hits
     if(!root.visible)return
-    blast(T-hits,middle.set(...cloud).add(prey.value))
+    blast(T-hits,middle.set(...cloud as [number,number,number]).add(prey.value))
     // As long as a beam feeds it, it swells and boils, then it goes off.
     const age=T-hits,over=age-hold+4*Math.max(0,T-swept),fed=hold?Math.min(1,Math.max(0,1-over/.3)):0,held=hold?.10+.36*(1-Math.exp(-age*2.6)):0
     if(!hold)body1?.(age,prey.value,{reach:mass.reach??reach})

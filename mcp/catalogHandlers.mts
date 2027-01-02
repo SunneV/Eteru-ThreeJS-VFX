@@ -6,6 +6,17 @@ import {SCENE_BY_ID} from '../src/catalog/scenes.js'
 import {allBlocks} from '../src/core/blocks.js'
 import {ACTOR_SOCKETS,ACTOR_WEAPONS,MOTION_CLIPS} from '../src/actors/index.js'
 
+interface OptionalDetails {
+  context?:unknown
+  scenarios?:string[]
+  motions?:unknown[]
+  action?:ReturnType<typeof import('../src/api/actions.js').actionProfile>
+  binding?:unknown
+  previewUrl?:string
+  settings?:Record<string,unknown>
+}
+
+
 const CANONICAL_STAGES=['dungeon-hall','cathedral','training-arena','meadow-aqueduct','still-water','none']
 
 export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchema,json,fail}){
@@ -21,8 +32,9 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
   }
 
   return {
-    async vfx_search({query='',filters={},scope='catalog',limit=20,cursor}){
-      const out={items:[],total:0,next:null}
+    async vfx_search({query='',filters={} as {type?:string,family?:string,element?:string},scope='catalog',limit=20,cursor}){
+      const baseOut={items:[],total:0,next:null}
+      const out:typeof baseOut & {drafts?:{ref:string,name:string,level:string}[]}=baseOut
       if(scope==='attacks'||scope==='fleets'){
         for(const key of Object.keys(filters))if(!['family','type','element'].includes(key))fail('Unsupported attack filter: '+key)
         const fleet=scope==='fleets'||filters.type?.toLowerCase()==='space'||filters.family?.toLowerCase()==='space'
@@ -69,7 +81,8 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
       }
       let doc=await source({ref})
       if(resolve)doc=await api.resolve(doc,ctx)
-      const data={doc}
+      const baseData={doc}
+        const data:typeof baseData & OptionalDetails=baseData
       const record=api.lookup(ref)
       if(record){
         const plan=api.actionPlan(record,actor,distance,weapon,scenario)
@@ -101,7 +114,7 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
           'Bevy 0.20 uses a .wesl material (import bevy_pbr::render::forward_io::VertexOutput; constants::MATERIAL_BIND_GROUP). Bevy 0.18 uses the legacy .wgsl #import syntax and #{MATERIAL_BIND_GROUP}.',
           'size × columns must stay ≤ 4096. Defaults: 8 × 8 frames of 384 px, fixed viewpoint, interpolation except for the toon look.',
           'settings (any target) change the look before baking, e.g. {"style":"toon"} or {"mood":"none"} for a transparent background.']}
-      const lines=Object.entries(api.targets).map(([k,t])=>k+(t.engine?' · '+t.engine+' '+(t.version??'')+(t.language?' · '+t.language:''):'')+' — '+t.summary+(t.options.length?' Options: '+t.options.join(', ')+'.':''))
+      const lines=Object.entries<import('../src/core/capabilities.js').VariantValue<typeof api.targets>>(api.targets).map(([k,t])=>k+(t.engine?' · '+t.engine+' '+(t.version??'')+(t.language?' · '+t.language:''):'')+' — '+t.summary+(t.options.length?' Options: '+t.options.join(', ')+'.':''))
       return {text:lines.join('\n')+'\n\n'+data.notes.join('\n'),data}
     },
     async vfx_capabilities(){

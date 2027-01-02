@@ -53,7 +53,7 @@ export function blockPreview(shelf,palette,lookup){
     const pose=fx.group.userData.blockCamera?.(camera.aspect)
     if(pose){
       camera.position.fromArray(pose.eye)
-      camera.lookAt(...pose.aim)
+      camera.lookAt(...pose.aim as [number,number,number])
       if(pose.roll)camera.rotateZ(T.MathUtils.degToRad(pose.roll))
       camera.fov=pose.fov
       camera.updateProjectionMatrix()

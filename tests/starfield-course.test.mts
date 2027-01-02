@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../src/core/frameTypes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BoxGeometry,Mesh,MeshBasicMaterial} from 'three'
@@ -69,7 +70,7 @@ test('intersecting three- and four-ship lanes maintain all pair clearances simul
 })
 
 test('the first battle view is astern and can follow a continuous turn through the angle seam',()=>{
-  const lens=director(),pos={}
+  const lens=director(),pos:ScreenPoint={}
   assert.equal(lens.chasing,true)
   const scene=fixture('shrike',0),[ship]=scene.units
   lens.resize(1920,1080,{x:0,y:110,width:1920,height:755,side:330})
@@ -112,7 +113,7 @@ test('a captain controls throttle independently of pursuit and can stop or turn 
 })
 
 test('a shifted bridge aims continuously through the horizon and respects hull occlusion',()=>{
-  const lens=director(),pos={}
+  const lens=director(),pos:ScreenPoint={}
   lens.resize(1920,1080,{x:330,y:0,width:1590,height:1080,side:330})
   const ship={x:0,y:0,z:0}
   lens.camera.position.set(-20,5,0)
@@ -164,7 +165,7 @@ test('a final aft hit keeps the wreck visible through the reactor pulse on every
   assert.equal(keys.size,23)
   for(const [w,h] of [[1920,1080],[390,844]]){
     for(const spec of keys.values()){
-      const lens=director(),pos={}
+      const lens=director(),pos:ScreenPoint={}
       lens.resize(w,h,{x:0,y:0,width:w,height:h})
       const b=fixture('manta',0),hero=b.units[0],victim=pilot(spec,1,1)
       b.units[1]=victim

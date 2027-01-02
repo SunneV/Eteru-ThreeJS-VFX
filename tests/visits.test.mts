@@ -74,7 +74,7 @@ test('browser: exactly one cross-origin visit reaches the collector without leak
       location:new URL('${studio}?fx=4868&seed=15#doc=private'),
       fetch(url,options){
         const {pathname,search}=new URL(url)
-        return fetch('http://127.0.0.1:${collector.address().port}'+pathname+search,options)
+        return fetch('http://127.0.0.1:${(collector.address() as import('node:net').AddressInfo).port}'+pathname+search,options)
       }
     })
     await Promise.all([visits.record(),visits.record()])

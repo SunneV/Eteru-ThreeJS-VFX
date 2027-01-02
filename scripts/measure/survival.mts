@@ -65,7 +65,7 @@ async function measure(name,quality,frames,gpuTimers){
     }
   }
   d.rebuild()
-  const gl=document.querySelector('.svCanvas').getContext('webgl2')
+  const gl=document.querySelector<HTMLCanvasElement>('.svCanvas').getContext('webgl2')
   const ext=gpuTimers&&gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const pending=[],gpu=[],cpu=[],elapsed=[],triangles=[],draws=[],counts=[]
   const render=engine.frame

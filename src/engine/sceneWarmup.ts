@@ -52,7 +52,7 @@ export async function awaitFrame(renderer,signal){
 
 // Linear film passes and direct canvas draws have different shader keys.
 // Draw into a tiny matching target or a single pixel under the loader.
-export async function warmScene(renderer,scene,camera,group,progress,signal,{film=true,actor}={}){
+export async function warmScene(renderer,scene,camera,group,progress,signal?,{film=true,actor}={}){
   if(signal?.aborted)return
   const temporary=film&&!film.target?new WebGLRenderTarget(48,27):null
   const target=film?.target??temporary

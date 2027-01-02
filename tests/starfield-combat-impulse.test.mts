@@ -50,7 +50,7 @@ test('a broadside pushes the camera away from the firing side, with a damped ret
 })
 
 test('socket, mass and distance affect recoil, while a wing launch never kicks its carrier',()=>{
-  function pitch(key,event,distance){
+  function pitch(key,event,distance?){
     const {actor,response,advance}=setup(key,distance)
     response.shot(event,actor,start,mark)
     return Math.abs(advance(.04).y)

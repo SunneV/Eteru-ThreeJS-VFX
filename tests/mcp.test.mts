@@ -36,7 +36,7 @@ function startServer(){
   })
   child.stderr.on('data',chunk=>stderr.push(chunk))
   const raw=text=>child.stdin.write(text+'\n')
-  const rpc=(method,params)=>new Promise(resolve=>{
+  const rpc=(method,params?)=>new Promise(resolve=>{
     const id=++next
     waiting.set(id,resolve)
     raw(JSON.stringify({jsonrpc:'2.0',id,method,params}))
@@ -158,7 +158,7 @@ test('MCP preview and storyboard render the same resolved layers from catalog an
 
 test('browser: preview and engine exports match the editor',{skip:!browser&&'set VFX_BROWSER_TESTS=1',timeout:900000},async()=>{
   const server=startServer()
-  const timings={}
+  const timings:{atlasBytesDiffering?:number,atlasMaxDelta?:number,atlasCoveredPixels?:number}={}
   const timed=async(label,run)=>{const t=performance.now();try{return await run()}finally{timings[label]=Math.round(performance.now()-t)}}
   try{
     await server.rpc('initialize',{protocolVersion:'2025-06-18'})

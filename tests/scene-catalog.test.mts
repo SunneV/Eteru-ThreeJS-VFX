@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
@@ -165,7 +166,7 @@ test('meadow navigation and contact planes stay synchronized with actor animatio
   for(const key of ['yaw','pitch','count','spread'])assert.equal(attack[key],shield[key])
   for(const key of ['impactAt','lastImpactAt'])close(time(salvo,attack[key]),time(wall,shield[key]))
   // Every shot leaves the orb where it is at its own moment and ends on the glass.
-  const {muzzle,goal,shots}=object(salvo.as).getObjectByName('Heads').material.uniforms
+  const {muzzle,goal,shots}=(object(salvo.as).getObjectByName('Heads') as RenderNode).material.uniforms
   inst.update(time(salvo,.3),[0,0])
   for(let i=0;i<attack.count;i++){
     const phase=attack.impactAt+(attack.lastImpactAt-attack.impactAt)*i/(attack.count-1)

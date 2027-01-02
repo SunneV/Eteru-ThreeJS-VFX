@@ -8,7 +8,7 @@ function blockParams(blockId, override, creative) {
   if (!definition) return creative ? {...override} : {}
   const fields = creative && blockId === 'blk-volume-plume' ? null : numberFields
   const out = {}
-  for (const [key, spec] of Object.entries(definition.params ?? {})) {
+  for (const [key, spec] of Object.entries<import('../core/parameterTypes.js').ParameterSpec>(definition.params ?? {})) {
     let value = Object.hasOwn(override, key) ? override[key] : spec.default
     if (spec.type === 'number' || spec.type === 'integer') {
       value = Number(value)

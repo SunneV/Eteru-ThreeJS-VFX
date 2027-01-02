@@ -6,7 +6,7 @@ import {campaign} from '../src/starfield/campaign.js'
 
 // Use the actual input listeners, pointer router and steering step. Only
 // the DOM, projected picks and camera movements are replaced here.
-function surface(selector,dataset={}){
+function surface(selector,dataset:Record<string,string>={}){
   const classes=new Set(),props=new Map()
   return {
     dataset,classes,props,captured:[],

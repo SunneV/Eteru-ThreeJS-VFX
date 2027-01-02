@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -15,7 +16,7 @@ function fixture(t,key,compact,animate){
   const {group,armor}=buildShip(scene,key,compact)
   const unit={key,id:0,velocity:.34,spec:{speed:1}}
   const tick=animate(scene,[{unit,group}],{rate:1,config:{compact,seed:0}})
-  const mesh=scene.children.find(c=>c.isInstancedMesh)
+  const mesh=scene.children.find((c:RenderNode)=>c.isInstancedMesh)
   assert.ok(mesh,key)
   return {armor,group,mesh,tick}
 }
@@ -40,16 +41,16 @@ for(const compact of [false,true]){
       const face=new T.Triangle().setFromAttributeAndIndices(positions,i,i+1,i+2)
       if(swept.intersectsTriangle(face))faces.push(face)
     }
-    mesh.geometry.computeBoundingBox()
+    ;(mesh as RenderNode).geometry.computeBoundingBox()
     assert.ok(faces.length>0)
     for(let frame=0;frame<48;frame++){
       tick(frame*.347)
       for(let piece=0;piece<mesh.count;piece++){
-        mesh.getMatrixAt(piece,local)
+        ;(mesh as RenderNode).getMatrixAt(piece,local)
         local.invert()
         for(const face of faces){
           transform(probe.copy(face),local)
-          if(mesh.geometry.boundingBox.intersectsTriangle(probe))assert.fail('scanner touches the hull at frame '+frame)
+          if((mesh as RenderNode).geometry.boundingBox.intersectsTriangle(probe))assert.fail('scanner touches the hull at frame '+frame)
         }
       }
     }
@@ -60,12 +61,12 @@ for(const compact of [false,true]){
       const {mesh,tick}=fixture(t,key,compact,lightMechanisms)
       const mounts=expansionMounts(key).flatMap(seat=>seat.mounts)
       const blade=new T.Triangle(),world=new T.Matrix4(),pivot=new T.Vector3(),near=new T.Vector3()
-      const vertices=mesh.geometry.attributes.position
+      const vertices=(mesh as RenderNode).geometry.attributes.position
       let clearance=Infinity
       for(let frame=0;frame<64;frame++){
         tick(frame*.09)
         for(let piece=0;piece<mesh.count;piece++){
-          mesh.getMatrixAt(piece,world)
+          ;(mesh as RenderNode).getMatrixAt(piece,world)
           for(let i=0;i<vertices.count;i+=3){
             blade.setFromAttributeAndIndices(vertices,i,i+1,i+2)
             transform(blade,world)
@@ -86,16 +87,16 @@ for(const compact of [false,true]){
       const light=['shrike','kestrel','manta'].includes(key)
       const {group,mesh,tick}=fixture(t,key,compact,light?lightMechanisms:midMechanisms)
       tick(.34)
-      const start=mesh.instanceMatrix.array.slice()
-      assert.equal(mesh.count,mesh.instanceMatrix.count,key)
+      const start=(mesh as RenderNode).instanceMatrix.array.slice()
+      assert.equal(mesh.count,(mesh as RenderNode).instanceMatrix.count,key)
       tick(1.47)
-      assert.notDeepEqual(mesh.instanceMatrix.array,start,key)
+      assert.notDeepEqual((mesh as RenderNode).instanceMatrix.array,start,key)
       group.visible=false
       tick(2)
       assert.equal(mesh.count,0,key)
       group.visible=true
       tick(.34)
-      assert.deepEqual(mesh.instanceMatrix.array,start,key)
+      assert.deepEqual((mesh as RenderNode).instanceMatrix.array,start,key)
     }
   })
 }

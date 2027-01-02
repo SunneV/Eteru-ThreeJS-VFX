@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -37,7 +38,7 @@ test('all 40 barriers have a rigid shell with animated light and an explicit sti
       fx.update(t,[18,-14])
       const result=[]
       fx.group.updateMatrixWorld()
-      fx.group.traverse(o=>{
+      fx.group.traverse((o:RenderNode)=>{
         if(o.material)result.push(o.matrixWorld.toArray(),JSON.stringify(o.material.uniforms))
       })
       return result
@@ -49,7 +50,7 @@ test('all 40 barriers have a rigid shell with animated light and an explicit sti
     function shell(t){
       animated.update(t,[18,-14])
       let shell
-      animated.group.traverse(o=>{if(!shell&&o.geometry)shell=o})
+      animated.group.traverse((o:RenderNode)=>{if(!shell&&o.geometry)shell=o})
       return {points:shell.geometry.attributes.position.array.slice(),light:shell.material.uniforms.clock.value}
     }
     const a=shell(.45),b=shell(2.28)
@@ -59,7 +60,7 @@ test('all 40 barriers have a rigid shell with animated light and an explicit sti
     const active=createVFX({...cfg,shieldMode:'impact'})
     active.update(cfg.duration*.6)
     let hit
-    active.group.traverse(o=>{if(o.material)hit=o.material.uniforms.hit.value})
+    active.group.traverse((o:RenderNode)=>{if(o.material)hit=o.material.uniforms.hit.value})
     assert.ok(hit>0)
     active.dispose()
   }
@@ -73,7 +74,7 @@ test('legacy hex shields keep their original orientation during gusts',()=>{
     fx.update(t,w)
     fx.group.updateMatrixWorld()
     const pose=[]
-    fx.group.traverse(o=>pose.push(o.matrixWorld.toArray(),o.material?.uniforms?.tm?.value))
+    fx.group.traverse((o:RenderNode)=>pose.push(o.matrixWorld.toArray(),o.material?.uniforms?.tm?.value))
     return pose
   }
   assert.deepEqual(sample(.1,[0,0]),sample(2.49,[15,15]))

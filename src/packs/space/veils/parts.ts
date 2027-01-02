@@ -13,9 +13,9 @@ export function sheets(across,along,rows){
   }
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setIndex(index)
-  for(const [name,list] of Object.entries(rows))
+  for(const [name,list] of Object.entries<number[][]>(rows))
     g.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(list.flat()),4))
-  g.instanceCount=Object.values(rows)[0].length
+  g.instanceCount=Object.values<number[][]>(rows)[0].length
   return g
 }
 // The pixels of a part read where they sit on it and how awake it is.

@@ -45,7 +45,7 @@ export function bare(g,start,a,span,r){
   const fork=out(elbow,a,.32*span,-.03*span,-1.7)
   const tip=out(fork,a,.21*span,.21*span)
   wood(g,[start,elbow,fork,tip],[r,.76*r,.5*r,.14*r],{bark:'dark',flex:.21})
-  for(const [sign,from] of [[-1,elbow],[1,fork]]){
+  for(const [sign,from] of [[-1,elbow],[1,fork]] as const){
     const p=out(from,a+sign*1.35,span*.21,span*.24)
     const q=out(p,a+sign*.91,span*.25,span*.09)
     wood(g,[from,p,q],[.52*r,.21*r,.07*r],{bark:'dark',flex:.41})

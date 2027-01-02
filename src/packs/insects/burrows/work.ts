@@ -8,14 +8,14 @@ import {contacts} from '../contact.js'
 export function variation(score,traits){
   return seed=>{
     const r=dice(seed,score.id*3+41)
-    return {count:r.int(...score.seed.count),layout:r.int(0,score.seed.layout-1),direction:r.sign(),
+    return {count:r.int(...score.seed.count as Parameters<typeof r.int>),layout:r.int(0,score.seed.layout-1),direction:r.sign(),
       size:r.range(.93,1.049),pattern:r.range(0,36),path:r.range(.925,1.085),rhythm:r.range(.92,1.087),
       load:r.range(.86,1.109),...traits(r)}
   }
 }
 
-export function rig(s,legs,names){
-  const skin=skeleton(s.own.direction),stamp=contacts(skin.uniforms),cells={}
+export function rig<K extends string>(s,legs,names:readonly K[]){
+  const skin=skeleton(s.own.direction),stamp=contacts(skin.uniforms),cells={} as Record<K,Vector4>
   for(const name of names)skin.uniforms[name]={value:cells[name]=new Vector4()}
   Object.assign(s.uniforms,skin.uniforms)
   function pose(f){
@@ -53,7 +53,7 @@ export function stage(track,build){
   return s=>{
     const key=s.record.form+'/'+s.recipe.seed+'/'+s.power
     const sample=paths.borrow(key,()=>track(s.own,s.power)),pose=build(s,sample)
-    const f={},reach=s.recipe.spellReach??1
+    const f:{t?:number}={},reach=s.recipe.spellReach??1
     function tick(t){
       sample(t,f)
       f.t=t

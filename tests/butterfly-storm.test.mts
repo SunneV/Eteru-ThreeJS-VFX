@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -103,7 +104,7 @@ test('less detail draws fewer of them and every picture leaves the card once',()
     const fx=createVFX({...state,lod}),calls=new Map()
     fx.update(stormRecord.previewAt)
     let copies=0
-    fx.group.traverse(m=>{
+    fx.group.traverse((m:RenderNode)=>{
       if(m.name.startsWith('Butterflies of'))copies=m.geometry.instanceCount
       for(const {value} of Object.values(m.material?.uniforms??{})){
         // The printed pages belong to their render target.

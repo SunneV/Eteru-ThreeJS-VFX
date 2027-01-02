@@ -24,7 +24,7 @@ export function renderShader({vertex,fragment,size,time}){
     const buffer=gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
     gl.bufferData(gl.ARRAY_BUFFER,triangle,gl.STATIC_DRAW)
-    for(const [name,n,offset] of [['position',3,0],['uv',2,12]]){
+    for(const [name,n,offset] of [['position',3,0],['uv',2,12]] as const){
       const index=gl.getAttribLocation(program,name)
       if(index<0)continue
       gl.enableVertexAttribArray(index)

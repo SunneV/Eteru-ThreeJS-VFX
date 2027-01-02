@@ -29,7 +29,7 @@ test('creative commands edit the selected branch without cloning or mutating nes
   const commands=['muteLayer','soloLayer','colorRole:body','resetTransform','dropGround','quickCount:1','arrayPattern:fan',
     'motionMode:linear','motionPreset:forward','envPreset:scale:constant']
   for(const command of commands){
-    const changed=layerCommand(source,layer,...command.split(':'))
+    const changed=layerCommand(source,layer,...command.split(':') as [string,string?])
     assert.notEqual(changed.layers[0],layer)
     assert.equal(changed.layers[0].effect,layer.effect)
     assert.equal(changed.layers[63],source.layers[63])

@@ -6,7 +6,7 @@ const paths=shelf(8)
 export function theatre(score,motion,build){
   function plan(seed){
     const r=dice(seed,score.id+167)
-    return {count:r.int(...score.seed.count),layout:r.int(0,score.seed.layout-1),direction:r.sign(),
+    return {count:r.int(...score.seed.count as Parameters<typeof r.int>),layout:r.int(0,score.seed.layout-1),direction:r.sign(),
       size:r.range(.934,1.057),path:r.range(.885,1.132),pattern:r.range(0,40),rhythm:r.range(.937,1.075),
       span:r.range(.938,1.053),chord:r.range(.944,1.059),length:r.range(.951,1.061),
       load:r.range(.924,1.089),curl:r.range(.89,1.135)}

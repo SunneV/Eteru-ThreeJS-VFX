@@ -12,10 +12,12 @@ export function createFalcon(parent,lamp){
   parent.add(root)
   const dust=sparks(root,256)
   const actor={hero:null}
-  const hit={end:new T.Vector3(),defense:'hit'}
+  const baseHit={end:new T.Vector3(),defense:'hit'}
+  const hit:typeof baseHit & {contact?:number}=baseHit
   const plan={beats:[{i:0}],events:[hit]}
   const colors=falcon.colors.map(c=>new T.Color(c))
-  const options={wingSpan:1}
+  const baseOptions={wingSpan:1}
+  const options:typeof baseOptions & {halos?:boolean}=baseOptions
   function light(point,amount,color,range){
     if(!lamp)return
     lamp.color.set(color)

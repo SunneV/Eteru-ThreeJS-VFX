@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -6,7 +7,7 @@ import * as api from '../src/api/index.js'
 import {createStage} from '../src/stage/index.js'
 
 const slug='archmage-gothic-duel'
-const source=JSON.parse(readFileSync(new URL('../scenes/'+slug+'.scene.json',import.meta.url)))
+const source=JSON.parse(readFileSync(new URL('../scenes/'+slug+'.scene.json',import.meta.url),'utf8'))
 const ctx={library:{get:ref=>ref==='scene:'+slug?source:null}}
 const sceneFx=actor=>'scene-fx:'+slug+'/'+actor
 
@@ -59,7 +60,7 @@ test('the pull follows the projected palm focus in simulation time and freezes a
   }})
   t.after(()=>fx.dispose())
   const boulders=fx.group.getObjectByName('ceiling_boulders')
-  const batch=boulders.children.find(b=>b.isInstancedMesh)
+  const batch:RenderNode=boulders.children.find((b:RenderNode)=>b.isInstancedMesh)
   const displayToSim=fx.schedule.displayToSim
   const at=t=>{
     fx.update(t)

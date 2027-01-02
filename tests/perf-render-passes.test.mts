@@ -13,7 +13,7 @@ import {createCombat} from '../src/combat/runtime.js'
 function device(){
   const events=new Map(),calls=[]
   let target=null
-  return {
+  const result={
     autoClear:true,shadowMap:{needsUpdate:true},calls,events,
     extensions:{has:()=>true},capabilities:{maxTextureSize:4096},
     domElement:{
@@ -31,6 +31,7 @@ function device(){
         source:u?.image?.value,glare:u?.glare?.value,last:u?.m4?.value,eye:u?.eye?.value.clone()})
     }
   }
+  return result as typeof result & {compile?:()=>void}
 }
 
 test('light reduction retains every consumer and resumes after seeks, edits and transparent captures',t=>{
@@ -252,9 +253,10 @@ test('unversioned density shaders are never assumed to be static',()=>{
 
 test('renderer adapters and active XR sessions retain the guarded size path',()=>{
   const calls=[]
-  const renderer={
+  const baseRenderer={
     setPixelRatio:r=>calls.push(r),setSize:(...args)=>calls.push(args)
   }
+  const renderer:typeof baseRenderer & {xr?:{isPresenting:boolean},setDrawingBufferSize?:()=>void}=baseRenderer
   setStageBuffer(renderer,701,409,.78)
   renderer.xr={isPresenting:true}
   renderer.setDrawingBufferSize=()=>assert.fail('XR must use the guarded setSize call')

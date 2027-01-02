@@ -69,7 +69,7 @@ test('Plan cards expose icons and descriptions, and select only the exact active
     const doc=render(entry.config)
     assert.equal(doc.querySelectorAll('button[data-battle^="example:"]').length,12)
     assert.equal(doc.querySelectorAll('button[aria-pressed="true"]').length,1)
-    const pick=doc.querySelector('button[aria-pressed="true"]')
+    const pick=doc.querySelector<HTMLElement>('button[aria-pressed="true"]')
     assert.equal(pick.dataset.battle,'example:'+entry.id)
     assert.ok(pick.querySelector('svg path'))
     assert.ok(pick.title.includes(entry.description))

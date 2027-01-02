@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -23,7 +24,7 @@ function observeOwnedResources(root,seen){
     for(const material of [node.material].flat()){
       if(!material||material.userData?.shared)continue
       observe(material)
-      const uniforms=Object.values(material.uniforms??{}).map(u=>u.value).flat()
+      const uniforms=Object.values<import('three').IUniform>(material.uniforms??{}).map(u=>u.value).flat()
       for(const value of [...Object.values(material),...uniforms]){
         if(value?.isTexture&&!value.isRenderTargetTexture&&!value.renderTarget)observe(value)
       }
@@ -64,7 +65,7 @@ test('stroke, echo and spark buffers match their live counts at each quality lev
     try{
       for(const target of [geometry,cloud]){
         assert.ok(target.instanceCount>0)
-        for(const attribute of Object.values(target.attributes)){
+        for(const attribute of Object.values<import('../src/core/renderNode.js').RenderAttribute>(target.attributes)){
           if(attribute.isInstancedBufferAttribute)assert.equal(attribute.count,target.instanceCount)
           assert.ok(attribute.array.every(Number.isFinite))
         }
@@ -108,7 +109,7 @@ test('the fire and moon programs only receive their authored surface types at ea
       const group=new Group()
       const draw=legends(group,{...record,lod,style,density:lod%2?.3:2,seed:17+lod})
       try{
-        const {geometry,material}=group.children[0]
+        const {geometry,material}:RenderNode=group.children[0]
         const key=material.userData.fxShaderKey
         assert.ok(key)
         if(keys.has(pose))assert.equal(key,keys.get(pose))
@@ -139,7 +140,7 @@ test('gesture styles share programs within a shape and LOD without sharing live 
       const group=new Group()
       groups.push(group)
       const draw=gesture(group,{...byId.get(id),style,lod})
-      const material=group.children[0].material
+      const material=(group.children[0] as RenderNode).material
       const key=id+'-'+lod
       if(!signatures.has(key))signatures.set(key,material.userData.fxShaderKey)
       assert.equal(material.userData.fxShaderKey,signatures.get(key))
@@ -164,7 +165,7 @@ test('kiln orbs share static buffers only within one effect and one level of det
       fx.setLOD(lod)
       fx.update(fx.duration*.41,[.4,-.17])
       const pieces=new Map()
-      fx.group.traverse(obj=>{
+      fx.group.traverse((obj:RenderNode)=>{
         if(!obj.geometry||!obj.name.startsWith('Kiln / '))return
         if(!pieces.has(obj.name))pieces.set(obj.name,[])
         pieces.get(obj.name).push(obj)

@@ -4,7 +4,7 @@ import {polygonOf} from '../pieces.js'
 // Bodies that a barrier repeats many times. Every vertex knows where on its
 // piece it lies: trim = along, across, distance to the edge; side marks the
 // parts that are not the front.
-function build(points,normals,trims,index){
+function build(points,normals,trims,index?){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
   g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))

@@ -43,7 +43,7 @@ test('a broadside rolls away from the contact, with mass and shield absorption l
 })
 
 test('opposite sockets kick in opposite directions and a fighter launch leaves the carrier level',()=>{
-  function kick(side,weapon,extra){
+  function kick(side,weapon,extra?){
     const {group,local,impulse,pose}=pilot()
     impulse({type:'shot',weapon,...extra},local(40,0,0),local(1,.4,side*.8))
     const first=group.quaternion.clone()
@@ -96,7 +96,8 @@ test('fighters clear the hull on opposite levels and keep their orientation thro
   t.after(()=>fleet.dispose())
   const {wing,unit}=fleet.actors[0]
   const previous=wing.fighters.map(()=>new T.Quaternion())
-  const foe={x:44,z:0,y:1.6,rise:3}
+  const baseFoe={x:44,z:0,y:1.6,rise:3}
+  const foe:typeof baseFoe & {deadAt?:number}=baseFoe
   for(const deadAt of [Infinity,.43]){
     unit.wingTime=0
     foe.deadAt=deadAt

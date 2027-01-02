@@ -23,16 +23,16 @@ test('all nine studies can be reviewed, revisited and restored by stable key',t=
   review=bind()
   assert.equal(studies.length,9)
   review.open(4824)
-  root.querySelector('[data-cue]').click()
+  root.querySelector<HTMLElement>('[data-cue]').click()
   assert.equal(time,.26)
-  assert.match(root.querySelector('[data-clip]').href,/star.webp$/)
+  assert.match(root.querySelector<HTMLAnchorElement>('[data-clip]').href,/star.webp$/)
   const notes=root.querySelector('textarea')
   notes.value='<script>no HTML</script>'
   notes.dispatchEvent(new document.defaultView.Event('input'))
-  root.querySelector('[data-vote=revise]').click()
-  root.querySelector('[data-next]').click()
+  root.querySelector<HTMLElement>('[data-vote=revise]').click()
+  root.querySelector<HTMLElement>('[data-next]').click()
   assert.equal(root.querySelector('h3').textContent,'Koi Ascension')
-  root.querySelector('[data-vote=ok]').click()
+  root.querySelector<HTMLElement>('[data-vote=ok]').click()
   assert.equal(root.querySelector('output').textContent,'2 / 9')
   const file=JSON.parse([...storage.values()][0])
   file.rows.reverse()
@@ -53,7 +53,7 @@ test('depth is copied once, shared and released, with an unbound fallback outsid
   const points=new T.Points(geometry,new T.ShaderMaterial({transparent:true,depthWrite:false}))
   installSoftParticles(points)
   const mat=points.material
-  const shader={uniforms:{},fragmentShader:mat.fragmentShader}
+  const shader={uniforms:{} as Record<string,import('three').IUniform>,fragmentShader:mat.fragmentShader}
   mat.onBeforeCompile(shader)
   const u=shader.uniforms
   assert.ok(u.uSoftDistance)

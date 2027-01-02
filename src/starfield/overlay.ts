@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {Raycaster,Vector2} from 'three'
 import {contacts} from './contacts.js'
 import {survey} from './survey.js'
@@ -18,7 +19,7 @@ const font='600 12px "Segoe UI",sans-serif'
 // Picking uses the projected shield lines, never a fixed screen ring.
 export function createOverlay(canvas,lens){
   const ctx=canvas.getContext('2d')
-  const a={},b={},warning={},scope=createScope(),markers=contacts(ctx,lens)
+  const a={},b={},warning:ScreenPoint={},scope=createScope(),markers=contacts(ctx,lens)
   const guide=createGuidance(ctx,lens),stone=rockSight(ctx,lens),chart=survey(ctx,lens)
   const segments=Array.from({length:6},()=>Array.from({length:19},()=>({})))
   const labels=sectorLabels(ctx,lens,segments)
@@ -92,7 +93,7 @@ export function createOverlay(canvas,lens){
   }
   // Contact brackets have extra touch padding. Only the ship itself
   // can hide a stone, and a stone in front must still be selectable.
-  function visibleStone(battle,x,y,armor,enemy){
+  function visibleStone(battle,x,y,armor,enemy?){
     if(!lens.camera||!battle.rocks?.length)return null
     cursor.set(2*x/viewWidth-1,1-2*y/viewHeight)
     ray.setFromCamera(cursor,lens.camera)
@@ -107,7 +108,7 @@ export function createOverlay(canvas,lens){
     surfaces.length=0
     return distance===undefined?hit:stone.pick(battle,x,y,distance)
   }
-  function pick(battle,x,y,tolerance=7,armor){
+  function pick(battle,x,y,tolerance=7,armor?){
     hover=-1
     stone.clear()
     if(owner!==battle||lens.cinema||battle.done)return null

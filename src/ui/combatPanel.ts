@@ -89,8 +89,8 @@ function defenses(c){
   }).join('')).join('')+'</div><p class="cbHint">'+th('combatHints.custom')+'</p>'
 }
 
-export function combatPage(c,page,mode){
-  const options=(key,values,columns,translate=term)=>{
+export function combatPage(c,page,mode?){
+  const options=(key,values,columns?,translate=term)=>{
     const entries=Object.entries(values)
     const flow=!columns&&typeof entries[0][1]==='string'
     const buttons=entries.map(([v,text])=>button(key+':'+v,esc(translate(text)),String(c[key])===v))

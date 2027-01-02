@@ -30,8 +30,8 @@ async function measure(key,total,timers,graphics,squadrons){
   stageEl.style.cssText='position:fixed;inset:0;z-index:10000'
   document.body.append(stageEl)
   const game=startStarfield({stageEl})
-  const root=stageEl.querySelector('#starfieldStudio')
-  const gl=stageEl.querySelector('.sf-space').getContext('webgl2')
+  const root=stageEl.querySelector<HTMLElement>('#starfieldStudio')
+  const gl=stageEl.querySelector<HTMLCanvasElement>('.sf-space').getContext('webgl2')
   const ext=timers&&gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const info=gl.getExtension('WEBGL_debug_renderer_info')
   const renderer=gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER)
@@ -43,7 +43,7 @@ async function measure(key,total,timers,graphics,squadrons){
     const at=q=>Number(list[Math.floor((list.length-1)*q)].toFixed(2))
     return {p50:at(.5),p95:at(.95),p99:at(.99),max:at(1)}
   }
-  const act=(name,value)=>stageEl.querySelector('[data-sf='+name+']'+(value?'[data-value='+value+']':'')).click()
+  const act=(name,value?)=>stageEl.querySelector<HTMLElement>('[data-sf='+name+']'+(value?'[data-value='+value+']':'')).click()
   function flush(){
     if(!ext)return
     const invalid=gl.getParameter(ext.GPU_DISJOINT_EXT)

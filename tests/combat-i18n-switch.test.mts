@@ -61,7 +61,7 @@ test('all locales keep Blink separate from Teleport and use the same barrier HP 
 
 test('Polish captions agree with the remaining hits and scene act counts',async()=>{
   await setLanguage('pl')
-  for(const [count,unit,act] of [[1,'trafienie','akt'],[2,'trafienia','akty'],[12,'trafień','aktów'],[22,'trafienia','akty']]){
+  for(const [count,unit,act] of [[1,'trafienie','akt'],[2,'trafienia','akty'],[12,'trafień','aktów'],[22,'trafienia','akty']] as const){
     assert.equal(t('combatTimeline.hits',{count:'1 / '+count},count),'1 / '+count+' '+unit)
     assert.equal(t('scenes.actCount',{count},count),count+' '+act)
   }
@@ -115,7 +115,7 @@ test('changing language relabels mounted combat tracks, the paused meters and th
   assert.deepEqual(c,config)
 })
 
-for(const [kind,factory] of [['attack',attackLibrary],['barrier',barrierLibrary]]){
+for(const [kind,factory] of [['attack',attackLibrary],['barrier',barrierLibrary]] as const){
   test(kind+' library keeps the open dialog, cards, query and selection when the language changes',async ctx=>{
     const {dialog,get}=mount()
     const calls=[]
@@ -182,7 +182,7 @@ test('scene and effect browsers preserve expanded shots, filter input and in-fli
   const input=get('.sceneFxBar input')
   await setLanguage('ja')
   assert.equal(get('.sceneFxResults').textContent,t('scenes.loading'))
-  const data=JSON.parse(await readFile(new URL('../'+scene.file,import.meta.url)))
+  const data=JSON.parse(await readFile(new URL('../'+scene.file,import.meta.url),'utf8'))
   resolve({ok:true,json:()=>data})
   await pending
   const body=get('.sceneFxResults')

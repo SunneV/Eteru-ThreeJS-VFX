@@ -18,7 +18,7 @@ const mounts={
   rampart:[-.3,.99,2.29].flatMap(x=>[[x,1.09-.063*x,0],[x,-.92+.063*x,0]]),
   meridian:[1.44,2.89,4.34].flatMap(x=>[[x,1.35-.19*x,0],[x,-.84+.103*x,0]]),
   aerie:[[-.42,.99,0],[.84,.85,0],[2.09,.68,0],...mirrored(-1.76,.947,2.89),...mirrored(.27,.867,2.767)],
-  eclipse:eclipseSeats.flatMap(row=>mirrored(...row)),
+  eclipse:eclipseSeats.flatMap(row=>mirrored(...row as Parameters<typeof mirrored>)),
   monolith:[...mirrored(1.58,2.12,.76),...mirrored(1.58,-1.86,.76),...mirrored(-1.92,4.91,1.43),...mirrored(-1.92,-4.32,1.43)]
 }
 const bow=(x,y=0)=>[[x,y,0]]

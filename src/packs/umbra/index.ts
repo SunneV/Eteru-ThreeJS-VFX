@@ -166,7 +166,7 @@ const motifs={
       line([x,.14,z],[x,3.61+h,z],.302,6,7)
       const p=(u,v)=>[x-u*sin(a),1.87+h*.53+v,z+u*cos(a)]
       const glyph=[[0,.62],[.29,.21],[0,-.51],[-.29,.21],[0,.62]]
-      for(let i=0;i<4;i++)line(p(...glyph[i]),p(...glyph[i+1]),.033,0,7)
+      for(let i=0;i<4;i++)line(p(...glyph[i] as Parameters<typeof p>),p(...glyph[i+1] as Parameters<typeof p>),.033,0,7)
       line(p(-.29,.03),p(.29,.03),.033,0,7)
       line(p(0,.27),p(0,-.71),.029,0,7)
     }

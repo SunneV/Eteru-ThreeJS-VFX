@@ -21,10 +21,11 @@ function createImpact(parent,emit){
   const ring=seal(root,colors,1),ground=seal(root,colors,1)
   const cloud=volume(root,colors,0,true)
   const center=new T.Vector3()
-  const shot={
+  const baseShot={
     defense:'hit',hold:0,contact:0,
     end:new T.Vector3(),heading:new T.Vector3(),side:new T.Vector3()
   }
+  const shot:typeof baseShot & {radius?:number,seed?:number}=baseShot
   let age=life
   function start(x,z,dx,dz,radius,palette,seed){
     for(let i=0;i<colors.length;i++)colors[i].copy(palette[i])

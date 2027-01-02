@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -16,7 +17,7 @@ function take(options,verify){
   try{
     verify(phase=>{
       fx.update(fx.duration*phase)
-      const mesh=fx.group.getObjectByName(stone),grains=fx.group.getObjectByName(sand)
+      const mesh:RenderNode=fx.group.getObjectByName(stone),grains:RenderNode=fx.group.getObjectByName(sand)
       const {course,footing,carving}=mesh.geometry.attributes
       const {birth}=grains.geometry.attributes
       const {center,air}=grains.material.uniforms

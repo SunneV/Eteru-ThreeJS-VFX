@@ -1,8 +1,8 @@
 import {wardInputs} from '../core/wardModes.js'
 import {byId,idOf as idOfKey,keyOf,lookup} from '../catalog/identity.js'
 import {effects,packKeyOf} from '../catalog/collection.js'
-import {filters as noFilters,queryCards,variations} from '../catalog/groups.js'
-import {ARCHETYPES,ROLES,TYPES,taxonomyOf} from '../catalog/taxonomy.js'
+import {filters as noFilters,queryCards,queryCardPage,variations} from '../catalog/groups.js'
+import {ARCHETYPES,ROLES,TYPES,facetsOf as searchFacets,taxonomyOf} from '../catalog/taxonomy.js'
 import {toDoc} from '../core/document/adapter.js'
 import {forms} from '../core/forms.js'
 import {controlsOf} from '../core/registry.js'
@@ -54,24 +54,49 @@ export function entryOf(e){
 // family unless filters.family lists the variants of one family.
 const passed=['group','cat','count','series','influence','cue','theme','technique','type','role','archetype','element','collection','level']
 const same=(a,b)=>a==null||String(a).toLowerCase()===String(b).toLowerCase()
-export function search(query='',f={},{limit=20,cursor}={}){
+export type CatalogFilters=Record<string,unknown> & {
+  family?:string
+  kind?:string
+  look?:string
+  tag?:string
+}
+export interface Pagination {limit?:number,cursor?:string}
+let families:Map<string,typeof effects[number]>|undefined
+function firstInFamily(key:string){
+  if(!families){
+    families=new Map()
+    for(const entry of effects){
+      const {family}=searchFacets(entry)
+      if(!families.has(family))families.set(family,entry)
+    }
+  }
+  return families.get(key)
+}
+
+export function search(query='',f:CatalogFilters={},{limit=20,cursor}:Pagination={}){
+  const size=Math.max(1,Math.min(200,Number(limit)||20)),start=Math.max(0,Number.parseInt(cursor??'0',10)||0)
+  const tag=f.tag?String(f.tag).toLowerCase():null
+  const context=Object.fromEntries(['action','weapon',...Object.keys(CONTEXT_FILTERS)].filter(k=>f[k]!=null).map(k=>[k,f[k]]))
+  const postFilter=Boolean(f.kind||f.family||tag||Object.keys(context).length)
   let list
   if(f.family){
-    const first=effects.find(e=>taxonomyOf(e).family===f.family)
-    list=first?variations(first).filter(e=>taxonomyOf(e).family===f.family):[]
+    const first=firstInFamily(f.family)
+    list=first?variations(first).filter(e=>searchFacets(e).family===f.family):[]
   }else{
     const legacy=noFilters()
     for(const key of passed)if(f[key]!=null)legacy[key]=String(f[key])
     if(f.scale!=null)legacy.size=String(f.scale)
     if(f.playback!=null)legacy.mode=String(f.playback)
     if(f.kind&&legacy.group==='all')legacy.group=f.kind
+    if(!postFilter){
+      const {items,total}=queryCardPage(legacy,String(query??''),new Set(),[],f.look||'cinematic',start,size)
+      return {items:items.map(entryOf),total,next:start+size<total?String(start+size):null}
+    }
     list=queryCards(legacy,String(query??''),new Set(),[],f.look||'cinematic')
   }
-  const tag=f.tag?String(f.tag).toLowerCase():null
-  const context=Object.fromEntries(['action','weapon',...Object.keys(CONTEXT_FILTERS)].filter(k=>f[k]!=null).map(k=>[k,f[k]]))
-  if(f.kind||f.family||tag||Object.keys(context).length){
+  if(postFilter){
     list=list.filter(e=>{
-      const t=taxonomyOf(e)
+      const t=searchFacets(e)
       return same(f.kind,e.kind)&&same(f.type,t.type)&&same(f.role,t.role)&&
         same(f.archetype,t.archetype)&&same(f.element,t.element)&&
         same(f.scale,t.scale)&&same(f.playback,t.playback)&&
@@ -79,7 +104,6 @@ export function search(query='',f={},{limit=20,cursor}={}){
         (!tag||t.tags.includes(tag))&&fitsContext(e,context)
     })
   }
-  const size=Math.max(1,Math.min(200,Number(limit)||20)),start=Math.max(0,Number.parseInt(cursor??'0',10)||0)
   const items=list.slice(start,start+size).map(entryOf)
   return {items,total:list.length,next:start+size<list.length?String(start+size):null}
 }

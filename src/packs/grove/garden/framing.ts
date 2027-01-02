@@ -1,7 +1,7 @@
 import {silhouette} from './structure/silhouette.js'
 
 // Support planes of the camera frustum in plant space.
-function planeSupport(plant,direction,gusts){
+function planeSupport(plant,direction?,gusts?){
   const [w,h]=plant.extent
   const reach=plant.garden?silhouette(plant,direction,gusts):null
   return (yaw,polar,camera,wind=2.4)=>{
@@ -20,7 +20,7 @@ function planeSupport(plant,direction,gusts){
 
 export function framing(plant){
   const support=planeSupport(plant)
-  return (yaw,polar,camera,wind)=>Math.max(...support(yaw,polar,camera,wind))
+  return (yaw,polar,camera,wind?)=>Math.max(...support(yaw,polar,camera,wind))
 }
 
 // Bound the entire rail once. A fixed lens avoids a pulse every time a

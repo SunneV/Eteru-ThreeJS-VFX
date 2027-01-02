@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -55,7 +56,7 @@ test('couplers release before movement, the port passes astern and can be revisi
   t.after(fleet.dispose)
   assert.equal(berth.visible,false)
   dock.update(actor,0,0)
-  const initial=pads.instanceMatrix.array.slice()
+  const initial=(pads as RenderNode).instanceMatrix.array.slice()
   dock.update(actor,.48,.1)
   assert.ok(tip(pads,0).y<initial[13]&&tip(pads,0).y>.34)
   dock.update(actor,1.08,.225)
@@ -71,7 +72,7 @@ test('couplers release before movement, the port passes astern and can be revisi
   dock.update(actor,4.8,1)
   assert.equal(berth.visible,false)
   dock.update(actor,0,0)
-  assert.deepEqual(pads.instanceMatrix.array,initial)
+  assert.deepEqual((pads as RenderNode).instanceMatrix.array,initial)
   assert.equal(berth.visible,true)
   dock.hide()
   assert.equal(berth.visible,false)
@@ -81,7 +82,7 @@ test('docking hardware is batched, shared and released exactly once',t=>{
   const {berth,dock}=hangar(t)
   let draws=0,triangles=0
   const resources=new Map()
-  berth.traverse(o=>{
+  berth.traverse((o:RenderNode)=>{
     if(!o.isMesh)return
     draws++
     triangles+=(o.geometry.instanceCount??o.count??1)*o.geometry.index.count/3

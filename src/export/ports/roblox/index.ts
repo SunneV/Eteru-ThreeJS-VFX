@@ -7,7 +7,7 @@ import {paintedFiles} from './pictures/index.js'
 const native={phoenix:phoenixFiles}
 // The effect as pictures, objects and scripts of Roblox, see isNative() in rules.js. Its
 // size and tempo count from the published preset.
-export async function nativeFiles(s,options){
+export async function nativeFiles(s,options?){
   const record=formOf(s.form)?.record
   if(!record)throw Error('The effect is not loaded yet')
   const data=record({seed:s.seed,colors:s.colors}),published=byId.get(s.id)

@@ -3,11 +3,19 @@ import {fxMaterial} from '../../core/material.js'
 import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {flightGLSL,frontGLSL,hallGLSL,heatGLSL,hits} from './glsl.js'
 
+interface BreakPhase {
+  ports?:unknown[]
+  fraction?:number
+  hand?:number
+  tap?:number
+}
+
+
 // One material for everything that can break: standing, cracked, flying and
 // lying on the ground. A barrier supplies how its pieces give way (settle),
 // how they are thrown (launch) and what they are made of (matter).
 export function breakUniforms(palette,seed=0){
-  return {
+  const result={
     strikes:{value:Array.from({length:hits},()=>new T.Vector4(0,0,0,-1))},
     blows:{value:Array.from({length:hits},()=>new T.Vector4(1,0,0,0))},span:{value:1},blunt:{value:0},clock:{value:0},
     // The blow that the cracks were cut for, and what an arrow took with it.
@@ -19,6 +27,7 @@ export function breakUniforms(palette,seed=0){
     life:{value:1.8},strain:{value:0},seed:{value:seed},ground:{value:floorY},
     deep:{value:new T.Color(palette[0])},body:{value:new T.Color(palette[1])},pale:{value:new T.Color(palette[2])}
   }
+  return result as typeof result & BreakPhase
 }
 
 const vertex=({upright,settle,launch,extra=''})=>/* glsl */`

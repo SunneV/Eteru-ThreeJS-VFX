@@ -67,7 +67,7 @@ export function gizmoProjection(state,options,meshes,overlay,hooks) {
       2*Math.abs(v.copy(pos).applyMatrix4(camera.matrixWorldInverse).z)*Math.tan(camera.getEffectiveFOV()*Math.PI/360)
     return Math.max(.005,span*88/height)
   }
-  function syncScene(instance) {
+  function syncScene(instance?) {
     lastInstance = instance
     const doc = raw()
     const active = state.enabled && state.xray && doc?.level === 'composition' && !!doc.layers?.length

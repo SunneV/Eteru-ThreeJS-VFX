@@ -206,7 +206,8 @@ export function atmosphere(group,r){
   if(!supportsAtmosphere(r)||r.volume===0||r.lotusBloom)return null
   const lod=Math.min(3,Math.max(r.quality==='eco'?2:0,r.lod|0))
   const profile=profiles.get(r.kind),slot=value=>({value})
-  const air=atmosphereSettings.get(r.kind)??{}
+  const air:{chimney?:boolean,rise?:number,spread?:number,noRays?:boolean,
+    weak?:boolean,intensity?:number,orbit?:boolean}=atmosphereSettings.get(r.kind)??{}
   const flow=group.userData.atmosphereFlow
   const seed=(r.seed??r.id??0)>>>0
   const rand=lcg(seed)

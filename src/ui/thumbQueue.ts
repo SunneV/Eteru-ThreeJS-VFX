@@ -1,8 +1,17 @@
+interface ThumbnailJob {
+  key:string
+  e:unknown
+  state:unknown
+  started:boolean
+  visible:Set<HTMLElement>
+  targets:Set<HTMLElement>
+}
+
 // The same effect can appear in both the rail and a library shelf. An
 // off-screen target must not keep an otherwise visible request asleep.
 export function createThumbQueue({Observe,kick,stats}){
-  const queue=new Set()
-  const byKey=new Map()
+  const queue=new Set<ThumbnailJob>()
+  const byKey=new Map<string,ThumbnailJob>()
   const owns=job=>byKey.get(job.key)===job
   let io=null
 

@@ -23,7 +23,7 @@ function take(c,wing,t){
     finite(values)
     return values
   })
-  const trails=Object.values(shots.geometry.attributes).map(a=>a.array.slice())
+  const trails=Object.values<import('three').BufferAttribute>(shots.geometry.attributes).map(a=>a.array.slice())
   trails.forEach(finite)
   return [...rows,...trails]
 }

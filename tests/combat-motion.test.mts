@@ -203,7 +203,7 @@ test('the raised tip of a plunge stays framed in both views through the apex and
           take.framing.mode=view
           const shot=take.getCamera(t,aspect)
           camera.position.fromArray(shot.eye)
-          camera.lookAt(...shot.aim)
+          camera.lookAt(...shot.aim as [number,number,number])
           camera.rotateZ(shot.roll*Math.PI/180)
           camera.fov=shot.fov
           camera.updateProjectionMatrix()

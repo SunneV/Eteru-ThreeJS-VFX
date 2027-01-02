@@ -61,7 +61,7 @@ test('purchase is atomic, a ship or generator costs once and heavy gun variants 
   const save=cash()
   save.cleared=systems.length
   save.patrol=8
-  for(const [category,keys] of [['ship',yard.map(s=>s.key)],['core',Object.keys(generators)],['arm',Object.keys(weapons)]]){
+  for(const [category,keys] of [['ship',yard.map(s=>s.key)],['core',Object.keys(generators)],['arm',Object.keys(weapons)]] as const){
     const before=structuredClone(save)
     assert.equal(equip(save,category,'unknown'),false)
     assert.deepEqual(save,before)
@@ -153,7 +153,7 @@ test('port controls follow affordability and route locks, and neither arrival no
     stage:{lens:{cinema:false}},audio:{pause(){},play(){}}})
   action('view','hangar')
   action('preview',yard.find(s=>s.price>0).key)
-  assert.ok(dom(port(state)).querySelector('[data-sf=ship]').disabled)
+  assert.ok(dom(port(state)).querySelector<HTMLButtonElement>('[data-sf=ship]').disabled)
   action('view','refit')
   for(const tab of ['arm','core','tech']){
     action('tab',tab)
@@ -163,11 +163,11 @@ test('port controls follow affordability and route locks, and neither arrival no
   }
   action('view','map')
   action('system','1')
-  assert.ok(dom(port(state)).querySelector('[data-sf=launch]').disabled)
+  assert.ok(dom(port(state)).querySelector<HTMLButtonElement>('[data-sf=launch]').disabled)
   action('launch')
   assert.equal(state.battle,null)
   action('system','0')
-  assert.equal(dom(port(state)).querySelector('[data-sf=launch]').disabled,false)
+  assert.equal(dom(port(state)).querySelector<HTMLButtonElement>('[data-sf=launch]').disabled,false)
   action('launch')
   assert.equal(state.view,'departure')
   advance(4.81)
@@ -257,7 +257,7 @@ test('a shield hit uses exactly one of six local sectors, then spills only resid
 test('shield and scan buttons enforce the same limits as simulation commands',()=>{
   const battle=sortie(),hero=battle.units[0],enemy=battle.units[1]
   const root=dom(bridge(battle)),refresh=()=>updateBridge(root,{battle,slot:0,intro:0},false)
-  const scan=root.querySelector('[data-sf=scan]'),sectors=root.querySelectorAll('[data-sf=reinforce]')
+  const scan=root.querySelector<HTMLButtonElement>('[data-sf=scan]'),sectors=root.querySelectorAll('[data-sf=reinforce]')
   assert.equal(sectors.length,6)
   const check=(scanDisabled,sectorDisabled)=>{
     refresh()

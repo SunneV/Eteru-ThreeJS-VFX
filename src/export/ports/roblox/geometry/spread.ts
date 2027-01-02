@@ -1,6 +1,6 @@
 // Stable spatial coverage for a dense canopy or fragmented repeated detail.
 // Keep the original ranking when the layer is small or would be expensive.
-export function spread(ids,count,centers,weights){
+export function spread(ids,count,centers,weights?){
   if(count<2||ids.length<=count||weights&&ids.length<Math.max(64,count*1.35)||!centers||ids.length*count>12e6)return ids.slice(0,count)
   const valid=ids.filter(i=>Number.isFinite(centers[3*i]+centers[3*i+1]+centers[3*i+2]))
   if(valid.length<count)return ids.slice(0,count)

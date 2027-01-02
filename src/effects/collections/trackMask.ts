@@ -25,7 +25,7 @@ export function encodeTrackMask(dist,press,N){
 
 const {min,max,sin,cos,hypot}=Math
 export const maskSize=192
-const defaultStyle={}
+const defaultStyle:{tip?:number}={}
 
 // Compose a signed distance field for the whole print. Bounds and pressure
 // are resolved once per primitive, outside the per-pixel loop.

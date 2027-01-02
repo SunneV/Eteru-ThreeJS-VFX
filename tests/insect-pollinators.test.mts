@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -220,7 +221,7 @@ test('the highlight follows mirrored tarsi and idle water layers survive a seek'
         const {light,picture}=group.userData
         const mesh=prefix=>group.children.find(m=>m.name.startsWith(prefix))
         const layers=[mesh('Spray ·'),mesh('Rings ·'),mesh('Water · two capillary ridges')]
-        const skates=layers[0].material.uniforms.uSkates.value
+        const skates=(layers[0] as RenderNode).material.uniforms.uSkates.value
         for(const [t,side] of [[near.start,1],[far.end,-1],[near.start+.014,1]]){
           tick(t)
           const [x,z]=side>0?[skates.z,skates.w]:[skates.x,skates.y]
@@ -235,7 +236,7 @@ test('the highlight follows mirrored tarsi and idle water layers survive a seek'
           assert.equal(layers[2].visible,alive)
           if(!alive)assert.equal(layers[1].visible,false)
         }
-        const ring=layers[1]
+        const ring:RenderNode=layers[1]
         tick(ring.geometry.attributes.seat.getW(0)+.03)
         assert.equal(ring.visible,true)
       }finally{tick.dispose();disposeTree(group)}
@@ -252,9 +253,9 @@ test('paired wing stations, separate roots, fold lag and clean exit hold across 
     const group=new Group(),recipe={...record,seed,lod,density:1,hitPower:1.6-.6*lod}
     const tick=play(group,recipe,record,s=>stage.default(varyStage(s,stage.plan(seed))))
     try{
-      const membranes=group.children.filter(m=>m.material.uniforms.uWing)
+      const membranes=group.children.filter((m:RenderNode)=>m.material.uniforms.uWing)
       assert.equal(membranes.length,1)
-      const [{geometry,material}]=membranes,{seat,uv}=geometry.attributes
+      const [{geometry,material}]:RenderNode=membranes,{seat,uv}=geometry.attributes
       const {uHinge,uCells,uPair,uChest}=material.uniforms
       assert.equal(geometry.instanceCount,wasp?8:4)
       assert.deepEqual(Array.from({length:4},(_,i)=>[seat.getX(i),seat.getY(i)]),[[-1,0],[1,0],[-1,1],[1,1]])

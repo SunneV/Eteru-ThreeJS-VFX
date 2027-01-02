@@ -82,8 +82,8 @@ test('ward projection preserves optional contact defaults and hidden states for 
       assert.equal(old.update.length,4)
       for(const contact of [{},{point},{point,age:.14},{point,age:.5,gain:0},{gain:.42},{point,age:.14,gain:.81}]){
         const args=[.93,center,normal,1.13]
-        old.update(...args,contact.point,contact.age,contact.gain)
-        next.update(...args,contact)
+        old.update(...args as [number,number[],number[],number],contact.point,contact.age,contact.gain)
+        next.update(...args as [number,number[],number[],number],contact)
         assert.equal(a.children[0].visible,b.children[0].visible)
         if(!a.children[0].visible)continue
         const frame=root=>{
@@ -100,7 +100,7 @@ test('ward projection preserves optional contact defaults and hidden states for 
 test('mist samples keep positional arity and independent wave payloads outside the reusable GPU records',t=>{
   const fx=encounter(t,{type:'volley',variant:'rain',shots:24,enemies:4,defenses:['hit','evade']})
   const ext=[],gpu=[],waves=[],sizes=new Set(),motionRecords=new Set(),profiles=new Set(),fronts=new Set()
-  const capture=([a,b,r,v,push,spin,clear,heat,reach,pulse])=>
+  const capture=([a,b,r,v,push,spin,clear,heat,reach,pulse]:readonly number[])=>
     [...a,...b,r,...v,push,spin,clear,heat,reach,pulse&&{...pulse}]
   const sampler=mistForces(fx.plan,fx.cast,(...args)=>{
     sizes.add(args.length)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -23,7 +24,7 @@ test('all block parts and Tunnel Threads are independently usable draw groups',a
     const fx=createComposition(doc)
     fx.update(1.3)
     let meshes=0
-    fx.group.traverse(o=>{if(o.geometry)meshes++})
+    fx.group.traverse((o:RenderNode)=>{if(o.geometry)meshes++})
     assert.ok(meshes>0,part.id)
     fx.dispose()
   }

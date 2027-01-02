@@ -3,7 +3,7 @@ import {
   resolveRolePalette,stageMoodDirector
 } from '../core/creativeColor.js'
 
-export function colorCommand(doc,action,arg,mood){
+export function colorCommand(doc,action,arg?,mood?){
   let palette=doc.palette,director
   switch(action){
     case 'directorToggle':

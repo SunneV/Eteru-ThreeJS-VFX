@@ -84,7 +84,8 @@ test('fire persists after leaving the trail and stops after the burn runs out',(
 })
 
 test('a gate crosses a wall without depositing fire in the slab or hitting through a side wall',()=>{
-  const d={ax:0,az:0,bx:8,bz:0,crossing:true,element:'fire',radius:.8}
+  const baseD={ax:0,az:0,bx:8,bz:0,crossing:true,element:'fire',radius:.8}
+  const d:typeof baseD & {segments?:unknown[]}=baseD
   const wall={hx:.3,hz:2,x:3,z:0,height:2}
   const wall2={hx:1,hz:.1,x:6.5,z:.44,height:1}
   const walls=[wall,wall2]

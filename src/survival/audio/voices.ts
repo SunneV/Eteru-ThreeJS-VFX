@@ -7,7 +7,7 @@ const slowed=bus=>bus!=='menu'&&bus!=='ultimate'&&bus!=='pickup'
 
 export function createVoices(ctx,mixer){
   const next=lcg(31995)
-  const clips=new Map(),deadlines=new Map(),groups=new Map(),voices=new Set()
+  const clips=new Map(),deadlines=new Map(),groups=new Map(),voices=new Set<{bus:string,source:AudioBufferSourceNode,rate:number,level:GainNode,panner:StereoPannerNode,slots:{count:number}}>()
   let speed=1,worldCount=0
 
   function add(name,buffer){

@@ -7,7 +7,7 @@ export function lot({roll},n,place){
   return copiesOf(n,(i,count)=>[place(i,count),[roll.next(),roll.next(),roll.next(),roll.next()]])
 }
 
-export function skin({group,detail,uniforms},name,x,y,copies,shape,paint,settings){
+export function skin({group,detail,uniforms},name,x,y,copies,shape,paint,settings?){
   return surface(group,{name,copies,uniforms,detail,shape,paint,columns:detail.pick(...x),rows:detail.pick(...y),...settings})
 }
 

@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../src/core/frameTypes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -26,7 +27,7 @@ test('a forward rail clears the actual armor silhouette on both tall hulls from 
     ship.group.updateMatrixWorld()
     const gun=pilot.spec.loadout.find(g=>g.key==='rail')
     const tip=gunOrigin(pilot,gun,0,0)
-    const lens=director(),p={}
+    const lens=director(),p:ScreenPoint={}
     for(const [w,h,left] of [[1280,720,0],[1920,1080,202],[390,844,90]]){
       for(const range of [16,32,55]){
         enemy.x=range
@@ -47,7 +48,7 @@ test('a forward rail clears the actual armor silhouette on both tall hulls from 
 })
 
 test('a tall hull keeps one stern shoulder through a full turn with long and paused frames',()=>{
-  const lens=director(),position={}
+  const lens=director(),position:ScreenPoint={}
   const {battle,pilot,enemy}=encounter('monolith')
   const steps=[1/120,1/60,.1,.25,.5,0]
   lens.resize(1920,1080,{x:200,y:0,width:1720,height:1080,side:320})

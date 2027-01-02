@@ -76,7 +76,7 @@ function placeLamp(f,uniforms,lamp){
 
 export function rig({own,uniforms,record:{form}},sample){
   const {pose,uniforms:cells,joints,tools,effort}=skeleton(own.direction)
-  const leaf=new Vector4(),hinges=new Vector4(),lamp=new Vector3(),f={},step=tripod(form,own)
+  const leaf=new Vector4(),hinges=new Vector4(),lamp=new Vector3(),f:Partial<Record<'t'|'length'|'left'|'right'|'prime'|'phase'|'feel'|'jaw'|'gap'|'tail'|'sweep'|'drive'|'lag'|'bank'|'flash'|'inner'|'outer'|'clearance'|'plant'|'stem'|'curl'|'reach'|'x'|'scale',number>>={},step=tripod(form,own)
   const {length,half,rise,neck}=profiles[form]
   const shell=new Vector4(length,half,rise,neck)
   const cases=shoulders(form,profiles[form],own,uniforms)

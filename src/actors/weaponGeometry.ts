@@ -51,7 +51,7 @@ export function addCylinder(parent,material,{top,bottom=top,length,segments,y,z}
 
 // A continuous turned housing bridges the ferrule, floating gemstone and
 // finial. The two curved arms cradle the outer ring without hiding its face.
-export function addStaffSetting(group,metal,[,y,z],collar,finial){
+export function addStaffSetting(group,metal,[,y,z]:readonly number[],collar,finial){
   const profile=[[.017,collar],[.027,collar+.023],[.019,collar+.032],[.034,collar+.05],
     [.031,collar+.059],[.014,z-.048],[.011,z+.047],[.017,finial]]
   const stem=new T.Mesh(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),16),metal)

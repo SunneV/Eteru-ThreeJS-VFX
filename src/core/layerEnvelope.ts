@@ -46,7 +46,7 @@ function applyOpacity(mat,layer,value){
   if(mat.transparent!==blend){mat.transparent=blend;mat.needsUpdate=true}
 }
 
-export function bindEnvelopeTree(rootGroup,basePalette){
+export function bindEnvelopeTree(rootGroup,basePalette?){
   const materials=new Set(),bindings=[]
   const slots=new WeakMap()
   let palette,lastPower=1,lastPaletteKey=''
@@ -87,7 +87,7 @@ export function bindEnvelopeTree(rootGroup,basePalette){
         materials.add(mat)
         if(!previous.delete(mat))applyOpacity(mat,rootGroup,lastPower)
         if(mat.isShaderMaterial){
-          for(const u of Object.values(mat.uniforms))bindColor(u?.value)
+          for(const u of Object.values<import('three').IUniform>(mat.uniforms))bindColor(u?.value)
         }else bindColor(mat.color)
       }
     })

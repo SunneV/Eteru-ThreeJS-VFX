@@ -34,12 +34,13 @@ export function libraryShare(endpoint,projects,changed,notify){
     post({client:previous,stop:true}).catch(()=>{})
     changed()
   }
-  async function tick(id,reply){
+  async function tick(id,reply?){
     try{
       const {request}=await post({client:id,reply})
       if(id!==client)return post({client:id,stop:true}).catch(()=>{})
       if(request){
-        const result={ticket:request.ticket}
+        const baseResult={ticket:request.ticket}
+        const result:typeof baseResult & {data?:Record<string,unknown>,error?:unknown}=baseResult
         try{result.data=await readProject(projects,request)}catch(error){result.error=error.message}
         if(id===client)return tick(id,result)
       }else timer=setTimeout(()=>tick(id),650)

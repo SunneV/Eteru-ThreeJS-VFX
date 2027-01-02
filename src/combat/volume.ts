@@ -131,7 +131,7 @@ export function volume(group,colors,flavor,compact=false){
   mesh.renderOrder=3
   group.add(mesh)
   const matrix=new T.Matrix4(),side=new T.Vector3(),normal=new T.Vector3()
-  return (pos,dir,x,y,z,t,gain,form,phase,seed,across)=>{
+  return (pos?,dir?,x?,y?,z?,t?,gain?,form?,phase?,seed?,across?)=>{
     mesh.visible=!!pos&&gain>.005&&Math.min(x,y,z)>.0005
     if(!mesh.visible)return
     mesh.position.copy(pos)

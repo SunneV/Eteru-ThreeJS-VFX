@@ -29,7 +29,7 @@ export function mountCombatView(){
   hud.hidden=false
 
   function translate(){
-    const tool=(cmd,glyph,tip,word)=>button(cmd,icon(glyph)+(word?'<span>'+th(word)+'</span>':''),null,t(tip))
+    const tool=(cmd,glyph,tip,word?)=>button(cmd,icon(glyph)+(word?'<span>'+th(word)+'</span>':''),null,t(tip))
     root.setAttribute('aria-label',t('combat.builder'))
     const rule='<span class="line"></span>'
     updateMarkup($('.cbActions'),tool('undo','undo','combat.undo')+tool('redo','redo','combat.redo')+rule+
@@ -60,7 +60,7 @@ export function mountCombatView(){
     seed.value=value
     fields.scrollTop=scroll
     $('.cbActions').scrollLeft=tools
-    if(index>=0&&!focus.isConnected)root.querySelectorAll('button,input,select')[index]?.focus({preventScroll:true})
+    if(index>=0&&!focus.isConnected)(root.querySelectorAll('button,input,select')[index] as HTMLElement)?.focus({preventScroll:true})
   }
 
   function setSpeed(speed){
@@ -74,7 +74,7 @@ export function mountCombatView(){
   }
   function syncMist(c,take,mistOpen){
     const on=take.mistSupported&&c.mist
-    for(const button of root.querySelectorAll('[data-battle=mist]')){
+    for(const button of root.querySelectorAll<HTMLButtonElement>('[data-battle=mist]')){
       button.disabled=!take.mistSupported
       button.setAttribute('aria-pressed',String(on))
       button.title=t(button.disabled?'combat.mistSupport':on?'combat.mistOffTip':'combat.mistOnTip')

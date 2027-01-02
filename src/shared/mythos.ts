@@ -24,7 +24,7 @@ function shardGeometry(lod,style){
 // A score is compiled once to static strips, billboards and shard instances.
 // Every vertex follows absolute time, so backward seeking costs no simulation.
 // `hold`: moment and length of a pause that the caller puts into the time.
-export function mythos(group,r,{fallback,culture=0,hold}={}){
+export function mythos(group,r,{fallback,culture=0,hold}:{culture?:number,fallback?:()=>{score:unknown}[],hold?:Parameters<typeof scoreFlights>[2]}={}){
   const {max,min}=Math
   const style=['cinematic','natural','stylized','toon'].indexOf(r.style),eco=r.quality==='eco'
   const {variant=0,score=fallback()[variant].score}=r
@@ -33,9 +33,10 @@ export function mythos(group,r,{fallback,culture=0,hold}={}){
   const lod=min(3,max(eco?2:0,r.lod|0))
   const pathSegments=[r.quality==='ultra'?116:86,65,41,26][lod]
   const um=v=>({value:v})
-  const uniforms={inscription:um(new T.Vector3(...(r.inscription||[5,.36,0]))),lod:um(lod),chrono:um(0),phase:um(0),wind:um(new T.Vector2()),turb:um(r.turbulence??1),
+  const baseUniforms={inscription:um(new T.Vector3(...(r.inscription||[5,.36,0]))),lod:um(lod),chrono:um(0),phase:um(0),wind:um(new T.Vector2()),turb:um(r.turbulence??1),
     dark:um(new T.Color(r.colors[0])),tint:um(new T.Color(r.colors[1])),light:um(new T.Color(r.colors[2])),
     style:um(style),jitter:um(random()*68),culture:um(culture)}
+  const uniforms:typeof baseUniforms & {flown?:T.IUniform<number>}=baseUniforms
   function mesh(geo,vert,fs,order,add=true){
     const material=fxMaterial({uniforms,transparent:true,side:T.DoubleSide,
       chunks:['sat','rot','hash21_b'],
@@ -67,7 +68,7 @@ export function mythos(group,r,{fallback,culture=0,hold}={}){
   if(points.length){
     const geo=new T.BufferGeometry()
     geo.setIndex(indices)
-    for(const [name,arr,dim] of [['position',points,3],['neighbour',dirs,3],['ribbon',uvs,4],['schedule',states,4]])
+    for(const [name,arr,dim] of [['position',points,3],['neighbour',dirs,3],['ribbon',uvs,4],['schedule',states,4]] as const)
       geo.setAttribute(name,new T.Float32BufferAttribute(arr,dim))
     const strip=heavy?heavy.ribbon:ribbon
     mesh(geo,strip.vertex,strip.fragment,9)

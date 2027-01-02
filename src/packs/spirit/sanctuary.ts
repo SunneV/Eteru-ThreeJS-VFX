@@ -20,7 +20,7 @@ export function sanctuary(group,r){
   const random=jumpGenerator(r.seed??r.id,5)
   const detail=[1,.77,.53,.36][r.quality==='eco'?3:r.lod|0]
   const strength={natural:.78,stylized:1.04,toon:1.12}[r.style]??1
-  const uniforms={lo:{value:lo},mid:{value:mid},hi:{value:hi},salt:{value:random()},
+  const uniforms:Record<string,import('three').IUniform>={lo:{value:lo},mid:{value:mid},hi:{value:hi},salt:{value:random()},
     phase:{value:0},clock:{value:0},wind:{value:new T.Vector2()},strength:{value:strength}}
   function layer(name,geometry,{vertex,fragment},order,add=false){
     const material=fxMaterial({vertex:common+vertex,fragment:common+fragment,uniforms,

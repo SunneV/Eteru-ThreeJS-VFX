@@ -42,7 +42,7 @@ async function measure(language){
       find('.is-selected b').textContent='Recalibrating · 102.2 s'
       for(const post of root.querySelectorAll('.sf-post small'))post.textContent='+125'
     }
-    const rects={}
+    const rects:Record<string,DOMRect>={}
     for(const s of slots){
       const {x,y,width,height}=find(s).getBoundingClientRect()
       rects[s]=[x,y,width,height]
@@ -141,7 +141,7 @@ test('browser: target, scanning and reloads keep both scopes and flight controls
       assert.ok(before['.sf-track canvas'][2]>50,at+' unreadable scope')
       assert.equal(before['.sf-track canvas'][2],before['.sf-deck canvas'][2],at+' mismatched scopes')
       for(const {name,rects} of data.rows){
-        for(const [key,r] of Object.entries(rects)){
+        for(const [key,r] of Object.entries<DOMRect>(rects)){
           assert.ok(r.every((v,i)=>Math.abs(v-before[key][i])<.5),at+' '+name+' moved '+key+' '+before[key]+' → '+r)
         }
       }

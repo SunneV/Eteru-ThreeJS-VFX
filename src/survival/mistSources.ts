@@ -4,6 +4,18 @@ import {MAX_BLADES,MAX_WAVES} from './arena.js'
 import {createEddyTrail} from './mistEddies.js'
 import {uploadPrefix} from '../combat/uploads.js'
 
+interface WakeMotion {
+  ax?:number
+  bx?:number
+  az?:number
+  bz?:number
+  radius?:number
+  spin?:number
+  clear?:number
+  push?:number
+}
+
+
 const {clamp,lerp}=T.MathUtils
 // A crowd cannot evict a blade, projectile, sustained field or shock front.
 const ACTORS=128,SHOTS=48,BLADES=48,FIELDS=16,WAVES=16
@@ -243,7 +255,8 @@ export function createMistSources(heights,span,sharedGeometry){
 
   // Reuse the base capsule profile for all rotating pockets. These are
   // forces, not rendered particles. The solver carries them downwind.
-  const eddy={y0:0,y1:1,reach:1.04,vx:0,vz:0,heat:0}
+  const baseEddy={y0:0,y1:1,reach:1.04,vx:0,vz:0,heat:0}
+  const eddy:typeof baseEddy & WakeMotion=baseEddy
   function vortex(x,z,radius,spin,clear,push){
     eddy.ax=eddy.bx=x
     eddy.az=eddy.bz=z

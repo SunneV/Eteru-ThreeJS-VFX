@@ -24,7 +24,7 @@ function sample(turn,e,time,arrival){
   turn.actor=e
 }
 
-export function sampleGesture(out,e,arrival){
+export function sampleGesture(out,e,arrival?){
   let a=rest,b=rest,k=0,strength=0,power=0,impact=0
   if(arrival){
     const t=arrival.shot
@@ -64,7 +64,8 @@ export function sampleGesture(out,e,arrival){
   return out
 }
 const channels=Object.keys(rest)
-export const gestureState=()=>Object.fromEntries(channels.map(key=>[key,[...rest[key]]]))
+type Gesture = {[K in keyof typeof rest]:number[]} & {energy?:number,cut?:number,grip?:number}
+export const gestureState=()=>Object.fromEntries(channels.map(key=>[key,[...rest[key]]])) as Gesture
 
 export function bindCountPose(rig,face){
   const {group,sockets}=rig

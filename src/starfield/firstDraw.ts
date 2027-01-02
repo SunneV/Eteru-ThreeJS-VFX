@@ -32,7 +32,7 @@ function pose(u,backup){
 
 // SwiftShader can defer compiling the draw pipeline past compileAsync.
 // Spread one real draw per program over the quiet parts of the trip.
-export function firstDraw(renderer,quality,scene,root,units){
+export function firstDraw(renderer,quality,scene?,root?,units?){
   if(quality.level!=='eco'&&quality.level!=='low')return
   const gl=renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
   if(!info||!/swiftshader/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))return

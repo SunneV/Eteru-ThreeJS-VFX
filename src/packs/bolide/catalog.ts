@@ -50,7 +50,7 @@ const scores=[
   ['Crimson nail','A dense core with an incandescent axis nails the ground.',0,0,2,1,0,0,1.17],
   ['Zenith scratch','Twin needles of flame land far apart in time.',5,2,-9,2,3,.139,.81],
   ['Flare bouquet','Five solar spires trace a ring in the air.',-6,1,8,5,4,.034,.76]
-]
+] as const
 const palettes=['de2608 ff8c28 fff1ac','0b46b3 52e3fe f5fdff','932128 ff6926 fff899','4e1fbc af5cff e8edff','bd3515 ffac42 fff7df','cc4c0c ffc553 fffccb','2542cb 2dbdff e5fffe','d51903 ff6725 fff5ae']
 const accents=['','e55523 ff9e44 fcf4ce','','','9b273a ff6540 fff6d9','','','','076575 49ffce ccffff','667bbc bcefff ffffff','','e23d0c ffab28 fff5d7','4952d0 9ef4ff fbf8ff','b5060c fa3d20 fff4c4','','','382b79 6666ea ffb6fc','','','08257a 566cfe 77dffc','','cc3d23 f29d19 ffc7ad','','581bcc f258af fff9ea','','','c35910 ffba21 fffadc','c34825 ec9264 fffad5','','754628 dca858 f9deca','','4660e8 91c6ff edfff9','5436c8 928cff fff7ff','','','','ff8711 fac528 fffff3','900c19 ff3022 ffd479','','ca1f36 fd8b42 fffffe']
 export function bolideCatalog(){
@@ -63,11 +63,12 @@ export function bolideCatalog(){
     const cine={rig:'bolide',height:28,launch,hit,wave,count,spread,pace,radius,drift,curve,spin}
     const marks=[0,launch,launch+.125,hit,wave,.84]
     const phases=['Orbit','Atmospheric entry',school===4?'Separation':'Ablation','Impact','Shock front','Ash and dust']
-    const e={id:4601+variant,kind:'bolide',cat:'meteors',variant,short,name,cine,
+    const baseE={id:4601+variant,kind:'bolide',cat:'meteors',variant,short,name,cine,
       duration:+duration.toFixed(2),colors:(accents[variant]||palettes[school]).split(' ').map(x=>'#'+x),
       element:['Fire','Ice','Fire','Shadow','Earth','Light','Lightning','Fire'][school],
       loop:false,mods:[],size:1,energy:1,inspiration:'Meteors',scaleTag:'epic',
       phases:marks.map((x,i)=>[x,phases[i]])}
+    const e:typeof baseE & {contacts?:unknown[]}=baseE
     e.contacts=flights(e).map((b,i)=>({at:b.hit,type:i?'impact':'blast',power:i?.54*b.radius:1.28+.18*radius,span:i?.18:.38,x:i?b.sign*.4:-.052*drift,y:-.88}))
     e.contacts.push({at:wave,type:school===3?'wave':'quake',power:.58,span:.57,x:.1,y:-.9})
     return e

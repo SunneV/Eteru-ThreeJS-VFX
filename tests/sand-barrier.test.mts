@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
@@ -44,9 +45,9 @@ test('stone and translucent panels share one indexed grid, including a split at 
     const group=new Group()
     const tick=wardOf(s)(group,s)
     try{
-      const rock=group.getObjectByName('Dunes and sandstone').geometry
-      const glass=group.getObjectByName('Solar hourglass').geometry
-      const flow=group.getObjectByName('Granular flow').geometry
+      const rock=(group.getObjectByName('Dunes and sandstone') as RenderNode).geometry
+      const glass=(group.getObjectByName('Solar hourglass') as RenderNode).geometry
+      const flow=(group.getObjectByName('Granular flow') as RenderNode).geometry
       assert.equal(rock.attributes.position,glass.attributes.position)
       assert.equal(rock.index,glass.index)
       assert.equal(rock.drawRange.count,glass.drawRange.start)
@@ -55,17 +56,17 @@ test('stone and translucent panels share one indexed grid, including a split at 
       if(!lod)original=flow.instanceCount
       else assert.ok(flow.instanceCount<.5*original)
       const arrays=new Set()
-      group.traverse(o=>{
+      group.traverse((o:RenderNode)=>{
         if(!o.geometry)return
-        for(const v of Object.values(o.geometry.attributes))arrays.add(v.array)
+        for(const v of Object.values<import('three').BufferAttribute>(o.geometry.attributes))arrays.add(v.array)
         if(o.geometry.index)arrays.add(o.geometry.index.array)
       })
       const size=[...arrays].reduce((sum,array)=>sum+array.byteLength,0)
       assert.ok(size<2*1024*1024&&group.children.length<=6,String(size))
       tick(s.duration*.36)
-      assert.ok(Math.abs(group.children[0].material.uniforms.age.value)<1e-8)
+      assert.ok(Math.abs((group.children[0] as RenderNode).material.uniforms.age.value)<1e-8)
       tick(s.duration)
-      assert.ok(group.children[0].material.uniforms.age.value>.63)
+      assert.ok((group.children[0] as RenderNode).material.uniforms.age.value>.63)
     }finally{disposeTree(group)}
   }
 })

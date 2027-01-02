@@ -3,8 +3,8 @@ import {catalogue,records} from './catalogue.js'
 
 const get=id=>document.getElementById(id)
 const press=(el,on)=>el.setAttribute('aria-pressed',String(on))
-const seed=get('seed'),snow=get('snow'),wind=get('wind'),scrub=get('time')
-const stage=get('landscape'),viewer=get('viewer'),detail=get('focus'),light=get('sun')
+const seed=get('seed') as HTMLInputElement,snow=get('snow') as HTMLInputElement,wind=get('wind') as HTMLInputElement,scrub=get('time') as HTMLInputElement
+const stage=get('landscape'),viewer=get('viewer'),detail=get('focus') as HTMLSelectElement,light=get('sun') as HTMLInputElement
 const fixed=n=>Number(n).toFixed(1).replace('.',',')
 const stamp=t=>t<1.4?'Spokój':t<4.1?'Podmuch':t<5.1?'Odciążenie':t<8.5?'Powrót':'Wyciszenie'
 const settings={front:[0,.11],side:[Math.PI/2,.12],top:[0,1.52],under:[.28,-.89]}
@@ -32,7 +32,7 @@ function describe(){
   get('cover').textContent=snow.value+'%'
   get('labelB').textContent='Śnieg '+snow.value+'%'
   get('force').textContent=Number(wind.value)===0?'Cisza':fixed(Number(wind.value)/2.4)+'×'
-  for(const key of get('ages').children)press(key,age===Number(key.dataset.age))
+  for(const key of get('ages').children)press(key,age===Number((key as HTMLElement).dataset.age))
   get('ages').hidden=get('weather').hidden=current.variant<3
   press(get('compare'),paired)
   get('compare').textContent=paired?'Wróć do jednego widoku':'Porównaj ruch bez śniegu i pod śniegiem'
@@ -53,7 +53,7 @@ function showComparison(){
 function open(home=false,keepSection=false){
   const original=current.variant<3
   if(original)paired=false
-  if(original&&detail.value==='4')detail.value=0
+  if(original&&detail.value==='4')detail.value=String(0)
   const change=paired===get('pair').hidden
   showComparison()
   paper()
@@ -62,7 +62,7 @@ function open(home=false,keepSection=false){
   stage.classList.toggle('macro',macro)
   if(change||reframe)resize()
   const key=readSeed()
-  seed.value=key
+  seed.value=String(key)
   const cover=original?0:Number(snow.value)/100
   tree.open({variant:current.variant,seed:key,stage:age,natural:Number(light.value)/100,ribbons:.51,
     detail:Number(detail.value),snow:cover},home)
@@ -74,19 +74,19 @@ function open(home=false,keepSection=false){
 }
 function choose(record){
   current=record
-  detail.value=0
-  seed.value=current.id
+  detail.value=String(0)
+  seed.value=String(current.id)
   open(true)
 }
 function loadLink(keepSection=false){
   const [id,key,growth,amount,force,compare,view,sun]=location.hash.slice(1).split('/').map(Number)
   current=records.find(r=>r.id===id)??records.find(r=>r.key==='heartOak')
   age=[0,1,2].includes(growth)?growth:1
-  seed.value=Number.isFinite(key)?key>>>0:current.id
-  snow.value=Number.isFinite(amount)?amount:0
-  wind.value=Number.isFinite(force)?force:2.4
-  detail.value=[1,2,3,4].includes(view)?view:0
-  light.value=[0,100].includes(sun)?sun:45
+  seed.value=String(Number.isFinite(key)?key>>>0:current.id)
+  snow.value=String(Number.isFinite(amount)?amount:0)
+  wind.value=String(Number.isFinite(force)?force:2.4)
+  detail.value=String([1,2,3,4].includes(view)?view:0)
+  light.value=String([0,100].includes(sun)?sun:45)
   paired=compare===1
   open(true,keepSection)
 }
@@ -109,7 +109,7 @@ function camera(){
   }
   light.onchange=()=>open()
   rotate.onclick=()=>spin(!tree.controls.autoRotate)
-  for(const button of document.querySelectorAll('[data-shot]')){
+  for(const button of document.querySelectorAll<HTMLElement>('[data-shot]')){
     button.onclick=()=>{
       spin(false)
       tree.turn(...settings[button.dataset.shot])
@@ -149,7 +149,7 @@ function bind(){
   }
   get('compare').onclick=()=>{
     paired=!paired
-    if(paired&&Number(snow.value)===0)snow.value=100
+    if(paired&&Number(snow.value)===0)snow.value=String(100)
     showComparison()
     resize()
     tree.snow(Number(snow.value)/100)
@@ -157,19 +157,19 @@ function bind(){
     writeLink()
   }
   for(const button of get('ages').children){
-    button.onclick=()=>{age=Number(button.dataset.age);open()}
+    ;(button as HTMLElement).onclick=()=>{age=Number((button as HTMLElement).dataset.age);open()}
   }
   get('shuffle').onclick=()=>{
-    seed.value=crypto.getRandomValues(new Uint32Array(1))[0]
+    seed.value=String(crypto.getRandomValues(new Uint32Array(1))[0])
     open()
   }
   get('restore').onclick=()=>{
     age=1
-    detail.value=0
-    light.value=45
-    seed.value=current.id
-    snow.value=0
-    wind.value=2.4
+    detail.value=String(0)
+    light.value=String(45)
+    seed.value=String(current.id)
+    snow.value=String(0)
+    wind.value=String(2.4)
     paired=false
     open(true)
   }
@@ -192,14 +192,14 @@ function advance(ms){
   if(active){
     const dt=previous?Math.min(.11,(ms-previous)*.001):0
     previous=ms
-    if(playing)now=(now+dt*Number(get('speed').value))%10
+    if(playing)now=(now+dt*Number((get('speed') as HTMLInputElement).value))%10
     const rendered=tree.draw(now,Number(wind.value),playing||refresh)
     if(rendered){
       const seconds=fixed(now)+' s',phase=Number(wind.value)?stamp(now):'Bez wiatru'
       if(get('clock').textContent!==seconds)get('clock').textContent=seconds
       if(get('motion').textContent!==phase)get('motion').textContent=phase
     }
-    if(playing)scrub.value=now
+    if(playing)scrub.value=String(now)
     refresh=false
   }
   requestAnimationFrame(advance)

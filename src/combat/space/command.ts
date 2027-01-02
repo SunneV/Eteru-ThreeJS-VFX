@@ -1,3 +1,4 @@
+import type {CombatInput} from '../options.js'
 import {patternOf} from '../../packs/space/timing.js'
 import {spaceFields,spaceWeapons} from '../../packs/space/catalog.js'
 import {classes,shipClass} from './classes.js'
@@ -9,7 +10,7 @@ export const spaceResponses=['absorb','impact','break','raise']
 export const tactics=['duel','intercept','wing','broadside','line','orbit','evasion','belt','raid','pincer','eclipse','titans','armada','laststand']
 export const entries=['warp','rift','pulse','none']
 export const spaceRange={min:12,max:100,default:16}
-export const limits={attackers:[1,6],defenders:[1,6],salvos:[1,4],tempo:[60,160],screen:[0,16],cameraRange:[65,150],veil:[0,100]}
+export const limits={attackers:[1,6],defenders:[1,6],salvos:[1,4],tempo:[60,160],screen:[0,16],cameraRange:[65,150],veil:[0,100]} as const
 export const fieldOf=id=>spaceFields.find(entry=>entry.id===Number(id))??spaceFields[0]
 export const weaponOf=id=>spaceWeapons.find(entry=>entry.id===Number(id))??spaceWeapons[0]
 
@@ -19,18 +20,20 @@ const flag=v=>[true,1,'1','true'].includes(v)
 const arsenal={shrike:1,manta:7,caldera:8,arbalest:12,vesper:5,rampart:3,meridian:11,aerie:15,kestrel:2,monolith:4,eclipse:3,
   heron:12,solstice:8,aureole:15,rivet:9,anvil:7,crucible:0,
   lamprey:10,thresher:13,leviathan:11,splinter:0,prisma:12,cathedra:3}
-function division(input,left){
+function division(input:CombatInput,left:true):{attacker:string,attackers:number,leftWing:string[],leftArms:number[]}
+function division(input:CombatInput,left:false):{defender:string,defenders:number,rightWing:string[],rightArms:number[]}
+function division(input:CombatInput,left:boolean):Record<string,string|number|string[]|number[]>{
   const key=left?'attacker':'defender',count=key+'s',ships=left?'leftWing':'rightWing'
   const lead=shipClass(input[key],left?'shrike':'caldera')
   const escorts=wing(input[ships])
-  const n=clamp(input[count]??escorts.length+1,...limits[count],1)
+  const n=clamp(input[count]??escorts.length+1,...limits[count] as [number,number],1)
   const list=Array.from({length:n-1},(_,i)=>shipClass(escorts[i],lead))
   const batteries=left?'leftArms':'rightArms',selection=wing(input[batteries])
   return {[key]:lead,[count]:n,[ships]:list,
     [batteries]:list.map((ship,i)=>weaponOf(selection[i]??spaceWeapons[arsenal[ship]].id).id)}
 }
 
-export function spaceConfig(input={}){
+export function spaceConfig(input:CombatInput={}){
   // A tactic-only link inherits its complete formation. A saved loadout
   // without any fleet controls keeps the original one-on-one layout.
   const roster=['attacker','defender','attackers','defenders','leftWing','rightWing']
@@ -59,7 +62,7 @@ export function spaceConfig(input={}){
 }
 
 // Plain command objects feed the catalog, copyable URLs and the MCP schema.
-function order(tactic,entry,left,right,weapon,field,response,distance,salvos,counter){
+function order(tactic,entry,left,right,weapon,field,response,distance,salvos,counter?){
   const [attacker,...leftWing]=left,[defender,...rightWing]=right
   return {type:'space',tactic,entry,attacker,leftWing,defender,rightWing,response,distance,salvos,
     weaponId:spaceWeapons[weapon].id,fieldId:spaceFields[field].id,

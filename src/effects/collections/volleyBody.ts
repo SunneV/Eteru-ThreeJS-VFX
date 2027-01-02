@@ -23,7 +23,7 @@ function swordBody({variant,detail,r,tri,bar}){
   const seams=[[0,.59],[.069,.6],[.164,.61],[.287,1],[.704,.72],[1,.008]]
   const quad=(a,b,c,d,mat)=>{tri(a,b,c,mat);tri(c,b,d,mat)}
   for(const sy of [-1,1])for(const sz of [-1,1]){
-    const face=([x,w,h],j)=>[x,w*sy*seams[j][0],h*sz*seams[j][1]]
+    const face=([x,w,h]:readonly number[],j)=>[x,w*sy*seams[j][0],h*sz*seams[j][1]]
     for(let i=1;i<rings.length;i++)for(let j=0;j<seams.length-1;j++){
       const a=rings[i-1],b=rings[i],m=[2,1,3,4,5][j]
       const p=face(a,j),q=face(a,j+1),u=face(b,j),v=face(b,j+1)

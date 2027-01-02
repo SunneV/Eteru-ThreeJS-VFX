@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -38,7 +39,7 @@ test('classic wards keep stable IDs, expose distinct shape tags and carry no sta
     assert.equal(!!doc.inputs.wardShape,entry.id===833)
   }
   for(const [id,tag] of [[199,'tide'],[611,'droplet'],[809,'cyclone'],[823,'crescent'],[833,'peony'],
-    [842,'hourglass'],[849,'smoke'],[4507,'raven'],[4515,'lotus'],[4532,'mobius']]){
+    [842,'hourglass'],[849,'smoke'],[4507,'raven'],[4515,'lotus'],[4532,'mobius']] as const){
     assert.ok(search('',{tag,type:'barrier'},{limit:100}).items.some(x=>x.id===id),tag)
   }
 })
@@ -48,7 +49,8 @@ test('ward inputs bind through references without overwriting direct edits',asyn
     const doc=await get(id)
     doc.render.params.shieldMode='powered'
     assert.equal((await resolve(doc)).render.params.shieldMode,'powered')
-    const values={shieldMode:'break',wardBreak:'cleave'}
+    const baseValues={shieldMode:'break',wardBreak:'cleave'}
+    const values:typeof baseValues & {wardShape?:string}=baseValues
     if(id===833)values.wardShape='peony'
     const scene={format:doc.format,level:'scene',name:'Ward',duration:6,actors:[{as:'guard',use:'fx:'+id,with:values}]}
     const result=await resolve(scene)
@@ -87,10 +89,10 @@ function probe(e,options={}){
   try{
     const arrays=new Set()
     let meshes=0,clock
-    group.traverse(o=>{
+    group.traverse((o:RenderNode)=>{
       if(!o.geometry)return
       meshes++
-      for(const attr of Object.values(o.geometry.attributes))arrays.add(attr.array)
+      for(const attr of Object.values<import('three').BufferAttribute>(o.geometry.attributes))arrays.add(attr.array)
       if(o.geometry.index)arrays.add(o.geometry.index.array)
       const u=o.material.uniforms
       if(u?.age&&u?.shift&&u?.turn)clock=u

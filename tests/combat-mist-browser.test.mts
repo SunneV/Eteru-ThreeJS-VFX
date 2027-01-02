@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
@@ -116,7 +117,7 @@ async function sampleFlow(){
   const renderer=new T.WebGLRenderer()
   let target
   const render=renderer.render.bind(renderer)
-  renderer.render=(mesh,camera)=>{
+  renderer.render=(mesh:RenderNode,camera)=>{
     render(mesh,camera)
     if(mesh.material?.uniforms?.unprojected&&mesh.material.fragmentShader.includes('uniform sampler2D unprojected'))target=renderer.getRenderTarget()
   }
@@ -218,7 +219,7 @@ async function sampleArenas(){
   renderer.setRenderTarget(null)
   let air,banks,width,span,fx
   const render=renderer.render.bind(renderer)
-  renderer.render=(mesh,camera)=>{
+  renderer.render=(mesh:RenderNode,camera)=>{
     render(mesh,camera)
     const u=mesh.material.uniforms
     if(u?.older&&u.columns){

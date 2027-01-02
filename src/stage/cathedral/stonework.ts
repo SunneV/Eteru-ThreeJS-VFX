@@ -24,7 +24,8 @@ vec3 moonAt(vec3 p,vec3 n){
   return mix(vec3(.45,.66,1.),c,.75)*inside*bars*(.55+.7*mist)*face*MOON;
 }
 `
-export const stone=({candle,moon=1.5,bay=12,row=11.4,glow=1,uniforms,defines,...rest})=>cutStone({...rest,glow,family:'cathedral',light:lit,
+export const stone=({candle,moon=1.5,bay=12,row=11.4,glow=1,uniforms,defines,...rest}:
+  Parameters<typeof cutStone>[0] & {candle:{value:number},moon?:number,bay?:number,row?:number})=>cutStone({...rest,glow,family:'cathedral',light:lit,
   uniforms:{candle,...uniforms},defines:{BAY:bay.toFixed(2),CANDLE:row.toFixed(2),MOON:moon.toFixed(2),...defines},
   shine:`totalEmissiveRadiance+=diffuseColor.rgb*(candleAt(vPlace)*${glow.toFixed(2)}+moonAt(vPlace,normalize(cross(dFdx(vPlace),dFdy(vPlace)))));`,
   air:`float aerial=1.-exp(-.021*max(0.,length(vViewPosition)-9.));

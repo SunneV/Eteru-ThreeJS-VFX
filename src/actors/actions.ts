@@ -47,7 +47,8 @@ function comboPlan(mode,scale){
     const peak=clipPeak(clip),end=points[i+1],start=points[i]
     const path=[start,end,end,end].map(p=>p.map(v=>v*scale))
     if(aerial&&i===3)path[1]=[-.4*scale,.24*scale,0]
-    const motion={clip,at:[a,b],path,reverse:name==='horizontal_slash'&&i>0}
+    const baseMotion={clip,at:[a,b],path,reverse:name==='horizontal_slash'&&i>0}
+    const motion:typeof baseMotion & {zigzag?:boolean}=baseMotion
     if(mode==='duel')motion.zigzag=i
     events.push(a+peak*(b-a))
     return motion
@@ -60,10 +61,10 @@ export function weaponAction(s,mode,profile,contacts){
   const auto=mode==='auto'||mode==='combat'
   const scale=s.scale||1
   const yaw=Math.PI/2
-  const make=(weapon,motions,bindMode,socket,x,events)=>({
+  const make=(weapon,motions,bindMode,socket,x,events)=>{const value={
     rig:{style:'mannequin',type:'mannequin',weapon,cloak:false,motions},
     position:[x*scale,0,0],rotation:[0,yaw,0],scale,bindMode,socket,events
-  })
+  };return value as typeof value & {target?:boolean,ink?:boolean}}
   if((auto||mode==='bow'||mode==='mage')&&profile.delivery==='volley'){
     const bow=mode==='bow'||auto&&profile.action==='archery'
     const paths=planPaths(s)

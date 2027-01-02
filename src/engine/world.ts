@@ -10,7 +10,7 @@ const {sin,cos,hypot,PI} = Math, TAU=2*PI
 const clamp = x => Math.min(1,Math.max(0,x))
 const mul = (c,k) => c.clone().multiplyScalar(k)
 const mix = (a,b,t) => a.clone().lerp(b,t)
-const plus = ([x,y,z],dx,dy,dz) => [x+dx,y+dy,z+dz]
+const plus = ([x,y,z]:readonly number[],dx,dy,dz) => [x+dx,y+dy,z+dz]
 const polar = (x,y,z,radius,angle,height=0) => [x+radius*cos(angle),y+height,z-radius*sin(angle)]
 const ring=(x,y,z,radius,sides,rotation=0) => Array.from({length:sides},(_,i)=>
   polar(x,y,z,radius,rotation+i*TAU/sides))

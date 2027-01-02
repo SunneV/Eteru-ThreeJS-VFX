@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {contactField} from '../contactField.js'
 import {
@@ -258,7 +259,7 @@ defineBlock({
     const vClashWorld=new T.Vector3(),vX=new T.Vector3(1,0,0),quat=new T.Quaternion()
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         const lHex=params.leftColor||leftColorHex

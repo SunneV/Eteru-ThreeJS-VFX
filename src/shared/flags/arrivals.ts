@@ -22,7 +22,8 @@ function plansOf(code){
     for(const at of own){const u=at%NX,v=Math.floor(at/NX);left=Math.min(left,u);right=Math.max(right,u);low=Math.min(low,v);high=Math.max(high,v);x+=u;y+=v}
     const wide=(right-left+1)/NX,tall=(high-low+1)/NY,share=own.length/(NX*NY),middle=[(x/own.length+.5)/NX,(y/own.length+.5)/NY]
     const edge=left<1||right>NX-2||low<1||high>NY-2,part=!edge?'sign':wide>.9&&tall>.9&&share<.4?'cross':wide>.9&&tall<.62?'row':tall>.9&&wide<.62?'column':'ground'
-    return {part,middle,share}
+    const result={part,middle,share}
+    return result as typeof result & {end?:number}
   })
   // One after another: grounds, stripes, crosses. Without a sign the last stripe is the blow.
   const rows=plans.filter(p=>p.part==='row').sort((a,b)=>b.middle[1]-a.middle[1]),columns=plans.filter(p=>p.part==='column').sort((a,b)=>a.middle[0]-b.middle[0])

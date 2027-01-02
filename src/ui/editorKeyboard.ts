@@ -51,7 +51,7 @@ export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,act
   function dismiss(){
     if(dialogs.modal)dialogs.closeModal()
     else if(dialogs.pop)dialogs.closePop()
-    else if(!document.querySelector('#spellReview').hidden)review.close()
+    else if(!document.querySelector<HTMLElement>('#spellReview').hidden)review.close()
     else if(nodeGraph.open){nodeGraph.setOpen(false);view.syncStudioBar()}
     else if(debugDrawer.open){debugDrawer.setOpen(false);view.syncStudioBar()}
     else if(view.hidden)panels.toggleHUD()
@@ -89,7 +89,7 @@ export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,act
     if(!dialogs.modal&&!dialogs.pop&&creativeStudio?.handleKey(e))return
     if(e.key==='Escape'){dismiss();return}
     if(dialogs.modal){
-      const guide=e.key==='?'&&!e.target.closest?.('input,select,textarea')&&document.querySelector('#dialog .guideLaunch')
+      const guide=e.key==='?'&&!e.target.closest?.('input,select,textarea')&&document.querySelector('#dialog .guideLaunch') as HTMLElement
       if(guide){e.preventDefault();guide.click()}
       else dialogs.modalKey(e)
       return

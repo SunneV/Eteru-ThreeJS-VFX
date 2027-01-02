@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -179,11 +180,11 @@ test('the rendered blade trail follows the tip through the cut and a beam spans 
       // Both are bent into place by a shader, so the test reads what it is given.
       const at=v=>new T.Vector3(v.x,v.y,v.z)
       if(type==='beam'){
-        const {uFrom,uTo}=take.group.getObjectByName('Beam shaft').material.uniforms
+        const {uFrom,uTo}=(take.group.getObjectByName('Beam shaft') as RenderNode).material.uniforms
         assert.ok(uFrom.value.some((from,i)=>from.w>0&&at(from).distanceTo(hero.point('staff_orb'))<1e-5&&at(uTo.value[i]).distanceTo(e.end)<1e-5))
         continue
       }
-      const {uTipNow,uSwing,uPath}=take.group.getObjectByName('Swing face').material.uniforms
+      const {uTipNow,uSwing,uPath}=(take.group.getObjectByName('Swing face') as RenderNode).material.uniforms
       const tip=hero.point('weapon_tip')
       assert.ok(at(uTipNow.value).distanceTo(tip)<1e-5)
       // The recorded way passes through the blade at the same moment.

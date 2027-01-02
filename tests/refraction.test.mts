@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -26,7 +27,7 @@ test('Amber Cascade rebounds from the field and clears the capsule shoulder',()=
       return Math.hypot(Math.max(0,Math.abs(u)-.62),y-1.55,z*c-x*s)-1
     }
     const root=new Group(),tick=render(root,{...defaultState(first+index),seed,lod:0,density:.18})
-    const {seat,trait}=root.getObjectByName('Reflected coals').geometry.attributes
+    const {seat,trait}=(root.getObjectByName('Reflected coals') as RenderNode).geometry.attributes
     assert.ok(seat.count>771)
     for(let i=0;i<seat.count;i++){
       const [x,y,z]=seat.array.subarray(i*4,i*4+3),[vx,vy,vz]=trait.array.subarray(i*4,i*4+3)
@@ -72,7 +73,7 @@ test('the sliding bind meets both blade ridges, then the counter disarms the att
       else assert.ok(later[3]>angle&&later[2]>z)
     }
   }
-  function checkRidge([x,y,z,angle],[a,b,c],reach,red){
+  function checkRidge([x,y,z,angle],[a,b,c]:readonly number[],reach,red){
     const d=Math.hypot(x+reach*Math.sin(angle)-a,y+reach*Math.cos(angle)-b,z+(red?.057:-.057)-c)
     assert.ok(d<1e-6,'blades apart by '+d)
   }

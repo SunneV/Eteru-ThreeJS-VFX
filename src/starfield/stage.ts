@@ -28,7 +28,7 @@ function light(scene,color,power,x,y,z){
   scene.add(source)
 }
 
-export function createStarfieldStage(root,settings={}){
+export function createStarfieldStage(root,settings:{quality?:string}={}){
   const quality=graphicsQuality(settings.quality)
   const canvas=root.querySelector('.sf-space'),hud=root.querySelector('.sf-range')
   const renderer=new T.WebGLRenderer({canvas,antialias:quality.antialias,powerPreference:'high-performance'})
@@ -97,7 +97,7 @@ export function createStarfieldStage(root,settings={}){
     const panel=root.querySelector('.sf-console')?.getBoundingClientRect()
     if(panel&&controls.length&&window.matchMedia('(any-pointer:coarse)').matches){
       const bounds=controls.map(node=>node.getBoundingClientRect())
-      lens.resize(width,height,touchFrame(rect,frame,panel,...bounds))
+      lens.resize(width,height,touchFrame(rect,frame,panel,...bounds as [number,number,number]))
       return
     }
     const left=panel?panel.right-rect.left:0
@@ -239,7 +239,7 @@ export function createStarfieldStage(root,settings={}){
     flash.intensity*=Math.exp(-dt*12.7)
     overlay.render(ready?battle:null,state.slot,width,height,dpr,intro>0,state,actor.armor)
   }
-  function diagram(canvas,inspect,slot,view='battle',plan){
+  function diagram(canvas,inspect,slot,view='battle',plan?){
     if(!canvas||!flight)return
     const actor=flight.actors[inspect]
     if(!actor)return

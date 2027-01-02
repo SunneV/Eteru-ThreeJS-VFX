@@ -22,7 +22,7 @@ function base64(bytes){
   return btoa(out)
 }
 // Puts a document or a preset on the stage, as the editor does.
-function prepare(settings,doc=null,actor='off',options={}){
+function prepare(settings,doc=null,actor='off',options:{distance?:number,weapon?:string,scenario?:string}={}){
   const safe={mods:[],lod:0,kind:'sparks',...settings}
   stage??=createStage(canvas,safe)
   if(doc?.combat)stage.configureCombat(createCombat(doc.combat),combatSettings(doc.combat,safe))
@@ -36,7 +36,7 @@ function prepare(settings,doc=null,actor='off',options={}){
 window.__vfx={
   ready:true,
   shader:renderShader,
-  begin(settings,width,height,transparent,doc=null,actor='off',options={}){
+  begin(settings,width,height,transparent,doc=null,actor='off',options:{matte?:string,window?:number[],shutter?:number}={}){
     if(batch)this.end()
     prepare(settings,doc,actor,options)
     matted=!!options.matte
@@ -71,7 +71,7 @@ window.__vfx={
     }finally{stage?.clearCache()}
   },
   startProfile(compare){
-    profiler=createProfiler(stage,batch,...size,compare)
+    profiler=createProfiler(stage,batch,...size as [number,number],compare)
   },
   profileFrame(t,mode){return profiler.frame(t,mode)},
   report(heatmap){return profiler.report(heatmap)},

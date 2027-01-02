@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   PALETTE_COLOR_FRAG,blockMeta,clamp,createShardBase,createTracker,createLocalLight,gaussianPulse,
@@ -334,7 +335,7 @@ defineBlock({
     }
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         const p=st.p
         const charge=smoothstep(0.02,eruptAt,p)

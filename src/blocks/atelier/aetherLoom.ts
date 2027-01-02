@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {defineBlock} from '../../core/blocks.js'
 import {
   blockMeta,clamp,createDynamicRibbon,createRibbonSpace,createTracker,
@@ -85,7 +86,7 @@ defineBlock({
     const emitLight=createLocalLight(ctx,'#'+new T.Color(ctx.palette[2]).getHexString(),Math.max(9,rad*5.5))
 
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const st=timeState(t,ctx,params,'once')
         const p=st.p
         const snapPhase=p<snapAt?0:clamp((p-snapAt)/Math.max(0.06,1-snapAt),0,1)

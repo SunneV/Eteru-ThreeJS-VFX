@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -12,7 +13,7 @@ function checkEffect(id,seed,inspect){
   try{
     fx.update(state.duration*.48,[0,0])
     let wing
-    fx.group.traverse(o=>{if(o.isMesh&&o.material?.fragmentShader?.includes('vec4 pigment(Wing w)'))wing=o})
+    fx.group.traverse((o:RenderNode)=>{if(o.isMesh&&o.material?.fragmentShader?.includes('vec4 pigment(Wing w)'))wing=o})
     assert.ok(wing)
     const result=volumeSource(wing,wing.material,wing.geometry.instanceCount)
     assert.ok(result)

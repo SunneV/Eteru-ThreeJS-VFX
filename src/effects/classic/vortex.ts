@@ -49,7 +49,7 @@ export function vortex(group,r) {
   const basin=!!r.basinVortex
   const water=!!r.waterVortex
   const detail=[1,.82,.59,.39][r.lod]??1
-  const defines={}
+  const defines:Record<string,number>={}
   if(basin)defines.WHIRLPOOL=1
   if(water)defines.SEA_SPRAY=1
   if(detail<.6)defines.LOW_DETAIL=1

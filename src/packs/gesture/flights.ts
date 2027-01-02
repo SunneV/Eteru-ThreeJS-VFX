@@ -46,7 +46,7 @@ function blowOf(r,beats,i,hits){
 
 // One flight for each of these paths in a score.
 export function gestureFlights(r){
-  const beats=gestureBeatWindows(r),list=[],uniforms={},plumed=r.sequence.some(s=>s==='wings'||s==='feathers')
+  const beats=gestureBeatWindows(r),list=[],uniforms:Record<string,import('three').IUniform>={},plumed=r.sequence.some(s=>s==='wings'||s==='feathers')
   beats.forEach(({shape,start,span},i)=>{
     if(!Object.hasOwn(forms,shape)||list.some(f=>f.shape===shape)||shape==='fan'&&!plumed)return
     const {id,name,...rest}=forms[shape],{tempo=1,tail,...own}=creatures[r.id]??{},rate=r.duration*tempo,seconds=(span+.044)*rate

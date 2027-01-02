@@ -24,7 +24,7 @@ export function cutPlan(plan,shots,pilots=[]){
   const rand=stream(c.seed,952)
   const hand=rand()>.5?1:-1
   const take=[]
-  const cut=(type,start,end,ship,goal,sign=hand,more)=>{
+  const cut=(type,start,end,ship,goal,sign=hand,more?)=>{
     if(end-start<.95)return false
     return take.push({type,start,end,ship,goal,sign,angle:rand()-.5,...more})
   }

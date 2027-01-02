@@ -46,6 +46,7 @@ export function emptyBonusStats(){
   }
 }
 
+interface SlashTrait {rank:number,power:number}
 export function emptySlashState(){
   return {
     angleDeg:0,
@@ -54,7 +55,7 @@ export function emptySlashState(){
     speedMult:0,
     damageMult:0,
     extraStrikes:0,
-    traits:{}
+    traits:{} as Record<string,SlashTrait>
   }
 }
 
@@ -63,16 +64,16 @@ export function computeStats(baseStats,passiveLevels={},bonusStats={}){
   for(const [k,v] of Object.entries(bonusStats||{})){
     if(k in add&&Number.isFinite(v))add[k]+=v
   }
-  for(const [id,level] of Object.entries(passiveLevels||{})){
+  for(const [id,level] of Object.entries<number>(passiveLevels||{})){
     const def=PASSIVES[id]
     if(!def||level<=0)continue
-    for(const [k,val] of Object.entries(def.perLevel||{})){
+    for(const [k,val] of Object.entries<number>(def.perLevel||{})){
       if(k in add)add[k]+=val*level
     }
     if(def.milestones){
       for(const [reqLv,grant] of Object.entries(def.milestones)){
         if(level>=Number(reqLv)){
-          for(const [k,val] of Object.entries(grant)){
+          for(const [k,val] of Object.entries<number>(grant)){
             if(k in add)add[k]+=val
           }
         }
@@ -127,8 +128,8 @@ export function computeSlashProfile(runState){
   const swingDuration=clamp(0.365/Math.sqrt(speedMult*(stats.attackSpeed||1)),0.16,0.44)
   const damage=def.baseDamage*(stats.might||1)*(1+(lv-1)*0.22+(s.damageMult||0)+(evolved?0.75:0))
 
-  const traits={}
-  for(const [id,val] of Object.entries(s.traits||{})){
+  const traits:Record<string,SlashTrait>={}
+  for(const [id,val] of Object.entries<SlashTrait>(s.traits||{})){
     if(val&&val.rank>0)traits[id]={rank:val.rank,power:val.power}
   }
 
@@ -274,10 +275,23 @@ function weaponProfile(id,run){
   }
 }
 
+type ProjectileId=Exclude<keyof typeof WEAPONS,'slash'|'shield_parry'|'aura'>
+type ProjectileProfile=import('../core/capabilities.js').Capabilities<ReturnType<typeof weaponProfile>> & {
+  volley?:ReturnType<typeof computeMagicArrowPlan>
+  angleDeg?:number
+}
+export interface Profiles extends Partial<Record<ProjectileId,ProjectileProfile>> {
+  dash:ReturnType<typeof dashProfile>
+  ultimate?:ReturnType<typeof ultimateProfile>
+  slash?:ReturnType<typeof computeSlashProfile>
+  shield_parry?:ReturnType<typeof computeShieldProfile>
+  aura?:ReturnType<typeof computeScytheProfile>
+}
+
 // Rebuild only on draft or chest changes, never during the frame loop.
 export function refreshProfiles(run){
   run.stats=computeStats(run.hero.baseStats,run.passives,run.bonusStats)
-  const profiles={dash:dashProfile(run)}
+  const profiles:Profiles={dash:dashProfile(run)}
   const ultimate=ultimateProfile(run)
   if(ultimate)profiles.ultimate=ultimate
   for(const id of Object.keys(run.weapons)){

@@ -1,5 +1,13 @@
 // Canonical events are in seconds. Motion, labels, light and camera use the
 // same normalized markers, so the two pulses stay separated after retiming.
+
+interface PreviewHints {
+  shotProfile?:string
+  previewAt?:number
+  repeatOpacity?:boolean
+  cine?:Record<string,unknown>
+}
+
 export const firstHit=7.29, secondHit=7.85
 const takes=[
   ['Heart of the Tide','Two koi lift water ribbons from a whirlpool. Their wakes wind around a pearl, then fall with it. The splash folds back into the same current.','021a3d 008dae ccfcff',10.4,[[0,'Whirlpool'],[1.23,'Lift'],[2.62,'Weave'],[3.54,'High turn'],[4.59,'Gathering'],[6.1,'Pearl'],[6.88,'Plunge'],[firstHit,'Cavity'],[secondHit,'Rebound'],[8.91,'Return']],[6.88,firstHit,secondHit]],
@@ -8,16 +16,17 @@ const takes=[
   ['Weight of a Drop','A silver droplet condenses in midair. After the first splash, the pressure lifts fragments of stone.','071c36 607eb7 f5f8ff',5.2,[[0,'Gathering'],[1.31,'Suspension'],[1.76,'Fall'],[2.09,'Impact'],[2.65,'Rupture'],[3.68,'Rubble']],[1.76,2.09,2.65]],
   ['Lagoon Knot','Turquoise ribbons pass each other at three different heights. The outer current trails a braid of fine spray.','002b37 199c96 f9ffe3',7,[[0,'Bend'],[1.75,'Interlace'],[3.5,'Narrows'],[5.25,'Return']]],
   ['Squall Crown','A ragged chalice erupts from still water. A second impulse lifts six streams above the first wave.','051d34 347f98 d7fff9',3.65,[[0,'Tension'],[.24,'Surface break'],[.72,'Crown'],[1.23,'Apex'],[2.18,'Rain']],[.1,.24,.72]]
-]
+] as const
 export function currentCatalog(){
   return takes.map(([short,name,palette,duration,timeline,timing],variant)=>{
     const phases=timeline.map(([at,label])=>[at/duration,label])
-    const entry={
+    const baseEntry={
       id:4767+variant,cat:'water-choreography',kind:'current',variant,short,name,
       colors:palette.split(' ').map(hex=>'#'+hex),duration,size:1,energy:1,loop:!timing,
       mods:[],element:'Water',scaleTag:'epic',inspiration:'Water Choreography',
       phases,contacts:[]
     }
+    const entry:typeof baseEntry & PreviewHints=baseEntry
     const shotProfiles={
       0:{rig:'whirlpool-dolly',lightY:'whirlpool',lightPulse:true,repeatFullLight:true,
         shots:[[0,'Vortex'],[2.34/10.4,'Lift'],[3.47/10.4,'High bank'],[4.64/10.4,'Inward spiral'],

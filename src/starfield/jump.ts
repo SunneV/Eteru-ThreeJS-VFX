@@ -42,7 +42,7 @@ function corridor(){
   return geo
 }
 
-export function jump(scene,quality){
+export function jump(scene,quality?){
   const time={value:0},origin={value:new T.Vector3()},bow={value:new T.Vector3()}
   const gas={value:new T.Color()},edge={value:new T.Color()}
   const clearance={value:0},stream={value:0}
@@ -69,7 +69,7 @@ export function jump(scene,quality){
   scene.add(front)
   let system=-1,disposed=false
   const {focus,impact,crossing,open,reveal,fade}=jumpBeat
-  function update(left,player,index=0,charge=0){
+  function update(left,player?,index=0,charge=0){
     if(disposed)return
     const t=time.value=T.MathUtils.clamp(1-left/jumpDuration,0,1)
     stream.value=t+charge/jumpDuration

@@ -95,7 +95,7 @@ const selection=createEditorSelection({
     state:session.state,working:session.working,currentDoc:session.currentDoc,
     combat:session.combat,actorsEnabled:actorPreview.enabled,stage:session.stage
   }),
-  apply:(...args)=>applySelected(...args),toast,loading:previews.begin
+  apply:(...args)=>applySelected(...args as Parameters<typeof applySelected>),toast,loading:previews.begin
 })
 const {anticipate,selectEffect}=selection
 const guide=createViewGuide({
@@ -153,7 +153,7 @@ function beforeInstall(doc,{scene,editing,creative}){
 const catalog=createEditorCatalog({
   events:appEvents,dialog,panels:$('#panels'),railRoot:$('#rail'),reviewRoot:$('#spellReview'),
   read:()=>({state:session.state,currentDoc:session.currentDoc,fav:settings.fav,recent:settings.recent,modal:dialogs.modal}),
-  currentScene:currentSceneId,play:(...args)=>playCatalogScene(...args),
+  currentScene:currentSceneId,play:(...args)=>playCatalogScene(...args as Parameters<typeof playCatalogScene>),
   icon,esc,showModal,toast,anticipate,
   select:(id,gear)=>gear?startContext(id,true,'auto',gear):selectEffect(id,false,true),
   choose:id=>selectEffect(id,false,true,true),

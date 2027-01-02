@@ -40,7 +40,7 @@ function bridge(t,shields=true){
   camera.up.set(1,0,0)
   camera.lookAt(0,0,0)
   camera.updateMatrixWorld()
-  const armor=new Mesh(new BoxGeometry(2,1.5,2))
+  const armor=new Mesh<BoxGeometry,import('three').MeshBasicMaterial>(new BoxGeometry(2,1.5,2))
   armor.position.copy(hero)
   armor.updateMatrixWorld()
   t.after(()=>{armor.geometry.dispose();armor.material.dispose()})

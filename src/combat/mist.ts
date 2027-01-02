@@ -110,7 +110,7 @@ export function createMist(renderer,quality){
   const triangle=new T.BufferGeometry()
   triangle.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
   const materials=[]
-  function pass(fragment,fragmentChunks){
+  function pass(fragment,fragmentChunks?){
     const m=fxMaterial({uniforms:u,vertex:shader.cellVertex,fragment:shader.grid+fragment,fragmentChunks,
       colorspace:false,depthTest:false,depthWrite:false,blending:T.NoBlending})
     materials.push(m)
@@ -130,7 +130,7 @@ export function createMist(renderer,quality){
   let densityRevision=0
   const volume=mistVolume(renderer,quality,triangle,draw,glow,{fragment:shader.shade,revision:()=>densityRevision})
 
-  function run(material,output,source){
+  function run(material,output,source?){
     u.field.value=source?.texture??null
     quad.material=material
     renderer.setRenderTarget(output)

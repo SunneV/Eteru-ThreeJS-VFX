@@ -73,7 +73,7 @@ export function createGuides(parent){
   mesh.renderOrder=3
   mesh.frustumCulled=false
   parent.add(mesh)
-  const tint=new T.Color(),end={},lane={}
+  const tint=new T.Color(),end={},lane:{x?:number,z?:number}={}
   let n=0,charge=0,alpha=0
   function mark(x,z,w,h,angle,arc,opacity){
     if(n>=max)return

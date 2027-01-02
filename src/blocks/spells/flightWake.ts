@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {blockMeta,resolvePoint,smoothstep,toLocalVec} from '../shared.js'
@@ -44,7 +45,7 @@ defineBlock({
     a.sparks([{mode:'shed',spot:0,at:[.02,.94],count:params.sparkCount,span:1.1}],{shedOf:[W*2.4,.35,.9,.5],grain:[.008,.012+W*.03],stretch:7})
     const color=new Color(ctx.palette[1]).getHex(),v=new Vector3(),first=new Vector3(),last=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const scene=extra.tScene??t,p=t/span
         let run=0
         for(let i=0;i<POINTS;i++){

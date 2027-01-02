@@ -147,7 +147,7 @@ export function delivery(config){
     cancelButton=button
     if(button)button.onclick=()=>request.abort()
     let stepKey,stepArgs
-    function status(key,args){
+    function status(key,args?){
       stepKey=key
       stepArgs=args
       if(step)step.textContent=t(key,args)

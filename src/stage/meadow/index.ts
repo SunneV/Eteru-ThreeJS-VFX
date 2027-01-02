@@ -19,7 +19,7 @@ import {createForest,createRays,createSky,SUN_AT} from './sky.js'
 
 const pulse=(t,from,to,ease=1)=>smooth((t-from)/ease)*(1-smooth((t-to)/ease))
 
-export function createMeadowAqueduct(params={},opts={}){
+export function createMeadowAqueduct(params:{seed?:number,archCount?:number,flowerPos?:number[],furrow?:number,rushes?:number,hits?:unknown[],keepGrass?:boolean}={},opts:{seed?:number,quality?:string,lod?:number}={}){
   const seed=(params.seed??opts.seed??4042)>>>0,eco=opts.quality==='eco'||opts.lod>1
   const num=(key,fallback)=>Number(params[key]??fallback)
   const radius=num('fieldRadius',165),arches=Math.max(3,Math.min(11,Math.round(params.archCount??7))),span=num('archSpan',9),height=num('archHeight',14),X=num('aqueductX',7.5),Z=num('aqueductZ',-21)
@@ -65,7 +65,7 @@ export function createMeadowAqueduct(params={},opts={}){
   const sunLights=[{color:'#ffba74',position:[-18,12,-24],intensity:3.6,distance:85},{color:'#ffe6c4',position:[6,5,16],intensity:2.1,distance:45}]
   const tint=new T.Color(),warm={fill:new T.Color(0xb8b4d6),low:new T.Color(0xffb266)},red={fill:new T.Color(0xb0707c),low:new T.Color(0xff5a26)},grey={fill:new T.Color(0xaeb6d2),low:new T.Color(0xffc98e)},clear={fill:new T.Color(0xaec6f0),low:new T.Color(0xffeccc)}
   let haze=0,archBroken=false,scorched=false,blasted=false,cloudsParted=false,curLights,snapshot
-  function getLights(options){
+  function getLights(options?){
     // Rendering borrows the current frame. The public view remains stable
     // when a caller keeps it across subsequent updates or a backwards seek.
     if(options?.live)return curLights
@@ -79,7 +79,7 @@ export function createMeadowAqueduct(params={},opts={}){
     mood.value.set(storm*.86,open*(1-.45*ash),ash,open)
     fill.intensity=.95-.25*storm+.10*ash
     low.intensity=2.3-.5*storm-.35*ash+.5*open*(1-ash)
-    for(const [light,key] of [[fill,'fill'],[low,'low']])light.color.copy(warm[key]).lerp(red[key],storm*.8).lerp(clear[key],open*.7).lerp(grey[key],ash)
+    for(const [light,key] of [[fill,'fill'],[low,'low']] as const)light.color.copy(warm[key]).lerp(red[key],storm*.8).lerp(clear[key],open*.7).lerp(grey[key],ash)
     // Smoke of the burnt field lies down and stays.
     haze=ash*(1-.45*smooth((t-greenAt+2)/4))
     const burnt=scorched?smooth((t-scorchAt)/2):0,embers=burnt*(1-smooth((t-fullBlastAt-6)/4))

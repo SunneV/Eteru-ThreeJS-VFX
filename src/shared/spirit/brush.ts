@@ -101,7 +101,7 @@ export function spiritBrush(r,{detail,domain,water,main,winged}){
     }
   }
 
-  function line(a,b,width=.09,tone=1,lag=0,bend=0,wing){
+  function line(a,b,width=.09,tone=1,lag=0,bend=0,wing?){
     stroke(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+bend*sin(t*PI),a[2]+(b[2]-a[2])*t],
       width,tone,lag,{segments:12,wing})
   }

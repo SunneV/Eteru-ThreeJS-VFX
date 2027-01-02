@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -48,7 +49,7 @@ test('front and rear clicks on the same sphere light their own layer of glass',(
       assert.ok(z*direction>2.7,'wrong side of spherical shell')
       const attack=createVFX({...base,impactX:x,impactY:y,impactZ:z})
       try{
-        const site=attack.group.getObjectByName('Rigid contact surface').material.uniforms.site.value
+        const site=(attack.group.getObjectByName('Rigid contact surface') as RenderNode).material.uniforms.site.value
         assert.ok(site.distanceTo(new Vector3(x*2,y*2+2.73,z))<.002)
         attack.update(attack.duration*.31,[2,0])
         assert.ok(attack.group.getObjectByName('Converging lance').visible)
@@ -68,8 +69,8 @@ test('bastion and siege secondary batches honor spall amount and wave radius',()
     const count=f=>{
       const fx=createVFX({...s,spall:f,shockRadius:1.55})
       try{
-        const mesh=fx.group.getObjectByName('Refractive spall')
-        const shell=fx.group.getObjectByName('Compression shell')
+        const mesh:RenderNode=fx.group.getObjectByName('Refractive spall')
+        const shell:RenderNode=fx.group.getObjectByName('Compression shell')
         assert.equal(shell.material.uniforms.reach.value,1.55)
         return mesh?.geometry.instanceCount??0
       }finally{fx.dispose()}

@@ -4,6 +4,24 @@ import {skeleton,solve} from '../../armature.js'
 import {contacts} from '../../contact.js'
 import {bark,cycles} from './motion.js'
 
+interface SpinnerPose {
+  scale?:number
+  stroke?:number
+  bend?:number
+  wave?:number
+  turn?:number
+  look?:number
+  reel?:number
+  air?:number
+  sweep?:number
+  anchor?:number
+  sag?:number
+  pulse?:number
+  bank?:number
+  x?:number
+}
+
+
 export const radius=.93
 export const rise=.773
 
@@ -43,7 +61,7 @@ function walking(p,i,f,chain,back,bend,axis){
 
 export function rig(p,at){
   const chain=skeleton(p.direction),uniforms=chain.uniforms,shadows=contacts(uniforms)
-  const foot=new Vector3(),placed=new Vector3(),f={scale:p.size}
+  const foot=new Vector3(),placed=new Vector3(),f:SpinnerPose={scale:p.size}
   const stamps=[new Vector3(),new Vector3()]
   uniforms.uSpinners={value:stamps}
   function locate(i,f,bones,back,bend,axis){

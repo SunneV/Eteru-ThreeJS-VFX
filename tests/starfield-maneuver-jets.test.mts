@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -51,7 +52,7 @@ test('port and starboard corrections bank with the pilot and share the existing 
     const fleet=formation(scene,battle.units,0,battle,{level:'eco',density:1})
     try{
       const ship=fleet.actors[0],mesh=scene.getObjectByName('Ion exhaust')
-      const {geometry}=mesh
+      const {geometry}:RenderNode=mesh
       unit.heading=.71
       unit.boost=4.5
       fleet.update(.1,.016,[])

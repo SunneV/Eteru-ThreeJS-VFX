@@ -21,7 +21,7 @@ export const needCoins=count=>t('survivalHud.needCoins',{count:formatNumber(coun
 export const readyNotice=({profiles,input})=>input.touch?skillText(profiles.ultimate.name)+' · '+t('survivalHud.ready'):
   t('survivalHud.ultimateReady',{name:skillText(profiles.ultimate.name)})
 
-export function metricName(name,id){
+export function metricName(name,id?){
   if(name===statsText.charge)return id==='ultimate'?t('survivalStats.ultimateGain'):t('survivalStats.charge')
   return label('survivalStats',name)
 }

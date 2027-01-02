@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -28,7 +29,7 @@ function attach(fx){
 for(const kind of ['blk-ribbon-slash','blk-motion-trail']){
   test(kind+' keeps every historical socket in world space under moving parent transforms',()=>{
     const fx=ribbon(kind),parent=attach(fx)
-    const mesh=fx.group.getObjectByName(kind==='blk-ribbon-slash'?'ribbon-slash':'motion-ribbon-0')
+    const mesh:RenderNode=fx.group.getObjectByName(kind==='blk-ribbon-slash'?'ribbon-slash':'motion-ribbon-0')
     const points=mesh.geometry.attributes.position
     try{
       for(const [tScene,x] of [[3.5,3],[1.24,-1.7],[.09,4.7],[3.5,.9]]){
@@ -53,7 +54,7 @@ for(const kind of ['blk-ribbon-slash','blk-motion-trail']){
 
   test(kind+' keeps procedural fallback geometry in local space',()=>{
     const fx=ribbon(kind,'','')
-    const points=fx.group.children[0].geometry.attributes.position
+    const points=(fx.group.children[0] as RenderNode).geometry.attributes.position
     try{
       fx.update(.7)
       const expected=points.array.slice()
@@ -72,8 +73,8 @@ test('single-socket motion trails preserve width and secondary offsets in world 
     for(const fx of [plain,moved])fx.update(.79)
     for(let i=0;i<3;i++){
       const name='motion-ribbon-'+i
-      const src=plain.group.getObjectByName(name).geometry.attributes.position
-      const mesh=moved.group.getObjectByName(name),dest=mesh.geometry.attributes.position
+      const src=(plain.group.getObjectByName(name) as RenderNode).geometry.attributes.position
+      const mesh:RenderNode=moved.group.getObjectByName(name),dest=mesh.geometry.attributes.position
       for(let j=0;j<src.count;j++){
         const world=mesh.localToWorld(new Vector3().fromBufferAttribute(dest,j))
         assert.ok(world.distanceTo(new Vector3().fromBufferAttribute(src,j))<2e-6)

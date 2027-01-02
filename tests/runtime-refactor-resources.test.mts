@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -27,7 +28,7 @@ test('a retained VFX handle keeps scalar metadata but cannot restore a disposed 
   const {duration,repeat,lod}=fx
   assert.notEqual(active,first)
   assert.ok(fx.estimateBytes()>0)
-  const counts=[first,active].map(root=>releases(root.getObjectByName('Vault · filigree').geometry))
+  const counts=[first,active].map(root=>releases((root.getObjectByName('Vault · filigree') as RenderNode).geometry))
   const revive=()=>{
     fx.setLOD(2)
     fx.setDistance(22)
@@ -35,7 +36,7 @@ test('a retained VFX handle keeps scalar metadata but cannot restore a disposed 
     fx.update(9.7)
     fx.dispose()
   }
-  first.getObjectByName('Vault · filigree').geometry.addEventListener('dispose',revive)
+  ;(first.getObjectByName('Vault · filigree') as RenderNode).geometry.addEventListener('dispose',revive)
   fx.dispose()
   revive()
   assert.equal(fx.group.parent,null)

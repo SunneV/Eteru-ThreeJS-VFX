@@ -16,7 +16,7 @@ export function shuriken(){
   const faces=[
     [root,elbow,spine,steel],[root,spine,base,ink],[base,spine,hook,rune],
     [spine,elbow,tip,edge],[spine,tip,hook,steel],[base,hook,heel,edge],[root,base,heel,steel]
-  ]
+  ] as const
   for(const [a,b,c,tint] of faces){
     const points=[...a,...b,...c]
     const g=new T.BufferGeometry()

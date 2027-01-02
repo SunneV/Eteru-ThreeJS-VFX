@@ -12,7 +12,7 @@ const tickSteps=[1,2,2.5,5,10]
 const beatColor=color=>isHexColor(color)?color:'#f59e0b'
 
 function rowHeader(row,editable,count){
-  const button=(action,text,title,on,disabled=false)=>
+  const button=(action,text,title,on?,disabled=false)=>
     `<button type="button" class="nleTiny ${on?'on':''}" data-nle="${action}:${esc(row.id)}" title="${title}" aria-label="${title}"${on==null?'':` aria-pressed="${on}"`}${disabled?' disabled':''}>${text}</button>`
   const id=esc(row.targetName)
   const grip=editable?`<button type="button" class="nleGrip" data-nle="order:${id}" data-nle-drag="order" data-layer-as="${id}" title="${th('timeline.dragToReorderUpOrDown')}" aria-label="Reorder ${id}"></button>`:''
@@ -155,12 +155,13 @@ export function renderTracks(host,previous,{rows,doc,duration,onAddLayer,zoom,pl
   host.innerHTML=trackMarkup(rows,doc,duration,onAddLayer)
   const find=q=>host.querySelector(q)
   const all=q=>Array.from(host.querySelectorAll(q))
-  const ui={
+  const baseUi={
     scroller:find('.nleTrackScroll'),headers:find('.nleHeaders'),canvas:find('.nleTrackCanvas'),
     ruler:find('.nleRuler'),line:find('.nlePlayhead'),feedback:find('.nleFeedback'),
     pins:all('.nleBeatPin'),guides:all('.nleBeatGuide'),byName:new Map(),byId:new Map(),cueClips:[],
     heads:all('.nleHeadRow'),lanes:all('.nleLaneRow'),layerCount:doc?.layers?.length
   }
+  const ui:typeof baseUi & {rulerWidth?:number}=baseUi
   indexRows(ui,rows)
   const {headers,scroller}=ui
   const pair=(a,b)=>a.onscroll=()=>{if(b.scrollTop!==a.scrollTop)b.scrollTop=a.scrollTop}

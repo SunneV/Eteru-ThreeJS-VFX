@@ -56,7 +56,7 @@ function pulse(group,color,compact){
 
 // Fixed arc samples keep the packet's phase identical at every quality.
 // The secondary filaments wind around the same centreline.
-function conduit(group,color,compact,solo,profile){
+function conduit(group,color,compact,solo,profile?){
   const paths=compact?1:profile?2+Math.round(3*(profile.density-.62)):3,steps=compact?24:72
   const positions=new T.BufferAttribute(new Float32Array(paths*(steps+1)*6),3).setUsage(T.DynamicDrawUsage)
   const uv=new T.BufferAttribute(new Float32Array(paths*(steps+1)*4),2)

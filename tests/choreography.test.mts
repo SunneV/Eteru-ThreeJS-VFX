@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -13,7 +14,7 @@ import {createActionPreview} from '../src/actors/preview.js'
 import {practiceInput} from '../src/ui/practice.js'
 
 const vector=p=>new T.Vector3().fromArray(p)
-const load=async file=>resolve(JSON.parse(await readFile(new URL('../scenes/'+file+'.scene.json',import.meta.url))))
+const load=async file=>resolve(JSON.parse(await readFile(new URL('../scenes/'+file+'.scene.json',import.meta.url),'utf8')))
 const sides={
   'archmage-gothic-duel':[
     ['opening_golden_beam',2.93],['hat_graze_laser',9.38],['golden_homing_ribbons',13.59],['ivory_inferno_torrent',19.85],
@@ -64,7 +65,7 @@ for(const [file,shots] of Object.entries(sides)){
       scene.getCamera(time)
       assert.ok(point(p.from).distanceTo(orb)<1e-6)
       // Two opposed beams leave their own orb and meet between the mages.
-      const left=scene.group.getObjectByName(name).getObjectByName('clash-beam-left')
+      const left:RenderNode=scene.group.getObjectByName(name).getObjectByName('clash-beam-left')
       if(left){
         scene.group.updateMatrixWorld(true)
         const half=left.material.uniforms.uSpan.value/2
@@ -89,7 +90,7 @@ test('the counter roll blends the final heading once, without an extra spin',asy
 })
 
 test('the actor, the contact edge and the counter sword meet at every combo beat',t=>{
-  for(const [mode,count] of [['rush',3],['launch',4],['duel',3]]){
+  for(const [mode,count] of [['rush',3],['launch',4],['duel',3]] as const){
     const base=defaultState(idOfKey('classic:katana-draw'))
     const s=previewSettings(base,mode,'counter')
     const plan=actionPlan(s,mode,14,'katana','counter')

@@ -41,7 +41,7 @@ export const grasshopper={
 
 export function plan(seed){
   const r=dice(seed,14551)
-  return {count:r.int(...grasshopper.seed.count),layout:r.int(0,3),
+  return {count:r.int(...grasshopper.seed.count as Parameters<typeof r.int>),layout:r.int(0,3),
     direction:r.sign(),size:r.range(.91,1.039),span:r.range(.916,1.079),
     girth:r.range(.9,1.075),spring:r.range(.96,1.043),
     path:r.range(.837,1.116),rhythm:r.range(.897,1.082),steps:r.int(3,5),

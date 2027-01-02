@@ -10,7 +10,7 @@ const veteran=()=>campaign({ship:'meridian',ships:['meridian'],wins:512,cleared:
 
 function storage(t,raw=null){
   const prior=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
-  const disk={
+  const baseDisk={
     raw,writes:0,
     getItem(key){
       assert.equal(key,storageKey)
@@ -24,6 +24,7 @@ function storage(t,raw=null){
       this.writes++
     }
   }
+  const disk:typeof baseDisk & {unreadable?:boolean,full?:boolean}=baseDisk
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:disk})
   t.after(()=>{
     if(prior)Object.defineProperty(globalThis,'localStorage',prior)

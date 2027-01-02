@@ -91,8 +91,10 @@ export function hydroDraw(group,uniforms,{recipe,lod,detailed,stream,rand}){
   // Keep geometry coefficients as literals when the driver folds them
   // into vertex math. Uniform arithmetic shifts the silhouettes at subpixel
   // scale and changes screen-space derivatives along the waterline.
-  return function draw(label,{order,count:n,columns:xSeg,rows:ySeg},motion,paint,{defs='',solid=false,dimensions,geometry}={}){
-    const fixed=geometry?Object.entries(geometry).map(([name,value])=>'#define '+name+' '+value.toFixed(3)+'\n').join(''):''
+  return function draw(label,{order,count:n,columns:xSeg,rows:ySeg},motion,paint,{defs='',solid=false,dimensions,geometry}:{
+    defs?:string,solid?:boolean,dimensions?:Record<string,{value:number}>,geometry?:Record<string,number>
+  }={}){
+    const fixed=geometry?Object.entries<number>(geometry).map(([name,value])=>'#define '+name+' '+value.toFixed(3)+'\n').join(''):''
     const declaration=dimensions?'uniform float '+Object.keys(dimensions).join(',')+';':''
     const surface=/\b(?:material|suds|facet)\s*\(/.test(paint)
     const count=Math.max(1,Math.round(n))

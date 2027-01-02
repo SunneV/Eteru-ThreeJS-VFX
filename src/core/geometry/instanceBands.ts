@@ -20,13 +20,13 @@ export function instanceBands(mesh,attribute,low,high){
   upper.material.uniforms={...mesh.material.uniforms}
   mesh.name=low
   upper.name=high
-  const attributes=Object.entries(source.attributes)
+  const attributes=Object.entries<InstancedBufferAttribute>(source.attributes)
   function copyBand(geometry,start,end){
     geometry.instanceCount=end-start
     for(const [name,attr] of attributes){
       if(!attr.isInstancedBufferAttribute)continue
       const stride=attr.itemSize
-      const data=new attr.array.constructor((end-start)*stride)
+      const data=new (attr.array.constructor as import('three').TypedArrayConstructor)((end-start)*stride)
       let offset=0
       for(let j=start;j<end;j++){
         const from=indices[j]*stride

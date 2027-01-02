@@ -51,15 +51,15 @@ test('creative inspector keeps layer names, marker names and colors inside their
   })
   try{
     studio.setActive(true)
-    assert.equal(document.querySelector('.crLayerPill').dataset.cr,'selectLayer:'+label)
-    document.querySelector('[data-cr="tab:color"]').click()
+    assert.equal(document.querySelector<HTMLElement>('.crLayerPill').dataset.cr,'selectLayer:'+label)
+    document.querySelector<HTMLElement>('[data-cr="tab:color"]').click()
     assert.equal(document.querySelector('[data-unexpected]'),null)
     assert.match(document.querySelector('.crMasterGradient').getAttribute('style'),/#000000, #105090, #aaffff/)
-    assert.equal(document.querySelector('[data-cr-field="layerColor:0"]').value,'#000000')
-    document.querySelector('[data-cr="tab:director"]').click()
+    assert.equal(document.querySelector<HTMLInputElement>('[data-cr-field="layerColor:0"]').value,'#000000')
+    document.querySelector<HTMLElement>('[data-cr="tab:director"]').click()
     assert.equal(document.querySelector('[data-unexpected]'),null)
-    assert.equal(document.querySelector('[data-cr-field="docName"]').value,label)
-    assert.equal(document.querySelector('[aria-label="Marker name"]').value,label)
+    assert.equal(document.querySelector<HTMLInputElement>('[data-cr-field="docName"]').value,label)
+    assert.equal(document.querySelector<HTMLInputElement>('[aria-label="Marker name"]').value,label)
   }finally{studio.dispose()}
 })
 
@@ -68,6 +68,6 @@ test('combat palette controls sanitize invalid swatches and retain valid colors'
   c.colors=[invalid,'#105090','#aaffff']
   const {document}=parseHTML(combatPage(c,3))
   assert.equal(document.querySelector('[data-unexpected]'),null)
-  assert.equal(document.querySelector('[data-channel="0"]').value,'#000000')
-  assert.equal(document.querySelector('[data-channel="1"]').value,'#105090')
+  assert.equal(document.querySelector<HTMLInputElement>('[data-channel="0"]').value,'#000000')
+  assert.equal(document.querySelector<HTMLInputElement>('[data-channel="1"]').value,'#105090')
 })

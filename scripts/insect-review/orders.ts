@@ -10,7 +10,7 @@ function group(label,...books){
   for(const book of books){
     Object.assign(pages,book.pages)
     Object.assign(tracks,book.tracks)
-    for(const [form,page] of Object.entries(book.pages))entries.push([page.title,form])
+    for(const [form,page] of Object.entries<{title:string}>(book.pages))entries.push([page.title,form])
   }
   return entries
 }

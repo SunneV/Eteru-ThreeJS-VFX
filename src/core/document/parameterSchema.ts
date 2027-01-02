@@ -51,12 +51,13 @@ const shieldFallbackModes=Object.keys(wardModes)
 const integers=new Set(['variant','cat','count','branches','realm','finish'])
 const num=(key,int=integers.has(key))=>{
   const range=numberFields[key]
-  const spec={description:known[key]??'Renderer parameter.',type:int?'integer':'number'}
+  const baseSpec={description:known[key]??'Renderer parameter.',type:int?'integer':'number'}
+  const spec:typeof baseSpec & {minimum?:number,maximum?:number}=baseSpec
   if(range){spec.minimum=range[1];spec.maximum=range[2];spec['x-range']='editor';spec['x-label']=range[0]}
   else spec['x-range']='unknown'
   return spec
 }
-const str=(key,enumValues,rangeType)=>({
+const str=(key,enumValues?,rangeType?)=>({
   description:known[key]??'Renderer parameter.',type:'string',
   ...(enumValues?{enum:enumValues,'x-range':rangeType??'editor'}:{})
 })
@@ -173,7 +174,7 @@ export const hasKind=kind=>Object.hasOwn(kindParamSpecs,kind)||knownKind(kind)
 
 export function kindParams(kind){
   if(!hasKind(kind))throw Object.assign(Error('Unknown kind "'+kind+'".'),{code:'not_found'})
-  const properties={}
+  const properties:Record<string,unknown>={}
   for(const [k,spec] of Object.entries(commonParamSpecs))properties[k]={...spec}
   for(const [k,spec] of Object.entries(kindParamSpecs[kind]??{}))properties[k]=typeof spec==='function'?spec():{...spec}
   for(const [k,spec] of Object.entries(kindOf(kind).params??{}))properties[k]={...spec}

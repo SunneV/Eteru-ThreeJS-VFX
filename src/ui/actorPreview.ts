@@ -74,7 +74,8 @@ export function createActorPreview(state,query){
       const choices=controls.options?.[key]
       if(!Array.isArray(choices)||!choices.includes(value))return null
     }
-    const patch={[key]:value}
+    const basePatch={[key]:value}
+    const patch:typeof basePatch & {aim?:string,pattern?:string}=basePatch
     const barrier=key==='target'&&value!=='none'
     if(barrier&&current.aim==='formation')patch.aim='focus'
     if(key==='arrow'&&value!=='native'&&current.pattern==='line'&&current.count===1)patch.pattern='bow'

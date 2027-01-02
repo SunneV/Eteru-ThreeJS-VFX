@@ -21,7 +21,8 @@ export function createPhoenix(group,c,light,eventsByBeat){
   root.name='Phoenix'
   group.add(root)
   const palette=()=>c.colors.slice(1,4)
-  const recipe={id:419,seed:c.seed,colors:palette(),duration:BIRD.take,density:c.compact?.6:1,lod:c.compact?2:0,prey,places:eventsByBeat.map(([e])=>e.prey)}
+  const baseRecipe={id:419,seed:c.seed,colors:palette(),duration:BIRD.take,density:c.compact?.6:1,lod:c.compact?2:0,prey,places:eventsByBeat.map(([e])=>e.prey)}
+  const recipe:typeof baseRecipe & {layer?:(node:T.Group,kind:string,patch:object)=>ReturnType<typeof combustion>}=baseRecipe
   // It ends in the same ball of fire as the effect of the library.
   recipe.layer=(node,kind,patch)=>combustion(node,{...recipe,...patch,kind,sourceKind:kind})
   const tick=phoenixForm(root,recipe)
@@ -31,7 +32,7 @@ export function createPhoenix(group,c,light,eventsByBeat){
     const next=palette()
     if(next.every((hex,i)=>hex===shown[i]))return
     shown=next
-    root.traverse(({material})=>{
+    root.traverse(({material}:import('../core/renderNode.js').RenderNode)=>{
       ;['deep','body','glow'].forEach((key,i)=>material?.uniforms?.[key]?.value.set(next[i]))
       // The ball of fire names its colours in its own way.
       ;['tint','bright'].forEach((key,i)=>material?.uniforms?.[key]?.value.set(next[i+1]))

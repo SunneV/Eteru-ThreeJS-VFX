@@ -41,7 +41,7 @@ export function party(g){
     panel('metal',2,22,(u,v)=>vault(a+span*.5+(u-.5)*.032,.018+v*1.43,.04),0,.53)
     panel('silk',14,2,(u,v)=>vault(a+(u-.5)*span,.96+.22*sin(PI*u)+.018*v,.035),0,.45)
     heraldry(g,vault,a,.89+.12*random(50+i))
-    spindle(g,...vault(a,.12,.17),.102,.23,'ice',5)
+    spindle(g,...vault(a,.12,.17) as [number,number,number],.102,.23,'ice',5)
   }
   ring(radius,.16,.135,0,0,6,'rune',.73)
   ring(radius-.38,.05,.083,0,0,0,'metal',.55)
@@ -98,7 +98,7 @@ export function cathedral(g){
       return aisle(.68+(2*u-1)*w,.38+.68*i+.685*v,.036+.11*w)
     },0,.56)
     panel('metal',3,16,(u,v)=>aisle(1.37+.093*(u-.5),.35+v*3.06,-.67*sin(v*PI)),0,.69)
-    spindle(g,...aisle(1.37,3.34,0),.142,.49,'ice',4,.54)
+    spindle(g,...aisle(1.37,3.34,0) as [number,number,number],.142,.49,'ice',4,.54)
     panel('metal',3,4,(u,v)=>nave(side*(.67+.065*(u-.5)),.31+v*1.12,.1),0,.68)
   }
   // The gold cross sits above the circular tracery.
@@ -215,7 +215,7 @@ export function lock(g){
         },0,.35)
       }
     }
-    spindle(g,...leaf(1,1,.057),.17,.41,'ice',0,.54)
+    spindle(g,...leaf(1,1,.057) as [number,number,number],.17,.41,'ice',0,.54)
   }
   ring(1.02,.16,2.55,PI/2,1.08,1,'rune',.76)
   ring(.815,.064,2.55,PI/2,1.12,2,'metal',.78)
@@ -237,7 +237,7 @@ function hearth(g){
   const {panel,random}=g
   for(let i=0;i<11;i++){
     const a=tau*i/11
-    spindle(g,...orbit(a,.64,.21),.155,.145,'bone',0,.42)
+    spindle(g,...orbit(a,.64,.21) as [number,number,number],.155,.145,'bone',0,.42)
   }
   for(let i=0;i<7;i++){
     const a=tau*i/7,h=.83+random(i)*1.13
@@ -258,7 +258,7 @@ export function camp(g){
       const w=.074+.056*(1-v)
       return [2.67*sin(a)+w*sin(tau*u),.092+h*v,2.67*cos(a)+w*cos(tau*u)]
     },0,.29)
-    spindle(g,...orbit(a,2.67,h+.23),.157,.298,'ice',4,.48)
+    spindle(g,...orbit(a,2.67,h+.23) as [number,number,number],.157,.298,'ice',4,.48)
     panel('silk',4,24,(u,v)=>{
       const q=PI*v*.49,w=(u-.5)*.052
       return orbit(a+w+.52*v,2.67*cos(q),h+.22+(roof-h-.22)*sin(q))
@@ -271,7 +271,7 @@ export function camp(g){
   }
   for(let i=0;i<15;i++){
     const a=tau*random(317+i),r=.61+.83*random(337+i)
-    spindle(g,...orbit(a,r,.71+random(357+i)*2.1),.027,.103,'fire',5,.48)
+    spindle(g,...orbit(a,r,.71+random(357+i)*2.1) as [number,number,number],.027,.103,'fire',5,.48)
   }
   ring(2.69,.211,.116,0,0,6,'rune',.62)
   ring(2.28,.071,.129,0,0,5,'metal',.45)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -94,10 +95,10 @@ test('all 24 studies replay exactly after random seeks in four looks and at four
           fx.update(p*fx.duration)
           fx.group.updateMatrixWorld(true)
           const out=[]
-          fx.group.traverse(o=>{
+          fx.group.traverse((o:RenderNode)=>{
             if(!o.geometry)return
             out.push(+o.visible,...o.matrixWorld.elements)
-            for(const {value} of Object.values(o.material.uniforms||{})){
+            for(const {value} of Object.values<import('three').IUniform>(o.material.uniforms||{})){
               if(typeof value==='number')out.push(value)
               else if(value?.isVector2||value?.isVector3||value?.isVector4)out.push(...value.toArray())
             }

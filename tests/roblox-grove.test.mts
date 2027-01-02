@@ -6,7 +6,7 @@ import {geometrySpec} from '../src/export/ports/roblox/geometry/spec.js'
 import {grovePort,supportsGrove} from '../src/export/ports/roblox/grove/index.js'
 import {gardenAssets} from '../src/export/ports/roblox/grove/source.js'
 
-const settings=(id,change)=>({...defaultState(id),quality:'eco',...change})
+const settings=(id,change?)=>({...defaultState(id),quality:'eco',...change})
 const short=s=>geometrySpec(s,{range:[.18,.43]})
 
 async function exported(s,clip=short(s)){
@@ -45,7 +45,7 @@ test('native bark, leaf stencils and all oak triangles survive a split into Stud
   const s=settings(5172,{quality:'auto',lod:0}),plant=await gardenAssets(s)
   let triangles=0
   try{
-    for(const {name,geometry:g} of plant.group.children){
+    for(const {name,geometry:g} of plant.group.children as import('../src/core/renderNode.js').RenderNode[]){
       if(!['Wood','Foliage','Flowers and fruit'].includes(name))continue
       triangles+=g.index.count/3*(g.instanceCount??1)
     }

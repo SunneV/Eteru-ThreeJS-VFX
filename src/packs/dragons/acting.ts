@@ -26,13 +26,13 @@ export const grounded=t=>eased(lands-.42,lands+.08,t)*(1-eased(leaps+.12,leaps+.
 export const aims=t=>eased(10.1,11.1,t)*(1-eased(spent+.25,spent+.75,t))
 
 // Height and lean of the chest in the acted parts.
-export const stand={
+export const baseStand={
   y:track([[lands,2.35],[slams,1.32],[slams+.13,1.02],[slams+.5,1.42],[slams+.8,2.0],[looks+.35,2.10],[roars-.52,1.66],[roars-.14,2.26],[roars+.16,1.86],[roars+.7,2.10],[quiet,2.0],[crouches,1.42],[crouches+.42,1.12],[leaps,1.75],[leaps+.17,2.9]]),
   z:track([[lands,0],[slams+.1,.40],[slams+.7,.05],[roars-.52,-.30],[roars-.12,-.52],[roars+.15,.52],[roars+.8,.24],[quiet,.05],[crouches+.3,-.24],[leaps,.15],[leaps+.17,.7]]),
   pitch:track([[8.30,.12],[8.76,1.0],[9.06,1.30],[9.7,1.36],[10.3,.95],[10.9,.72],[11.9,.80],[spits-.15,.92],[widens+.1,.66],[widens+.5,.80],[spent,.76],[14.68,1.20],[14.90,.98],[15.14,.45],[15.5,-.72],[15.76,-.62],[16.0,.40],[lands,.52],[slams,.02],[slams+.16,-.17],[slams+.7,.20],[looks+.5,.18],[roars-.52,-.03],[roars-.13,.50],[roars+.15,.04],[roars+.75,.30],[quiet,.18],[crouches+.1,-.04],[crouches+.45,.1],[leaps,.62],[leaps+.35,1.12]]),
   yaw:track([[9,0],[10,.06],[11.2,-.08],[spits,.0],[15,0],[lands,-.18],[looks+.4,-.24],[roars-.36,-.30],[roars,.06],[19.2,.14],[quiet,.02],[leaps,-.1]]),
   roll:track([[9.8,0],[10.6,.05],[11.6,-.05],[spits,0],[13.8,.03],[lands,.10],[slams+.12,-.08],[slams+.7,.03],[roars-.42,.03],[roars,-.02],[quiet,.02]])
-}
+},stand:typeof baseStand & {held?:(t:number,rotation:import('three').Quaternion)=>number}=baseStand
 // The neck: how high it is carried, how far its upper half bends down again,
 // where it looks, and the mouth.
 export const neck={
@@ -56,5 +56,5 @@ export const wings={
 // round itself with its wings laid back, evenly, and only then opens them.
 const turnOf=(from,to,t)=>{const u=held((t-from)/(to-from));return 6.2832*u*u*u*(u*(u*6-15)+10)}
 const snap=track([[2.5,0],[2.95,-.75],[3.5,.1],[3.92,0]])
-export const roll=t=>snap(t)+turnOf(3.76,4.92,t)+turnOf(...SPIN,t)
+export const roll=t=>snap(t)+turnOf(3.76,4.92,t)+turnOf(...SPIN as [number,number],t)
 export const wag=track([[0,.2],[2.6,.4],[4.2,.45],[6.3,.2],[8.6,.1],[9.8,1.0],[11.6,1.1],[spits,.5],[14.6,.8],[15.9,.4],[slams,.2],[looks,1.1],[roars-.42,.8],[roars+.1,.5],[19.2,.75],[crouches,.5],[leaps,.25],[21.6,.4]])

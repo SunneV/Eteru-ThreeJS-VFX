@@ -95,7 +95,7 @@ export function serializeCareer(change){
       }).catch(denied)
     },change,change)
   }
-  const run=()=>db?acquire((...args)=>transaction(db,...args),change,secondary):secondary()
+  const run=()=>db?acquire((...args)=>transaction(db,...args as [()=>void,()=>void,()=>void]),change,secondary):secondary()
   const job=tail?tail.then(run):run()
   const release=()=>{if(tail===done)tail=undefined}
   const done=job.then(release,release)

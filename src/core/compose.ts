@@ -10,7 +10,9 @@ import {layerPlayback} from './layerPlayback.js'
 export {buildLegacyConfig} from './singleInstance.js'
 export {buildCompWarp} from './layerPlayback.js'
 
-export function createComposition(doc,opts={}){
+const compositionFactory:import('./capabilities.js').VariantFactory<typeof createComposition>=createComposition
+export {compositionFactory as createComposition}
+function createComposition(doc,opts={}){
   const leaf=singleInstance(doc,opts)
   if(leaf)return leaf
   const layers=compositionLayers(doc,opts,createComposition)
@@ -87,7 +89,7 @@ export function createComposition(doc,opts={}){
         for(const c of e.clones)c.envBinder?.setPalette(e.palette)
       }
     },
-    update:(time,wind,extra)=>playback?.update(time,wind,extra),
+    update:(time:number,wind?:number[],extra?:object)=>playback?.update(time,wind,extra),
     setLOD:n=>detail('setLOD',n),
     setDistance:d=>detail('setDistance',d),
     setTransform:(scale=1,height=0)=>{if(playback){group.scale.setScalar(scale);group.position.y=height}},

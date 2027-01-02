@@ -55,7 +55,7 @@ test('published scenes, actors, chapters and solo components have display labels
       title(chapter.title)
       title(chapter.summary)
     }
-    const source=JSON.parse(await readFile(new URL('../'+scene.file,import.meta.url)))
+    const source=JSON.parse(await readFile(new URL('../'+scene.file,import.meta.url),'utf8'))
     const items=sceneEffects(scene,source)
     for(const {name} of items)part(name.replace(/ \d+$/,''))
     const onlyFirst=entry=>entry===items[0]?'魔法の雨':''

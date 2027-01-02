@@ -14,7 +14,7 @@ const {max,min,exp,sin}=Math
 function fragments(ship,spec,random,impact,big){
   const source=ship.armor.geometry,{position}=source.attributes
   const geo=new T.BufferGeometry()
-  for(const [key,attribute] of Object.entries(source.attributes))geo.setAttribute(key,attribute)
+  for(const [key,attribute] of Object.entries<import('three').BufferAttribute>(source.attributes))geo.setAttribute(key,attribute)
   geo.setIndex(source.index)
   const data=name=>{
     const attr=new T.BufferAttribute(new Float32Array(4*position.count),4)

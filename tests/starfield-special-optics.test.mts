@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -29,7 +30,7 @@ test('every special battery has its own physical assembly and a bore on the fire
     try{
       const carriage=createBatteries(root,ship,[gun])
       assert.equal(root.children.length,1)
-      const {geometry}=root.children[0]
+      const {geometry}:RenderNode=root.children[0]
       const {position,normal,travel}=geometry.attributes
       assert.ok(position.array.every(Number.isFinite),name)
       assert.ok(normal.array.every(Number.isFinite),name)
@@ -113,7 +114,7 @@ test('reusing a studio round restores stock illumination, geometry and spread wi
     const root=new T.Group()
     const fx=createOrdnance(root,[target(-13,0),target(14,1)])
     const gun=arsenal[name][1]
-    const fire=(serial,model)=>{
+    const fire=(serial,model?)=>{
       const time=4*serial
       fx.shot({id:gun.fx,serial,time,model,grade:1,round:1,weapon:gun.key,source:0,target:1,
         from:new T.Vector3(-12,0,0),flight:1,magnitude:1.3,power:1})
@@ -121,7 +122,7 @@ test('reusing a studio round restores stock illumination, geometry and spread wi
       const round=root.getObjectByName('Battery discharge')
       const {u,shock}=observe(round)
       const draws=[]
-      round.traverse(m=>{if(m.isMesh)draws.push([m.material.uuid,m.geometry.uuid])})
+      round.traverse((m:RenderNode)=>{if(m.isMesh)draws.push([m.material.uuid,m.geometry.uuid])})
       const read={draws,hue:u.hue.value.getHex(),ink:u.ink.value.getHex(),pearl:u.pearl.value.getHex(),
         pitch:u.phaseShift.value,weight:u.weight.value,spread:u.spread.value,unitSize:u.unitSize.value,
         impulse:shock.toArray(),mark:u.cartridge.value.toArray()}

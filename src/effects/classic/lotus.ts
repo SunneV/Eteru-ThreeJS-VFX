@@ -67,7 +67,7 @@ function drops(count,random){
 export function lotus(group,recipe){
   const random=lcg(recipe.seed??1),low=recipe.quality==='eco'||recipe.lod>=2
   const cycle=recipe.duration||2.3,cell=value=>({value})
-  const color=(hex,mix,amount=0)=>cell(new T.Color(hex).lerp(new T.Color(mix??hex),amount))
+  const color=(hex,mix?,amount=0)=>cell(new T.Color(hex).lerp(new T.Color(mix??hex),amount))
   const [deep,body,glow]=recipe.colors
   const shared={
     phase:cell(0),grow:cell(1),wilt:cell(0),curl:cell(recipe.turbulence??1),breeze:cell(new T.Vector2()),

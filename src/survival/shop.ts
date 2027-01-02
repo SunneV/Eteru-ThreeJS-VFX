@@ -88,7 +88,7 @@ function details(item){
     <div class="svActions">${item.action}</div></article>`
 }
 
-export function shop(save,section='heroes',inspect){
+export function shop(save,section='heroes',inspect?){
   const tabs=Object.entries(departments).map(([id,tab])=>
     `<button data-do="section/${id}" data-available="${affordable(save,id)}" aria-pressed="${id===section}">${forgeName(tab.label)}</button>`).join('')
   const list=inventory(section).map(item=>info(save,item,section))

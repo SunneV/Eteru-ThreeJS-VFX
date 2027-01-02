@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -21,18 +22,18 @@ const show=[
   {id:4964,kind:'wish',part:rocket,when:WISH,hits:[WISH.blow]},
   {id:4965,kind:'yearfire',part:year,when:YEAR,hits:[YEAR.light,YEAR.blow]}
 ]
-const seeds=Array.from({length:180},(_,i)=>i*7919+3),stateOf=(id,patch)=>({...defaultState(id),...patch})
+const seeds=Array.from({length:180},(_,i)=>i*7919+3),stateOf=(id,patch?)=>({...defaultState(id),...patch})
 const copies=g=>g.instanceCount<1e9?g.instanceCount??1:1
 const total=(meshes,of)=>meshes.reduce((n,m)=>n+of(m),0)
 function built(state){
   const root=new Group(),tick=runtimeOf(state.kind).render(root,state),meshes=[]
   tick(state.duration*.3,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   return {root,tick,meshes,free(){tick.dispose();disposeTree(root)}}
 }
 // Everything the script hands to the shaders at a moment.
 const plain=v=>typeof v==='number'?+v.toFixed(5):ArrayBuffer.isView(v)||Array.isArray(v)?Array.from(v,plain):v?.isTexture?'texture':v?.toArray?v.toArray().map(plain):null
-const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
+const inputs=({root,meshes})=>JSON.stringify([root.userData.light,meshes.map(m=>Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,u])=>[k,plain(u.value)]))])
 
 test('the three parts of the show keep their numbers, and their blows fall on the moments of the show',()=>{
   assert.equal(TICKS,12)
@@ -148,7 +149,7 @@ for(const {id,kind,part,when,hits} of show){
 
   test(entry.short+': it frees everything it built',()=>{
     const take=built(stateOf(id,{lod:2})),held=new Set(),count=take.meshes.length
-    for(const {geometry,material} of take.meshes)for(const thing of [geometry,material,...Object.values(material.uniforms??{}).map(u=>u.value).filter(v=>v?.isTexture)])
+    for(const {geometry,material} of take.meshes)for(const thing of [geometry,material,...Object.values<import('three').IUniform>(material.uniforms??{}).map(u=>u.value).filter(v=>v?.isTexture)])
       if(!thing.userData?.shared&&!held.has(thing)){held.add(thing);thing.addEventListener('dispose',()=>held.delete(thing))}
     assert.ok(held.size>count)
     take.free()
@@ -170,7 +171,7 @@ test('the rocket writes every language with the same few draws',()=>{
   for(let language=1;language<=greetings.length;language++){
     const take=built(stateOf(4964,{lod:2,language})),{tick,meshes}=take
     tick(WISH.written+.3)
-    assert.ok(meshes.length<=12&&meshes.every(m=>Object.values(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),greetings[language-1])
+    assert.ok(meshes.length<=12&&meshes.every(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),greetings[language-1])
     take.free()
   }
 })
@@ -201,9 +202,9 @@ test('any year burns, and its wishes can stay away',()=>{
   const prints=new Set()
   for(const number of [0,7,476,1111,1999,2027,2028,9999]){
     const take=built(stateOf(4965,{lod:2,year:number})),{meshes}=take
-    assert.ok(meshes.every(m=>Object.values(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),number)
-    prints.add(JSON.stringify(meshes.map(m=>Object.values(m.geometry.attributes).map(a=>a.array.reduce((s,x,i)=>s+x*(i%97+1),0)))) +
-      JSON.stringify(meshes.map(m=>Object.values(m.material.uniforms).filter(u=>u.value?.isTexture).map(u=>u.value.image.data.reduce((s,x,i)=>s+x*(i%97+1),0)))))
+    assert.ok(meshes.every(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).every(a=>a.array.every(Number.isFinite))),number)
+    prints.add(JSON.stringify(meshes.map(m=>Object.values<import('three').BufferAttribute>(m.geometry.attributes).map(a=>a.array.reduce((s,x,i)=>s+x*(i%97+1),0)))) +
+      JSON.stringify(meshes.map(m=>Object.values<import('three').IUniform>(m.material.uniforms).filter(u=>u.value?.isTexture).map(u=>u.value.image.data.reduce((s,x,i)=>s+x*(i%97+1),0)))))
     take.free()
   }
   assert.equal(prints.size,8,'two years look the same')

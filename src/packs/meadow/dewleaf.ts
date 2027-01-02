@@ -9,7 +9,7 @@ import {contactLight,release} from './lens.js'
 
 export function plan(seed){
   const rng=dice(seed,269)
-  return {count:rng.int(...dew.seed.count),layout:rng.int(0,dew.seed.layout-1),
+  return {count:rng.int(...dew.seed.count as Parameters<typeof rng.int>),layout:rng.int(0,dew.seed.layout-1),
     direction:rng.sign(),size:rng.range(.931,1.076),path:rng.range(.68,1.25),
     rhythm:rng.range(.711,1.19),pattern:rng.range(0,40)}
 }

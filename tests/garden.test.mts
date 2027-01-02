@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -76,9 +77,12 @@ test('old oak forks and attached rock roots survive cache eviction',()=>{
 
 test('an attached twig inherits deflection, a thicker arm resists the same snow',()=>{
   function plant(r){
-    const base={path:[[0,0,0],[0,2,0],[2,2.2,0]],base:r,tip:r*.6}
-    const twig={path:[[2,2.2,0],[2.5,2.3,.52]],base:.018,tip:.005}
-    const cloud={at:twig.path.at(-1),radii:[.81,.78,.85]}
+    const baseBase={path:[[0,0,0],[0,2,0],[2,2.2,0]],base:r,tip:r*.6}
+    const base:typeof baseBase & {rig?:string}=baseBase
+    const baseTwig={path:[[2,2.2,0],[2.5,2.3,.52]],base:.018,tip:.005}
+    const twig:typeof baseTwig & {rig?:string}=baseTwig
+    const baseCloud={at:twig.path.at(-1),radii:[.81,.78,.85]}
+    const cloud:typeof baseCloud & {rig?:string}=baseCloud
     link({branches:[base,twig],sprays:[],accents:[],clouds:[cloud]},4)
     assert.deepEqual(base.rig.at(-1),twig.rig[0])
     assert.deepEqual(twig.rig.at(-1),cloud.rig)
@@ -108,8 +112,8 @@ test('pointer reversal, gaps and the loop seam produce no impulse',()=>{
 
 test('the snow slider keeps geometry and phase, bark is shared and the transmission field is released once',()=>{
   const {group,tick}=grow(plantFor(19),0,0)
-  const leaf=group.getObjectByName('Foliage'),u=leaf.material.uniforms
-  const depth=group.getObjectByName('Foliage depth')
+  const leaf:RenderNode=group.getObjectByName('Foliage'),u=leaf.material.uniforms
+  const depth:RenderNode=group.getObjectByName('Foliage depth')
   assert.equal(depth.geometry,leaf.geometry)
   assert.equal(depth.material.colorWrite,false)
   assert.equal(depth.material.uniforms.gate,u.gate)
@@ -220,7 +224,7 @@ test('mature specimens keep finite 3D surfaces within the close and distant budg
     const high=inspect(close.group),low=inspect(far.group)
     assert.ok(high<=110000,spec.key+' close '+high)
     assert.ok(low<high*.4,spec.key+' distant '+low+' / '+high)
-    const wood=close.group.getObjectByName('Wood')?.geometry
+    const wood=(close.group.getObjectByName('Wood') as RenderNode)?.geometry
     if(wood){
       wood.computeBoundingBox()
       const size=wood.boundingBox.getSize(new Vector3())
@@ -264,7 +268,7 @@ test('folded sprays retain their silhouettes in a single shared atlas',()=>{
   for(const [variant,brush] of [[5,2],[19,1],[27,3],[51,0],[67,1]]){
     const {group}=grow(plantFor(variant))
     try{
-      const leaf=group.getObjectByName('Foliage')
+      const leaf:RenderNode=group.getObjectByName('Foliage')
       const {position,tintKind}=leaf.geometry.attributes
       const [a,b,c,d]=Array.from({length:4},(_,i)=>new Vector3().fromBufferAttribute(position,i))
       const volume=b.sub(a).cross(c.sub(a)).dot(d.sub(a))

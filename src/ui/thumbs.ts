@@ -24,7 +24,7 @@ const recipeFields=['id','kind','form','variant','colors','duration','loop','see
   'count','interval','pattern','realm','depth','aperture','target','arrow','aim','cine']
 
 export function recipeHash(e){
-  const data={}
+  const data:{surfaceResponse?:unknown,preview?:string}={}
   for(const k of recipeFields)if(e[k]!==undefined)data[k]=e[k]
   const response=reactions[e.surfaceResponse]
   if(response){
@@ -82,7 +82,7 @@ export function createIndexedDbStore(){
     async put(key,value){
       const conn=await db()
       if(!conn)return
-      return new Promise(resolve=>{
+      return new Promise<void>(resolve=>{
         try{
           const tx=conn.transaction(STORE_NAME,'readwrite')
           tx.objectStore(STORE_NAME).put(value,key)
@@ -94,7 +94,7 @@ export function createIndexedDbStore(){
     async clear(){
       const conn=await db()
       if(!conn)return
-      return new Promise(resolve=>{
+      return new Promise<void>(resolve=>{
         try{
           const tx=conn.transaction(STORE_NAME,'readwrite')
           tx.objectStore(STORE_NAME).clear()

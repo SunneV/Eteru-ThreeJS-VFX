@@ -7,11 +7,11 @@ import {createEditorDialogs} from '../src/ui/editorDialogs.js'
 const base='https://sunnev.github.io/Eteru-ThreeJS-VFX/'
 const ok=count=>({ok:true,json:async()=>({count})})
 
-function fixture({search='',referrer='',fetch}={}){
+function fixture({search='',referrer='',fetch}:{search?:string,referrer?:string,fetch?:(url:string,options:RequestInit)=>unknown}={}){
   const calls=[],timers=new Map(),document=Object.assign(new EventTarget(),{referrer,hidden:false})
   const {document:html}=parseHTML('<html><body><div hidden><strong></strong></div><div hidden><strong></strong></div></body></html>')
   let cursor=0
-  const host={
+  const baseHost={
     location:new URL(base+search),navigator:{},document,
     setTimeout(run,delay){timers.set(++cursor,{run,delay});return cursor},
     clearTimeout(id){timers.delete(id)},
@@ -20,6 +20,7 @@ function fixture({search='',referrer='',fetch}={}){
       return fetch?fetch(url,options):ok(String(calls.length))
     }
   }
+  const host:typeof baseHost & {performance?:{now:()=>number}}=baseHost
   function next(delay){
     assert.equal(timers.size,1)
     const [id,task]=timers.entries().next().value

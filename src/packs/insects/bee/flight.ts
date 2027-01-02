@@ -48,7 +48,7 @@ function wingMotor({rhythm,span},visit){
   }
 }
 
-export function flight(own,visit){
+export function flight(own,visit?){
   const {size,rhythm,pattern,load,bias}=own
   const timing=visit?.timing??defaults,{land,press,lift}=timing
   const guide=visit?.guide??course(own),aim=[0,0,0,0]

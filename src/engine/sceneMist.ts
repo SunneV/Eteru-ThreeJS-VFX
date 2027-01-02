@@ -294,7 +294,7 @@ export function sceneMist(renderer,quality,schedule){
     }
     grid.lampCount.value=n;grid.airCount.value=airy
   }
-  function update(display,actors,spawns,anchors,answer){
+  function update(display,actors,spawns,anchors,answer?){
     if(!volume)return
     if(answer){
       burst(answer)

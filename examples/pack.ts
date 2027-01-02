@@ -1,9 +1,10 @@
 import * as T from 'three'
-import {generator} from '../../shared/random.js'
+import {generator} from '../src/shared/random.js'
 
-// Copy this file to src/packs/fireweed/index.js and split its descriptors
-// into light metadata (src/packs/fireweed/pack.js) and Three.js runtime
-// (src/packs/fireweed/runtime.js). docs/EXTENDING.md lists every field:
+// Copy this file to src/packs/fireweed/index.ts, change the generator import
+// to '../../shared/random.js', and split the descriptors into lightweight
+// pack.ts and Three.js runtime.ts. Keep .js in ESM import specifiers.
+// docs/EXTENDING.md lists every field:
 //
 // --- src/packs/fireweed/pack.js (light, no Three.js) ---
 // import {defineKind,definePack} from '../../core/registry.js'

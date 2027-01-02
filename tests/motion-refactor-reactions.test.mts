@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -56,7 +57,7 @@ test('portal shadow passes and instanced props release once while shared maps su
   const ramp=a.cast.hero.torso.material.gradientMap
   assert.ok(ramp?.userData.shared)
   assert.equal(ramp,b.cast.hero.torso.material.gradientMap)
-  a.group.traverse(o=>{
+  a.group.traverse((o:RenderNode)=>{
     if(o.isInstancedMesh)watch(o)
     watch(o.geometry)
     watch(o.customDepthMaterial)
@@ -105,7 +106,7 @@ test('a paused garden responds to wind without resending the unused pool or prio
   const draw=bloomSolo(group,{seed:7,duration:5.55,colors:['#fff','#eef','#abc'],lod:0})
   const leaves=group.getObjectByName('Folded calyx and petals')
   draw(1,1,0)
-  const {instanceMatrix}=leaves,version=instanceMatrix.version
+  const {instanceMatrix}:RenderNode=leaves,version=instanceMatrix.version
   const prefix=instanceMatrix.array.slice(0,16*leaves.count)
   assert.ok(prefix.length>0&&prefix.length<instanceMatrix.array.length)
   assert.deepEqual(instanceMatrix.updateRanges,[{start:0,count:prefix.length}])

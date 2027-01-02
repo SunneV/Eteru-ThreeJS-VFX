@@ -33,7 +33,7 @@ function batch(group,name,geometry,material,limit,order){
   return {mesh,pigment,limit,buffers}
 }
 
-export function brush(group,r,mask){
+export function brush(group,r,mask?){
   const clock={value:0},low=r.quality==='eco'||r.lod>=2
   const variant=r.variationProfile
   const random=randomFloats(4096,lcg(r.seed??1))

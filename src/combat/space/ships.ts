@@ -17,7 +17,7 @@ import {interceptor} from './shrike.js'
 
 const builders={shrike:interceptor,caldera:frigate,arbalest,manta,...capital,...carrier,eclipse,...solar,...forge,...living,...prism}
 
-export function buildShip(parent,key,compact,rig){
+export function buildShip(parent,key,compact,rig?){
   const group=new T.Group()
   group.name=classes[key].name
   parent.add(group)

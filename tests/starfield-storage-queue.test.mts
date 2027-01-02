@@ -6,7 +6,16 @@ import {launch,serve} from '../scripts/cdp.mjs'
 import {isStale,load,persist} from '../src/starfield/campaign.js'
 import {serializeCareer} from '../src/starfield/storageQueue.js'
 
-function browser(t,locks,indexedDB){
+interface StoreTransaction {
+  key?:string
+  written?:{value:unknown}
+  store?:string
+  mode?:string
+  onabort?:()=>void
+}
+
+
+function browser(t,locks,indexedDB?){
   const prior=Object.getOwnPropertyDescriptor(globalThis,'window')
   const value={navigator:{locks},indexedDB}
   Object.defineProperty(globalThis,'window',{value,configurable:true})
@@ -18,16 +27,18 @@ function browser(t,locks,indexedDB){
 }
 
 function database(){
-  const read={},tx={objectStore:()=>({
+  const read:Partial<IDBRequest>={},baseTx={objectStore:()=>({
     get(key){tx.key=key;return read},
     put(value,key){tx.written={value,key}}
-  })}
-  const db={
+  })},tx:typeof baseTx & StoreTransaction=baseTx
+  const baseDb={
     createObjectStore(name){db.store=name},
     transaction(name,mode){tx.store=name;tx.mode=mode;return tx},
     close(){db.closed=true}
   }
-  const request={result:db}
+  const db:typeof baseDb & {store?:string}=baseDb
+  const baseRequest={result:db}
+  const request:typeof baseRequest & {onupgradeneeded?:()=>void,onsuccess?:()=>void,onblocked?:()=>void}=baseRequest
   const factory={open(){return request}}
   return {factory,request,read,tx,db}
 }

@@ -133,8 +133,9 @@ function buildPair(family,row){
     const gun=battery(family,improved?last:first,min,range+(improved?markReach[size]:0),
       improved?Math.ceil(energy*draw):energy,improved?Math.round(delay*116)/100:delay,
       Math.round(shield*scale),Math.round(hull*scale),speed,improved?Math.round(price*.355)*5:price)
-    return {...gun,family,name,model,grade,size,arc,burst,gap,at:improved?nextMark(at):at,
+    const result={...gun,family,name,model,grade,size,arc,burst,gap,at:improved?nextMark(at):at,
       mounts:gun.mounts.map(m=>traverse(m.center*180/Math.PI,arc))}
+    return result as typeof result & {payload?:number|string,trait?:string}
   }
   return [make(0),make(1)]
 }

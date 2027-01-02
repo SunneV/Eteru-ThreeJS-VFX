@@ -91,7 +91,7 @@ export function createBatteries(group,key,loadout){
     if(!banks.has(gun.id))banks.set(gun.id,{mounts:[],active:null})
     banks.get(gun.id).mounts.push(gun)
   }
-  function train(id,bearing,kick,tube){
+  function train(id,bearing,kick,tube?){
     const bank=banks.get(id)
     if(!bank)return
     const pulse=clamp(kick??0,0,1)
@@ -103,10 +103,10 @@ export function createBatteries(group,key,loadout){
       gun.aim.set(Math.cos(yaw),Math.sin(yaw),bank.active===gun?pulse:0,gun.bore)
     }
   }
-  function update(bearing,pulses){
+  function update(bearing,pulses?){
     for(const id of banks.keys())train(id,bearing,pulses?.[id])
   }
-  function muzzle(id,bearing,out,tube){
+  function muzzle(id,bearing,out,tube?){
     const bank=banks.get(id)
     if(!bank)return null
     // A queued launch can be rendered one tick past the mechanical stop.

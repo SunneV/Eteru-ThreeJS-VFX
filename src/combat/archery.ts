@@ -7,7 +7,7 @@ const palette={
   iron:0x303542,silver:0xc9d9f3,bronze:0xf6b154,wood:0x693726,cord:0xffe6ac
 }
 const steel=color=>new T.MeshStandardMaterial({color,metalness:.48,roughness:.36})
-function add(parent,name,geometry,material,position){
+function add(parent,name,geometry,material,position?){
   const mesh=new T.Mesh(geometry,material)
   mesh.name=name
   if(position)mesh.position.fromArray(position)

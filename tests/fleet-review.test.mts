@@ -30,7 +30,7 @@ async function host(t,dir=workspace(t),images=fixture,port=0){
   server.listen(port,'127.0.0.1')
   await once(server,'listening')
   t.after(()=>{if(server.listening)server.close()})
-  const origin='http://127.0.0.1:'+server.address().port
+  const origin='http://127.0.0.1:'+(server.address() as import('node:net').AddressInfo).port
   const get=path=>fetch(origin+path)
   const state=async()=>await (await get('/state')).json()
   const send=(data,from=origin,type='application/json')=>fetch(origin+'/note',{
@@ -312,7 +312,7 @@ test('browser: stale tabs retain private drafts, never cast a vote on the new mo
   await page.goto(origin+'/#'+key)
   await ready()
   await run("note('Nie wysyłaj szkicu');ui.pin.click()")
-  const port=server.address().port
+  const port=(server.address() as import('node:net').AddressInfo).port
   async function stop(host){
     await new Promise(resolve=>{
       host.close(resolve)

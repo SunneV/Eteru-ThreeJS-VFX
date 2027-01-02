@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -11,18 +12,18 @@ import {arcsOf,greetingOf} from '../src/packs/wonders/evergreen/letters.js'
 import {WHEN} from '../src/packs/wonders/evergreen/tree.js'
 
 const first=4951,seeds=Array.from({length:60},(_,i)=>i*7919+3)
-const stateOf=(i,patch)=>({...defaultState(first+i),...patch})
+const stateOf=(i,patch?)=>({...defaultState(first+i),...patch})
 const {render}=runtimeOf('wonder')
 // What a take is made of: a plan of its parts, their data and their numbers.
 function built(state){
   const root=new Group(),tick=render(root,state),meshes=[]
   tick(state.duration*.3,0,0)
-  root.traverse(o=>{if(o.isMesh)meshes.push(o)})
+  root.traverse((o:RenderNode)=>{if(o.isMesh)meshes.push(o)})
   const vertices=meshes.reduce((n,m)=>n+m.geometry.attributes.position.count*(m.geometry.instanceCount<1e9?m.geometry.instanceCount??1:1),0)
   const numbers=u=>typeof u==='number'?+u.toFixed(5):ArrayBuffer.isView(u)||Array.isArray(u)?Array.from(u,numbers):u?.isColor?u.getHex():u?.isVector4||u?.isVector3||u?.isVector2?u.toArray():null
   const print=meshes.map(m=>[m.name,m.geometry.instanceCount<1e9?m.geometry.instanceCount:1,
     ...['seat','trait'].map(k=>m.geometry.attributes[k]?Array.from(m.geometry.attributes[k].array.slice(0,400),x=>+x.toFixed(4)).join():''),
-    JSON.stringify(Object.entries(m.material.uniforms??{}).map(([k,v])=>[k,numbers(v.value)]))])
+    JSON.stringify(Object.entries<import('three').IUniform>(m.material.uniforms??{}).map(([k,v])=>[k,numbers(v.value)]))])
   const out={draws:meshes.length,vertices,print:JSON.stringify(print),light:JSON.stringify(root.userData.light),names:meshes.map(m=>m.name)}
   tick.dispose()
   return out
@@ -140,7 +141,7 @@ test('the greeting keeps its words whatever its swashes do',()=>{
 test('the lit tree can stand behind another effect without its greeting and flying light',()=>{
   const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:1}),names=alone=>{
     const root=new Group(),tick=forms.evergreen(root,state,{alone}),list=[]
-    tick(16,0,0);root.traverse(o=>{if(o.isMesh)list.push(o.name)});tick.dispose()
+    tick(16,0,0);root.traverse((o:RenderNode)=>{if(o.isMesh)list.push(o.name)});tick.dispose()
     return list
   }
   const all=names(true),calm=names(false)
@@ -151,7 +152,7 @@ test('the lit tree can stand behind another effect without its greeting and flyi
 
 test('wind and lamps of the tree run on while its story is held',()=>{
   const state=stateOf(wonders.findIndex(w=>w.form==='evergreen'),{lod:2}),root=new Group(),tick=forms.evergreen(root,state,{alone:false}),clocks=new Set()
-  root.traverse(o=>{const u=o.material?.uniforms;if(u?.beyond)clocks.add(u.beyond);if(/live\(t\)/.test(o.material?.vertexShader??''))assert.ok(u.beyond,o.name)})
+  root.traverse((o:RenderNode)=>{const u=o.material?.uniforms;if(u?.beyond)clocks.add(u.beyond);if(/live\(t\)/.test(o.material?.vertexShader??''))assert.ok(u.beyond,o.name)})
   assert.equal(clocks.size,1,'one clock for everything that lives')
   tick.beyond(7.5)
   assert.equal([...clocks][0].value,7.5)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Quaternion,Vector3} from 'three'
@@ -10,7 +11,7 @@ function fixture(density=1,seed=12){
   const actor={group,fieldId:5017,radii:new Vector3(4,2,3),
     unit:{id:1,key:'anvil',velocity:3,heading:Math.PI*.5,climb:.2,deadAt:7}}
   const sparks=createSparks(root,seed,{density})
-  const mesh=root.children[0]
+  const mesh:RenderNode=root.children[0]
   const shot={seed:16,actor,point:new Vector3(4,0,0),contact:2,split:1,size:1}
   return {actor,sparks,mesh,root,geo:mesh.geometry,shot}
 }
@@ -120,7 +121,7 @@ test('reactor spray respects seed and quality, stays bounded and reuses a single
   sparks.draw(13)
   assert.equal(mesh.visible,false)
   let released=0
-  for(const item of [geo,mesh.material])item.addEventListener('dispose',()=>released++)
+  for(const item of [geo,(mesh as RenderNode).material])item.addEventListener('dispose',()=>released++)
   disposeTree(root)
   assert.equal(released,2)
 })

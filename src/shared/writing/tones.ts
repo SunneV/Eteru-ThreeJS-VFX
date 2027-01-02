@@ -54,7 +54,7 @@ const heatOf=hex=>{
 const redOnly=hex=>{const {r,g,b}=new Color(hex);return !pale(hex)&&r>b&&r>g&&g<=.3}
 // The uniforms of `tones` for two or three colours.
 // `red`: the heart of red fire where it has to stay red.
-export function tonesOf(colours,red){
+export function tonesOf(colours,red?){
   const strong=colours.filter(c=>!pale(c)),three=list=>[0,1,2].map(i=>list[Math.min(i,list.length-1)])
   // White fire is a cool pearl, and its tips borrow from the neighbour.
   const near=i=>strong[Math.min(strong.length-1,i?i-1:0)]

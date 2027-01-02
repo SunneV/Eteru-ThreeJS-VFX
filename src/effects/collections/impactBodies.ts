@@ -89,8 +89,8 @@ export function impactBodies(group,r,flavor){
       q[2]+v*(s[1]-.5)*5+sin(angle+u*orbit)*arc]
   }
   function stone(pos,size,t,i){
-    mass.add(...pos,size,size*(crystal?1.69:.92),size*.92,t+i,.41*i,crystal?.44:t*.7+i)
-    glow.add(...pos,size*3.06)
+    mass.add(...pos as [number,number,number],size,size*(crystal?1.69:.92),size*.92,t+i,.41*i,crystal?.44:t*.7+i)
+    glow.add(...pos as [number,number,number],size*3.06)
     shade.add(pos[0],.04,pos[2],size*4,size*3,1,-PI/2)
   }
   return {begin,moons,fall,stone}

@@ -26,7 +26,7 @@ export function battleCues(plan){
   const events=[],random=stream(plan.config.seed,514)
   const p=new T.Vector3(),q=new T.Vector3()
   const {rate,units}=plan
-  function cue(id,at,unit,gain,pitch=1,more){
+  function cue(id,at,unit,gain,pitch=1,more?){
     flightAt(plan,unit,at,p)
     const pan=nearest(p.x/(.83*plan.separation),-.8,.8)
     const distance=1/(1+Math.abs(p.z)*.019)

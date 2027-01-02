@@ -15,9 +15,9 @@ for(const mode of ['async','sync','failure'])test('warm-up shares the render tar
   group.add(child)
   child.visible=false
   group.frustumCulled=false
-  const previous={},events=[]
+  const previous:Partial<EventTarget>={},events=[]
   let current=previous,compiled
-  const renderer={
+  const baseRenderer={
     shadowMap:{},getRenderTarget:()=>current,setRenderTarget:target=>{current=target},
     compile(source,view,extra){
       assert.equal(source,scene)
@@ -35,8 +35,9 @@ for(const mode of ['async','sync','failure'])test('warm-up shares the render tar
       events.push('render')
     }
   }
+  const renderer:typeof baseRenderer & {compileAsync?:(...args:unknown[])=>unknown}=baseRenderer
   if(mode!=='sync')renderer.compileAsync=async(...args)=>{
-    renderer.compile(...args)
+    renderer.compile(...args as Parameters<typeof renderer.compile>)
     if(mode==='failure')throw Error('compile failed')
   }
   const run=warmScene(renderer,scene,camera,group,phase=>events.push(phase))
@@ -75,7 +76,7 @@ test('a large scene gallery pages cards but searches all acts and keeps its inpu
   scenes[500].chapters=[{...scenes[500].chapters[0],title:'Hidden nebula'}]
   const gallery=createSceneCatalog({dialog,scenes,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html}})
   gallery.open()
-  const input=dialog.querySelector('#scQuery')
+  const input=dialog.querySelector<HTMLInputElement>('#scQuery')
   assert.equal(dialog.querySelectorAll('.scListCard').length,12)
   gallery.action('scPage','next')
   assert.equal(dialog.querySelector('.acText b').textContent,'Scene 12')
@@ -96,15 +97,15 @@ test('opening a card fetches only its scene and late responses cannot replace a 
   const library=createSceneEffects({dialog,esc:String,showModal:(_id,_name,_icon,html)=>{dialog.innerHTML=html}})
   const first=library.open(SCENES[0].id)
   assert.deepEqual(pending.map(x=>x.path),['./'+SCENES[0].file])
-  dialog.querySelectorAll('[data-fx-scene]')[2].click()
+  ;(dialog.querySelectorAll('[data-fx-scene]')[2] as HTMLElement).click()
   assert.equal(pending[0].signal.aborted,true)
   assert.equal(pending[1].path,'./'+SCENES[1].file)
-  const json=JSON.parse(await readFile(new URL('../'+SCENES[1].file,import.meta.url)))
+  const json=JSON.parse(await readFile(new URL('../'+SCENES[1].file,import.meta.url),'utf8'))
   pending[1].resolve({ok:true,json:()=>json})
   await new Promise(resolve=>setImmediate(resolve))
   pending[0].resolve({ok:false,status:404})
   await first
-  assert.match(dialog.querySelector('.sceneFxResults button').dataset.act,/meadow-aqueduct-duel/)
+  assert.match(dialog.querySelector<HTMLElement>('.sceneFxResults button').dataset.act,/meadow-aqueduct-duel/)
   library.close()
   assert.equal(pending[1].signal.aborted,true)
 })

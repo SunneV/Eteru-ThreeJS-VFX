@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -79,7 +80,7 @@ test('cinematic sampling is reversible, pooled and has a lower detail fallback',
   const scene=new T.Scene()
   const fx=createUltimateFx(scene)
   const owned=new Set()
-  scene.traverse(o=>{if(o.isMesh)owned.add(o)})
+  scene.traverse((o:RenderNode)=>{if(o.isMesh)owned.add(o)})
   for(const id of ids){
     const sample=cast(id,.28,5)
     fx.sync(sample,2)
@@ -105,7 +106,7 @@ test('disposal releases shared meshes, materials and geometry once without unmou
   scene.add(sibling)
   const fx=createUltimateFx(scene)
   const released=new Map()
-  scene.traverse(o=>{
+  scene.traverse((o:RenderNode)=>{
     for(const resource of [o.geometry,o.material,o.isInstancedMesh?o:null]){
       if(!resource||released.has(resource))continue
       released.set(resource,0)

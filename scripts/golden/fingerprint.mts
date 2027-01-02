@@ -137,7 +137,7 @@ function attribute(emit,key,a,keep,range){
 function geometry(emit,p,o,g,keep){
   const index=g.index,start=Math.max(0,g.drawRange.start),end=g.drawRange.start+g.drawRange.count
   const live=o.isInstancedMesh?o.count:g.isInstancedBufferGeometry&&Number.isFinite(g.instanceCount)?g.instanceCount:Infinity
-  const perVertex=g.attributes.position??Object.values(g.attributes).find(a=>!a.isInstancedBufferAttribute)
+  const perVertex=g.attributes.position??Object.values<import('../src/core/renderNode.js').RenderAttribute>(g.attributes).find(a=>!a.isInstancedBufferAttribute)
   let vertex={from:start,to:end},span=[start,Math.min(end,perVertex?.count??0)]
   if(index){
     span=[start,Math.min(end,index.count)]

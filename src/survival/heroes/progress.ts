@@ -102,7 +102,7 @@ export function createHeroProgress(nodes,cape){
   })
   const glowing=[...weaponLights.values()]
   let power=0,glow=0,mastery=0
-  function setProgress(run={}){
+  function setProgress(run:{stats?:Record<string,number>,level?:number,ultimateLevel?:number,evolved?:Record<string,boolean>,weapons?:Record<string,number>,passives?:Record<string,number>}={}){
     armor(run.stats?.armor??0)
     const might=Math.max(0,(run.stats?.might??1)-hero.baseStats.might)
     const level=Math.max(0,(run.level??1)-1)
@@ -116,7 +116,7 @@ export function createHeroProgress(nodes,cape){
       (run.evolved?.[hero.startWeapon]?.3:0),0,1)
     runes.setPower(power)
   }
-  function update(elapsed,cast,flare,entry){
+  function update(elapsed,cast,flare,entry?){
     const intensity=glow*1.4+flare+.61*(entry?.narrow??0)
     express(elapsed,entry)
     eye.color.copy(light)

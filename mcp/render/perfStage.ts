@@ -48,7 +48,7 @@ export function gpuTimer(gl){
       return null
     }finally{dispose()}
   }
-  return {begin,end,result,dispose,status:()=>({source:timerSource,available:!reason,reason})}
+  return {begin,end,result,dispose,status:()=>{const value={source:timerSource,available:!reason,reason};return value as typeof value & {samples?:number}}}
 }
 
 export function createProfiler(stage,batch,width,height,compare){

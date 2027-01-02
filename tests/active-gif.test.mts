@@ -5,8 +5,8 @@ import {delivery} from '../src/ui/delivery.js'
 // Failing before the first frame exercises the same restoration path as cancel.
 test('active GIF selection keeps the document and restores combat framing on failure',async()=>{
   const fields={width:{value:'384'},fps:{value:'12'},loop:{checked:true},part:{value:'ab'}}
-  const budget={},calls=[]
-  const dialog={
+  const budget:{textContent?:string}={},calls=[]
+  const baseDialog={
     addEventListener(name,fn){this[name]=fn},
     querySelector(selector){
       if(selector==='#outBudget')return budget
@@ -14,6 +14,7 @@ test('active GIF selection keeps the document and restores combat framing on fai
       return fields[selector.match(/data-output="(\w+)"/)?.[1]]
     }
   }
+  const dialog:typeof baseDialog & {change?:number}=baseDialog
   const media=delivery({btn:()=>'',icon:()=>'',esc:s=>s,dialog,showModal(){}})
   const settings={duration:10,energy:1,rate:1}
   const stage={

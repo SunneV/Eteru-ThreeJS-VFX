@@ -162,7 +162,7 @@ const cases=[
         m*=.49+.54*heat;
         glow*=.19;
       }`],
-]
+] as const
 export const glyphOps=Object.freeze(cases.map(([name])=>name))
 
 const impact=`      if(key>14.5){

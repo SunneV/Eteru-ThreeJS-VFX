@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
@@ -25,8 +26,8 @@ test('extreme dives, leans and rolls keep the head socket and eyes on the render
     const spec=actorSpec(clip,from,to),duration=1.6
     const actor=createActor(spec,{duration})
     t.after(()=>actor.dispose())
-    const head=actor.group.getObjectByName('dummy_head')
-    const torso=actor.group.getObjectByName('dummy_torso')
+    const head:RenderNode=actor.group.getObjectByName('dummy_head')
+    const torso:RenderNode=actor.group.getObjectByName('dummy_torso')
     torso.geometry.computeBoundingBox()
     for(const time of [0,.013,.37,.8,1.52,1.6,.8]){
       actor.update(time)
@@ -40,7 +41,7 @@ test('extreme dives, leans and rolls keep the head socket and eyes on the render
       const expected=apex.addScaledVector(axis,(head.geometry.parameters.radius+.012)*spec.scale)
       near(center.toArray(),expected,clip+' head clearance')
       for(const eye of ['eye_L','eye_R']){
-        const mesh=actor.group.getObjectByName(eye+'_glow')
+        const mesh:RenderNode=actor.group.getObjectByName(eye+'_glow')
         const point=mesh.localToWorld(new Vector3().fromBufferAttribute(mesh.geometry.attributes.position,0))
         near(actor.getSocket(eye),point,clip+' '+eye)
         near(actor.sampleSocket(eye,time),point,clip+' sampled '+eye)

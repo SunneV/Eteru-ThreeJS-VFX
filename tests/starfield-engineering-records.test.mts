@@ -25,7 +25,7 @@ async function measure(locale){
   root.dataset.view='battle'
   root.innerHTML='<div class="sf-interface">'+bridge(battle)+'</div>'
   document.body.append(root)
-  const panel=root.querySelector('.sf-engineering')
+  const panel=root.querySelector<HTMLElement>('.sf-engineering')
   panel.hidden=false
   const issues=[]
   const update=()=>updateRecords(panel,{save,battle},combatRate)
@@ -35,7 +35,7 @@ async function measure(locale){
     if(panel.scrollWidth>panel.clientWidth+1)issues.push('horizontal overflow')
   }
   try{
-    panel.querySelector('[data-readout=batteries]>summary').click()
+    panel.querySelector<HTMLElement>('[data-readout=batteries]>summary').click()
     update()
     check('.sf-bank-sheet table')
     const rows=panel.querySelectorAll('.sf-bank-sheet tbody tr')
@@ -54,17 +54,17 @@ async function measure(locale){
     bow.scanned=0
     update()
     if(panel.querySelectorAll('table').length!==1)issues.push('hostile equipment after scan expiry')
-    panel.querySelector('[data-readout=watch]>summary').click()
+    panel.querySelector<HTMLElement>('[data-readout=watch]>summary').click()
     update()
     check('.sf-crew-sheet')
     const active='[data-post=gunnery]'
-    panel.querySelector(active+'>summary').click()
+    panel.querySelector<HTMLElement>(active+'>summary').click()
     check(active+' table')
     panel.scrollTop=80
     const before=panel.scrollTop
     selectMode(hero,'red')
     update()
-    if(!panel.querySelector(active).open)issues.push('crew sheet collapsed on power change')
+    if(!panel.querySelector<HTMLDialogElement>(active).open)issues.push('crew sheet collapsed on power change')
     if(Math.abs(panel.scrollTop-before)>1)issues.push('lost scroll position on power change')
     const header=panel.firstElementChild
     panel.scrollTop=0
@@ -73,15 +73,15 @@ async function measure(locale){
     panel.scrollTop=panel.scrollHeight
     const box=panel.getBoundingClientRect(),bar=header.getBoundingClientRect()
     if(Math.abs(bar.top-box.top-panel.clientTop)>1)issues.push('rows bleed above sticky header')
-    for(const node of panel.querySelectorAll('.sf-row:first-child [data-sf=systems],nav:last-child button')){
+    for(const node of panel.querySelectorAll<HTMLElement>('.sf-row:first-child [data-sf=systems],nav:last-child button')){
       const rect=node.getBoundingClientRect()
       if(rect.top<box.top||rect.bottom>box.bottom||rect.left<box.left||rect.right>box.right)
         issues.push('control outside panel: '+node.dataset.sf)
     }
-    panel.querySelector('[data-readout=batteries]>summary').click()
+    panel.querySelector<HTMLElement>('[data-readout=batteries]>summary').click()
     update()
     if(!firstDps()||firstDps()===cruising)issues.push('missing DPS refresh after power change')
-    const plan=root.querySelector('.sf-plan')
+    const plan=root.querySelector<HTMLElement>('.sf-plan')
     plan.hidden=false
     plan.querySelector('b').textContent='12'
     if(plan.scrollWidth>plan.clientWidth+1)issues.push('plan exceeds available width')

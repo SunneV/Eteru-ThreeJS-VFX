@@ -9,7 +9,7 @@ export default stage(motion,s=>{
   const p=s.own,skin=rig(s,stride(p),['uCut','uHaul','uSail','uMinim'])
   const mount={...s,own:{...p,direction:1},uniforms:{...s.uniforms}}
   const rider=rig(mount,stride(p,true),[])
-  const small={}
+  const small:Partial<Record<'walk'|'sag'|'pitch'|'bank'|'x'|'y'|'z',number>>={}
   leaf(s)
   sap(s)
   ant(s,false)

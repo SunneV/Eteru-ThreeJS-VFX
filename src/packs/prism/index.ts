@@ -174,5 +174,5 @@ export function prism(group,r){
   group.add(mesh)
   if(!pairs.length)return update
   const strokes=pairs.map(pair=>pair.mount(group,uniforms,glass(fine,true)))
-  return (...args)=>{update(...args);for(const beat of strokes)beat()}
+  return (...args)=>{update(...args as Parameters<typeof update>);for(const beat of strokes)beat()}
 }

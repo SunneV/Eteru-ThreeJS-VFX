@@ -20,6 +20,15 @@
 //
 // Derived fields (key, taxonomy type/role/playback/family, inputs, anchors and
 // anything listed in doc.derived) are never written back into a record.
+
+interface DocumentFields {
+  inputs?:Record<string,unknown>
+  layers?:unknown[]
+  taxonomy?:Record<string,unknown>
+  anchors?:Record<string,unknown>
+  render?:{kind:string,[key:string]:unknown}
+}
+
 export const FORMAT='eteru-vfx/1'
 const header={short:'name',name:'description',colors:'palette',duration:'duration',loop:'loop',phases:'phases'}
 const facets={element:'element',scaleTag:'scale',inspiration:'collection'}
@@ -36,14 +45,15 @@ export function publishedId(ref){
 }
 
 // derived: {key, taxonomy:{type, role, playback, family}} from the catalog.
-export function toDoc(record,derived={}){
+export function toDoc(record,derived:{taxonomy?:unknown,key?:string}={}){
   const params={}
   for(const [field,value] of Object.entries(record)){
     if(value===undefined||field in header||field in facets||skipped.has(field))continue
     params[renamed[field]??field]=copy(value)
   }
   const t=derived.taxonomy??{}
-  const doc={format:FORMAT,level:record.mods?.length?'composition':'effect'}
+  const baseDoc={format:FORMAT,level:record.mods?.length?'composition':'effect'}
+  const doc:typeof baseDoc & DocumentFields=baseDoc
   Object.assign(doc,defined({id:record.id,key:derived.key,name:record.short,description:record.name}))
   doc.taxonomy=defined({type:t.type,role:t.role,element:record.element,scale:record.scaleTag,playback:t.playback,
     collection:record.inspiration,family:t.family,tags:record.keywords===undefined?undefined:record.keywords.split(' ')})
@@ -89,9 +99,9 @@ export function toRecord(doc){
   const ignore=new Set(doc.derived??[])
   const own=field=>ignore.has(field)?undefined:copy(doc[field])
   const id=doc.id??publishedId(doc.origin)??undefined
-  const record={}
+  const record:{id?:number,mods?:unknown[],seed?:number}={}
   if(id!==undefined)record.id=id
-  for(const [field,value] of Object.entries(shape.main.render.params??{}))record[restored[field]??field]=copy(value)
+  for(const [field,value] of Object.entries<import('../parameterTypes.js').ParameterSpec>(shape.main.render.params??{}))record[restored[field]??field]=copy(value)
   const t=doc.taxonomy??{}
   Object.assign(record,defined({kind:shape.main.render.kind,short:doc.name,name:doc.description,colors:own('palette'),
     duration:own('duration'),loop:own('loop'),phases:own('phases'),element:t.element,scaleTag:t.scale,

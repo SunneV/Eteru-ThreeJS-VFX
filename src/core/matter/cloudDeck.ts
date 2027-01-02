@@ -129,7 +129,7 @@ ${second?`    // A second light with a place of its own: each comes and goes by 
 export function cloudDeck(group,{uniforms,detail,look={}}){
   const n={...plain,...look},{low:LOW,high:HIGH}=n
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
-  const box=new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2))
+  const box=new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2) as [number,number,number])
   const material=fxMaterial({vertex,fragment:paint(n),side:BackSide,transparent:true,depthWrite:false,defines:{STEPS:detail.pick(54,28,13)},
     uniforms:{...uniforms,uGrit:{value:gritTile()},uHole:{value:[0,0,0,0]},uWindow:{value:[0,50,-50,1]},uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
   const mesh=new Mesh(box,material)

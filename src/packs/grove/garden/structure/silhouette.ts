@@ -6,7 +6,7 @@ export function silhouette(plant,direction=90,gusts=0){
   const spread=Math.min(.52,Math.abs(gusts)*Math.PI/18)
   const [radius,height]=plant.extent,[x0,y0]=plant.focus
   const samples=[],spring=plant.garden.wind
-  function add([x,y,z],rx=0,ry=rx,rz=rx,flex=0,rig,turn=0,tilt=0){
+  function add([x,y,z],rx=0,ry=rx,rz=rx,flex=0,rig?,turn=0,tilt=0){
     const u=Math.cos(turn),v=Math.sin(turn),c=Math.cos(tilt),s=Math.sin(tilt)
     const w=rx*rx*c*c+ry*ry*s*s,d=rz*rz,k=(rx*rx-ry*ry)*c*s
     // Symmetric matrix for the squared support of the rotated ellipsoid.

@@ -6,12 +6,22 @@ import {snowRim} from './snow.js'
 import {colorAtlas} from './atlas.js'
 import {drift} from './drift.js'
 
+interface PlantVertex {
+  shape?:string
+  kind?:string
+  shade?:number
+  flex?:number
+  cover?:number
+}
+
+
 const passes=new Set(['Cliff','Wood','Sprays','Foliage','Flowers and fruit','Snow'])
 const MAX_FACES=19500
 
 function vertex(){
-  return {at:new Vector3(),normal:new Vector3(),uv:new Vector2(),tint:new Vector3(),
+  const result={at:new Vector3(),normal:new Vector3(),uv:new Vector2(),tint:new Vector3(),
     rig:new Vector4(0,0,0,0),color:new Vector3(),phase:0,card:false}
+  return result as typeof result & PlantVertex
 }
 
 // Expand the authored crossed leaf instances, including the arch around
@@ -84,7 +94,7 @@ function surface(layer,a,plant){
 
 function compileLayer(mesh,plant,wind,box,maps,parts){
   const {name,geometry,material}=mesh,a=geometry.attributes
-  const u=Object.fromEntries(Object.entries(material.uniforms).map(([k,v])=>[k,v.value]))
+  const u=Object.fromEntries(Object.entries<import('three').IUniform>(material.uniforms).map(([k,v])=>[k,v.value]))
   const texture=name==='Sprays'||name==='Flowers and fruit'?detailMap(name,a):pigmentMap(name,u)
   const map=texture?maps.push(texture):0
   const read=name==='Foliage'?brush(a,u,plant):surface(name,a,plant)

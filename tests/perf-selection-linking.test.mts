@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -8,10 +9,21 @@ import {visibleMaterials} from '../src/engine/sceneWarmup.js'
 import {stagePreview} from '../src/engine/stagePreview.js'
 import {stagePlayback} from '../src/engine/stagePlayback.js'
 
+interface PreviewState {
+  film?:Record<string,unknown>
+  quality?:string
+  fx?:unknown
+  drawn?:boolean
+  sceneDoc?:unknown
+  previewActor?:unknown
+}
+
+
 function preview(t,{modest=false,parallel=true,film=true}={}){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera()
   const cache=previewCache(),links=[],calls=[]
-  const state={settings:defaultState(4),world:{group:{visible:false}}}
+  const baseState={settings:defaultState(4),world:{group:{visible:false}}}
+  const state:typeof baseState & PreviewState=baseState
   if(film)state.film={prepare(group,eye,lighting){
     assert.equal(eye,camera)
     assert.equal(lighting,scene)
@@ -135,5 +147,5 @@ test('the compile view skips hidden descendants, hidden materials and duplicate 
   assert.equal(active.parent,root)
   assert.equal(hidden.visible,false)
   assert.equal(view.children.length,0)
-  root.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
+  root.traverse((o:RenderNode)=>{o.geometry?.dispose();o.material?.dispose()})
 })

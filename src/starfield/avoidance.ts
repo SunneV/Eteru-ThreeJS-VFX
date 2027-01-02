@@ -73,7 +73,7 @@ function plan(units,rocks){
 
 // Only ships negotiate vertical clearance. Asteroids occupy their actual
 // volume, even while a ship is climbing over another vessel.
-export function clearLanes(units,dt,rocks){
+export function clearLanes(units,dt,rocks?){
   for(const u of units)u.lane=0
   const pairs=plan(units,rocks)
   // Revisit adjacent constraints after lifting another ship. Most frames

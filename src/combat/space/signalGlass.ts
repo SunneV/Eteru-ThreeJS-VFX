@@ -6,7 +6,7 @@ export function strip(d,color,a,b,width){
   d.lights.facets(color,[a,b,c,a,c,e,c,b,a,e,c,a])
 }
 
-export function lights(d,color,a,b,width,count,guide,phase=0){
+export function lights(d,color,a,b,width,count,guide?,phase=0){
   const point=u=>a.map((v,i)=>v+(b[i]-v)*u)
   for(let i=0;i<count;i++){
     const u=i/count

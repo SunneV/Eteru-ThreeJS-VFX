@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Vector3} from 'three'
@@ -8,7 +9,7 @@ function setup(t){
   const scene=new Scene(),quality={density:1}
   const tunnel=jump(scene,quality)
   t.after(tunnel.dispose)
-  const mesh=scene.getObjectByName('Slipstream')
+  const mesh:RenderNode=scene.getObjectByName('Slipstream')
   const actor={x:2,y:-1,z:4,radius:3,heading:Math.PI,axis:new Vector3(3,4,0)}
   const frame=(progress,hold=0)=>tunnel.update((1-progress)*jumpDuration,actor,0,hold)
   return {actor,frame,quality,tunnel,mesh,...mesh.material.uniforms}

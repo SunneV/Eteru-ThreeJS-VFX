@@ -181,7 +181,7 @@ function wall(roll,columns,rows,slabs){
   for(let i=0;i<columns;i++)for(let j=0;j<rows;j++){
     const at=(a,b)=>[(i+a)/columns,(j+b)/rows,0],turn=(i+j)%2
     for(const t of turn?[[[0,0],[1,0],[1,1]],[[0,0],[1,1],[0,1]]]:[[[0,0],[1,0],[0,1]],[[1,0],[1,1],[0,1]]]){
-      const c=t.map(q=>at(...q)),u=(c[0][0]+c[1][0]+c[2][0])/3,v=(c[0][1]+c[1][1]+c[2][1])/3
+      const c=t.map(q=>at(...q as Parameters<typeof at>)),u=(c[0][0]+c[1][0]+c[2][0])/3,v=(c[0][1]+c[1][1]+c[2][1])/3
       let best=hearts[0],near=9
       for(const h of hearts){const d=((h[0]-u)*LONG)**2+((h[1]-v)*4.6)**2;if(d<near){near=d;best=h}}
       for(const q of c){position.push(...q);normal.push(0,0,1);rim.push(...best);part.push(0)}

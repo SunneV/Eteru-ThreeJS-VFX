@@ -96,7 +96,7 @@ export function crystalWings(r,from,{fine,lod}){
     })
     geometry.dispose()
     const out=new T.BufferGeometry()
-    for(const [name,data,size] of [['position',position,3],['bary',bary,3],['pivot',pivot,4],['quill',quills,3],['clockFace',stage,4]])out.setAttribute(name,new T.Float32BufferAttribute(data,size))
+    for(const [name,data,size] of [['position',position,3],['bary',bary,3],['pivot',pivot,4],['quill',quills,3],['clockFace',stage,4]] as const)out.setAttribute(name,new T.Float32BufferAttribute(data,size))
     return out
   }
   // Hard things ring when they stop: a short tremor that runs to the tips.

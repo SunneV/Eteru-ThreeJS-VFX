@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import {sourceSeconds} from './retime.js'
 import {footprint} from './cache.js'
 import {installSoftParticles} from './particleDepth.js'
@@ -91,7 +92,7 @@ function createEmitter(config){
       if(tick)ticks.push(tick)
     }
     if(!config.loop){
-      node.traverse(o=>{
+      node.traverse((o:RenderNode)=>{
         const mat=o.material
         if(!mat?.isShaderMaterial||mat.uniforms.uPlayEnvelope)return
         // New one-shots supply their own choreography. Soften exterior layers
@@ -176,7 +177,7 @@ export function createVFX(config){
     }
     level=n
   }
-  function update(s,w,clock=config,beyond=0){
+  function update(s,w?,clock=config,beyond=0){
     if(disposed)return
     seconds=sourceSeconds(config,s,rate);wind=w;timing=clock
     active.update(seconds,w,timing,beyond)

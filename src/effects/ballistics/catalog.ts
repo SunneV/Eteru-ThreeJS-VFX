@@ -38,7 +38,7 @@ const rows=[
   ['Silk ripper','Wide cutting heads close in from opposing arcs in pairs.',14,8,.15,'pincer','whorl','none','broadhead','pairs','4a075b eb71d8 fff6ec'],
   ['Crossfire','Dense water orbs strike four quadrants in separate volleys.',3,12,.125,'sweep','cross','frost','native','salvos','132d86 00ebc9 e2ffff'],
   ['Trial of the bastion','Arrows rake a line along a shield, leaving a moving damage front.',0,13,.125,'line','sweep','honeycomb','hawk','regular','a4090b ff6926 fff49e']
-]
+] as const
 export function combinedCatalog(){
   return rows.map(([short,name,variant,count,interval,pattern,aim,target,arrow,cadenceMode,hex],i)=>{
     const original=1001+10*variant

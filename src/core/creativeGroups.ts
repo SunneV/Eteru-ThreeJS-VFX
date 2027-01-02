@@ -31,8 +31,9 @@ export function mergeTracks(doc,names){
   const a=Math.min(...layers.map(l=>bounds(l)[0])),b=Math.max(...layers.map(l=>bounds(l)[1]))
   const label=layers.every(l=>l.group===layers[0].group)?layers[0].group:null
   const as=unique(label||'group',rest)
-  const composition={level:'composition',name:as,duration:Math.max(.1,(b-a)*doc.duration),loop:false,
+  const baseComposition={level:'composition',name:as,duration:Math.max(.1,(b-a)*doc.duration),loop:false,
     layers:layers.map(l=>({...structuredClone(l),at:bounds(l).map(n=>round((n-a)/(b-a)))}))}
+  const composition:typeof baseComposition & {palette?:string[]}=baseComposition
   if(doc.palette)composition.palette=doc.palette.slice()
   rest.splice(index,0,{as,composition,at:[a,b],speed:1,transform:{position:[0,0,0],rotation:[0,0,0],scale:1}})
   return {doc:{...doc,layers:rest},select:as}

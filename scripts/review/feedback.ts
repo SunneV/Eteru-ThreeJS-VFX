@@ -36,7 +36,7 @@ export function feedback(current,sync,select){
       box.value=drafts.get(key)||''
     }
     const vote=review.rating(id,mode)
-    for(const btn of document.querySelectorAll('#vote button')){
+    for(const btn of document.querySelectorAll<HTMLElement>('#vote button')){
       btn.classList.toggle('active',vote===btn.dataset.vote)
       btn.setAttribute('aria-pressed',String(vote===btn.dataset.vote))
     }
@@ -81,7 +81,7 @@ export function feedback(current,sync,select){
     finally{saving=false}
   }
 
-  for(const btn of document.querySelectorAll('#vote button'))btn.onclick=()=>rate(current().id,btn.dataset.vote)
+  for(const btn of document.querySelectorAll<HTMLElement>('#vote button'))btn.onclick=()=>rate(current().id,btn.dataset.vote)
   $('#feedback form').onsubmit=e=>{e.preventDefault();rate(current().id,'')}
   box.onkeydown=e=>{
     if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){

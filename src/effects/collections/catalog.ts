@@ -19,7 +19,7 @@ export function cataclysmCatalog(){
     ["Metal","Steel","283142 a3c4e6 ffffff",0.92,"A hail of metal blades follows the impact.","Steel & silver"],
     ["Nature","the Forest","0c3625 4fdb82 efff96",1.07,"Vines coil around a column of pollen.","Sunlit leaves"],
     ["Blood","Crimson","3d041a ef153e ffc29b",1.06,"Crimson streams radiate with every pulse.","Cinnabar & carmine"]
-  ]
+  ] as const
   const moves=[
     ["Collision","Two crumbling moons accelerate toward each other. Their crusts rupture on impact, scattering debris.",6.5],
     ["Throne","A tiered circle opens overhead. Each tier feeds a descending beam of judgment.",5.8],
@@ -41,7 +41,7 @@ export function cataclysmCatalog(){
     ["Caldera","Fissures advance across the field. Molten jets mark the perimeter of a central volcanic eruption.",5.8],
     ["Heart","A star pulses, collapses and explodes. Radiant streams cut through its expanding shells.",6.7],
     ["Apotheosis","An eclipsed star opens a ring of gates. Spears rain down before a strike from both sides of the sky.",7.5]
-  ]
+  ] as const
   return moves.flatMap(([label,action,seconds],score)=>elements.map(([element,title,palette,period,finish,paletteName],i)=>{
     const variant=score*elements.length+i
     return {id:1501+variant,cat:'cataclysms',kind:'cataclysm',variant,short:label+' of '+title,
@@ -54,7 +54,7 @@ export function cataclysmCatalog(){
 
 // The event director can sample the same debris schedule without creating a
 // texture. Squaring the affine LCG sixteen times advances by 256 * 256 draws.
-export function cataclysmClock(r,random){
+export function cataclysmClock(r,random?){
   const sequence=Math.floor((r.variant??r.id-1501)/12)
   if(!random){
     random=jumpGenerator((r.seed??r.id)^0xad1bb472,16)
@@ -137,7 +137,7 @@ export function empowerCatalog(){
     ["Hawk sight","A great magical eye opens with a radiant iris as the senses sharpen",0,3.4],
     ["Focus","Meditation aligns concentric diamonds in a precise mandala",1,5.42],
     ["Life steal","A vampiric healing spell draws essence inward through branching veins",0,2.94]
-  ]
+  ] as const
   const materials=[
     ["Light","amber","amber light surrounds a golden core and white flashes","b55313 ffb735 fff2b4"],
     ["Fire","embers","hot reds blend into orange sparks and yellow edges","8d120b ff5115 ffd586"],
@@ -168,7 +168,7 @@ export function riftCatalog(){
     ["Time Fracture","A crack twists, splits into layers and collapses into space.",4.7],
     ["Shadow Seam","A chain of tiny discharges crosses a narrow vertical fissure.",3.7],
     ["Celestial Abyss","A vast chasm lifts fragments as though gravity had reversed.",6.8]
-  ]
+  ] as const
   // The last number: what lies behind it (shared/realm.js). 0 storm, 1 planet, 2 city, 3 black hole.
   const worlds=[
     ["Andromeda","Cosmos","18083b 7855fc 72f9ff",1],
@@ -211,7 +211,7 @@ export function tracksCatalog() {
     ["Troll tracks","A troll leaves massive, three-toed footprints",.67],
     ["Basilisk tracks","A basilisk leaves claw marks, a side spur and a shallow furrow from its tail",.42],
     ["Salamander tracks","A salamander leaves a fan of fine toe marks",.34]
-  ]
+  ] as const
   const media=[
     ["Embers","The edges burn and shed sparks as the ash cools","Fire","400c04 ff5813 fff5a9"],
     ["Clay","Soft clay piles up at the edges before settling back into the print","Earth","21130c 986342 f3bf82"],

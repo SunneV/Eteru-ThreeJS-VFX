@@ -61,7 +61,7 @@ export function field(r,variant){
     jitter:uniform((seed%121)*.813),gust:uniform(new T.Vector2()),body:uniform(new T.Vector4()),
     fade:uniform(1),flash:uniform(0),front:uniform(0)
   }
-  function layer(group,label,geo,shaders,order,options={}){
+  function layer(group,label,geo,shaders,order,options:{uniforms?:Record<string,import('three').IUniform>,add?:boolean,two?:boolean}={}){
     const material=fxMaterial({
       uniforms:{...uniforms,...options.uniforms},transparent:true,depthWrite:false,
       blending:options.add?T.AdditiveBlending:T.NormalBlending,

@@ -93,7 +93,7 @@ test('the larva pinches at pickup and fastening, loading its case more gradually
   for(const seed of seeds)for(const power of powers){
     const {sample}=caddisfly(brooks.caddisfly.plan(seed),power)
     for(const {pick,hit} of grains){
-      const turn=t=>{const f={};sample(t,f);return f}
+      const turn=t=>{const f:{press?:number,shellX?:number,rock?:number}={};sample(t,f);return f}
       const lift=turn(pick),move=turn(pick+.46),set=turn(hit+.07)
       assert.ok(lift.press>move.press&&set.press>move.press)
       assert.ok(set.shellX>lift.shellX+.04)

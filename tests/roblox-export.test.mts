@@ -217,7 +217,7 @@ function form(t,id,capture=null){
   const s=defaultState(id),get=key=>dialog.querySelector('[data-output="'+key+'"]')
   media.setup('ports',s,null,false,capture)
   const pick=(key,value)=>{
-    get(key).value=value
+    ;(get(key) as HTMLInputElement).value=value
     get(key).dispatchEvent(new (document.defaultView.Event)('change',{bubbles:true}))
   }
   return {dialog,get,pick,asked,bake:()=>media.bake(s,{configure(){},invalidate(){}})}
@@ -226,24 +226,24 @@ test('the export form offers what Roblox can read and gives the old choice back'
   const {dialog,get,pick}=form(t,2)
   const hint=dialog.querySelector('.hint').textContent
   pick('target','roblox')
-  assert.equal(get('size').value,'512')
-  assert.equal(get('size').disabled,true)
+  assert.equal((get('size') as HTMLInputElement).value,'512')
+  assert.equal((get('size') as HTMLButtonElement).disabled,true)
   assert.deepEqual([...get('columns').querySelectorAll('option')].filter(o=>!o.disabled).map(o=>o.value),['2','4','8'])
   assert.match(dialog.querySelector('#outBudget').textContent,/1024² px/)
   assert.match(dialog.querySelector('.hint').textContent,/asset id/)
   pick('columns','4')
-  assert.equal(get('size').value,'256')
+  assert.equal((get('size') as HTMLInputElement).value,'256')
   pick('target','unity')
-  assert.equal(get('size').value,'384')
-  assert.equal(get('columns').value,'8')
-  assert.equal(get('size').disabled,false)
+  assert.equal((get('size') as HTMLInputElement).value,'384')
+  assert.equal((get('columns') as HTMLInputElement).value,'8')
+  assert.equal((get('size') as HTMLButtonElement).disabled,false)
   assert.equal(dialog.querySelector('.hint').textContent,hint)
 })
 for(const id of [2,419,4868,5182])test('the animated mesh keeps its loop control for #'+id,async t=>{
   const {dialog,get,pick,asked,bake}=form(t,id)
   pick('target','roblox3d')
-  for(const key of ['columns','size','view','blend'])assert.equal(get(key).disabled,true,key)
-  assert.equal(!!get('loop').disabled,false)
+  for(const key of ['columns','size','view','blend'])assert.equal((get(key) as HTMLButtonElement).disabled,true,key)
+  assert.equal(!!(get('loop') as HTMLButtonElement).disabled,false)
   assert.match(dialog.querySelector('.hint').textContent,/moving vertices/)
   await bake()
   assert.equal(asked[0].target,'roblox')
@@ -254,8 +254,8 @@ for(const id of [2,419,4868,5182])test('the animated mesh keeps its loop control
 test('the full phoenix also offers the hand-authored Luau player',async t=>{
   const {dialog,get,pick,asked,bake}=form(t,419)
   pick('target','phoenix')
-  for(const key of ['columns','size','view','loop','blend'])assert.equal(get(key).disabled,true,key)
-  assert.equal(!!get('target').disabled,false)
+  for(const key of ['columns','size','view','loop','blend'])assert.equal((get(key) as HTMLButtonElement).disabled,true,key)
+  assert.equal(!!(get('target') as HTMLButtonElement).disabled,false)
   assert.match(dialog.querySelector('.hint').textContent,/real 3D/)
   await bake()
   assert.equal(asked[0].native,true)

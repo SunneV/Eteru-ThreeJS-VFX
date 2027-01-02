@@ -30,7 +30,8 @@ test('the whole footprint points outwards, including the back and the diagonals'
 test('enemy feet leave a recovering track, airborne bodies and portals do not drag it',t=>{
   const tracks=createTracks()
   t.after(tracks.dispose)
-  const enemy={x:2,z:5,hp:3,radius:.4,vx:4}
+  const baseEnemy={x:2,z:5,hp:3,radius:.4,vx:4}
+  const enemy:typeof baseEnemy & {lift?:number}=baseEnemy
   const run={x:0,z:0,airTime:0,enemies:[enemy]}
   for(let i=0;i<60;i++){
     enemy.x+=enemy.vx/60

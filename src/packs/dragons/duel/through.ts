@@ -11,7 +11,7 @@ import {hiddenCode} from './hidden.js'
 // solid, and what is black turns pale in them before a dark sky. At this place in
 // the order, right after both, it is drawn once more as it is. Its depth stays
 // where it was, so a flame behind it stays behind it.
-export function throughDoor(group,air,burns=0,{uStorm,uFoot,uWhirlT}={},again=0){
+export function throughDoor(group,air,burns=0,{uStorm,uFoot,uWhirlT}:Record<string,import('three').IUniform>={},again=0){
   const pane={value:new Vector4(0,0,0,0)},way={value:new Vector3(0,0,1)},blaze={value:new Vector4(0,0,0,0)},home={value:new Vector4(0,0,0,1)},own=[]
   group.traverse(mesh=>{
     const m=mesh.material

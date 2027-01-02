@@ -27,7 +27,7 @@ function projection(scene,t,unit,aspect=1.6){
   const frame=scene.get(t,aspect)
   const lens=new T.PerspectiveCamera(frame.fov,aspect,.1,500)
   lens.position.fromArray(frame.eye)
-  lens.lookAt(...frame.aim)
+  lens.lookAt(...frame.aim as [number,number,number])
   lens.rotateZ(frame.roll*Math.PI/180)
   lens.updateMatrixWorld(true)
   const group=new T.Object3D()

@@ -26,7 +26,7 @@ const drift=u=>u*(1.4-.4*u)
 // A still place that drifts: eye and aim from one to the other.
 const glide=(from,to,aim,aim2,lens,lens2=lens,bank=0)=>u=>{const k=drift(u);return {eye:line(from,to,k),aim:line(aim,aim2,k),lens:mix(lens,lens2,k),bank:bank*(1-2*u)}}
 // The same, told from the middle of the fight.
-const out=p=>[p[0],p[1],p[2]+FIELD],field=(from,to,aim,aim2,...more)=>glide(out(from),out(to),out(aim),out(aim2),...more)
+const out=p=>[p[0],p[1],p[2]+FIELD],field=(from,to,aim,aim2,...more)=>glide(out(from),out(to),out(aim),out(aim2),...more as [number,number?,number?])
 const soft=(at,T,out,late=.10)=>{out.set(0,0,0);for(const [back,w] of [[.03,.3],[.12,.4],[.24,.3]])out.addScaledVector(at(T-back-late+.10,D),w);return out}
 // Beside something that flies: `off` seen from it, `late` seconds behind it.
 const beside=(at,off,off2,over,lens,late=.10,bank=0)=>(u,T)=>{
@@ -87,7 +87,8 @@ const rounds=(yaw,yaw2,rise,rise2,far,far2,lens,bank=0)=>(u,T)=>{
 // The dragon is greater than the bird: the lens keeps the same share of it.
 const BIG=dragonGrown(0),share=at=>at===dragonAt?BIG:1
 const still=(eye,eye2,at,lens,over=[0,0,0],bank=0)=>(u,T)=>{soft(at,T,A,.0);return {eye:line(eye,eye2,u),aim:[A.x+over[0],A.y+over[1],A.z+over[2]],lens,bank}}
-const cut=[
+type Shot = (u:number,time:number)=>{eye:number[],aim:number[],lens:number,bank:number}
+const cut:[start:number, shot:Shot, transition?:number][]=[
   // The mages: strikes on the ward, comets over the water, both lines, hand against hand.
   [bolts,glide([-R-2.6,1.0,5.8],[-R-1.4,1.5,6.8],[-R+1.4,2.7,0],[-R+2.0,2.6,0],54,50,.05)],
   [bolts+1.6,glide([R+5.4,2.5,5.2],[R+4.2,2.2,3.6],[-R+6,3.4,-1],[-R+5,3.0,-.6],44,40)],
@@ -315,7 +316,7 @@ function calmed(out,n){
   const reach=Math.ceil(.42*PER),most=haste.map((_,i)=>{let m=0;for(let j=Math.max(0,i-reach);j<=Math.min(n-1,i+reach);j++)m=Math.max(m,haste[j]);return m}),wide=most.map((_,i)=>.62*bellOver(most,.16,i))
   for(let i=0;i<n;i++){
     const s=wide[i];if(s<.012)continue
-    o1.set(...at.map(a=>bellOver(a,s,i))).normalize()
+    o1.set(...at.map(a=>bellOver(a,s,i)) as [number,number,number]).normalize()
     const w=Math.min(1,s/.2),d=bellOver(far,s,i),r=mix(d,Math.max(d,(d+13)/2),w)
     for(let k=0;k<3;k++)out[i*8+k]=out[i*8+3+k]+o1.getComponent(k)*r
     out[i*8+1]=Math.max(1.3,out[i*8+1]);out[i*8+7]=bellOver(leans,Math.min(.3,s),i)
@@ -361,7 +362,7 @@ function sideAt(T){
   framed.half=mix(19,26,up)
   return framed
 }
-export function shotAt(t,{viewMode}={}){
+export function shotAt(t,{viewMode}:{viewMode?:string}={}){
   // The lens keeps to the even clock: only those it looks at slow down in a blow.
   const T=plainAt(t)
   if(viewMode==='normal')return sideAt(storyAt(t))

@@ -25,7 +25,7 @@ test('Creative block groups, descriptions, material controls and physics hints h
     block(name)
     block(description)
     block(element)
-    for(const [key,spec] of Object.entries(params??{})){
+    for(const [key,spec] of Object.entries<import('../src/core/parameterTypes.js').ParameterSpec>(params??{})){
       parameter(spec.label||key)
       for(const value of spec.enum??[])if(typeof value==='string')parameter(value)
     }

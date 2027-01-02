@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -30,7 +31,7 @@ test('fused parts of every hero are rigid in all poses and look the same',t=>{
     // The angel's blade joins later and is hidden outside its ultimate.
     assert.deepEqual(rigidSets(actor.rig.group).filter(([{parent}])=>parent.name!=='Angelic blade'),[],id)
     const meshes=[]
-    actor.rig.group.traverse(o=>{if(o.isMesh&&!o.name&&o.parent!==actor.rig.group)meshes.push(o)})
+    actor.rig.group.traverse((o:RenderNode)=>{if(o.isMesh&&!o.name&&o.parent!==actor.rig.group)meshes.push(o)})
     const state=()=>meshes.map(m=>{m.updateMatrix();return m.visible+m.matrix.elements.join()})
     const rest=state()
     let elapsed=0
@@ -59,7 +60,7 @@ test('fused parts of every hero are rigid in all poses and look the same',t=>{
   const parts=limb.children.length
   fuseRigid(root)
   assert.equal(parts-limb.children.length,2)
-  assert.equal(limb.children[0].geometry.index.count,triangles)
+  assert.equal((limb.children[0] as RenderNode).geometry.index.count,triangles)
   const after=bounds()
   assert.ok(before.min.distanceTo(after.min)+before.max.distanceTo(after.max)<1e-5)
 })

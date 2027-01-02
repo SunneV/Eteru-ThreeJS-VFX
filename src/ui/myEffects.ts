@@ -13,8 +13,8 @@ export function projectNameDialog(name,rename){
       <small></small>
       <div><button type="button"></button><button type="submit" class="action"></button></div>
     </form>`
-    const input=dialog.querySelector('input'),submit=dialog.querySelector('[type=submit]')
-    const cancel=dialog.querySelector('form > div [type=button]')
+    const input=dialog.querySelector('input'),submit=dialog.querySelector<HTMLButtonElement>('[type=submit]')
+    const cancel=dialog.querySelector<HTMLElement>('form > div [type=button]')
     function localize(){
       dialog.querySelector('h3').textContent=rename?t('history.renameProject'):t('history.saveTo')
       dialog.querySelector('label span').textContent=t('history.name')

@@ -7,8 +7,9 @@ import * as T from 'three'
 export function volleyBatch(group,params,{guide,gates,chart,flight},{common,paths,shade}){
   // The formation is immutable. Encode the four-component records once.
   const pack=make=>Float32Array.from(flight.flatMap(make))
-  const controls={originData:pack(p=>[...p.p0,p.delay]),
+  const baseControls={originData:pack(p=>[...p.p0,p.delay]),
     glyph:pack(p=>[chart[p.i].gain,+chart[p.i].breach,chart[p.i].rest,p.hit])}
+  const controls:typeof baseControls & {bendA?:Float32Array,bendB?:Float32Array,endData?:Float32Array}=baseControls
   if(guide){
     controls.bendA=pack(p=>[...p.p1,p.wave])
     controls.bendB=pack(p=>[...p.p2,p.spin])

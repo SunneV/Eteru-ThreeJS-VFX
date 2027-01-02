@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
@@ -19,8 +20,8 @@ test('surface and flight samples support reusable output without aliasing defaul
   const through=paths.find(p=>p.passes)
   assert.ok(through)
   const scratch=new Float64Array(3)
-  const end=surfacePoint(...through.uv,state.target)
-  assert.equal(surfacePoint(...through.uv,state.target,scratch),scratch)
+  const end=surfacePoint(...through.uv as [number,number],state.target)
+  assert.equal(surfacePoint(...through.uv as [number,number],state.target,scratch),scratch)
   assert.deepEqual(Array.from(scratch),end)
   for(const u of [0,.28,.8,1,1.3]){
     const position=positionAt(through,u,1,-1,.37)
@@ -29,7 +30,7 @@ test('surface and flight samples support reusable output without aliasing defaul
     assert.notEqual(position,positionAt(through,u,1,-1,.37))
   }
   assert.deepEqual(end,through.end)
-  assert.notEqual(end,surfacePoint(...through.uv,state.target))
+  assert.notEqual(end,surfacePoint(...through.uv as [number,number],state.target))
   assert.equal(surfacePoint.length,3)
   assert.equal(positionAt.length,2)
   assert.equal(integrityAt.length,4)
@@ -48,7 +49,7 @@ function expectedDamage(state,time,paths,cells){
     else if(health<.96)scars.push({cell,health})
   }
   for(const path of active){
-    if(integrityAt(state,time,...path.uv)>0)continue
+    if(integrityAt(state,time,...path.uv as [number,number])>0)continue
     const nearest=cells.reduce((best,c)=>distance(c,path)<distance(best,path)?c:best)
     if(!holes.includes(nearest))holes.push(nearest)
   }
@@ -87,7 +88,8 @@ test('a contact cache is local to the path, target, impact location and wound ra
 
 function capture(draw,state,time){
   const commands=[],stack=[]
-  const ctx={globalAlpha:.87}
+  const baseCtx={globalAlpha:.87}
+  const ctx:typeof baseCtx & {createRadialGradient?:(...args:number[])=>unknown,save?:()=>void,restore?:()=>void}=baseCtx
   for(const op of ['beginPath','moveTo','lineTo','fill','stroke','closePath','quadraticCurveTo',
     'arc','ellipse','fillRect','clip','translate','rotate','scale']){
     ctx[op]=(...args)=>commands.push([op,...args,ctx.globalAlpha])
@@ -120,8 +122,8 @@ test('fracture slabs stay idle before impact and rebuild after mutable shoreline
   const tick=fractureBed(root,state)
   t.after(()=>disposeTree(root))
   const slabs=root.children.slice(2)
-  const versions=()=>slabs.map(o=>o.instanceMatrix.version)
-  const matrices=()=>slabs.map(o=>o.instanceMatrix.array.slice(0,16*o.count))
+  const versions=()=>slabs.map((o:RenderNode)=>o.instanceMatrix.version)
+  const matrices=()=>slabs.map((o:RenderNode)=>o.instanceMatrix.array.slice(0,16*o.count))
   tick(-1,.11,0,0,1.1)
   const idle=versions()
   tick(-.1,.19,0,0,1.1)

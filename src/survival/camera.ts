@@ -1,3 +1,4 @@
+import type {FilmFrame} from '../core/frameTypes.js'
 import * as T from 'three'
 import {DASH_HOLD} from './data.js'
 import {heading,hallYaw} from './passage.js'
@@ -43,7 +44,7 @@ export function createSurvivalCamera(){
   const target=new T.Vector3(),shake=new T.Vector3(),direction=new T.Vector3()
   const raycaster=new T.Raycaster(),uv=new T.Vector2(),point=new T.Vector3()
   const ground=new T.Plane(new T.Vector3(0,1,0),0)
-  const post={}
+  const post:FilmFrame={}
   const skyCamera=createSkyCamera()
   let width=1,height=1,clock=0,force=0,zoom=normalDistance,distance=zoom
   let peak=0,nextX=0,nextZ=0,age=1,busy=0
@@ -124,7 +125,7 @@ export function createSurvivalCamera(){
     peak=force=busy=0
     age=1
   }
-  function update(run,dt,mode,shakeEnabled,preview,angelCamera){
+  function update(run,dt,mode,shakeEnabled,preview?,angelCamera?){
     clock+=dt
     const portrait=mode==='portrait'
     const demo=mode==='preview'

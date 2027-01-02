@@ -31,7 +31,8 @@ const basis=(q,x,y,z,m)=>q.setFromRotationMatrix(m.makeBasis(x,y,z))
 // `calm`: over how many frames, on each side, what turns it and what swings on it
 // is evened out. `banks`: how hard a bend may lay it on its side, against how much
 // holds it upright, in metres a second squared: without it a tight one stands it on its edge.
-const story={...solo,marks:STORM,strokes:beats,target:()=>TARGET,calm:[4.4,3.4]}
+const soloStory={...solo,marks:STORM,strokes:beats,target:(_t:number)=>TARGET,calm:[4.4,3.4]}
+const story:typeof soloStory & {banks?:number[]}=soloStory
 export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,aims,comes,goes,grounded,neck,roll,stand,wag,wings,banks,calm=story.calm}=story){
   const {take,falls,opens,brakes,lands,slams,leaps,looks,roars,quiet,crouches,widens,spent}=when
   const count=Math.ceil(take*HZ)+1,rows=ROWS+JOINTS*2,data=new Float32Array(count*rows*4),G=9.8/scale
@@ -122,7 +123,7 @@ export function fly({side=1,wide=1,scale=1}={},{marks:when,strokes,target,acted,
     const late=1-land*.75
     const loin=new Quaternion().slerpQuaternions(q,loinWants,.95*late),hips=new Quaternion().slerpQuaternions(q,hipsWant,.9*late)
     // Its spine is no rope: however fast it turns, the hind part stays with it.
-    for(const [bone,most] of [[loin,.24],[hips,.44]]){const off=q.angleTo(bone);if(off>most*.5)bone.slerpQuaternions(q,bone.clone(),rests(off,most*.5,most)/off)}
+    for(const [bone,most] of [[loin,.24],[hips,.44]] as const){const off=q.angleTo(bone);if(off>most*.5)bone.slerpQuaternions(q,bone.clone(),rests(off,most*.5,most)/off)}
     // It stands on its hind legs lower than on its arms and sinks when it cowers.
     // In the air it hangs from its wings, its hind part lowest.
     const sit=land*(.12*eased(slams+.2,slams+.8,t)+.10*eased(looks+.5,roars-.3,t)-.16*eased(roars-.1,roars+.15,t)-.10*eased(crouches,crouches+.5,t))-hangs*.34

@@ -34,7 +34,7 @@ for(const study of studies){
         assert.ok(gather.x<stance.x-.023&&gather.y<stance.y-.054)
         assert.ok(rise.y>gather.y+.24)
       }
-      const a={},b={},c={}
+      const a:{x?:number,y?:number,z?:number}={},b:{x?:number,y?:number,z?:number}={},c:{x?:number,y?:number,z?:number}={}
       for(const event of [land,lift]){
         for(let i=-16;i<=16;i++){
           at(event+(i-1)/hz,a)

@@ -51,8 +51,9 @@ export function frameStats(picture,contrast=contrastOf(picture),lit=picture){
   }
   const n=w*h
   if(!seen)return {coverage:0,energy:0,white:0,light:0,colour:0,tint:[0,0,0],edges:[0,0,0,0],box:null,centre:null}
-  return {coverage:seen/n,energy:energy/(n*65025),white:white/n,light:light/(energy*255),colour:colour/(energy*255),tint:tint.map(v=>v/(energy*255)),
+  const result={coverage:seen/n,energy:energy/(n*65025),white:white/n,light:light/(energy*255),colour:colour/(energy*255),tint:tint.map(v=>v/(energy*255)),
     edges:edges.map(e=>e/energy),box:[x0/w,y0/h,(x1+1)/w,(y1+1)/h],centre:[sumX/energy/w,sumY/energy/h]}
+  return result as typeof result & {outside?:number}
 }
 
 // A picture of 16 x 9 cells, three bytes each, to find effects that look alike.

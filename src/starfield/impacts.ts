@@ -1,8 +1,23 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {createSpaceField} from '../packs/space/fleet.js'
 import {maxWakes} from '../packs/space/wake.js'
 import {fleetDebris} from '../combat/space/debris.js'
 import {mulberry32} from '../core/rng.js'
+
+interface ImpactState {
+  actor?:unknown
+  weapon?:string
+  split?:boolean
+  protectedHit?:boolean
+  broken?:boolean
+  opening?:boolean
+  entry?:unknown
+  count?:number
+  size?:number
+  seed?:number
+}
+
 
 export const penetrationDelay=.063
 
@@ -30,7 +45,7 @@ export function fieldResponse(parent,actor){
     const fx=createSpaceField(group,{id:actor.fieldId,seed:actor.fieldId+actor.unit.id*151,
       center:new T.Vector3(),radii:actor.radii,point,normal,mode,combat:true,quality:'eco',lod:2,
       force:broken?1.58:1.13,shockRadius:broken?1.06:.64,veil:1,spall:broken?.81:.47})
-    const u=group.getObjectByName('Contact star').material.uniforms
+    const u=(group.getObjectByName('Contact star') as RenderNode).material.uniforms
     u.strikeSites.value=u.strikeSites.value.map(()=>new T.Vector3())
     const response={group,fx,u,broken,life:broken?2.12:1.58}
     layers.set(mode,response)
@@ -102,7 +117,7 @@ export function fieldResponse(parent,actor){
 export function armorSpray(parent,sparks){
   const chips=Array.from({length:96},()=>({point:new T.Vector3(),motion:new T.Vector3(),
     velocity:new T.Vector3(),contact:Infinity,life:1,heat:0,size:0,spin:0}))
-  const pending=Array.from({length:4*maxWakes},()=>({point:new T.Vector3(),normal:new T.Vector3(),
+  const pending=Array.from({length:4*maxWakes},():{point:import('three').Vector3,normal:import('three').Vector3,source:import('three').Vector3,contact:number} & ImpactState=>({point:new T.Vector3(),normal:new T.Vector3(),
     source:new T.Vector3(),contact:Infinity}))
   const show=fleetDebris(parent,chips,1)
   const p=new T.Vector3(),q=new T.Quaternion(),spot=new T.Vector3(),drift=new T.Vector3()
@@ -161,7 +176,7 @@ export function armorSpray(parent,sparks){
     }
     shot.contact=Infinity
   }
-  function burst(event,actor,sites,group,releases,weight,breach){
+  function burst(event,actor,sites,group,releases,weight,breach?){
     const protectedHit=!breach&&(event.shield||event.broken)
     if(protectedHit&&!sparks)return
     for(let slot=0;slot<sites.count;slot++){

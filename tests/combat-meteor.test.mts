@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -12,8 +13,8 @@ for(const variant of ['fall','comet','cataclysm']){
     const [e]=take.plan.events
     const [beat]=take.plan.beats
     const root=take.group.getObjectByName('Meteor invocation')
-    const body=root.getObjectByName('Spell mass')
-    const debris=root.getObjectByName('Meteor fragments')
+    const body:RenderNode=root.getObjectByName('Spell mass')
+    const debris:RenderNode=root.getObjectByName('Meteor fragments')
     const point=time=>meteorPoint(e,time,new T.Vector3())
     const dt=e.strike-e.launch
     assert.deepEqual(point(e.launch).toArray(),e.origin.toArray())
@@ -53,6 +54,6 @@ test('the meteor stops above an intact dome and never descends toward the defend
   assert.ok(center.y-e.landing.y>=meteorRadius(e))
   assert.ok(center.distanceTo(meteorPoint(e,e.strike+.5,new T.Vector3()))<1e-6)
   take.update(e.strike)
-  const head=take.group.getObjectByName('Spell mass').material.uniforms.uHead.value[0]
+  const head=(take.group.getObjectByName('Spell mass') as RenderNode).material.uniforms.uHead.value[0]
   assert.ok(new T.Vector3().copy(head).distanceTo(center)<1e-6)
 })

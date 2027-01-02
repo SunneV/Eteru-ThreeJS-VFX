@@ -8,7 +8,7 @@ import {light} from '../cuticle.js'
 
 // The swarm is anchored at the *future* foot position, independent of the
 // seek order. Only the intercepted midge follows the moving basket.
-function basket({uBones,uAttitude,uChest},out,take=0,jaw){
+function basket({uBones,uAttitude,uChest},out,take=0,jaw?){
   out.copy(uBones.value[14]).lerp(uBones.value[19],.5)
   if(take>0)out.lerp(jaw,take)
   return out.applyMatrix3(uAttitude.value).multiplyScalar(uChest.value.w).add(uChest.value)

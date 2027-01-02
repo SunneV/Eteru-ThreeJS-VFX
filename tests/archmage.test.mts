@@ -10,7 +10,7 @@ import {allBlocks,defaultsForBlock} from '../src/core/blocks.js'
 import {cameraOf,runtimeOf} from '../src/core/registry.js'
 
 const first=4931,blocks=new Map(allBlocks().map(b=>[b.id,b]))
-const stateOf=(i,patch)=>({...defaultState(first+i),...patch})
+const stateOf=(i,patch?)=>({...defaultState(first+i),...patch})
 const at=(spot,t)=>typeof spot==='function'?spot(t):spot
 const seeds=Array.from({length:80},(_,i)=>i*7919+3)
 // What a layer is, without the moving places it was given.
@@ -19,7 +19,7 @@ const shape=layers=>JSON.stringify(layers,(key,v)=>typeof v==='function'?[0,.7,1
 test('every new block of the two duels is part of a spell in the library',()=>{
   const used=new Set(spells.flatMap(s=>s.build(decide(1,s)).map(l=>l.block)))
   for(const file of ['archmage-gothic-duel','meadow-aqueduct-duel']){
-    const {actors}=JSON.parse(readFileSync(new URL('../scenes/'+file+'.scene.json',import.meta.url)))
+    const {actors}=JSON.parse(readFileSync(new URL('../scenes/'+file+'.scene.json',import.meta.url),'utf8'))
     for(const kind of new Set(actors.map(a=>a.effect?.render?.kind))){
       const spell=/^blk-(force|spell|sun|ward|comet|wind-crescent|flight-wake|twin-gale|nova|event-horizon|impact-(burst|mark)|cloud-parting|butterfly)/.test(kind??'')
       if(spell)assert.ok(used.has(kind),kind+' has no effect of its own')
@@ -34,7 +34,7 @@ test('a spell only uses settings its blocks know, inside their limits, for every
       const spec=blocks.get(block)?.params,who=spell.short+' '+block+' seed '+seed
       assert.ok(spec,block)
       assert.ok(start>=0&&end>start&&end<=spell.duration+1e-6,who+' '+start+'–'+end)
-      for(const [key,v] of Object.entries(params)){
+      for(const [key,v] of Object.entries<import('../src/core/parameterTypes.js').ParameterSpec>(params)){
         assert.ok(key in spec,who+' '+key)
         if(typeof v==='number')assert.ok(v>=spec[key].minimum&&v<=spec[key].maximum,who+' '+key+' '+v)
         if(spec[key].enum)assert.ok(spec[key].enum.includes(v),who+' '+key+' '+v)

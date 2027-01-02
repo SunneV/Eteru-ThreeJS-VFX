@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import {createHash} from 'node:crypto'
 import {windAt} from '../src/engine/engine.js'
@@ -65,9 +66,9 @@ test('both snow views use the same pivot and lens, from root to crown',()=>{
       assert.deepEqual(a.target,b.target,key)
       for(const aspect of [.44,1,16/9])for(const polar of [.012,1.42,2.48]){
         const view=[.14,polar,{fov:35,aspect},4.3]
-        const distance=a.fit(...view)
+        const distance=a.fit(...view as Parameters<typeof a.fit>)
         assert.ok(Number.isFinite(distance)&&distance>0,key)
-        assert.equal(distance,b.fit(...view),key)
+        assert.equal(distance,b.fit(...view as Parameters<typeof b.fit>),key)
       }
     }
   }
@@ -81,13 +82,13 @@ function build(s,lod,form){
   // Snow sits directly on pleated and feathered palm blades. Trees
   // with needle sprays or lobes have an extra layer of rounded caps.
   if(!group.getObjectByName('Snow')){
-    const blades=group.getObjectByName('Sprays')
+    const blades:RenderNode=group.getObjectByName('Sprays')
     assert.ok(blades.material.defines.BLADE)
     assert.equal(blades.material.uniforms.snow.value,1)
     assert.ok(blades.geometry.attributes.pigment.array.some((x,i)=>i%4===3&&x>0))
   }
   const sizes=[]
-  for(const {geometry:g,name,visible} of group.children){
+  for(const {geometry:g,name,visible} of group.children as import('../src/core/renderNode.js').RenderNode[]){
     if(!visible)continue
     sizes.push([name,g.attributes.position.count*(g.instanceCount??1)])
     assert.ok(g.attributes.position.array.every(Number.isFinite),name)
@@ -171,7 +172,7 @@ test('Studio gusts close at the playback rate and the rail fits the peak once',(
     const p=plantFor(variant)
     const {fit}=studyArea(p,0)
     const view=[.14,1.435,{fov:35,aspect:.53}]
-    assert.ok(fit(...view,4.8)>=fit(...view,0),key)
+    assert.ok(fit(...view as [number,number],4.8)>=fit(...view as [number,number],0),key)
     const a=railFit(p,false,4.8,280,.28)
     assert.equal(a,railFit(p,false,4.8,280,.28),key)
     assert.notEqual(a,railFit(p,false,4.8,90,.28),key)
@@ -198,7 +199,7 @@ test('the three hanging broadleaf trees keep their own blade margins across deta
     const s=defaultState(id),group=new Group()
     const draw=formOf(s.form)
     draw(group,{...s,density:1,lod})(2.9,2.4,0)
-    const {pigment}=group.getObjectByName('Sprays').geometry.attributes
+    const {pigment}=(group.getObjectByName('Sprays') as RenderNode).geometry.attributes
     const tags=new Set()
     for(let i=0;i<pigment.count;i++){
       const blade=pigment.getX(i)

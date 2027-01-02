@@ -12,7 +12,7 @@ function detach(doc,local){
   for(const k of ['from','to','quenchSource','palm']){
     if(external(params?.[k]))delete params[k]
   }
-  for(const input of Object.values(doc.inputs??{})){
+  for(const input of Object.values<import('../core/parameterTypes.js').DocumentInput>(doc.inputs??{})){
     if(!input.bind?.some(p=>/(?:^|\.)(?:from|to|quenchSource|palm)$/.test(p)))continue
     for(const k of ['value','default'])if(external(input[k]))input[k]=''
   }

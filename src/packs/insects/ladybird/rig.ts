@@ -50,7 +50,7 @@ function tripod(p){
 
 export function rig(s,sample){
   const {pose,uniforms,joints,tools,effort}=skeleton(s.own.direction)
-  const leaf=new Vector4(),hinges=new Vector4(),f={},step=tripod(s.own),stamp=contacts(uniforms)
+  const leaf=new Vector4(),hinges=new Vector4(),f:Partial<Record<'t'|'feel'|'jaw'|'leg'|'plant'|'left'|'right'|'sweep'|'drive'|'phase'|'lag'|'bank'|'press'|'inner'|'outer'|'fan'|'feed'|'stem'|'curl'|'reach'|'x'|'scale',number>>={},step=tripod(s.own),stamp=contacts(uniforms)
   Object.assign(s.uniforms,uniforms,{uLeaf:{value:leaf},uHinges:{value:hinges}})
   return t=>{
     sample(t,f)

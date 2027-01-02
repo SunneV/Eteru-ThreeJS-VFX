@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {AdditiveBlending,Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {DEG,blockMeta,smoothstep} from '../shared.js'
@@ -76,7 +77,7 @@ defineBlock({
     }
     const at=new Vector3(),dir=new Vector3().fromArray(axis),from=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span
         up.value=smoothstep(0,.16,p)*(1-smoothstep(.84,1,p))*params.intensity
         for(const [a,color,side] of all){

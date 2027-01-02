@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {AdditiveBlending,Color,Vector3,Vector4} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {contactPattern,planeRotation} from '../contactPlane.js'
@@ -96,7 +97,7 @@ defineBlock({
     ],{throwOf:[W*70*force,.85,6,.22],shedOf:[.7,.2,.9,.4],grain:[.007,.012+W*.14],stretch:8})
     const color=new Color(ctx.palette[1]).lerp(new Color(ctx.palette[2]),.3).getHex(),v=new Vector3(),w=new Vector3(),world=Array.from({length:SHOTS},()=>[new Vector3(),new Vector3()])
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const scene=extra.tScene??t,p=t/span,when=extra.when??(local=>scene-t+local)
         plan.forEach(({x,y,at},i)=>{
           // The hit rides on with a target that moves.
@@ -112,8 +113,8 @@ defineBlock({
         plan.forEach(({at},i)=>{
           const q=1-(at-p)*span/shots.value[i].y
           if(q<=0||q>=1)return
-          v.lerpVectors(...world[i],q)
-          w.lerpVectors(...world[i],Math.max(0,q-.16))
+          v.lerpVectors(...world[i] as [import('three').Vector3,import('three').Vector3],q)
+          w.lerpVectors(...world[i] as [import('three').Vector3,import('three').Vector3],Math.max(0,q-.16))
           extra.mist?.trail(w,v,.34,.55)
           if(lamps++<2)ctx.emitLight({color,position:v.toArray(),intensity:1.5+W*14,distance:7})
         })

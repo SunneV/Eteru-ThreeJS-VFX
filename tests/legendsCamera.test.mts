@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -65,7 +66,7 @@ test('the exported emitter actually holds its geometry and resumes without extra
   const pose=t=>{
     fx.update(t,[0,0])
     const out=[]
-    fx.group.traverse(o=>{
+    fx.group.traverse((o:RenderNode)=>{
       if(o.geometry)out.push(o.geometry.drawRange.count,...o.geometry.attributes.position.array.slice(0,27))
     })
     assert.ok(out.length)

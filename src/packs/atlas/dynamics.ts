@@ -43,7 +43,7 @@ export function dynamics(r){
 
   // Map a point and, for finite volumes, carry the three local axes through
   // the derivative of the same field. Even a centered orb changes shape.
-  function transport(p,drag,basis){
+  function transport(p,drag,basis?){
     let x=p.x,y=p.y,z=p.z
     let c=1,s=0,spin=0
     if(twist){

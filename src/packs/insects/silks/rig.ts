@@ -58,7 +58,7 @@ export function articulate(bones,k,row,side,length,bend,axis){
 }
 
 export function rig(p,sample,place){
-  const skin=skeleton(p.direction),f={}
+  const skin=skeleton(p.direction),f:Partial<Record<'draw'|'x'|'y'|'z'|'time'|'head'|'look'|'antenna'|'tail'|'phase'|'power'|'flex'|'bank'|'plant'|'walk'|'sway'|'leg'|'stem'|'slopeX'|'slopeZ'|'scale'|'feed',number>>={}
   function pose(t){
     sample(t,f)
     f.time=t

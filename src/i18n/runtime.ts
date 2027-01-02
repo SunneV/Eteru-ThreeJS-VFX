@@ -52,7 +52,7 @@ function value(domain,key){
   return owns(group,key)?group[key]:owns(english[domain],key)?english[domain][key]:undefined
 }
 
-export function t(id,args,count){
+export function t(id:string,args?:Record<string,unknown>,count?:number){
   const split=id.indexOf('.'),domain=id.slice(0,split),key=id.slice(split+1)
   let template
   if(count!==undefined){
@@ -88,7 +88,7 @@ export function formatNumber(value,maximumFractionDigits=2,minimumFractionDigits
   return fmt.format(value)
 }
 
-export function formatDate(value,options){
+export function formatDate(value,options?){
   const key=JSON.stringify(options)
   let fmt=dates.get(key)
   if(!fmt){

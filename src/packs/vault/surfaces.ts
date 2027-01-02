@@ -14,7 +14,7 @@ export function surfaces(group,r){
   const lod=max(0,min(3,r.lod|0)),steps=[52,38,26,18][lod],detail=lod<2
   const density=r.density??1,U=x=>({value:x})
   const [base,mid,tip]=r.colors.map(c=>new T.Color(c))
-  const uni={low:U(base),gold:U(mid),shine:U(tip),now:U(0),periodic:U(r.loop?1:0),phase:U(0),life:U(1),spark:U(new T.Vector3()),force:U(new T.Vector2()),noise:U(r.turbulence??1),mode:U(ink?3:paint?2:real?1:0)}
+  const uni:Record<string,import('three').IUniform>={low:U(base),gold:U(mid),shine:U(tip),now:U(0),periodic:U(r.loop?1:0),phase:U(0),life:U(1),spark:U(new T.Vector3()),force:U(new T.Vector2()),noise:U(r.turbulence??1),mode:U(ink?3:paint?2:real?1:0)}
   const lunar=k===72,orbital=orbitalSet.has(k)
   if(orbital)uni.shadow=U(lunar?1:0)
   wake(group,uni)

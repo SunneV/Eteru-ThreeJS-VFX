@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {Vector3} from 'three'
 import {canReinforce,clamp,reinforceCost} from './tactics.js'
 import {shieldColors} from './shieldStyle.js'
@@ -22,7 +23,7 @@ export function crest(geometry){
 // Keep the sectors clickable. Only the current reinforcement cost
 // appears at the cursor. Exact health belongs on the left console.
 export function sectorLabels(ctx,lens,segments){
-  const center={},top={},mark={}
+  const center:ScreenPoint={},top:ScreenPoint={},mark:ScreenPoint={}
   let shown=-1
   const point=new Vector3()
   let shape,rim

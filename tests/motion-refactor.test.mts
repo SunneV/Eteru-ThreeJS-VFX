@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MOTION_CLIPS,sampleRootPosition,solvePose} from '../src/actors/clips.js'
@@ -36,10 +37,10 @@ test('editing a sampled joint never mutates the procedural defaults or other pos
 test('steady eyes and repeated cape poses skip uploads while expression and wind changes still apply',t=>{
   const actor=createActor({rig:{style:'mage',expressions:[{at:[.3,.6],blink:.7}]}})
   t.after(()=>actor.dispose())
-  const attr=name=>actor.group.getObjectByName(name).geometry.attributes.position
+  const attr=name=>(actor.group.getObjectByName(name) as RenderNode).geometry.attributes.position
   const glow=attr('eye_L_glow'),rim=attr('eye_R_rim')
-  const normal=actor.group.getObjectByName('eye_R_rim').geometry.attributes.normal
-  const cape=actor.group.getObjectByName('dummy_physics_cape').children[0].geometry.attributes.position
+  const normal=(actor.group.getObjectByName('eye_R_rim') as RenderNode).geometry.attributes.normal
+  const cape=(actor.group.getObjectByName('dummy_physics_cape').children[0] as RenderNode).geometry.attributes.position
   actor.update(.2,4,.4)
   const versions=[glow.version,rim.version,cape.version,normal.version]
   const open=glow.array.slice(),rest=cape.array.slice(),openNormals=normal.array.slice()
@@ -77,7 +78,7 @@ test('a replaced casting track releases its instances and the actor owns the rem
     resource.addEventListener('dispose',record)
     t.after(()=>resource.removeEventListener('dispose',record))
   }
-  actor.group.traverse(node=>{
+  actor.group.traverse((node:RenderNode)=>{
     if(node.isInstancedMesh)track(node)
     track(node.geometry)
     track(node.material)
@@ -103,9 +104,9 @@ test('a kick keeps its own transform and releases the shared hand surfaces once'
     for(const node of nodes){
       assert.equal(node.children.length,2)
       for(const [index,part] of node.children.entries()){
-        assert.equal(part.geometry,left.children[index].geometry)
-        assert.equal(part.material,left.children[index].material)
-        for(const resource of [part.geometry,part.material]){
+        assert.equal((part as RenderNode).geometry,(left.children[index] as RenderNode).geometry)
+        assert.equal((part as RenderNode).material,(left.children[index] as RenderNode).material)
+        for(const resource of [(part as RenderNode).geometry,(part as RenderNode).material]){
           if(released.has(resource))continue
           released.set(resource,0)
           resource.addEventListener('dispose',()=>released.set(resource,released.get(resource)+1))

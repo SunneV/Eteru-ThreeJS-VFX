@@ -13,7 +13,7 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
   let source=state.settings,prev='',lastSeries=''
   let previewActorMode='off',previewSig='',actorDistance,actorWeapon=null,scenario='auto'
 
-  function buildPreview(s,bladePaths){
+  function buildPreview(s,bladePaths?){
     const lod=s.lod==='auto'?lodForDistance(controls.getDistance()):Number(s.lod)
     return createVFX({...s,bladePaths,phaseTiming:null,lod})
   }
@@ -118,7 +118,7 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     state.changed=true
     return state.previewActor
   }
-  function setPreviewActor(mode='off',distance,weapon=null,encounter='auto'){
+  function setPreviewActor(mode='off',distance?,weapon=null,encounter='auto'){
     scenario=encounter
     previewActorMode=mode
     actorDistance=distance

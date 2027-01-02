@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -17,7 +18,7 @@ function setup(){
     sparks.push(position.clone())
   })
   assert.equal(group.children.length,1)
-  const [mesh]=group.children,geo=mesh.geometry
+  const [mesh]=group.children,geo=(mesh as RenderNode).geometry
   const draw=(t,shots,source=muzzle)=>{
     sparks.length=0
     update(t,beat,source,shots)
@@ -74,7 +75,7 @@ test('Four overhead strikes retain all sky origins and impacts in one mesh witho
   assert.ok(!snapshot.has(muzzle))
   assert.ok(snapshot.vertices<geo.attributes.position.count)
   assert.ok(geo.drawRange.count<geo.index.count)
-  assert.ok(mesh.material.forceSinglePass)
+  assert.ok((mesh as RenderNode).material.forceSinglePass)
   assert.equal(draw(1.2,[]).vertices,0)
 })
 

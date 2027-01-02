@@ -48,7 +48,7 @@ export const codes=Object.keys(hints)
 // not move, weather fills the picture and a footprint lies on the ground.
 const spread=new Set(['weather','environment','wind','smoke','water-flow','trail'])
 const grounded=new Set(['footstep','ground-mark','trail'])
-export function expected({type,role,playback}={}){
+export function expected({type,role,playback}:{type?:string,role?:string,playback?:string}={}){
   const out=new Set()
   if(playback==='still')out.add('still')
   if(spread.has(type)||role==='ambient')out.add('crop')
@@ -70,9 +70,9 @@ function silence(take,step,from){
   return {longest,at}
 }
 
-export function judge(survey,taxonomy,rule=limits){
+export function judge(survey,taxonomy?,rule=limits){
   const out=[],meant=expected(taxonomy)
-  const add=(code,value,at)=>meant.has(code)||out.push({code,level:levels[code],value:typeof value==='number'?round(value):value,
+  const add=(code,value,at?)=>meant.has(code)||out.push({code,level:levels[code],value:typeof value==='number'?round(value):value,
     ...(at==null?{}:{at:round(at)}),hint:hints[code]})
   if(survey.error)return add(survey.hang?'hang':'error',survey.error),out
   if(survey.errors?.length)add('error',survey.errors[0].slice(0,300))

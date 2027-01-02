@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -33,7 +34,7 @@ test('shatter keeps two distinct scars on the original moving panel through a se
   const take=createCombat(combo)
   try{
     const panel=take.group.getObjectByName('Barrier pane')
-    const guard=take.group.getObjectByName('Etched guard')
+    const guard:RenderNode=take.group.getObjectByName('Etched guard')
     const [first,second,third]=take.plan.events
     const u=guard.material.uniforms
     take.update(first.contact+.12)
@@ -63,7 +64,7 @@ test('ice chips appear only on confirmed breaks of a previously frozen receiver'
     const take=createCombat(settings)
     try{
       const films=take.group.children.filter(o=>o.name==='Frost contact')
-      const film=films.find(o=>!!o.material.uniforms.sphere.value===!!settings.protector)
+      const film=films.find((o:RenderNode)=>!!o.material.uniforms.sphere.value===!!settings.protector)
       const chips=take.group.getObjectByName('Broken rime')
       const [a,b]=take.plan.events
       take.update(a.contact-.1)
@@ -127,9 +128,9 @@ test('compact preserves collisions and cut direction while reducing chips and sp
         take.update(take.plan.events[1].contact+.07)
         return take.group.getObjectByName(label)
       })
-      assert.ok(a.geometry.instanceCount>b.geometry.instanceCount)
+      assert.ok((a as RenderNode).geometry.instanceCount>(b as RenderNode).geometry.instanceCount)
       assert.deepEqual(a.position,b.position)
-      assert.deepEqual(a.material.uniforms.direction?.value,b.material.uniforms.direction?.value)
+      assert.deepEqual((a as RenderNode).material.uniforms.direction?.value,(b as RenderNode).material.uniforms.direction?.value)
     }finally{full.dispose();low.dispose()}
   }
 })
@@ -139,8 +140,8 @@ test('solo profiles seek absolutely, preserve controls and dispose the added geo
     const group=new T.Group()
     const wave=frostSolo(group,{...byId.get(476),seed:127,lod:compact?2:0,freezeAt:.63,freezeX:.73})
     const cut=cutsSolo(group,{...byId.get(317),seed:135,lod:compact?2:0,guardSurface:'steel'})
-    const crest=group.getObjectByName('Frozen crest')
-    const parry=group.getObjectByName('Etched guard')
+    const crest:RenderNode=group.getObjectByName('Frozen crest')
+    const parry:RenderNode=group.getObjectByName('Etched guard')
     const u=crest.material.uniforms
     wave(2);cut(1.75)
     assert.equal(u.start.value,.63)
@@ -152,7 +153,7 @@ test('solo profiles seek absolutely, preserve controls and dispose the added geo
     wave(2);cut(1.75)
     assert.deepEqual([u.t.value,parry.material.uniforms.age.value],first)
     const resources=new Set()
-    group.traverse(o=>{if(o.isMesh)for(const resource of [o.geometry,o.material]){
+    group.traverse((o:RenderNode)=>{if(o.isMesh)for(const resource of [o.geometry,o.material]){
       resources.add(resource)
       resource.addEventListener('dispose',()=>resources.delete(resource))
     }})

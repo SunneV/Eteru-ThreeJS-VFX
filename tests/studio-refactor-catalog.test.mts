@@ -21,7 +21,7 @@ test('original project IDs keep their category and title across data file bounda
     [1,'Dusty Footsteps'],[250,'Secret Passage'],[251,'Sword Slash'],[400,'Thrown Torch'],
     [401,'Fireball'],[650,'Blood Vapor'],[651,'Arcane Missile'],[900,'Fusion'],
     [901,'Burning'],[1000,'Artifact Destroyed']
-  ]){
+  ] as const){
     assert.equal(effects[id-1].short,title)
     assert.equal(byId.get(id).short,title)
   }

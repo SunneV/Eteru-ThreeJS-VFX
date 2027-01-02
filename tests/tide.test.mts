@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import '../src/runtime.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -29,8 +30,8 @@ test('the whirlpool and swimmers survive repeat, while a single take fades out',
   for(const repeat of [true,false]){
     const fx=createVFX({...tide,repeat})
     try{
-      const spiral=fx.group.getObjectByName('Current · Three currents')
-      const swimmers=fx.group.getObjectByName('Current · Twin gliders')
+      const spiral:RenderNode=fx.group.getObjectByName('Current · Three currents')
+      const swimmers:RenderNode=fx.group.getObjectByName('Current · Twin gliders')
       const snapshot=t=>{
         fx.update(t)
         const {life,wet,beat}=spiral.material.uniforms

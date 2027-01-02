@@ -104,7 +104,8 @@ test('export metadata and menu refer to the current take, project, or preset',as
   const dialog=document.querySelector('section')
   const state=defaultState(2)
   const doc={raw:{name:'<img src="unexpected" />',level:'composition'},resolved:{level:'composition'}}
-  const snapshot={state,currentDoc:doc,creativeMode:true,stage:{flat:false},canvas:{}}
+  const baseSnapshot={state,currentDoc:doc,creativeMode:true,stage:{flat:false},canvas:{}}
+  const snapshot:typeof baseSnapshot & {modal?:unknown}=baseSnapshot
   const time=()=>1.25
   const media=createEditorExports({
     read:()=>snapshot,dialog,btn,icon,esc:escapeHtml,sound:{enabled:false},timeline:{selection:[.1,.4]},

@@ -125,7 +125,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
   function clear(){
     a=b=region=null;selection()
   }
-  function setCombat(plan,config){
+  function setCombat(plan,config?){
     if(!plan&&!combat)return
     const total=combat?.duration
     combat?.dispose()
@@ -178,7 +178,7 @@ export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change
     copy.innerHTML=template()
     const fresh=copy.content.querySelector('#score')
     root.setAttribute('aria-label',fresh.getAttribute('aria-label'))
-    for(const node of fresh.querySelectorAll('.transport [data-act], #scrub, #impactCue')){
+    for(const node of fresh.querySelectorAll<HTMLElement>('.transport [data-act], #scrub, #impactCue')){
       const target=node.id?find('#'+node.id):find('[data-act="'+node.dataset.act+'"]')
       if(!target)continue
       for(const field of ['title','aria-label']){

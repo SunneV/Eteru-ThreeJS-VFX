@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {planeLevel} from './sectorRings.js'
 import {labelLayout} from './touchFrame.js'
 import {clamp} from './tactics.js'
@@ -11,7 +12,7 @@ export function rulerDistance(pixelsPerKm,limit){
 }
 
 export function survey(ctx,lens){
-  const a={},b={},slot={}
+  const a:ScreenPoint={},b:ScreenPoint={},slot:ScreenPoint={}
   let desktop,right,left,upper,lower
 
   function chartBounds(width,side,top,bottom){
@@ -23,7 +24,7 @@ export function survey(ctx,lens){
     return desktop
   }
 
-  function ruler(hero,width,height,edge,layout){
+  function ruler(hero,width,height,edge,layout?){
     const y=planeLevel(hero),yaw=lens.yaw
     lens.project(hero.x,y,hero.z,a)
     lens.project(hero.x+Math.cos(yaw),y,hero.z-Math.sin(yaw),b)

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -30,7 +31,7 @@ test('the Vault dispatch table covers precisely the non-sculpted effects',()=>{
 test('Vault reuses the index until stroke boundaries change and coalesces pending seeks',t=>{
   const group=new T.Group(),state=recipe(2732),tick=vault(group,state)
   t.after(()=>disposeTree(group))
-  const lines=group.getObjectByName('Vault · filigree').geometry
+  const lines=(group.getObjectByName('Vault · filigree') as RenderNode).geometry
   const {index}=lines
   const uploaded=index.array.slice()
   function draw(){
@@ -69,7 +70,7 @@ test('Vault keeps emitter-local static goblet bands and shared chain geometry ac
   const cup=new T.Group(),balance=new T.Group()
   const cfg=recipe(2711),tick=vault(cup,cfg)
   const rings=[]
-  cup.traverse(o=>{if(o.isInstancedMesh&&o.instanceMatrix.count===150)rings.push(o)})
+  cup.traverse((o:RenderNode)=>{if(o.isInstancedMesh&&o.instanceMatrix.count===150)rings.push(o)})
   assert.equal(rings.length,1)
   const {instanceMatrix}=rings[0]
   const version=instanceMatrix.version
@@ -78,7 +79,7 @@ test('Vault keeps emitter-local static goblet bands and shared chain geometry ac
   assert.equal(instanceMatrix.version,version)
   vault(balance,recipe(2761))
   const chains=[]
-  balance.traverse(o=>{
+  balance.traverse((o:RenderNode)=>{
     if(o.geometry?.type==='TubeGeometry'&&o.geometry.parameters.tubularSegments===2)chains.push(o.geometry)
   })
   assert.equal(chains.length,6)
@@ -96,7 +97,7 @@ test('pack meshes release each local geometry, material and instance buffer exac
       calls.set(resource,0)
       resource.addEventListener('dispose',()=>calls.set(resource,calls.get(resource)+1))
     }
-    root.traverse(o=>{
+    root.traverse((o:RenderNode)=>{
       watch(o.geometry)
       if(o.isInstancedMesh)watch(o)
       for(const m of [o.material].flat())watch(m)
@@ -115,7 +116,7 @@ test('rock subdivision samples never expose shared mutable buffers to active emi
       const state={...recipe(4601),lod},root=new T.Group()
       t.after(()=>disposeTree(root))
       bolide(root,state)
-      return root.getObjectByName('Bolide / Ablating mantle').geometry
+      return (root.getObjectByName('Bolide / Ablating mantle') as RenderNode).geometry
     }
     const first=rock(),second=rock()
     const ref=new T.IcosahedronGeometry(1,[17,12,8,5][lod])

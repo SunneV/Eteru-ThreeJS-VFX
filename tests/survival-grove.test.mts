@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -91,7 +92,7 @@ test('foes around the hero open the crown that hides them, distant ones do not',
   const r=createRun({seed:8}),bodies=[]
   r.enemies.length=0
   r.vx=r.vz=0
-  const foe=(x,z,more)=>({x,z,hp:1,...more})
+  const foe=(x,z,more?)=>({x,z,hp:1,...more})
   r.enemies.push(foe(9,0),foe(-8,3),foe(0,40),foe(15.4,0,{isElite:true}),foe(2,0,{hp:0}))
   assert.equal(watchBodies(r,bodies).length,4)
   const w=r.trees[0],shape=shapeOf(r.seed,w.species,w.shape)
@@ -133,12 +134,12 @@ test('plants stay in one batch per shape and answer waves, seeds and rehearsals'
   const most=SHAPES[0]*2+SHAPES[1]*2+SHAPES[2]+2
   assert.ok(draws()>5&&draws()<=most)
   assert.equal(group.children.length,most)
-  const shown=()=>group.children.filter(m=>m.name.startsWith('Grove leaves')).reduce((n,m)=>n+(m.visible?m.geometry.instanceCount:0),0)
+  const shown=()=>group.children.filter(m=>m.name.startsWith('Grove leaves')).reduce((n,m:RenderNode)=>n+(m.visible?m.geometry.instanceCount:0),0)
   const high=shown()
   frame(1,0)
   assert.ok(shown()<high)
   frame()
-  const bent=()=>group.children.reduce((most,{visible,geometry:{instanceCount,attributes:{lean}}})=>{
+  const bent=()=>group.children.reduce((most,{visible,geometry:{instanceCount,attributes:{lean}}}:RenderNode)=>{
     if(visible&&lean)for(let i=0;i<instanceCount;i++)most=Math.max(most,Math.hypot(lean.getX(i),lean.getY(i)))
     return most
   },0)

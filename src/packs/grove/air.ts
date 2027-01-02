@@ -50,7 +50,7 @@ export function airGeometry({ribbons,swirls,swell,veils},steps=42){
     for(const i of plane.index.array)out.index.push(first+i)
   })
   const geometry=new T.BufferGeometry()
-  for(const [name,size] of [['position',3],['normal',3],['uv',2],['part',2]])
+  for(const [name,size] of [['position',3],['normal',3],['uv',2],['part',2]] as const)
     geometry.setAttribute(name,new T.Float32BufferAttribute(out[name],size))
   geometry.setIndex(out.index)
   return geometry

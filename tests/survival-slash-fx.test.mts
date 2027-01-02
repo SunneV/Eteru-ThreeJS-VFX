@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -117,7 +118,7 @@ test('six concurrent cross strikes stay pooled, reversible and cheaper at low de
   const scene=new T.Scene(),fx=createSlashFx(scene)
   const swings=Array.from({length:6},(_,i)=>({...swing(4,.59),id:i+1,angle:i}))
   const owned=new Set()
-  scene.traverse(mesh=>{if(mesh.isMesh)owned.add(mesh)})
+  scene.traverse((mesh:RenderNode)=>{if(mesh.isMesh)owned.add(mesh)})
   const full=frame(fx,scene,swings)
   const sample=edges(full).map(mesh=>mesh.geometry.attributes.position.array.slice())
   assert.equal(sample.length,12)

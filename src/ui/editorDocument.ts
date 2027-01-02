@@ -31,7 +31,7 @@ export function catalogReference(ref){
   return record?toDoc(record,{key:packKeyOf(record)+':'+slug(record.short)}):null
 }
 
-export async function prepareEditorDocument(doc,look,localLibrary){
+export async function prepareEditorDocument(doc,look?,localLibrary?){
   const check=validate(doc)
   if(!check.ok){
     const {path,message}=check.errors[0]

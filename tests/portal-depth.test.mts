@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
@@ -29,7 +30,7 @@ test('the gate shelf keeps the selected world and its depth across looks, includ
       try{
         effect.update(.84)
         let world
-        effect.group.traverse(o=>{
+        effect.group.traverse((o:RenderNode)=>{
           const u=o.material?.uniforms
           if(u?.realmCode&&u.realmDepth)world=u
         })

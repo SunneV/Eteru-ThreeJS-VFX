@@ -45,7 +45,7 @@ export function lights(owner,opts,recipe){
   const group=new T.Group()
   group.name=recipe.short
   owner.add(group)
-  const uniforms={ink:cell(new T.Color()),hue:cell(new T.Color()),pearl:cell(new T.Color()),
+  const uniforms:Record<string,import('three').IUniform>={ink:cell(new T.Color()),hue:cell(new T.Color()),pearl:cell(new T.Color()),
     seconds:cell(0),age:cell(-1),seed:cell((seed%9007)*.213),strength:cell(1),unitSize:cell(scale)}
   const recolor=swatches=>{
     uniforms.ink.value.set(swatches[0])

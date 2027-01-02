@@ -77,7 +77,7 @@ function feather(data,side,round){
 }
 // One tile from a square picture that is two to four times as large. round: the light
 // goes on beyond the square, so it fades in a circle that shows no corners.
-export function tile({data},side,round=false,copy){
+export function tile({data},side,round=false,copy?){
   const detail=detailFor(side),n=side*detail
   if(!validSide(side)||data.length!==4*n*n)throw Error('Incorrect flipbook frame dimensions')
   const out=new Uint8Array(side*side*4)

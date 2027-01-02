@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import * as T from 'three'
 import {bindAngelWings} from '../../combat/angelWings.js'
 import {smooth} from '../../combat/math.js'
@@ -106,7 +107,7 @@ export function createCountWings(parent){
       root.rotateZ(side*lift)
     }
     // Time on the fire must keep advancing even when the pose holds.
-    wings.roots[0].children[0].material.uniforms.uT.value=time
+    ;(wings.roots[0].children[0] as RenderNode).material.uniforms.uT.value=time
     burn(time,heat,lod>0||!!arrival)
   }
   return {group,sync}

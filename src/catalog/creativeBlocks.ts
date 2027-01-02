@@ -98,7 +98,7 @@ export function createBlockLayer(blockId, {
   const role = colorRole === 'auto' ? inferColorRole(id, as) : colorRole
   const pos = position ?? [0, defaultBlockHeight(id), 0]
   const winSpan = Math.max(0.15, (at[1] - at[0]) * duration)
-  return {
+  const result={
     as,
     at: [+clamp(at[0], 0, 0.98).toFixed(4), +clamp(Math.max(at[0] + 0.04, at[1]), 0.04, 1).toFixed(4)],
     speed: 1,
@@ -131,6 +131,7 @@ export function createBlockLayer(blockId, {
       }
     }
   }
+  return result as typeof result & {solo?:boolean,group?:string}
 }
 
 export function layersFromBlocks(rec, {s, palette, duration, usedNames}) {

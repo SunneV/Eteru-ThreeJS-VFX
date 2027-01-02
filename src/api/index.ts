@@ -1,3 +1,4 @@
+import type {ApiContext,Settings,InstanceOptions,ExportOptions} from './options.js'
 // eteru-vfx API facade (spec §7): the one entry point for the editor, the MCP
 // server, tests and exports. Runs in Node and browsers: no DOM and no node:
 // modules here. Local libraries (drafts, comp:, scene:) and frame renderers
@@ -18,7 +19,7 @@ const error=(message,code)=>Object.assign(Error(message),{code})
 const notYet=reason=>error('Not supported yet (step 7): '+reason+'. The document validates and resolves; playback of free compositions and scenes arrives with the composition runtime.','not_supported')
 
 // ctx: {library: {get(ref) -> doc | Promise<doc>}} for comp:, scene:, draft: refs.
-export function search(query='',filters={},{limit=20,cursor}={}){
+export function search(query='',filters:import('./catalog.js').CatalogFilters={},{limit=20,cursor}:import('./catalog.js').Pagination={}){
   return searchCatalog(query,filters??{},{limit,cursor})
 }
 export const catalogSize=count
@@ -29,7 +30,7 @@ export {combatLink,readCombat} from '../combat/links.js'
 export {CONTEXT_FILTERS,contextTags} from '../catalog/contextFilters.js'
 export {lookup} from './catalog.js'
 
-export async function get(ref,ctx={}){
+export async function get(ref,ctx:ApiContext={}){
   if(ref&&typeof ref==='object')return structuredClone(ref)
   const text=typeof ref==='string'?ref.trim():ref
   const id=publishedId(text)
@@ -93,7 +94,7 @@ export async function edit(docOrRef,patch,ctx={}){
 
 const loader=ctx=>ref=>get(ref,ctx)
 // Every function below also takes a reference instead of a document.
-export async function resolve(docOrRef,ctx={}){
+export async function resolve(docOrRef,ctx:ApiContext={}){
   const doc=await get(docOrRef,ctx)
   const checked=validateDoc(doc)
   if(!checked.ok)throw Object.assign(error('Invalid document: '+checked.errors.slice(0,5).map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
@@ -101,7 +102,7 @@ export async function resolve(docOrRef,ctx={}){
 }
 
 // Editor state of a resolved document (legacy preset, free composition, scene, or blk-* effect).
-export async function settings(doc,overrides={},ctx={}){
+export async function settings(doc,overrides:Settings={},ctx:ApiContext={}){
   const checked=validateSettings(overrides)
   if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
   const resolved=await resolve(doc,{...ctx,look:overrides?.style??ctx.look})
@@ -177,7 +178,10 @@ export async function compileScene(docOrRef,ctx={}){
   return compile(resolved,{actorSolver,...ctx})
 }
 
-export async function instantiate(doc,opts={},ctx={}){
+export type Instance=import('../core/capabilities.js').Capabilities<Awaited<ReturnType<typeof instantiate>>>
+const createInstance:(...args:Parameters<typeof instantiate>)=>Promise<Instance>=instantiate
+export {createInstance as instantiate}
+async function instantiate(doc,opts:InstanceOptions={},ctx:ApiContext={}){
   const checked=validateSettings(opts.settings)
   if(!checked.ok)throw Object.assign(error('Invalid settings: '+checked.errors.map(e=>e.path+' '+e.message).join('; '),'invalid'),{errors:checked.errors})
   const {resolved}=await load(doc,{...ctx,look:opts.settings?.style??ctx.look})
@@ -204,7 +208,7 @@ export async function instantiate(doc,opts={},ctx={}){
 }
 
 // -> {files: [{name, data: string | Uint8Array}], notes: string[]}
-export async function exportDoc(doc,target,opts={},ctx={}){
+export async function exportDoc(doc,target,opts:ExportOptions={},ctx={}){
   if(target==='index-js'&&doc==null)return exportState({id:0},target,opts)
   const {resolved,state}=await settings(doc,opts.settings,ctx)
   if(target==='threejs-module'&&!legacyShape(resolved).main){
@@ -224,7 +228,7 @@ export async function exportDoc(doc,target,opts={},ctx={}){
 export {FORMAT as format}
 
 // Convert a live Three.js object without a catalog document.
-export async function convertThree(object,options){
+export async function convertThree(object,options?){
   const port=await import('../export/ports/roblox/geometry/index.js')
   return port.convertThree(object,options)
 }

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -21,7 +22,7 @@ function solarDrive(compact){
   const scene=new T.Scene(),group=new T.Group()
   const actor={group,unit:{key:'aureole',id:1}}
   const update=turbineRings(scene,[actor],{config:{compact,seed:313},rate:1})
-  const mesh=scene.children.find(o=>o.isInstancedMesh)
+  const mesh=scene.children.find((o:RenderNode)=>o.isInstancedMesh)
   return {scene,update,mesh,group}
 }
 
@@ -31,7 +32,7 @@ test('Aureole races turn in opposite directions, hide and rewind with their ship
     const result=[]
     for(let i=0;i<mesh.count;i++){
       const m=new T.Matrix4()
-      mesh.getMatrixAt(i,m)
+      ;(mesh as RenderNode).getMatrixAt(i,m)
       result.push(m)
     }
     return result
@@ -56,11 +57,11 @@ test('the moving crowns and their teeth clear the shield at both detail levels',
   for(const compact of [false,true]){
     const {scene,update,mesh}=solarDrive(compact)
     const matrix=new T.Matrix4(),p=new T.Vector3(),limit=new T.Vector3(...classes.aureole.radii)
-    const {position}=mesh.geometry.attributes
+    const {position}=(mesh as RenderNode).geometry.attributes
     for(let frame=0;frame<16;frame++){
       update(.26*frame)
       for(let i=0;i<mesh.count;i++){
-        mesh.getMatrixAt(i,matrix)
+        ;(mesh as RenderNode).getMatrixAt(i,matrix)
         for(let j=0;j<position.count;j++){
           p.fromBufferAttribute(position,j).applyMatrix4(matrix).divide(limit)
           assert.ok(p.lengthSq()<1)

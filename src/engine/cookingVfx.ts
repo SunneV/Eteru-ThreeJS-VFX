@@ -92,7 +92,7 @@ void main(){
 function cookingRing({name,size,height,color,ticks,direction}){
   const geometry=new T.PlaneGeometry(size,size)
   geometry.rotateX(-Math.PI/2)
-  const uniforms={
+  const uniforms:Record<string,import('three').IUniform>={
     uTime:{value:0},
     uAlpha:{value:0},
     uReveal:{value:0},

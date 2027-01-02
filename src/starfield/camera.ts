@@ -18,7 +18,7 @@ export function director(){
   const rig=pursuit(),response=lensResponse(camera),orbit=freeLook(camera)
   const focus=new T.Vector3(),desired=new T.Vector3(),ray=new T.Raycaster()
   const floor=new T.Plane(new T.Vector3(0,1,0),0),pick=new T.Vector3(),hits=[]
-  const cursor=new T.Vector2(),point=new T.Vector3(),safe={top:0,bottom:0,side:0}
+  const cursor=new T.Vector2(),point=new T.Vector3(),baseSafe={top:0,bottom:0,side:0},safe:typeof baseSafe & {layout?:string,meters?:boolean,thumb?:boolean}=baseSafe
   let width=1,height=1,clearWidth=1,clearHeight=1,horizonRange=96
   let yaw=.56,pitch=.3,boom=20,snap=true,zoom=1
   let spin=.52,elevation=.352,free=false,cinema=false,overview=false,take=-1

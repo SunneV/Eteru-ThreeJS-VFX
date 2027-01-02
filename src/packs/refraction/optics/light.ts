@@ -24,7 +24,9 @@ float bell(float a,float fade){return step(0.,a)*exp(-max(0.,a)*fade);}
 `
 
 // A packet of particles keeps its initial conditions as lower LODs thin its tail.
-export function points(s,name,count,mote,{speck,stretch=4,blending=AdditiveBlending,order=6,fit=true}={}){
+export function points(s,name,count,mote,{speck,stretch=4,blending=AdditiveBlending,order=6,fit=true}:{
+  speck?:string,stretch?:number,blending?:import('three').Blending,order?:number,fit?:boolean
+}={}){
   const {group,detail,uniforms}=s,roll=dice(s.recipe.seed,115+name.length)
   const rand=()=>[roll.next(),roll.next(),roll.next(),roll.next()]
   const n=detail.copies(Math.ceil(count*detail.pick(1,.58,.23)),12)

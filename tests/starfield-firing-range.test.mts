@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tmpdir} from 'node:os'
@@ -66,7 +67,7 @@ test('the range follows the selected mark, calibre and true burst timing and can
     for(const t of [0,.45,1.08,1.6,.02]){
       demo.animate(t)
       for(const [i,part] of tubes.entries()){
-        const material=part.getObjectByName('Muzzle and payload').material
+        const material=(part.getObjectByName('Muzzle and payload') as RenderNode).material
         const {uniforms,defines}=material
         assert.equal(defines.MOVING_LAUNCHER,1)
         if(part.visible)assert.ok(Math.abs(uniforms.seconds.value-(t+.3-i*gun.gap))<1e-5)

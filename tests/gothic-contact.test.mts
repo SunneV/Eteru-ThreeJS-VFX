@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -9,9 +10,9 @@ import {actorSolver,createActor} from '../src/actors/index.js'
 import {createStage} from '../src/stage/index.js'
 import {compileScene,instantiateScene} from '../src/core/scene.js'
 
-const doc=JSON.parse(readFileSync(new URL('../scenes/archmage-gothic-duel.scene.json',import.meta.url)))
+const doc=JSON.parse(readFileSync(new URL('../scenes/archmage-gothic-duel.scene.json',import.meta.url),'utf8'))
 const actor=name=>doc.actors.find(a=>a.as===name)
-const seconds=(actor,phase)=>MathUtils.lerp(...actor.at,phase)*doc.duration
+const seconds=(actor,phase)=>MathUtils.lerp(...actor.at as [number,number],phase)*doc.duration
 
 test('the first reflection and the airborne finale use the moving sockets in display time',async t=>{
   const schedule=compileScene(await resolve(doc),{actorSolver})
@@ -50,8 +51,8 @@ test('the first reflection and the airborne finale use the moving sockets in dis
     const {from,to}=actor('climax_dual_beam_clash').effect.render.params
     scene.group.updateMatrixWorld(true)
     const a=point(from),b=point(to)
-    for(const [side,target,sign] of [['left',a,-1],['right',b,1]]){
-      const beam=scene.group.getObjectByName('clash-beam-'+side)
+    for(const [side,target,sign] of [['left',a,-1],['right',b,1]] as const){
+      const beam:RenderNode=scene.group.getObjectByName('clash-beam-'+side)
       const span=beam.material.uniforms.uSpan.value
       const start=beam.localToWorld(new Vector3(-span/2,0,0)),meet=beam.localToWorld(new Vector3(span/2,0,0))
       assert.ok(start.distanceTo(target)<1e-4,side+' beam must start at the staff')
@@ -66,7 +67,7 @@ test('the first reflection and the airborne finale use the moving sockets in dis
     const {eye,aim,fov}=scene.getCamera(time)
     const camera=new PerspectiveCamera(fov,16/9,.035,100)
     camera.position.fromArray(eye)
-    camera.lookAt(...aim)
+    camera.lookAt(...aim as [number,number,number])
     camera.updateMatrixWorld()
     const {from,to}=beam.effect.render.params
     const seen=[.02,.08,.2,.35,.5,.65,.8].map(k=>point(from).lerp(point(to),k).project(camera))

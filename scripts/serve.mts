@@ -127,7 +127,7 @@ const server=createServer(async (req,res)=>{
       !['none','same-origin',undefined].includes(req.headers['sec-fetch-site']))return res.writeHead(403).end()
     if(pathname==='/__eteru_vfx/live/editor')return updateEditor(req,res)
     if(pathname==='/__eteru_vfx/live/ratings')return ratings(req,res)
-    if(pathname==='/__eteru_vfx/live/library')return library(req,res,server.address().port)
+    if(pathname==='/__eteru_vfx/live/library')return library(req,res,(server.address() as import('node:net').AddressInfo).port)
     if(pathname==='/__eteru_vfx/live/config'){
       if(req.method!=='GET'||req.headers['x-eteru-studio']!=='setup')return res.writeHead(403).end()
       const localConfig={mcpServers:{'eteru-vfx':{command:'node',args:[path.join(root,'mcp','server.mjs')],env:{VFX_WORKSPACE:workspaceRoot}}}}
@@ -170,6 +170,6 @@ server.on('error',error=>{
   process.exitCode=1
 })
 server.listen(port,host,()=>{
-  console.log('Eteru VFX · http://'+host+':'+server.address().port+' · Ctrl+C to stop')
+  console.log('Eteru VFX · http://'+host+':'+(server.address() as import('node:net').AddressInfo).port+' · Ctrl+C to stop')
   log(serveDir?'Static preview':'Development server','· workspace',workspaceRoot)
 })

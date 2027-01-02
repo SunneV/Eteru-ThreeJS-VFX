@@ -15,7 +15,7 @@ export function rift(group,r,view=null){
   root.position.y=2.74
   root.rotation.z=[-.15,-.83,1.57,.14,.0,.51,-.08,-.26][v]
   const u=x=>({value:x})
-  const m={realmCode:u(r.realm??1),realmDepth:u(r.depth??1),t:u(0),phase:u(0),wake:u(0),burst:u(0),seed:u(((r.seed??r.id??0)%71)*1.13),wind:u(new T.Vector2()),
+  const m:Record<string,import('three').IUniform>={realmCode:u(r.realm??1),realmDepth:u(r.depth??1),t:u(0),phase:u(0),wake:u(0),burst:u(0),seed:u(((r.seed??r.id??0)%71)*1.13),wind:u(new T.Vector2()),
     base:u(new T.Color(r.colors[0])),accent:u(new T.Color(r.colors[1])),shine:u(new T.Color(r.colors[2])),
     styl:u(toon?3:paint?2:natural?1:0),amp:u(r.turbulence??1),wide:u((r.aperture??1)*[1.64,.86,1.41,1.24,1.85,1.12,.66,1.55][v]),
     tilt:u(root.rotation.z),form:u(v),detail:u(b)}

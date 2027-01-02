@@ -31,7 +31,7 @@ export function flights(s){
   return paths
 }
 
-export function headAt(s,p,body,out=[]){
+export function headAt(s,p,body?,out=[]){
   const {height,launch,hit:mainHit,radius,drift,curve,spin}=s.cine
   const {x=0,z=0,hit=mainHit,radius:R=radius,roll=0,sign=0}=body||{}
   const prep=unit(p/launch)

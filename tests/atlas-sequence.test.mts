@@ -38,7 +38,7 @@ test('the blade unravels from its actual cross-section and the same tracers sett
 
 test('interactive effects pick in local space, remember motion and discard future samples after a seek',()=>{
   for(const ground of [true,false]){
-    const group=new Group(),frame={},camera=new PerspectiveCamera(45,1,.1,100)
+    const group=new Group(),frame:{pointer?:unknown,history?:unknown[]}={},camera=new PerspectiveCamera(45,1,.1,100)
     group.position.x=2
     group.scale.setScalar(1.7)
     camera.position.set(2,4,6)

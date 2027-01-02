@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -89,7 +90,7 @@ test('laser cut stays deterministic in the captured local frame and follows late
     const actor={...buildShip(parent,key,false),unit:{key,id:1},plan:{config:{seed:529}}}
     const step=laserCut(holder,actor,drift)
     const group=holder.children[0]
-    const hull=group.getObjectByName('Bisected armor and exposed bulkheads')
+    const hull:RenderNode=group.getObjectByName('Bisected armor and exposed bulkheads')
     const uniforms=hull.material.uniforms
     const core=collapse(key)
     assert.ok(group.children.length<=4)

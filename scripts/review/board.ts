@@ -63,7 +63,7 @@ function shuffle(){
   url.searchParams.set('seed',String(1+Math.floor(Math.random()*2147483646)))
   $('#shuffle').href=url
 }
-function paint(scroll){
+function paint(scroll?){
   if(!state)return
   const agents=location.hash==='#agenci'
   $('main').hidden=agents

@@ -10,7 +10,8 @@ export function orbitFrame(targetY,elevation,distance,azimuth,lens=38,targetX=0)
 
 export function railFrame(aim,yaw,height,radius,lens){
   const eye=[aim[0]+radius*sin(yaw),aim[1]+height,aim[2]+radius*cos(yaw)]
-  return {eye,aim,lens,bank:0,half:hypot(height,radius)*tan(lens*PI/360),rush:0}
+  const result={eye,aim,lens,bank:0,half:hypot(height,radius)*tan(lens*PI/360),rush:0}
+  return result as typeof result & {fitLens?:number}
 }
 
 // Adjust only the new frame. Storyboard and external consumers can keep

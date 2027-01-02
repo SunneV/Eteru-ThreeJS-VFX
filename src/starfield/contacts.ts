@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../core/frameTypes.js'
 import {trackedContact} from './approach.js'
 import {classes} from '../combat/space/classes.js'
 import {bearing,clamp,degrees,distance,facing} from './tactics.js'
@@ -95,7 +96,7 @@ function targetTag(ctx,mark,title,color,enemy,player,layout,available){
 }
 
 export function contacts(ctx,lens){
-  const mid={},rim={},top={},bottom={},marks=[],arrow={tag:{}}
+  const mid:ScreenPoint={},rim:ScreenPoint={},top:ScreenPoint={},bottom:ScreenPoint={},marks=[],arrow={tag:{}}
   let count=0,width,current
   function mark(battle,enemy,layout){
     const player=battle.units[0],primary=enemy===trackedContact(battle)

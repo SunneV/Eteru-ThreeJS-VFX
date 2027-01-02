@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -21,7 +22,7 @@ function battle(t,fieldId=5017){
   const event={id:5039,serial:1,source:0,target:1,time:0,flight:1,power:1,from:V(-11,.4,.7)}
   const target=actors[1].group
   const get=name=>ord.getObjectByName(name)
-  const count=()=>{let n=0;ord.traverseVisible(obj=>{if(obj.isMesh)n++});return n}
+  const count=()=>{let n=0;ord.traverseVisible((obj:RenderNode)=>{if(obj.isMesh)n++});return n}
   t.after(()=>{fx.dispose();disposeTree(root)})
   return {root,actors,fx,ord,event,target,get,count}
 }
@@ -35,7 +36,7 @@ test('a moving, rolled ellipsoid keeps distinct contacts and outward normals, wi
   event.from.setScalar(78)
   fx.update(.15)
   const round=get('Battery discharge')
-  const u=get('Muzzle and payload').material.uniforms
+  const u=(get('Muzzle and payload') as RenderNode).material.uniforms
   const world=p=>p.clone().multiplyScalar(round.scale.x).add(round.position)
   close(world(u.launch.value),launch)
   const first=u.contact.value.clone()
@@ -51,10 +52,10 @@ test('a moving, rolled ellipsoid keeps distinct contacts and outward normals, wi
   }
   fx.hit({...event,shield:true,time:1,broken:false})
   fx.update(1.02)
-  const field=get('Reactive armour').material.uniforms
+  const field=(get('Reactive armour') as RenderNode).material.uniforms
   const contact=local(world(u.contact.value),target)
   close(field.site.value,contact.clone().divide(radii).normalize())
-  close(get('Contact star').material.uniforms.outward.value,contact.clone().divide(radii).divide(radii).normalize())
+  close((get('Contact star') as RenderNode).material.uniforms.outward.value,contact.clone().divide(radii).divide(radii).normalize())
   assert.equal(field.ruptured.value,0)
   target.rotation.y+=.39
   target.position.z-=1
@@ -71,7 +72,7 @@ test('lasers follow a moving emitter while each missile leaves at its own time a
     fx.shot({...event,id})
     actors[0].group.position.z+=1
     fx.update(.13)
-    const round=get('Battery discharge'),u=get('Muzzle and payload').material.uniforms
+    const round=get('Battery discharge'),u=(get('Muzzle and payload') as RenderNode).material.uniforms
     const world=p=>p.clone().multiplyScalar(round.scale.x).add(round.position)
     const launch=event.from.clone().add(V(0,0,1))
     close(world(u.releases.value[0]),id===5030?launch:event.from)
@@ -109,7 +110,7 @@ test('only confirmed events create shocks, shield failure throws facets and dire
   fx.shot({...event,serial:3,time:3})
   fx.hit({...event,serial:3,time:4,shield:true,broken:true})
   fx.update(4.29)
-  assert.equal(get('Reactive armour').material.uniforms.ruptured.value,1)
+  assert.equal((get('Reactive armour') as RenderNode).material.uniforms.ruptured.value,1)
   assert.equal(get('Molten armor').count,0)
   fx.update(5.97)
   fx.shot({...event,serial:4,time:6})
@@ -119,7 +120,7 @@ test('only confirmed events create shocks, shield failure throws facets and dire
   assert.ok(chips.count>0)
   assert.equal(get('Shield response · aerie').visible,false)
   const round=get('Battery discharge')
-  const point=local(get('Muzzle and payload').material.uniforms.contact.value.clone()
+  const point=local((get('Muzzle and payload') as RenderNode).material.uniforms.contact.value.clone()
     .multiplyScalar(round.scale.x).add(round.position),target)
   assert.ok(Math.abs(point.x+3)<1e-6)
   fx.update(10)
@@ -158,7 +159,7 @@ test('bounded reuse handles rapid salvos and releases private GPU resources exac
   assert.ok(slots().length<=10)
   for(let i=0;i<32;i++)fx.shot({...event,serial:200+i,time:11})
   assert.ok(slots().length<=16)
-  const mesh=get('Reactive armour')
+  const mesh:RenderNode=get('Reactive armour')
   const resources=[mesh.geometry,mesh.material,get('Molten armor')]
   let disposed=0
   for(const item of resources)item.addEventListener('dispose',()=>disposed++)
@@ -176,7 +177,7 @@ test('an overflow salvo relaunches the matching oldest emitter and drops its pre
   const slots=()=>ord.children.filter(g=>g.name==='Battery discharge')
   const before=slots()
   assert.equal(before.length,16)
-  const resource=get('Muzzle and payload').geometry
+  const resource=(get('Muzzle and payload') as RenderNode).geometry
   let disposed=0
   resource.addEventListener('dispose',()=>disposed++)
   fx.shot({...shot,serial:17,time:.1})
@@ -194,11 +195,11 @@ test('the rack, shell, wake and exhaust share a single clearance arc that stays 
     const source=actors[0].group
     fx.shot({...event,id})
     fx.update(.17)
-    const head=get('Muzzle and payload').material.uniforms
+    const head=(get('Muzzle and payload') as RenderNode).material.uniforms
     const bank=head.departure.value.clone()
     assert.ok(bank.z>0&&bank.w>0)
     for(const name of ['Ionised wake','Exhaust sparks','Guided missile']){
-      const mesh=get(name)
+      const mesh:RenderNode=get(name)
       if(!mesh)continue
       assert.equal(mesh.material.uniforms.departure.value,head.departure.value)
       const {vertexShader,fragmentShader}=mesh.material
@@ -225,7 +226,7 @@ test('missed salvos retain altitude and cannot light a target, even on a stray c
   fx.shot({...event,miss})
   target.position.y=-4
   fx.update(.92)
-  const round=get('Battery discharge'),u=get('Muzzle and payload').material.uniforms
+  const round=get('Battery discharge'),u=(get('Muzzle and payload') as RenderNode).material.uniforms
   for(const [i,p] of u.salvoSites.value.entries()){
     close(p.clone().multiplyScalar(round.scale.x).add(round.position),V(miss.x,miss.y+i*.12,miss.z))
   }
@@ -242,8 +243,8 @@ test('each guided impact sends a wave through the actual point on the moving fie
   fx.shot(event)
   target.rotation.y=.6
   fx.hit({...event,time:1,shield:true})
-  const field=get('Reactive armour').material.uniforms
-  const head=get('Muzzle and payload').material.uniforms
+  const field=(get('Reactive armour') as RenderNode).material.uniforms
+  const head=(get('Muzzle and payload') as RenderNode).material.uniforms
   const round=get('Battery discharge')
   assert.equal(field.fieldShots.value,head.count.value)
   assert.equal(field.fieldDelay.value,head.delay.value)

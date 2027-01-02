@@ -6,6 +6,19 @@ import {fxMaterial} from '../core/material.js'
 import {STUDIO_FLOOR_Y} from '../engine/soundstage.js'
 import {MAX_HAZARDS} from './arena.js'
 
+interface CraterShape {
+  fade?:number
+  size?:number
+  from?:number
+  width?:number
+  x?:number
+  z?:number
+  stress?:number
+  cos?:number
+  sin?:number
+}
+
+
 const CAPACITY=16,LIFE=8.6
 const CHIPS=[6,12,22]
 const bindings=`uniform vec4 openings[${CAPACITY}];`
@@ -177,7 +190,7 @@ function batches(parent,openings,openingCount){
 }
 
 function terrainBank(){
-  const sites=Array.from({length:CAPACITY},()=>({age:LIFE,order:0,color:new T.Color()}))
+  const sites=Array.from({length:CAPACITY},():{age:number,order:number,color:import('three').Color} & CraterShape=>({age:LIFE,order:0,color:new T.Color()}))
   const queue=Array.from({length:MAX_HAZARDS},()=>({x:0,z:0,radius:0,color:new T.Color()}))
   let clock=-1,serial=0,pending=0
   function clearSites(){

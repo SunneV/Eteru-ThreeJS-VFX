@@ -19,14 +19,14 @@ function firstActiveNode(model,time){
   return first?.id
 }
 
-function presetDoc(s={}){
+function presetDoc(s:{short?:string,kind?:string,main?:unknown,mods?:unknown[],duration?:number}={}){
   const layers=[{as:s.short||'Main',effect:{render:{kind:s.kind}},mute:s.main===false}]
   for(const name of s.mods??[])layers.push({as:name,mod:true,effect:{render:{kind:name}}})
   return {level:layers.length>1?'composition':'effect',name:s.short||'Effect',duration:s.duration||4,layers}
 }
 
 export function createNodeGraphDrawer({stageEl,getDoc,getState,getSchedule,getTime,getDuration,getPreviewBinding,getRevision,
-  onSeek,onMutateDoc,onToggleStateLayer,onClose}={}){
+  onSeek,onMutateDoc,onToggleStateLayer,onClose}:import('../core/editorPorts.js').EditorPorts={}){
   const drawer=typeof document!=='undefined'?document.createElement('section'):null
   let open=false,all=false,selectedId=null,context=null,model=null,duration=4
   let shots=[],shotMode=false,cut=-1

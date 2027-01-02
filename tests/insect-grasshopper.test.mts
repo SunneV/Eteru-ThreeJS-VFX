@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Vector3} from 'three'
@@ -20,7 +21,7 @@ function world(pt,uniforms){
 
 test('grasshopper holds alternating tripods, then the hind feet alone push off the flexing blade',()=>{
   for(const seed of seeds)for(const weight of powers){
-    const own=plan(seed),uniforms={},pose=rig({own,uniforms},flight(own,weight))
+    const own=plan(seed),uniforms:Record<string,import('three').IUniform>={},pose=rig({own,uniforms},flight(own,weight))
     const {uBones}=uniforms,remember=Array.from({length:6},()=>null)
     let folded=false,extended=false
     for(let i=156;i<=826;i++){
@@ -100,7 +101,7 @@ test('wing timing and the centre of thrust stay with both hind feet across detai
       const recipe={...grasshopper,seed,lod,spellReach,hitPower:1.6}
       const tick=play(group,recipe,grasshopper,s=>show(varyStage(s,plan(seed))))
       try{
-        const mesh=group.children.find(c=>c.name.includes('Hindwings'))
+        const mesh:RenderNode=group.children.find(c=>c.name.includes('Hindwings'))
         const u=mesh.material.uniforms
         tick(lift)
         const mid=new Vector3()
@@ -128,7 +129,7 @@ function grains(seed,lod){
   const group=new Group(),recipe={...grasshopper,seed,lod,density:1}
   const tick=play(group,recipe,grasshopper,stage=>show(varyStage(stage,plan(seed))))
   try{
-    const mesh=group.children.find(part=>part.name.includes('loose grains'))
+    const mesh:RenderNode=group.children.find(part=>part.name.includes('loose grains'))
     return ['seat','trait'].map(name=>mesh.geometry.attributes[name].array.slice())
   }finally{
     tick.dispose()

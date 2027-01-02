@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/blocks/runtime.js'
@@ -48,7 +49,7 @@ test('the thermal front rises into the cloud deck, then clears the camera and ex
     at(.48)
     assert.deepEqual([uRadius.value,uWave.value,uOpen.value],state)
     at(1)
-    fx.group.traverseVisible(node=>assert.ok(!node.isMesh,'invisible layers must not write depth'))
+    fx.group.traverseVisible((node:RenderNode)=>assert.ok(!node.isMesh,'invisible layers must not write depth'))
   }finally{fx.dispose()}
 })
 
@@ -65,7 +66,7 @@ test('density and embers are seeded, shared across materials and released exactl
     assert.notDeepEqual(data(a).subarray(0,16),data(c).subarray(0,16))
     assert.deepEqual(embers(a),embers(b))
     assert.notDeepEqual(embers(a).subarray(0,16),embers(c).subarray(0,16))
-    a.group.traverse(o=>{
+    a.group.traverse((o:RenderNode)=>{
       if(o.isMesh)assert.equal(o.material.uniforms.uVolume.value,texture(a))
     })
   }finally{a.dispose();b.dispose();c.dispose()}
@@ -78,12 +79,12 @@ test('all blast LODs stay within their published vertex and draw budgets even at
     const budget=BLOCK_BY_ID[kind].budgets['lod'+lod]
     try{
       let verts=0
-      fx.group.traverse(node=>{if(node.geometry)verts+=node.geometry.attributes.position.count})
+      fx.group.traverse((node:RenderNode)=>{if(node.geometry)verts+=node.geometry.attributes.position.count})
       assert.ok(verts<=budget.verts,'LOD '+lod+' has '+verts+' vertices')
       for(let i=0;i<=100;i++){
         fx.update(i*8.2/100)
         let draws=0
-        fx.group.traverseVisible(o=>{if(o.isMesh)draws++})
+        fx.group.traverseVisible((o:RenderNode)=>{if(o.isMesh)draws++})
         assert.ok(draws<=budget.draws)
         for(const {value} of Object.values(uniforms(fx))){
           if(typeof value==='number')assert.ok(Number.isFinite(value))

@@ -18,8 +18,8 @@ const browsers=[
 ].filter(Boolean)
 
 // Starts scripts/serve.mjs on a free port and returns its origin.
-export async function serve({directory,workspace}={}){
-  const env={...process.env,PORT:'0'}
+export async function serve({directory,workspace}:{directory?:string,workspace?:string}={}){
+  const env:NodeJS.ProcessEnv={...process.env,PORT:'0'}
   if(directory)env.SERVE_DIR=directory
   if(workspace)env.VFX_WORKSPACE=workspace
   const child=spawn(process.execPath,[path.join(root,'scripts','serve.mjs')],{cwd:root,env,stdio:['ignore','pipe','pipe'],windowsHide:true})
@@ -59,7 +59,7 @@ export const probe=`(()=>{
   window.__vfxProbe={programs:()=>live.size}
 })()`
 
-export async function launch({profile,args=[]}={}){
+export async function launch({profile,args=[]}:{profile?:string,args?:string[]}={}){
   const exe=browsers.find(file=>existsSync(file))
   if(!exe)throw Error('No Edge or Chrome found. Set VFX_BROWSER.')
   // Use a private profile even for concurrent runs with the same prefix.
@@ -89,7 +89,7 @@ export async function launch({profile,args=[]}={}){
     cdp=await connect(endpoint)
     pid=await browserPid(cdp)
     const version=await send('Browser.getVersion')
-    return {page:options=>openPage(cdp,options),close,version,executable:exe}
+    return {page:(options?)=>openPage(cdp,options),close,version,executable:exe}
   }catch(error){
     await close()
     throw error
@@ -111,7 +111,7 @@ export async function openPage(cdp,{init=probe}={}){
   }
   try{
     const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true})
-    const call=(method,params)=>send(method,params,sessionId,
+    const call=(method,params?)=>send(method,params,sessionId,
       method==='Runtime.evaluate'&&params?.timeout?params.timeout+5000:undefined)
     const errors=[]
     off=cdp.on(msg=>{

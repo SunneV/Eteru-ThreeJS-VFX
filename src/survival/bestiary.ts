@@ -14,8 +14,9 @@ export function enemySpeed(def,seconds){
 }
 
 const count=n=>Number.isSafeInteger(n)&&n>0?n:0
-export function records(saved,run){
-  const merged={}
+export interface Discovery {seen:number,kills:number,read?:boolean}
+export function records(saved,run?){
+  const merged:Record<string,Discovery>={}
   const current=run&&!run.practice&&!run.receipt?run.bestiary:null
   for(const id of species){
     const old=saved?.[id],live=current?.[id]

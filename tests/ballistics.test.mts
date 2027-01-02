@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import '../src/runtime.js'
@@ -98,7 +99,7 @@ test('GPU paths and shield uniforms share the solver data for every contact',()=
       const paths=shotPlan(s)
       fx.update(paths.at(-1).hit,[7,3])
       let field,body
-      fx.group.traverse(o=>{
+      fx.group.traverse((o:RenderNode)=>{
         if(o.name==='Localized impact surface')field=o
         if(o.geometry?.attributes.originData?.meshPerAttribute===1)body=o
       })

@@ -13,7 +13,7 @@ export const installHelp=()=>`<details class="svInstall"><summary>${t('survivalM
 // The button names the way the screen will turn.
 export const turnButton=upright=>button('turn',t(upright?'survivalMenu.sideways':'survivalMenu.upright'))
 
-export const welcome=(touch,upright)=>`<div class="svWelcome">
+export const welcome=(touch,upright?)=>`<div class="svWelcome">
   <header><small class="svTag">Eteru</small><h1>${t('survival.title')}</h1></header>
   ${touch.install?'<section class="svInstall"><b>'+t('survivalMenu.installTitle')+'</b>'+steps()+'</section>':''}
   <div class="svStart">${button('start',t('survivalMenu.play'),'svPrimary')}

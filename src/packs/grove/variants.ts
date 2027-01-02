@@ -107,14 +107,14 @@ function tree(plant,d){
   const crown=habit.lobe*between(1.08,1.24),tip=trunk.getPointAt(1)
   lobes.push([tip.x+spread(.12),tall+crown*habit.flat*.18,tip.z+spread(.12),crown,crown*habit.flat*1.02,crown*between(.94,1.04)])
   for(let i=0;i<count;i++){
-    const h=count<2?0:i/(count-1),t=mix(...habit.span,h)+spread(.025)
+    const h=count<2?0:i/(count-1),t=mix(...habit.span as [number,number],h)+spread(.025)
     let angle=turn+i*GOLDEN+spread(.28)
     // A sheltered tree carries its boughs on the lee side.
     if(habit.side){
       const off=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))
       angle=heading+off*(1-habit.side*.55)
     }
-    const reach=mix(...habit.reach,h)*between(.84,1.16),rise=habit.rise*between(.7,1.25)*(1-.25*h)
+    const reach=mix(...habit.reach as [number,number],h)*between(.84,1.16),rise=habit.rise*between(.7,1.25)*(1-.25*h)
     const r=habit.lobe*between(.80,1.10)*mix(1.02,.90,h)
     trunk.getPointAt(t,start)
     const dx=Math.cos(angle),dz=Math.sin(angle),bend=spread(.22)
@@ -198,7 +198,7 @@ function shrub(plant,d){
 }
 
 const kept=new Map()
-export function plantFor(variant,seed,stage=1){
+export function plantFor(variant,seed?,stage=1){
   if(variant>=species.length&&Number.isInteger(variant))return layout(variant,seed,stage)
   const plant=species[variant]??species[0]
   if(seed==null||seed===plant.seed)return plant

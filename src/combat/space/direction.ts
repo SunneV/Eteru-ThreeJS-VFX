@@ -162,7 +162,7 @@ export function orbitCamera(plan,framing,actors,pilots=[]){
   const shots=shotPlan(plan),move=lensMotion(plan,shots),track=targetTrack(plan,shots,actors)
   const tracked=sample(),nose=new T.Vector3()
   const start=midpoint(actors,plan.entry),end=midpoint(actors,duration)
-  const center=new T.Vector3(),aim=new T.Vector3(),axis=new T.Vector3(),frame={}
+  const center=new T.Vector3(),aim=new T.Vector3(),axis=new T.Vector3(),frame:Partial<Record<'travel'|'exit'|'yaw'|'pitch'|'wave'|'lens'|'aperture'|'jump'|'roll'|'take',number>>={}
   const side=sideTripod(actors,duration,tracked,nose)
   const clearLens=lensClearance(actors,tracked,nose,rate)
   const close=closeShots(plan,shots,pilots),before=new T.Vector3()

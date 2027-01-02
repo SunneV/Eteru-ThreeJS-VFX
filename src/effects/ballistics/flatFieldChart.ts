@@ -67,8 +67,9 @@ export function fieldChart(type){
   const id=fieldTypes.indexOf(type)
   if(id<=0)return
   const square=id===2||id===4
-  const chart={type,id,tint:colors[id],cells:cellsOf(type,square),
+  const baseChart={type,id,tint:colors[id],cells:cellsOf(type,square),
     boundary:boundary(type,square,R),rim:boundary(type,square,R-.041),inner:boundary(type,square,R-.14)}
+  const chart:typeof baseChart & {lines?:number[][],seal?:unknown}=baseChart
   if(id===2||id===4||id===5)chart.lines=lattice(type,id===5?[-1,1]:[1])
   if(id===3)chart.seal=seal(type)
   charts.set(type,chart)

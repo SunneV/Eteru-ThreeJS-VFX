@@ -27,7 +27,7 @@ export function rookWings(r,{lod,quality,random}){
     for(let i=0;i<=N;i++){
       const u=i/N,q=i<N?at(f,(i+1)/N,off*sin(PI*(i+1)/N)):p,k=ribbon.reserve(2)
       for(const side of [0,1]){
-        set3(ribbon.data.position,k+side,...p);set3(ribbon.data.coord,k+side,u,side?1:-1,salt)
+        set3(ribbon.data.position,k+side,...p as [number,number,number]);set3(ribbon.data.coord,k+side,u,side?1:-1,salt)
         set4(ribbon.data.launch,k+side,q[0]-a[0],q[1]-a[1],q[2]-a[2],role);set4(ribbon.data.event,k+side,f.born,24,width,1)
         set4(ribbon.data.plume,k+side,f.side,f.v,u,f.back)
       }
@@ -85,7 +85,7 @@ export function rookWings(r,{lod,quality,random}){
 // The ribbon shader of the pack on a flight. `age` runs with the growth of a
 // feather, stands while the wings beat, is young again under a stroke and burns
 // out from the shoulders to the tips after the blow.
-export const rookLines=([vertex,fragment],fine)=>[vertex
+export const rookLines=([vertex,fragment]:readonly string[],fine)=>[vertex
   .replace('age=(phase-event.x-event.y*coord.x)/event.w;',`
     float t=(phase-since)*percent,s0=plume.z,late=t-.06*plume.y-.05*step(5.5,launch.w)*s0;
     vec3 root=vec3(plume.x*.15,0.,0.);

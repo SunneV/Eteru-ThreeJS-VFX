@@ -47,7 +47,7 @@ export function createCreativeShelf({root,layout,projects,rawDoc,getState,getTim
     const text=at.map(p=>formatNumber(p*rawDoc().duration,2,2)).join(' – ')+unit(' s')
     if(label.textContent!==text)label.textContent=text
   }
-  function renderShelfGrid(scroll) {
+  function renderShelfGrid(scroll?) {
     const grid = find('#crShelfGrid')
     if (!grid) return
     const q = shelfSearch.trim().toLocaleLowerCase(locale)

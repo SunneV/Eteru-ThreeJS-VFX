@@ -4,11 +4,12 @@ import {normalizeColorDirector, resolveRolePalette} from '../core/creativeColor.
 import {clamp, createBlockLayer, GROUND_BLOCKS} from './creativeBlocks.js'
 
 export function createEmptyCreativeDoc() {
-  return {
+  const result={
     format: FORMAT, level: 'composition', name: 'Untitled', duration: 3.6,
     description: '', loop: true, beats: [], layers: [], seed: 42077,
     colorDirector: normalizeColorDirector({enabled: false})
   }
+  return result as typeof result & {timeWarp?:unknown[],postFx?:unknown[],cameraTrack?:{keys:unknown[]}}
 }
 
 export function createBlankCreativeDoc(name = 'Creative Spell Draft') {
@@ -111,7 +112,7 @@ const COMBAT_TYPE_BLOCKS = {
   special: {lead: 'blk-inferno-plume', impact: 'blk-crater-burst', wave: 'blk-shockwave-ring'}
 }
 
-export function combatToCreativeDoc(combatCfg = {}) {
+export function combatToCreativeDoc(combatCfg:{type?:string,variant?:string,colors?:string[],count?:number,seed?:number,protector?:number,defenses?:string[]} = {}) {
   if (combatCfg.type === 'special' && (combatCfg.variant ?? 'angelic') === 'angelic') {
     const config = angelRecipe(combatCfg)
     const {duration, beats} = angelTimeline(config)

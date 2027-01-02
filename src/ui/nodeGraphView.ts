@@ -18,7 +18,7 @@ export const cues=n=>n.motions??n.displayShots??n.meta?.rig?.motions??n.meta?.sh
 export const cueAt=c=>c.displayAt===undefined?c.at?.[0]??0:c.displayAt
 const cueName=c=>c.displayName??motionText(c.clip)??c.as??c.camera??t('nodes.shot')
 export const keywords=s=>String(s).toLocaleLowerCase(locale).replace(/[_\- ]+/g,' ')
-function nodeButton(n,duration,cls='',extra=''){
+function nodeButton(n,duration,cls='',extra:{labels?:string,direction?:string}={}){
   const time=seconds(n.at[0]*duration)+' – '+seconds(n.at[1]*duration)
   return `<button type="button" class="ngNode ${cls} ${n.muted?'muted':''}" data-node-id="${esc(n.id)}"
       title="${esc(titleOf(n))} · ${esc(subtitleOf(n))} · ${time}">
@@ -69,7 +69,7 @@ export function connections(model,selected,duration){
   </div>`
 }
 
-function action(name,label,pressed){
+function action(name,label,pressed?){
   return `<button type="button" class="seg" data-ng="${esc(name)}"${pressed===undefined?'':' aria-pressed="'+pressed+'"'}>${label}</button>`
 }
 
@@ -99,7 +99,9 @@ function controls(n,raw,model,duration,presetId){
 // Keep list controls mounted while an edit changes flags or timing. Stable
 // IDs preserve focus and scroll, including names containing colons.
 export function updateIndex(list,index,nodes,duration){
-  const remaining=new Map(index.map(row=>[row.node.id,row]))
+  type IndexRow={el:HTMLButtonElement,name:HTMLElement,label:HTMLElement,time:HTMLElement,
+    node?:{id:string},key?:string}
+  const remaining=new Map<string,IndexRow>(index.map(row=>[row.node.id,row]))
   const next=[]
   let cursor=list.firstElementChild
   for(const node of nodes){

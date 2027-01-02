@@ -323,7 +323,7 @@ export function phantom(group,{kind,uniforms,detail,signs,size=1.1}){
   const own={uPower:{value:0},uFire:{value:1},uLean:{value:0},uSway:{value:0},uStream:{value:.5},uKind:{value:kind},uGrip:{value:[1,1]},uGlow:{value:[0,0]},...Object.fromEntries(['uHand','uElbow','uPalm','uCuff'].map(k=>[k,{value:[new Vector3(),new Vector3()]}])),uWind:{value:new Vector3()},uHead:{value:new Vector2()},uPlace:{value:new Vector4()},uPixel:{value:.001}}
   const material=fxMaterial({vertex,fragment:paint,side:BackSide,transparent:true,depthWrite:false,premultipliedAlpha:true,defines:{STEPS:detail.pick(72,46,28)},
     uniforms:{...uniforms,...own,uSigns:{value:signs},uGrit:{value:gritTile()},uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft}})
-  const mesh=new Mesh(new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2)),material)
+  const mesh=new Mesh(new BoxGeometry(...HIGH.map((v,i)=>v-LOW[i])).translate(...HIGH.map((v,i)=>(v+LOW[i])/2) as [number,number,number]),material)
   material.onBeforeRender=(renderer,scene,camera)=>{
     soft.value=sampleParticleDepth(renderer,camera,depth,projection)?1:0
     material.depthTest=!soft.value

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -125,13 +126,13 @@ test('a single feather swings while it falls and a stroke lifts it',()=>{
 
 test('only wings, hands and loose feathers fly, the map goes with the effect',()=>{
   const base={colors:['#112233','#667788','#ddeeff'],duration:3,style:'cinematic',density:1,seed:11}
-  const build=(score,extra)=>{const group=new T.Group();celestia(group,{...base,score,...extra},(name,{lance})=>{if(name==='moth')lance([0,0,0],[1,1,0],.1,1,5);return name==='moth'});return group}
+  const build=(score,extra?)=>{const group=new T.Group();celestia(group,{...base,score,...extra},(name,{lance})=>{if(name==='moth')lance([0,0,0],[1,1,0],.1,1,5);return name==='moth'});return group}
   const plain=build(['sun','wolf','moth','tree']),flown=build(['wings','flock','hands','feathers'])
   try{
-    const [ribbon,dust]=plain.children,vertex=ribbon.material.vertexShader
-    assert.ok(!vertex.includes('airborne')&&!dust.material.vertexShader.includes('airborne'))
-    assert.ok(ribbon.geometry.attributes.modes.array.includes(5)&&ribbon.geometry.attributes.modes.array.includes(8))
-    const own=flown.children[0].material,maps=Object.values(own.uniforms).map(u=>u.value).filter(v=>v?.isTexture)
+    const [ribbon,dust]=plain.children,vertex=(ribbon as RenderNode).material.vertexShader
+    assert.ok(!vertex.includes('airborne')&&!(dust as RenderNode).material.vertexShader.includes('airborne'))
+    assert.ok((ribbon as RenderNode).geometry.attributes.modes.array.includes(5)&&(ribbon as RenderNode).geometry.attributes.modes.array.includes(8))
+    const own=(flown.children[0] as RenderNode).material,maps=Object.values(own.uniforms).map(u=>u.value).filter(v=>v?.isTexture)
     assert.equal(maps.length,4)
     assert.ok(own.vertexShader.includes('airborne'))
     let freed=0
@@ -143,7 +144,7 @@ test('only wings, hands and loose feathers fly, the map goes with the effect',()
 })
 
 test('wings wait for the blow of their score, a loop strokes near its middle',()=>{
-  const fly=(score,extra)=>{
+  const fly=(score,extra?)=>{
     const r={id:11,duration:3.4,...extra},{list,uniforms}=scoreFlights(r,score,()=>[]),{plan,key}=list[0]
     return {plan,fade:uniforms.fading.value.toArray()[key],heavy:plan.strokes.reduce((a,b)=>b[2]>a[2]?b:a)[0]}
   }
@@ -165,7 +166,7 @@ test('every feather of a fan has its own place in the row',()=>{
   const group=new T.Group()
   celestia(group,{colors:['#112233','#667788','#ddeeff'],duration:3,style:'cinematic',density:1,seed:11,score:['feathers','sun','moon','rose']})
   try{
-    const {modes,attrs}=group.children[0].geometry.attributes,ids=new Set()
+    const {modes,attrs}=(group.children[0] as RenderNode).geometry.attributes,ids=new Set()
     for(let i=0;i<modes.count;i++)if(modes.getY(i)>=15&&modes.getY(i)<16)ids.add(modes.getY(i))
     assert.deepEqual([...ids].sort((a,b)=>a-b),Array.from({length:23},(_,i)=>15+i/32))
     assert.equal(attrs.count,modes.count)

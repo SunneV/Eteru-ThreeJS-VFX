@@ -32,10 +32,10 @@ export function turned({width,height,data}){
   return {width,height,data:out}
 }
 const breath=()=>new Promise(resolve=>setTimeout(resolve))
-let last={}
+let last:{key?:string,files?:unknown[]}={}
 // One after another, so the page that asks for them can draw its progress. The
 // same seed and colours are painted once: a new size or tempo changes nothing.
-export async function paintedFiles(record,{progress,signal}={}){
+export async function paintedFiles(record,{progress,signal}:{progress?:(...args:unknown[])=>void,signal?:AbortSignal}={}){
   const key=record.seed+record.colors.join()
   if(last.key===key)return last.files
   const [deep,body,glow]=record.colors.map(linear),look={deep,body,glow,pattern:record.seed%97*.41+3.3}

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -61,9 +62,9 @@ for(const hero of HEROES){
 
   test(`${id} wears five armor tiers and grows luminous runes in place`,t=>{
     const {actor,frame,find,outer}=fixture(t,id)
-    const armorMesh=find('hero_armor'),geometry=armorMesh.geometry
-    const light=find('eye_L_glow').material
-    const map=outer.material.emissiveMap
+    const armorMesh:RenderNode=find('hero_armor'),geometry=armorMesh.geometry
+    const light=(find('eye_L_glow') as RenderNode).material
+    const map=(outer as RenderNode).material.emissiveMap
     frame()
     assert.equal(geometry.drawRange.count,0)
     assert.equal(armorMesh.visible,true)
@@ -78,12 +79,12 @@ for(const hero of HEROES){
         weapons:{[hero.startWeapon]:armor},passives:{},ultimateLevel:1,evolved:{}}
       actor.setProgress(run)
       frame()
-      assert.equal(find('hero_armor').geometry,geometry)
+      assert.equal((find('hero_armor') as RenderNode).geometry,geometry)
       assert.equal(armorMesh.visible,true)
       assert.ok(geometry.drawRange.count>count)
       count=geometry.drawRange.count
       assert.equal(find('hero_gauntlet').visible,armor>=3)
-      assert.equal(map,outer.material.emissiveMap)
+      assert.equal(map,(outer as RenderNode).material.emissiveMap)
       const ink=map.image.data.reduce((sum,v)=>sum+v,0)
       assert.ok(ink>runes)
       runes=ink
@@ -104,7 +105,7 @@ for(const hero of HEROES){
 
 test('independent power sources increase the glow without equipping armor',t=>{
   const {actor,frame,find}=fixture(t,'mage')
-  const light=find('eye_L_glow').material
+  const light=(find('eye_L_glow') as RenderNode).material
   const sparks=find('hero_sparks')
   frame()
   const baseline=light.emissiveIntensity
@@ -113,7 +114,7 @@ test('independent power sources increase the glow without equipping armor',t=>{
     actor.setProgress(perk)
     frame()
     assert.ok(light.emissiveIntensity>baseline)
-    assert.equal(find('hero_armor').geometry.drawRange.count,0)
+    assert.equal((find('hero_armor') as RenderNode).geometry.drawRange.count,0)
   }
   actor.setProgress({weapons:{orb:5}})
   frame()
@@ -142,7 +143,7 @@ test('the dash owns the pose during a block and reset cancels every pending acti
   const {actor,find,frame}=fixture(t,'knight')
   frame()
   const ready=actor.getWeaponSegment().tip.clone()
-  const color=find('dummy_torso').material.color.clone()
+  const color=(find('dummy_torso') as RenderNode).material.color.clone()
   assert.equal(find('knight_art_shield').visible,false)
   actor.triggerHit()
   actor.triggerCast()
@@ -160,7 +161,7 @@ test('the dash owns the pose during a block and reset cancels every pending acti
   actor.reset()
   frame()
   near(actor.getWeaponSegment().tip,ready)
-  assert.ok(find('dummy_torso').material.color.equals(color))
+  assert.ok((find('dummy_torso') as RenderNode).material.color.equals(color))
   assert.equal(find('knight_art_shield').visible,false)
 })
 
@@ -169,7 +170,7 @@ test('portal collapse is centered on the actor and cloth resets at the exit',t=>
   const origin=new T.Vector3(27,0,-13)
   frame(0,{x:origin.x,z:origin.z})
   const tip=actor.getWeaponSegment().tip.clone()
-  const pos=outer.geometry.attributes.position
+  const pos=(outer as RenderNode).geometry.attributes.position
   const p=new T.Vector3().fromBufferAttribute(pos,pos.count-1)
   actor.setVisibility(.23)
   near(actor.getWeaponSegment().tip,tip.lerp(origin,.77))
@@ -186,7 +187,7 @@ test('portal collapse is centered on the actor and cloth resets at the exit',t=>
 
 test('a running reversal keeps the hem below the witch hat',t=>{
   const {outer,frame,find}=fixture(t,'witch')
-  const pos=outer.geometry.attributes.position
+  const pos=(outer as RenderNode).geometry.attributes.position
   const head=find('dummy_head_pivot')
   let x=0
   for(let n=0;n<64;n++){
@@ -201,7 +202,7 @@ test('a running reversal keeps the hem below the witch hat',t=>{
 
 test('time dilation, a long frame and a pause leave cloth finite and anchored',t=>{
   const {actor,outer,find,frame}=fixture(t,'ranger')
-  const pos=outer.geometry.attributes.position
+  const pos=(outer as RenderNode).geometry.attributes.position
   let elapsed=0
   for(const delta of [dt,dt/24,dt/12,.084,dt,dt/2,dt]){
     elapsed+=delta
@@ -226,7 +227,7 @@ test('a hero releases both scene roots and exactly one copy of each local GPU re
     disposals.set(resource,0)
     resource.addEventListener('dispose',()=>disposals.set(resource,disposals.get(resource)+1))
   }
-  scene.traverse(node=>{
+  scene.traverse((node:RenderNode)=>{
     if(!node.isSprite)track(node.geometry)
     if(node.isInstancedMesh)track(node)
     track(node.material)

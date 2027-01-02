@@ -40,7 +40,7 @@ export async function sceneLibrary(readScene,{scope='',signal}={}){
   }
   return items
 }
-export function findSceneEffects(items,query='',filters={},aliasesFor){
+export function findSceneEffects(items,query='',filters={},aliasesFor?){
   const words=foldSearch(query).split(/[.\s_-]+/).filter(Boolean)
   const matches=(a,b)=>b==null||String(a).toLowerCase()===String(b).toLowerCase()
   return items.filter(e=>{

@@ -43,10 +43,11 @@ export function createSurvivalRenderer(canvas,audio){
   const bodies=createSurvivalRenderers(scene)
   const count=createCountStage(scene)
   const passage=createPassageRift(scene,world,bodies)
-  const preset={
+  const basePreset={
     style:'cinematic',exposure:1,bloom:.71,saturation:1.04,contrast:1.02,
     vignette:.83,air:.04,lensBlur:0,quality:'auto',resolve:.96
   }
+  const preset:typeof basePreset & {soft?:boolean}=basePreset
   // Three traverses hidden pools here. Compile them for the film target
   // before the first telegraph, without ever showing them on the canvas.
   let prepared=false

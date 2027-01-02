@@ -66,7 +66,7 @@ export function installSoftParticles(root){
 
 export function particlePass(renderer,frame){
   let copy,ready=false,soft=true
-  const bindings=new Set()
+  const bindings=new Set<import('three').IUniform>()
   function sample(camera,depth,projection){
     if(!soft||renderer.getRenderTarget()!==frame||!frame.depthTexture||renderer.capabilities.logarithmicDepthBuffer)return false
     if(!ready){

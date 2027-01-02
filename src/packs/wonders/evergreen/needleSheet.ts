@@ -18,7 +18,7 @@ const clamp01=x=>x<0?0:x>1?1:x
 const plate=()=>({light:new Float32Array(HALF*HALF),tip:new Float32Array(HALF*HALF),snow:new Float32Array(HALF*HALF),cover:new Float32Array(HALF*HALF)})
 // A stroke that swells and runs out to a point. `value` and `tip` go from its
 // root to its end.
-function stroke(p,[x,y],[u,v],wide,value,tip){
+function stroke(p,[x,y]:readonly number[],[u,v],wide,value,tip){
   const ax=x*HALF,ay=y*HALF,dx=(u-x)*HALF,dy=(v-y)*HALF,length=dx*dx+dy*dy||1e-9,r=wide*HALF,reach=r+1
   const x0=max(1,floor(min(ax,ax+dx)-reach)),x1=min(HALF-1,ceil(max(ax,ax+dx)+reach)),y0=max(1,floor(min(ay,ay+dy)-reach)),y1=min(HALF-1,ceil(max(ay,ay+dy)+reach))
   for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){
@@ -32,7 +32,7 @@ function stroke(p,[x,y],[u,v],wide,value,tip){
     p.cover[k]=a+p.cover[k]*b
   }
 }
-function heap(p,[x,y],wide,high){
+function heap(p,[x,y]:readonly number[],wide,high){
   const cx=x*HALF,cy=y*HALF,r=wide*HALF
   for(let j=max(1,floor(cy-r));j<min(HALF-1,cy+r);j++)for(let i=max(1,floor(cx-r));i<min(HALF-1,cx+r);i++){
     const q=1-((i+.5-cx)**2+(j+.5-cy)**2)/(r*r)

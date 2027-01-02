@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -10,7 +11,7 @@ import {createCombat} from '../src/combat/runtime.js'
 import {attacks} from '../src/combat/plan.js'
 import {bladeEmbers} from '../src/combat/flight.js'
 
-const load=id=>JSON.parse(readFileSync(new URL('../scenes/'+id+'.scene.json',import.meta.url)))
+const load=id=>JSON.parse(readFileSync(new URL('../scenes/'+id+'.scene.json',import.meta.url),'utf8'))
 const near=(x,y,tol=1e-8)=>assert.ok(Math.abs(x-y)<tol,x+' vs '+y)
 
 test('unequal pose keys share velocity, hold still and never overshoot a reversal',()=>{
@@ -80,7 +81,7 @@ test('the casting wake follows the orb and replays identically across a seek',as
   t.after(()=>fx.dispose())
   const start=doc.actors.find(a=>a.as==='crimson_tracking_beam').at[0]*doc.duration
   const actor=fx.group.getObjectByName('ivory_mage')
-  const fan=actor.getObjectByName('Staff sweep'),arc=actor.getObjectByName('Release arc')
+  const fan:RenderNode=actor.getObjectByName('Staff sweep'),arc:RenderNode=actor.getObjectByName('Release arc')
   const sample=()=>{
     fx.update(start+.08)
     fx.group.updateMatrixWorld(true)

@@ -19,7 +19,7 @@ const log=diagnostic('Capture')
 const extensions=['jpg','mp4','gif']
 const list=value=>value?.split(',').map(s=>s.trim())
 
-export function jobs(rows,options,baseline){
+export function jobs(rows,options,baseline?){
   const ids=list(options.ids)?.map(Number)
   const modes=list(options.modes)
   for(const id of ids||[])if(!rows.some(r=>r.id===id))throw Error('Unknown preview '+id)

@@ -169,7 +169,7 @@ function seriesMatch(e,key){
 // Fast indexed search over `arranged` (built lazily on first query).
 let index=null,indexLanguage='en'
 const groupIndices=new Map()
-function getIndex(search){
+function getIndex(search?){
   // Non-text filters reuse the same numeric facets. Pay the cost of indexing
   // a translation only on a real query in that language, once per switch.
   if(!index||(search&&indexLanguage!==lang)){
@@ -213,8 +213,22 @@ const allValue='all'
 const hasFilter=v=>v!==undefined&&v!==null&&v!==''&&v!==allValue
 
 export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinematic'){
+  return queryCardPage(f,query,favorites,recent,style).items
+}
+
+// The UI needs every visible card. API callers can collect just one window
+// while retaining an exact total and the same ordering and family selection.
+export function queryCardPage(f,query='',favorites=new Set(),recent=[],style='cinematic',start=0,limit=Infinity){
   const q=fold(query.trim()).replace(/^#/,'')
-  if(/^\d+$/.test(q))return [byId.get(+q)].filter(Boolean)
+  if(/^\d+$/.test(q)){
+    const item=byId.get(+q)
+    return {items:item&&start===0&&limit>=1?[item]:[],total:item?1:0}
+  }
+  // The initial view already has its featured order. Do not initialize all
+  // translated labels, search tokens and bitsets just to display these cards.
+  if(!q&&f.group==='all'&&!Object.values(f).some(hasFilter)){
+    return {items:cards.slice(start,start+limit),total:cards.length}
+  }
   const idx=getIndex(q)
   const indices=indicesForGroup(f.group,favorites,recent)
   const hasSeries=hasFilter(f.series)
@@ -237,7 +251,7 @@ export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinem
     (!hasCat||+f.cat===e.cat)&&
     (!hasCount||(f.count==='any'&&e.count||e.count===+f.count))&&
     (!hasCue||matchesCue(e,f.cue,style))
-  return idx.search({
+  return idx.page({
     query,
     filters:{
       type:f.type,role:f.role,archetype:f.archetype,element:f.element,
@@ -246,5 +260,5 @@ export function queryCards(f,query='',favorites=new Set(),recent=[],style='cinem
     deduplicate:true,
     indices,
     predicate
-  })
+  },start,limit)
 }

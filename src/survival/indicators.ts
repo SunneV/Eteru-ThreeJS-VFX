@@ -80,8 +80,8 @@ export function createIndicators(parent){
   const guides=createGuides(parent)
   const slash=createCrescentTelegraph(parent)
   const danger=[],friendly=[],heals=[]
-  const enemySlots=Array.from({length:24},()=>({}))
-  const healSlots=Array.from({length:16},()=>({}))
+  const enemySlots=Array.from({length:24},()=>({} as {x?:number,z?:number,shape?:string,angle?:number,radius?:number,progress?:number,arcRad?:number}))
+  const healSlots=Array.from({length:16},()=>({} as {x?:number,z?:number}))
 
   function hazards(run,markers){
     danger.length=friendly.length=heals.length=0

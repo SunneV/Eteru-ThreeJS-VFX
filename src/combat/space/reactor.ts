@@ -42,7 +42,7 @@ export function reactorFire(parent,shared,jets,geometry,context){
   const body=Math.min(ry,rz,rx)
   const along=(x,y,z)=>x*spine[0]+y*spine[1]+z*spine[2]
   const home=s=>s<cuts[0]?0:s<cuts[1]?1:2
-  function puff([x,y,z],r,delay,life,heat,[dx,dy,dz]=[0,0,0]){
+  function puff([x,y,z]:readonly number[],r,delay,life,heat,[dx,dy,dz]=[0,0,0]){
     origins.push(x,y,z,r)
     releases.push(dx,dy,dz,delay)
     traits.push(life,random(),heat,Math.min(pieces-1,home(along(x,y,z))))
@@ -52,7 +52,7 @@ export function reactorFire(parent,shared,jets,geometry,context){
   puff(wound,.34*body,.014,.85,1.35,[.4,.5,0])
   puff(wound,.62*body,.03,1.25,.95,[.2,.8,.3])
   // Take a real plate near each station of the walk, never a point in space.
-  const from=along(...wound),end=from>-.2*size?-.86*size:.86*size
+  const from=along(...wound as Parameters<typeof along>),end=from>-.2*size?-.86*size:.86*size
   function plate(s){
     let best=0,gap=Infinity
     for(let k=0;k<26;k++){

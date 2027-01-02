@@ -48,7 +48,7 @@ export function flightWindow(kind,tick,key,hold){
 
 // The blow of a take: where another gesture of the score strikes, else the
 // moment the next one breaks out.
-function blowsOf(r,score,tick,[start,span],hold){
+function blowsOf(r,score,tick,[start,span]:readonly number[],hold){
   if(hold&&hold[0]>start&&hold[0]<start+span)return [hold[0]+.3/r.duration]
   const inside=at=>at>start+max(.5/r.duration,.17*span)&&at<start+.64*span
   const hard=spellContacts()({kind:r.kind,score,duration:r.duration,variant:r.variant,quietContacts:r.quietContacts})
@@ -63,7 +63,7 @@ const rings=new Set(['arch','vortex','gate','portal','orbit'])
 
 // One flight for every such gesture. Gives the uniforms, what the shader needs
 // of each, and the clock they run on.
-export function scoreFlights(r,score,hold){
+export function scoreFlights(r,score,hold?){
   const list=[],uniforms={},gusts=[],clock=clockOf(r.duration,hold),seed=r.seed||r.id||1
   score.split(' ').forEach((beat,tick,beats)=>beat.split('+').forEach(key=>{
     if(!flies(key))return

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Matrix4,Vector3} from 'three'
@@ -23,9 +24,9 @@ test('the articulated wings remain on the back, pitch forward, clear the ground 
   for(const wingMotion of Object.keys(wingMotions)){
     const take=createCombat({type:'special',power:'ultimate',seed:733,wingMotion,wingPitch:32})
     t.after(()=>take.dispose())
-    const b=take.plan.beats[0],root=take.angel.roots[0],mesh=root.children[0]
+    const b=take.plan.beats[0],root=take.angel.roots[0],mesh:RenderNode=root.children[0]
     const bones=[]
-    mesh.traverse(o=>{if(o.isBone)bones.push(o)})
+    mesh.traverse((o:RenderNode)=>{if(o.isBone)bones.push(o)})
     assert.equal(bones.length,6)
     for(let i=1;i<bones.length;i++)assert.equal(bones[i].parent,bones[i-1])
     const axis=new Vector3(Math.sin(b.yaw),0,Math.cos(b.yaw))
@@ -60,7 +61,7 @@ test('the articulated wings remain on the back, pitch forward, clear the ground 
 test('the rising impact reveals four widening halos in order, never before contact',t=>{
   const take=createCombat({type:'special',seed:733})
   t.after(()=>take.dispose())
-  const halos=take.group.getObjectByName('Angelic target halos'),hit=take.plan.events[0]
+  const halos:RenderNode=take.group.getObjectByName('Angelic target halos'),hit=take.plan.events[0]
   for(const [age,n] of [[-.5,0],[0,0],[.08,1],[.12,2],[.28,3],[.68,4]]){
     take.update(hit.contact+age)
     assert.equal(halos.count,n)
@@ -81,7 +82,7 @@ test('the rising impact reveals four widening halos in order, never before conta
 })
 
 test('delivery distinguishes missing GPU measurements, excess cost and review warnings',()=>{
-  const report={gpu:{available:true},backend:{software:false},summary:{budget:{},overdraw:{onCovered:1}}}
+  const report={gpu:{available:true},backend:{software:false},summary:{budget:{} as {timeExceeded?:boolean},overdraw:{onCovered:1}}}
   assert.equal(qualityStatus([],report),'measured')
   assert.equal(qualityStatus([{code:'touches-edge'}],report),'needs-review')
   assert.equal(qualityStatus([{code:'empty'}],report),'revise')

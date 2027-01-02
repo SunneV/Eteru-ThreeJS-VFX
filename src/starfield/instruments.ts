@@ -4,8 +4,8 @@ import {classes} from '../combat/space/classes.js'
 import {campaignTours} from './patrol.js'
 import {arsenal} from './arsenal.js'
 
-export const label=(key,args)=>translatedHtml('starfield.'+key,args)
-export const message=(key,args)=>t('starfield.'+key,args)
+export const label=(key:string,args?:Record<string,unknown>)=>translatedHtml('starfield.'+key,args)
+export const message=(key:string,args?:Record<string,unknown>)=>t('starfield.'+key,args)
 export const code=i=>String(i+1).padStart(2,'0')
 export const number=value=>Number(value.toFixed(1))
 export const shipName=key=>classes[key].name
@@ -64,7 +64,14 @@ export function icon(name){
   return `<svg aria-hidden="true" viewBox="0 0 24 24" class="sf-icon"><path d="${paths[name]}"/></svg>`
 }
 
-export function button(action,text,{value='',style='',hint='',off=false,pressed}={}){
+interface ButtonOptions {
+  value?:string|number
+  style?:string
+  hint?:string
+  off?:boolean
+  pressed?:boolean
+}
+export function button(action:string,text:string,{value='',style='',hint='',off=false,pressed}:ButtonOptions={}){
   return `<button type="button" class="sf-btn ${style}" data-sf="${action}" data-value="${value}"
     ${hint?'title="'+hint+'" aria-label="'+hint+'"':''} ${off?'disabled':''}
     ${pressed===undefined?'':'aria-pressed="'+pressed+'"'}>${text}</button>`

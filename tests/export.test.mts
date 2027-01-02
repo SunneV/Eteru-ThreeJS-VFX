@@ -109,7 +109,7 @@ test('the split production catalog initializes its packs before resolving reacti
   const records=candidates.find(v=>Array.isArray(v)&&v.length===effects.length&&v.every(e=>Number.isSafeInteger(e?.id)&&e.kind))
   assert.ok(records,'missing preset records in the production catalog')
   assert.deepEqual(Object.fromEntries(records.map(e=>[e.id,keyOfId(e.id)])),
-    Object.fromEntries(Object.entries(lock).map(([id,e])=>[id,e.key])))
+    Object.fromEntries(Object.entries<{key:string}>(lock).map(([id,e])=>[id,e.key])))
   assert.deepEqual(JSON.parse(JSON.stringify(records)),JSON.parse(JSON.stringify(effects)))
 })
 

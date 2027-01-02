@@ -30,8 +30,8 @@ export function lensMotion(plan,shots){
     const {primary,travel,passage,deck,exit,wide}=frame
     const through=sin(PI*travel),cycle=sec/duration*PI*2
     const drift=sin(cycle)
-    const sweep=mix(...move.yaw,deck)+.22*angle
-    const rise=mix(...move.pitch,deck)+.16*tilt
+    const sweep=mix(...move.yaw as [number,number],deck)+.22*angle
+    const rise=mix(...move.pitch as [number,number],deck)+.16*tilt
     const deckYaw=mix(opening,sweep,speed)
     const impactYaw=axis+passage*(cross?.16:-.12)
     const trackYaw=mix(deckYaw,impactYaw,travel)+move.arc*through

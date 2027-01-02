@@ -58,7 +58,7 @@ export function skeleton(sign){
   const bend=new Vector3(),axis=new Vector3(),back=new Matrix3()
   const euler=new Euler(),matrix=new Matrix4(),rotation=new Matrix3(),chest=new Vector4()
   const joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
-  const uniforms={uAttitude:{value:rotation},uChest:{value:chest},uBones:{value:bones},
+  const uniforms:Record<string,import('three').IUniform>={uAttitude:{value:rotation},uChest:{value:chest},uBones:{value:bones},
     uJoints:{value:joints},uEffort:{value:effort},uTools:{value:tools}}
   function pose(f,locate){
     const {x,y,z,scale,yaw,bank,pitch}=f

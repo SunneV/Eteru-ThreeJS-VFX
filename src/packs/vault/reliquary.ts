@@ -177,7 +177,7 @@ function balance({turn,rim,gem,body,base,mesh,batch,flecks,glow,jewelGeometry},t
     const angle=(tribute?1:-1)*(.288-.596*turn+.117*sin(42*swing)*Math.exp(-9*swing))
     body.rotation.y=.27*sin(t*.86)
     const c=cos(body.rotation.y),s=sin(body.rotation.y)
-    const world=([x,y,z])=>[x*c+z*s,y,z*c-x*s]
+    const world=([x,y,z]:readonly number[])=>[x*c+z*s,y,z*c-x*s]
     beam.rotation.z=angle
     flecks.begin()
     if(tribute)coins.begin()

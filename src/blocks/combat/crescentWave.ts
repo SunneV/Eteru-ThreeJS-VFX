@@ -105,7 +105,7 @@ defineBlock({
     const forward=new ctx.T.Vector3(0,0,1)
     const impactAt=blockMeta('blk-crescent-wave').events.find(e=>e.type==='impact').at
     return {
-      update(t,extra={}){
+      update(t,extra:{actor?:{at:number[]},schedule?:{duration:number,displayToSim:(time:number)=>number}}={}){
         const st=timeState(t,ctx,params,'once')
         uniforms.uTime.value=st.t;uniforms.uPhase.value=st.p;uniforms.uEnv.value=st.env
         if(params.from&&params.to){

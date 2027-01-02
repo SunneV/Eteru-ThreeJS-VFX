@@ -17,7 +17,7 @@ function dressed(edge=.045){
   for(let i=0;i<p.count;i++){
     for(let k=0;k<3;k++)at[k]=Math.abs(p.array[i*3+k])>.4?Math.sign(p.array[i*3+k])*.5:Math.sign(p.array[i*3+k])*(.5-edge)
     const outer=at.filter(x=>Math.abs(x)>.49).length
-    p.setXYZ(i,...at.map(x=>Math.abs(x)>.49?Math.sign(x)*(.5-(outer>1?edge*(outer-1)*.62:0)):x))
+    p.setXYZ(i,...at.map(x=>Math.abs(x)>.49?Math.sign(x)*(.5-(outer>1?edge*(outer-1)*.62:0)):x) as [number,number,number])
   }
   geo.computeVertexNormals()
   return geo
@@ -46,7 +46,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
   // The cut of the red beam, in the plane of the wall.
   const cut={from:[span*1.15,height*.05],to:[-span*.65,height*.98]},cutD=[cut.to[0]-cut.from[0],cut.to[1]-cut.from[1]],cutL=cutD[0]**2+cutD[1]**2
   function lay(kind,local,size,{roll=0,at,push,late=0,fixed=false,room=.46}){
-    point.set(...local).applyMatrix4(frame)
+    point.set(...local as [number,number,number]).applyMatrix4(frame)
     const place=point.toArray(),turn=turned.clone().multiply(new T.Quaternion().setFromAxisAngle(axisZ,roll))
     const k=Math.max(0,Math.min(1,((local[0]-cut.from[0])*cutD[0]+(local[1]-cut.from[1])*cutD[1])/cutL)),off=Math.hypot(local[0]-cut.from[0]-cutD[0]*k,local[1]-cut.from[1]-cutD[1]*k)
     let hot=[times.cut+(times.break-times.cut)*k,Math.max(0,1-off/1.25)]
@@ -72,7 +72,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
   const pierFate=p=>p===3?{at:times.break,push:drop,late:.30,keep:5}:p===5?{at:times.pillar,push:blast(20.8,1.6,-16.6,21,5,6),late:0,keep:1}:p===4?{at:times.scorch,push:blast(4.5,0,-13.5,15,2,9),late:.42,keep:6}:null
   const fate=(f,local,row=0)=>{
     if(f)return {...f,late:f.late+row}
-    point.set(...local).applyMatrix4(frame)
+    point.set(...local as [number,number,number]).applyMatrix4(frame)
     return {at:times.full,push:storm,late:wave(point.toArray())+.05*random()}
   }
   for(let p=0;p<=arches;p++){

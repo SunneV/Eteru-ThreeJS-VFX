@@ -40,7 +40,7 @@ export const ladybird={
 export function plan(seed){
   const rng=dice(seed,3724)
   return {
-    count:rng.int(...ladybird.seed.count),layout:rng.int(0,ladybird.seed.layout-1),
+    count:rng.int(...ladybird.seed.count as Parameters<typeof rng.int>),layout:rng.int(0,ladybird.seed.layout-1),
     direction:rng.sign(),size:rng.range(.91,1.046),path:rng.range(.84,1.12),
     pattern:rng.range(0,40),rhythm:rng.range(.923,1.07),
     span:rng.range(.95,1.077),width:rng.range(.91,1.07),load:rng.range(.78,1.11),

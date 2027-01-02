@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -79,7 +80,7 @@ test('all 7 styles, cloak toggle, and all weapons instantiate with zero ShaderMa
       actor.update(0.4,2)
       actor.group.updateMatrixWorld(true)
       let meshCount=0
-      actor.group.traverse(obj=>{
+      actor.group.traverse((obj:RenderNode)=>{
         if(obj.isMesh){
           meshCount++
           for(const m of [].concat(obj.material)){

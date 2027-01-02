@@ -1,8 +1,9 @@
+import type {FieldSample} from './frameTypes.js'
 import {clamp} from './ballistics.js'
 
 // The default returns an independent snapshot. Callers on the frame path
 // can supply a private buffer and consume its contents before the next probe.
-export function sampleSceneFields(fields,phase,simTime,center,pos,out={}){
+export function sampleSceneFields(fields,phase,simTime,center,pos,out:FieldSample={}){
   const wind=out.wind??=[0,0],gravity=out.gravity??=[0,-9.81,0]
   const attractors=out.attractors??=[],sphereColliders=out.sphereColliders??=[]
   wind[0]=wind[1]=0

@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -67,7 +68,7 @@ test('Eclipse opens two cold launch lanes and ignites the nozzles clear of the d
     assert.ok(warming>0&&warming<pilot.throttle(pilot.launch+.56))
   }
   const first=launches[0]
-  const lamps=wing.children[1],wake=wing.children.at(-1).geometry.attributes.wake
+  const lamps:RenderNode=wing.children[1],wake=(wing.children.at(-1) as RenderNode).geometry.attributes.wake
   scene.update(first.launch+.054)
   assert.equal(lamps.instanceColor.getX(0),0)
   assert.equal(Math.abs(wake.getW(0)),0)
@@ -115,7 +116,7 @@ test('shots leave both hardpoints, hit active fields, reach exposed armor and ge
 
 test('the four point-defence stations lead their target at launch and hit the actual fighter skin',t=>{
   const {scene,plan,actors,pilots,wing}=take(t,deployments.raid)
-  const hull=wing.children[0]
+  const hull:RenderNode=wing.children[0]
   for(const pilot of pilots)pilot.armor=new T.Mesh(hull.geometry,hull.material)
   const events=[]
   screenCover(plan,actors,pilots,events)
@@ -157,7 +158,7 @@ test('secondary fire flies without an escort and its local field wave follows th
   t.after(()=>disposeTree(group))
   const event={from,to,launch,contact,outcome:'shield',local,target,normal,cover:true,left:true,pilot:{launch,index:0}}
   const update=fighterScreen(group,plan,actors,[event])
-  const mesh=group.children[0],geo=mesh.geometry
+  const mesh:RenderNode=group.children[0],geo=mesh.geometry
   const {position,wake}=geo.attributes
   function pose(time){
     scene.update(time)

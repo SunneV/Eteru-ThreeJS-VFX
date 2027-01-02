@@ -60,7 +60,7 @@ test('browser: shutter runs on the capture GPU and leaves the normal renderer un
   })
   const {combat,shutter}=sequence(catalog(),60,[[90014,3,4]]).cuts[0]
   const options={doc:{combat},settings:defaultState(),times:[3.54],width:480,height:270,transparent:false}
-  async function record(extra){
+  async function record(extra?){
     const files=[]
     await renderer.render({...options,...extra,writeJpeg:async b=>files.push(b)})
     for(const b of files){

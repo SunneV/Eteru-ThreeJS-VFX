@@ -23,7 +23,7 @@ export function quadPackets(src,material){
 // Corners alone miss the middle of a spark, gradient or cut-out. Evaluate
 // additional points on the same quad, including its centre and mid-edges.
 export function quadGrid(src,steps,packets=1){
-  const g=src.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
+  const g:BufferGeometry & Partial<Pick<InstancedBufferGeometry,'instanceCount'|'isInstancedBufferGeometry'>>=src.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
   const side=steps+1,triangles=[]
   const ids=src.index.array,corners=new Uint32Array(4*packets)
   for(let b=0;b<packets;b++){
@@ -41,7 +41,7 @@ export function quadGrid(src,steps,packets=1){
       triangles.push(i,i+side,i+1,i+side,i+side+1,i+1)
     }
   }
-  for(const [name,a] of Object.entries(src.attributes)){
+  for(const [name,a] of Object.entries<import('../../../../../core/renderNode.js').RenderAttribute>(src.attributes)){
     if(a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer){
       g.setAttribute(name,a)
       continue

@@ -17,7 +17,7 @@ function showProgress(toast){
   }
   toast(loading)
   return ()=>{
-    const notice=document.querySelector('#notice')
+    const notice=document.querySelector<HTMLElement>('#notice')
     if(notice?.textContent===loading)notice.hidden=true
   }
 }

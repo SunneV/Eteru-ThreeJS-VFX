@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../core/renderNode.js'
 import * as T from 'three'
 import {createActor} from '../../actors/index.js'
 import {releaseResources} from '../../core/dispose.js'
@@ -40,7 +41,8 @@ function mergeWeapon(group,type){
 function makeRig(def,spec){
   const clip=spec.spell?'mage_standoff_breath':'idle_ready'
   const motion={clip,at:[0,1],from:[0,0,0],yaw:0}
-  const expression={at:[0,1],browAngry:.86}
+  const baseExpression={at:[0,1],browAngry:.86}
+  const expression:typeof baseExpression & {manaSpark?:number}=baseExpression
   const rig=createActor({as:'enemy_'+def.archetype,rig:{
     style:'archmage_dusk',weapon:spec.weapon||'none',
     cloak:Boolean(spec.cloak),scale:spec.size,colors:['#19192b',def.bodyColor,def.eyeColor],
@@ -48,18 +50,18 @@ function makeRig(def,spec){
   }},{duration:1})
   const {group}=rig
   const initialScale=group.scale.clone()
-  const body=group.getObjectByName('dummy_torso').material
-  const eyes=group.getObjectByName('eye_L_glow').material
+  const body=(group.getObjectByName('dummy_torso') as RenderNode).material
+  const eyes=(group.getObjectByName('eye_L_glow') as RenderNode).material
   const base=new T.Color(def.bodyColor),eye=new T.Color(def.eyeColor)
   if(spec.weapon)mergeWeapon(group,spec.weapon)
   const wings=dressEnemy(rig,def,spec)
   const count=def.isBoss?bindCountPose(rig,expression):null
   const shadows=[]
-  group.traverse(node=>{
+  group.traverse((node:RenderNode)=>{
     if(node.name.startsWith('dummy_shadow_'))shadows.push(node)
     if(node.isMesh)node.castShadow=false
   })
-  function pose(e,elapsed,y,lean,bounce,arrival){
+  function pose(e,elapsed,y,lean,bounce,arrival?){
     const phase=e.phase||0
     if(count)count(e,elapsed,arrival)
     else{

@@ -43,7 +43,7 @@ export function barrage(s,l){
     wall?'A local flare spreads across the struck surface.':
     'A flash marks the end of the first trajectory.')
   if(wall){
-    const broken=paths.find(p=>!p.passes&&integrityAt(s,p.hit,...p.uv)<=0)
+    const broken=paths.find(p=>!p.passes&&integrityAt(s,p.hit,...p.uv as [number,number])<=0)
     if(broken)add(broken.hit,'Breach',
       'The shield loses its last local resistance at the impact point.')
     const through=paths.find(p=>p.passes)

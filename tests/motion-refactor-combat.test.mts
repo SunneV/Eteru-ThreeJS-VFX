@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -63,7 +64,7 @@ test('paused plumage follows the back and updates skinning only when the local p
     t.after(()=>fx.dispose())
     const b=fx.plan.beats[0],at=b.angel.hover
     fx.update(at)
-    const [root]=fx.angel.roots,mesh=root.children[0]
+    const [root]=fx.angel.roots,mesh:RenderNode=root.children[0]
     assert.ok(root.visible)
     const before=mesh.instanceMatrix.array.slice(),version=mesh.instanceMatrix.version
     fx.update(at)
@@ -82,7 +83,7 @@ test('paused plumage follows the back and updates skinning only when the local p
 test('sparks replace the pending GPU range after a seek and respect pool capacity',t=>{
   const group=new T.Group(),dust=sparks(group,16),point=new T.Vector3(),axis=new T.Vector3(1,0,0)
   t.after(()=>disposeTree(group))
-  const mesh=group.children[0]
+  const mesh:RenderNode=group.children[0]
   for(const count of [3,1,0,10,19,4]){
     dust.clear()
     const version=mesh.instanceMatrix.version
@@ -121,7 +122,7 @@ test('a moving endpoint still invalidates a ribbon sampled at the same timestamp
 test('a changing lightning fork updates live index ranges, including regrowth before render',t=>{
   const group=new T.Group(),draw=createLightning(group,colors,()=>{})
   t.after(()=>disposeTree(group))
-  const geo=group.children[0].geometry,beat={ready:0,release:1,power:1}
+  const geo=(group.children[0] as RenderNode).geometry,beat={ready:0,release:1,power:1}
   const origin=new T.Vector3(-3,1,0)
   const shot={variant:'arc',origin,end:new T.Vector3(4,1,1),launch:1,contact:1.16,flight:.16,
     hold:.23,defense:'hit',radius:1,seed:43,index:0}
@@ -197,7 +198,7 @@ test('standalone impact and overlay owners detach only their own subtree and rel
   const impact=createAngelImpact(parent,colors)
   const overlay=createBarrierOverlay(parent,barrierCatalog.find(e=>!e.native).id)
   const releases=new Map()
-  parent.traverse(node=>{
+  parent.traverse((node:RenderNode)=>{
     for(const asset of [node.geometry,node.material,node.isInstancedMesh?node:null]){
       if(!asset||releases.has(asset))continue
       releases.set(asset,0)

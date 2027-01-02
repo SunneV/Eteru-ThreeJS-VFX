@@ -1,3 +1,4 @@
+import type {BlockFrame} from '../../core/frameTypes.js'
 import {AdditiveBlending,Color,Vector3} from 'three'
 import {defineBlock} from '../../core/blocks.js'
 import {DEG,blockMeta,smoothstep} from '../shared.js'
@@ -57,7 +58,7 @@ float powerOf(vec4 seat,vec4 trait,float v){return blade.w*blade.z*(1.-v)*smooth
     a.sparks([0,1.5,3,4.5,6].map(spot=>({mode:'shed',spot,at:[.1,.86],count:14,span:.8})),{shedOf:[1.5,.2,.5,.4],grain:[.007,.026],stretch:7})
     const color=new Color(ctx.palette[1]).getHex(),at=new Vector3(),up=new Vector3(),before=new Vector3()
     return {
-      update(t,extra={}){
+      update(t,extra:BlockFrame={}){
         const p=t/span,go=smoothstep(params.launchAt,.9,p),q=go*(.55+.45*go)
         ends.read(extra.tScene??t)
         goX.value.copy(ends.along).normalize()

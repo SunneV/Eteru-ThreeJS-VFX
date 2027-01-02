@@ -22,15 +22,24 @@ import {bearing,clamp,cycle,distance,facing,firingMount,impact,obstruction,power
 
 const batteryPower=(unit,index)=>unit.id?.77+.029*index:1
 
+interface BattleProgress {
+  firstClear?:boolean
+  rocks?:{x:number,z:number,radius:number,seed?:number}[]
+  acquired?:boolean
+  finisher?:{source:number,target:number,time:number}
+  promotions?:{key:string,xp:number,earned:number,level:number,advanced:boolean}[]
+  rockImpacts?:{x:number,z:number,time:number}[]
+}
 export function battleFor(save,index,tour=0){
   if(!available(save,index,tour))throw Error('Unavailable route')
   const foes=posting(index,tour).foes
   const units=[outfit(save),...foes].map((s,id)=>pilot(s,id,foes.length))
   for(const unit of units)unit.batteryPower=batteryPower(unit,index)
-  return {index,tour,units,target:1,plan:false,orders:[],auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
+  const battle={index,tour,units,target:1,plan:false,orders:[],auto:save.auto,steer:0,course:0,broadside:false,cruise:false,standoff:null,
     enabled:units[0].spec.loadout.map(()=>true),volley:null,sweep:null,
     seed:1431+save.wins*127+index*17+tour*9109,practice:{energy:0,hits:0,turn:0,distance:0,blocks:0,faults:0},
     bursts:[],pending:[],events:[],serial:0,time:0,done:null,finishAt:Infinity,paid:false}
+  return battle as typeof battle & BattleProgress
 }
 
 export function nextTarget(battle){
@@ -90,13 +99,20 @@ function continueBursts(battle){
   battle.bursts.length=keep
 }
 
-function emit(battle,unit,target,gun,round,section,miss){
+function emit(battle,unit,target,gun,round,section?,miss?){
   const wing=!!section
   const magnitude=wing?1:massFactor(gun.size)*(gun.grade?1.08:1)
   const power=wing?section.power:unit.batteryPower??batteryPower(unit,battle.index)
-  const event={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
+  const shot={type:'shot',source:unit.id,target:target.id,serial:++battle.serial,
     id:gun.fx,weapon:gun.key,model:gun.model,grade:gun.grade,round,magnitude,
     station:gun.id??gun.key,wing,power,miss,time:battle.time}
+  const event:typeof shot & {
+    fighters?:number[]
+    flight?:number
+    origin?:{x:number,y:number,z:number}
+    directEnd?:unknown
+    directContact?:unknown
+  }=shot
   if(wing)event.fighters=section.fighters
   recordOrigin(event,gun,unit,target)
   if(!wing&&!miss&&!target.selection)event.miss=dispersion(battle,unit,target,gun,event)
@@ -126,9 +142,10 @@ function intercept(battle,event,gun,defender,attacker){
   if(ability==='reflect'&&attacker.hp>0){
     const flight=clamp(distance(defender,attacker)/gun.speed,.25,2.4)
     const deflection=reflectionPoint(defender,mark)
-    const bounce={type:'shot',serial:++battle.serial,source:defender.id,target:attacker.id,origin:deflection,
+    const reflected={type:'shot',serial:++battle.serial,source:defender.id,target:attacker.id,origin:deflection,
       id:gun.fx,weapon:gun.key,model:gun.model,grade:gun.grade,round:event.round,ricochet:true,
       flight,magnitude:event.magnitude,power:event.power*.65,time:battle.time}
+    const bounce:typeof reflected & {miss?:boolean}=reflected
     blockRound(battle,bounce,attacker,gun)
     battle.events.push(bounce)
     if(!bounce.miss)battle.pending.push({at:battle.time+bounce.flight,event:bounce,gun})
@@ -146,7 +163,7 @@ function intercept(battle,event,gun,defender,attacker){
   return hit
 }
 
-function destroy(battle,event,gun){
+function destroy(battle,event,gun?){
   const {units,time}=battle,{source,target,serial}=event
   const defender=units[target]
   defender.deadAt=time
@@ -273,7 +290,7 @@ function attack(battle,unit,target){
 
 // All commands operate on the same state as the range overlay. No clock,
 // renderer, audio or DOM dependency is required to replay a battle.
-export function command(battle,action,value,orderTarget){
+export function command(battle,action,value?,orderTarget?){
   if(!battle||battle.done)return false
   const ship=battle.units[0],target=battle.units[orderTarget??battle.target]
   if(action==='planning'){

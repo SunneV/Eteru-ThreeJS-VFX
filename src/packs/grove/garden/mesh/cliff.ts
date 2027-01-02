@@ -21,7 +21,7 @@ function cleave(column,hub,base,k){
 export function cliffGeometry(plant,lod){
   const pos=[],norm=[],strata=[]
   const rocks=plant.mount.rocks
-  function face(a,b,c,shade,neighbor){
+  function face(a,b,c,shade,neighbor?){
     const p=vec(a),u=vec(b).sub(p),v=vec(c).sub(p)
     const n=u.cross(v).normalize()
     if(neighbor)n.lerp(neighbor,.62).normalize()

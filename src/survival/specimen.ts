@@ -16,7 +16,8 @@ export function createSpecimen(source,{enemy,action},{fx,mist}){
   const entry=debut(enemy)
   const move=entry.actions.includes(action)?action:null
   let run,e,elapsed,fired
-  const scene={id:enemy,x:0,z:0,distance:11.2,rotate(delta){if(!move)e.turn+=delta},get run(){return run},step}
+  const baseScene={id:enemy,x:0,z:0,distance:11.2,rotate(delta){if(!move)e.turn+=delta},get run(){return run},step}
+  const scene:typeof baseScene & {focus?:number,tilt?:number}=baseScene
   function reset(){
     run=createRun({heroId:source.hero.id,arena:false,mist,seed:907})
     run.weapons={}

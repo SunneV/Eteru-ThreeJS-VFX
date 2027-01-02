@@ -23,9 +23,10 @@ export function batches(plan){
       const {solid}=parts[0].a,additive=lit(parts[0].a)
       const names=[...new Set(parts.map(p=>p.a.name))]
       const name=names.length===1?names[0]:additive?'Light':solid?'Body':'Veil'
-      const spec={name,vertices,triangles:faces.length/3,glow:additive,solid,
+      const baseSpec={name,vertices,triangles:faces.length/3,glow:additive,solid,
         instances:parts.reduce((sum,p)=>sum+p.chosen.length,0),
         originalVertices:[...new Set(parts.map(p=>p.a))].reduce((sum,a)=>sum+a.n*a.peak,0)}
+      const spec:typeof baseSpec & {fade?:boolean,sources?:unknown[]}=baseSpec
       if(parts[0].a.fade)spec.fade=true
       if(names.length>1)spec.sources=names
       layers.push({faces,spec})

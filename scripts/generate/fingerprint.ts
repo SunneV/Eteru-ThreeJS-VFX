@@ -1,3 +1,4 @@
+import type {RenderNode} from '../../src/core/renderNode.js'
 // Perceptual uniqueness fingerprint & catalog calibration (palette vs structural novelty).
 import * as THREE from 'three'
 import * as api from '../../src/api/index.js'
@@ -40,7 +41,7 @@ export async function computeFingerprint(doc){
     for(const frac of [0.2,0.5,0.8]){
       inst.update(inst.duration*frac,[0,0])
       inst.group.updateMatrixWorld(true)
-      inst.group.traverse(o=>{
+      inst.group.traverse((o:RenderNode)=>{
         if(o.visible&&(o.isMesh||o.isPoints||o.isLine)){
           meshCount++
           box.setFromObject(o)
@@ -59,7 +60,7 @@ export async function computeFingerprint(doc){
   norm=Math.sqrt(norm)||1
   for(let i=0;i<16;i++)grid[i]/=norm
 
-  const paramHash=Object.entries(doc.render?.params||doc.layers?.[0]?.effect?.render?.params||{})
+  const paramHash=Object.entries<import('../../src/core/parameterTypes.js').ParameterSpec>(doc.render?.params||doc.layers?.[0]?.effect?.render?.params||{})
     .filter(([,v])=>typeof v==='number')
     .reduce((acc,[k,v],i)=>acc+(Math.abs(v)*((i%5)+1)*0.07),0)
 

@@ -33,7 +33,7 @@ function inspect(meshes){
   let vertices=0
   for(const {name,geometry,material} of meshes){
     vertices+=geometry.attributes.position.count*geometry.instanceCount
-    for(const [attribute,a] of Object.entries(geometry.attributes)){
+    for(const [attribute,a] of Object.entries<import('three').BufferAttribute>(geometry.attributes)){
       assert.ok(a.array.every(Number.isFinite),name+' / '+attribute)
     }
     for(const source of [material.vertexShader,material.fragmentShader]){

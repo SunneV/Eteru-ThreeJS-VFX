@@ -43,12 +43,12 @@ export function woodGeometry({limbs,twigs,wood}){
   limbs.forEach(([points,...shape],i)=>{
     // A bough may start at a fraction of the trunk instead of a free point.
     const line=points.map(p=>typeof p==='number'?trunk.getPointAt(p):vector(p))
-    const curve=tube(line,...shape,i,wood,out)
+    const curve=tube(line,...shape as [number,number,number,number],i,wood,out)
     trunk??=curve
   })
-  twigs.forEach(([points,...shape],i)=>tube(points.map(vector),...shape,TWIG+i,wood,out))
+  twigs.forEach(([points,...shape],i)=>tube(points.map(vector),...shape as [number,number,number,number],TWIG+i,wood,out))
   const geometry=new T.BufferGeometry()
-  for(const [name,size] of [['position',3],['normal',3],['uv',2],['limb',3]])
+  for(const [name,size] of [['position',3],['normal',3],['uv',2],['limb',3]] as const)
     geometry.setAttribute(name,new T.Float32BufferAttribute(out[name],size))
   geometry.setIndex(out.index)
   return geometry

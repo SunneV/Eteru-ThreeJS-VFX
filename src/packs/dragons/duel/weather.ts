@@ -119,7 +119,7 @@ export function weather(group,{roll,high,uniforms,detail,wyrm}){
   const shine=moon(group,{uniforms}),flash=uniforms.uFlash.value,tint=uniforms.uTint.value,b=new Vector3(),d=new Vector3(),stay=[]
   // Where the light of one kind stands: with the strongest, and it slides over to
   // the next instead of hanging between both in the empty air.
-  const hot={},cool={},clear=(g,y)=>{g.x=g.z=0;g.y=y*1e-6;g.sum=1e-6;g.top=1e-4}
+  const hot:Partial<Record<'x'|'y'|'z'|'sum'|'top',number>>={},cool:Partial<Record<'x'|'y'|'z'|'sum'|'top',number>>={},clear=(g,y)=>{g.x=g.z=0;g.y=y*1e-6;g.sum=1e-6;g.top=1e-4}
   const put=(g,p,w)=>{if(w<=0)return;const q=w**4;g.x+=q*p.x;g.y+=q*p.y;g.z+=q*p.z;g.sum+=q;g.top=Math.max(g.top,w)}
   const show=(g,out)=>out.set(g.x/g.sum,g.y/g.sum,g.z/g.sum,g.top)
   return {struckAt,tick(T){

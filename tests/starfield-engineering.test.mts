@@ -13,7 +13,7 @@ function encounter(index=0,auto=false,ship='caldera'){
   const [pilot,enemy]=battle.units
   Object.assign(pilot,{x:0,z:0,velocity:0,throttle:0})
   Object.assign(enemy,{x:25,z:0,velocity:0})
-  return {battle,pilot,enemy,issue:(key,value)=>command(battle,key,value)}
+  return {battle,pilot,enemy,issue:(key,value?)=>command(battle,key,value)}
 }
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.00001,a+' != '+b)
 

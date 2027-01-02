@@ -1,3 +1,4 @@
+import type {RenderNode} from '../core/renderNode.js'
 import * as T from 'three'
 import {fxMaterial} from '../core/material.js'
 import {smooth,sat,flightPhase} from './plan.js'
@@ -118,7 +119,7 @@ const layouts=[]
 
 // Callers of the positional API own the clock returned for each sample.
 export function createAngelWings(group,colors,compact){
-  const options={}
+  const options:{wingSpan?:number,wingMotion?:string,wingPitch?:number}={}
   const rig=bindAngelWings(group,colors,compact,options)
   function update(t,beat,back,power,wingSpan=1,style='falcon',wingPitch=29){
     options.wingSpan=wingSpan
@@ -178,10 +179,10 @@ export function bindAngelWings(group,colors,compact,options){
         x.crossVectors(y,normal).normalize()
         z.crossVectors(x,y)
         matrix.makeBasis(x.multiplyScalar(thick),y.multiplyScalar(length),z.multiplyScalar(length*.75)).setPosition(a)
-        roots[k].children[0].setMatrixAt(i,matrix)
+        ;(roots[k].children[0] as RenderNode).setMatrixAt(i,matrix)
       }
     }
-    for(let k=0;k<2;k++)roots[k].children[0].instanceMatrix.needsUpdate=true
+    for(let k=0;k<2;k++)(roots[k].children[0] as RenderNode).instanceMatrix.needsUpdate=true
   }
 
   function update(t,beat,back,power){

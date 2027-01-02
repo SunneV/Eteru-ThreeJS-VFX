@@ -29,8 +29,8 @@ const p95=values=>[...values].sort((a,b)=>a-b)[Math.ceil(values.length*.95)-1]
 const invalid=message=>{throw Object.assign(Error(message),{code:'invalid'})}
 
 function options(args,seconds,compare){
-  const opts={}
-  for(const [key,field] of Object.entries(input)){
+  const opts:{frames?:number}={}
+  for(const [key,field] of Object.entries<import('../src/core/capabilities.js').VariantValue<typeof input>>(input)){
     if(field.default===undefined)continue
     const n=args[key]===undefined?field.default:args[key]
     if(field.type==='boolean'?typeof n!=='boolean':
@@ -49,9 +49,16 @@ function options(args,seconds,compare){
   return {...opts,times,compare,playbackFps:fps}
 }
 
-function reduceRows(rows){
-  const summary={},tail={}
-  for(const key of ['cpuMs','syncedMs','gpuMs','drawCalls','triangles','lines','points']){
+const measures=['cpuMs','syncedMs','gpuMs','drawCalls','triangles','lines','points'] as const
+type Measures=Partial<Record<typeof measures[number],number|null>>
+interface PerformanceSummary extends Measures {
+  p95:Measures
+  overdraw?:Record<string,number>
+  budget?:{ms:number,drawCalls:number,timeSource:string,timeExceeded:boolean,drawCallsExceeded:boolean}
+}
+function reduceRows(rows):PerformanceSummary{
+  const summary:Measures={},tail:Measures={}
+  for(const key of measures){
     const values=rows.map(row=>row[key])
     const ok=values.every(Number.isFinite)
     summary[key]=ok?average(values):null
@@ -104,7 +111,8 @@ async function candidate(doc,factor,ctx){
     const kind=node.render?.kind
     if(kind){
       const params=node.render.params??{}
-      const fields=kind.startsWith('blk-')?Object.entries(blocks.get(kind)??{}).filter(([key])=>
+      type CountSpec={default:number,minimum?:number}
+      const fields:[string,CountSpec][]=kind.startsWith('blk-')?Object.entries<CountSpec>(blocks.get(kind)??{}).filter(([key])=>
         /^(spark|shard|droplet|ember|mote|wisp|dust|puff)Count$/.test(key)||key==='count'&&decorative.has(kind)):
         [['density',{default:1,minimum:.1}]]
       for(const [key,spec] of fields){

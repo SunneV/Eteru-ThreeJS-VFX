@@ -44,7 +44,7 @@ export function decodeDocHash(hash){
 }
 
 export function parseLiveEvent(rawData,eventType='live'){
-  let payload={}
+  let payload:Record<string,unknown>={}
   if(typeof rawData==='string'){
     const trimmed=rawData.trim()
     if(!trimmed)return {state:eventType==='hello'?'idle':eventType,updatedAt:0}

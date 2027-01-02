@@ -29,6 +29,20 @@ async function comparison(dir){
     minify:true,outfile:path.join(dir,'compare.js')})
 }
 
+interface ProbeResources {
+  loads:number
+  ticks:number
+  disposals:number
+  resets:number
+  observers:number
+  programs:number
+}
+declare global {
+  interface Window extends Pick<ProbeResources,'loads'|'ticks'|'disposals'|'resets'> {
+    resources:()=>ProbeResources
+    __vfxProbe:{programs:()=>number}
+  }
+}
 function observe(){
   const observers=new Set()
   window.loads=window.ticks=window.disposals=window.resets=0
@@ -36,7 +50,8 @@ function observe(){
     observe(node){observers.add(this);super.observe(node)}
     disconnect(){observers.delete(this);super.disconnect()}
   }
-  window.resources=()=>({loads,disposals,ticks,resets,observers:observers.size,programs:window.__vfxProbe.programs()})
+  window.resources=()=>({loads:window.loads,disposals:window.disposals,ticks:window.ticks,resets:window.resets,
+    observers:observers.size,programs:window.__vfxProbe.programs()})
 }
 
 test('browser: the optional atlas comparison closes both previews once on navigation',{
@@ -58,17 +73,17 @@ test('browser: the optional atlas comparison closes both previews once on naviga
   const result=await page.evaluate('('+String(async function(){
     const wait=()=>new Promise(resolve=>setTimeout(resolve,30))
     const hide=persisted=>dispatchEvent(new PageTransitionEvent('pagehide',{persisted}))
-    for(let i=0;i<200&&ticks<2;i++)await wait()
-    const before=resources()
+    for(let i=0;i<200&&window.ticks<2;i++)await wait()
+    const before=window.resources()
     hide(true)
     document.getElementById('restart').click()
-    const reused=resources()
+    const reused=window.resources()
     hide(false)
     hide(false)
-    const closed=resources()
+    const closed=window.resources()
     await wait()
     await wait()
-    return {before,reused,closed,after:resources()}
+    return {before,reused,closed,after:window.resources()}
   })+')()')
   assert.deepEqual(page.errors,[])
   const {before,reused,closed,after}=result

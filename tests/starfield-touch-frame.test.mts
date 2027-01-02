@@ -1,3 +1,4 @@
+import type {ScreenPoint} from '../src/core/frameTypes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {BoxGeometry,Matrix4} from 'three'
@@ -42,7 +43,7 @@ test('a flight alert clears the target label without shifting the camera frame',
   const {view,panel,helm,hand,tools,frame}=setup(false)
   const toast=box(404,14,140,35)
   const next=touchFrame(view,view,panel,helm,hand,tools,toast)
-  const label={}
+  const label:ScreenPoint={}
   assert.equal(next.width,frame.width)
   assert.equal(next.height,frame.height)
   assert.ok(next.layout.place(label,502,19,93,13,true))
@@ -87,8 +88,8 @@ function render(t,battle,phone,zoom=1){
   const bars=[],badges=[],text=[]
   const ctx=new Proxy({
     measureText(label){return {width:label.length*7}},
-    roundRect(...args){badges.push(box(...args))},
-    fillRect(...args){bars.push(box(...args))},
+    roundRect(...args){badges.push(box(...args as Parameters<typeof box>))},
+    fillRect(...args){bars.push(box(...args as Parameters<typeof box>))},
     fillText(label,x,y){text.push({label,x,y})}
   },{get:(ctx,key)=>ctx[key]??noop})
   const overlay=createOverlay({getContext:()=>ctx},lens)
@@ -170,7 +171,7 @@ test('a 568px landscape bridge keeps the scanned target beside the alert and abo
   const badges=[],labels=[]
   const ctx=new Proxy({
     measureText(text){return {width:text.length*7}},
-    roundRect(...args){badges.push(box(...args))},
+    roundRect(...args){badges.push(box(...args as Parameters<typeof box>))},
     fillText(text){labels.push(text)}
   },{get:(ctx,key)=>ctx[key]??noop})
   const lens={safe:{...frame,top:0,bottom:frame.height},yaw:0,
@@ -180,7 +181,7 @@ test('a 568px landscape bridge keeps the scanned target beside the alert and abo
   frame.layout.add(cx,frame.meters,127,9)
   const sectors=[]
   for(const [x,y] of [[0,79],[-82,104],[86,104],[-95,128],[95,128],[0,127]]){
-    const p={}
+    const p:ScreenPoint={}
     assert.ok(frame.layout.place(p,cx+x,y,20,9))
     sectors.push(box(p.x-20,p.y-9,40,18))
   }

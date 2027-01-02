@@ -28,7 +28,7 @@ import {bloomSolo} from '../../reactions/bloom.js'
 const names=`dust splash ripple steps shards leaves sparks motes quake trail wind wave waterfall mist burst rain snow
   smoke vortex bolt beam rainbow aurora meteor projectile eclipse stars crack fireflies web fountain flame flag
   crystals slash aura runes orb vines implosion nova shield laser wall heal portal`
-const rows=[[names,{}]]
+const rows:[string,Record<string,unknown>][]=[[names,{}]]
 const set=(kinds,fields)=>rows.push([kinds,fields])
 
 set('dust steps splash ripple smoke rain snow mist wind leaves motes fireflies waterfall fountain wave flame sparks burst shards stars',{basic:particles})

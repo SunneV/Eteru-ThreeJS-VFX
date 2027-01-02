@@ -22,7 +22,7 @@ export function parseState(data){
   s.looks=normalizeLooks(data.looks,numberFields)
   if(Object.hasOwn(looks,data.style))Object.assign(s,looks[data.style])
   restoreNumbers(s,data)
-  for(const [key,allowed] of [['style',modes],['mood',skies],['quality',qualityLabels]])if(Object.hasOwn(allowed,data[key]))s[key]=data[key]
+  for(const [key,allowed] of [['style',modes],['mood',skies],['quality',qualityLabels]] as const)if(Object.hasOwn(allowed,data[key]))s[key]=data[key]
   for(const key of ['platform','main'])if(typeof data[key]==='boolean')s[key]=data[key]
   if(Number.isSafeInteger(data.seed))s.seed=data.seed>>>0
   restorePalettes(s,data)

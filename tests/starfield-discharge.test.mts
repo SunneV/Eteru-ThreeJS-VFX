@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -78,7 +79,7 @@ function visuals(t,battle,shot){
   t.after(()=>{fx.dispose();disposeTree(scene)})
   fx.shot({...shot,from:vector(shot.origin)})
   const round=scene.getObjectByName('Battery discharge')
-  const u=round.getObjectByName('Muzzle and payload').material.uniforms
+  const u=(round.getObjectByName('Muzzle and payload') as RenderNode).material.uniforms
   const world=p=>p.clone().multiplyScalar(round.scale.x).add(round.position)
   return {actors,fx,u,world}
 }

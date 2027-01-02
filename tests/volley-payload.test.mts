@@ -1,3 +1,4 @@
+import type {RenderNode} from '../src/core/renderNode.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -64,7 +65,7 @@ test('body meshes are distinct and never change GPU launch, bend and destination
         const group=fx.group.children[0].children[0]
         const origins=shotPlan(original).map((_,i)=>new T.Vector3(-3,i*.1,1))
         group.userData.setVolleyOrigins(origins)
-        const body=group.children.find(m=>m.renderOrder===5&&m.geometry?.attributes.actorOrigin)
+        const body:RenderNode=group.children.find((m:RenderNode)=>m.renderOrder===5&&m.geometry?.attributes.actorOrigin)
         const attrs=body.geometry.attributes
         const flight=['actorOrigin','originData','bendA','bendB','endData'].map(name=>attrs[name]?.array)
         if(!data)data=flight
@@ -89,9 +90,9 @@ test('Tune exposes seven named toggle buttons with exactly one selected',()=>{
     })
     const {document}=parseHTML('<html><body>'+panel+'</body></html>')
     const buttons=[...document.querySelectorAll('[data-act^="payload:"]')]
-    assert.deepEqual(buttons.map(b=>b.dataset.act),payloadTypes.map(k=>'payload:'+k))
-    assert.ok(buttons.every(b=>b.title&&b.querySelector('svg path')))
-    assert.deepEqual(buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.act),['payload:'+payload])
+    assert.deepEqual(buttons.map((b:HTMLElement)=>b.dataset.act),payloadTypes.map(k=>'payload:'+k))
+    assert.ok(buttons.every((b:HTMLElement)=>b.title&&b.querySelector('svg path')))
+    assert.deepEqual(buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map((b:HTMLElement)=>b.dataset.act),['payload:'+payload])
     assert.equal(document.querySelector('select#payload'),null)
   }
 })
@@ -104,7 +105,7 @@ test('the first released arrow has a visible shaft at the socket and solo render
     const carrier=fx.group.getObjectByName('Flight anchor')
     fx.update(0,[0,0])
     const original=carrier.scale.x
-    const arrow=carrier.children[0]
+    const arrow:RenderNode=carrier.children[0]
     preview.update(preview.releaseAt,fx,new T.PointLight())
     assert.ok(carrier.scale.x>.3)
     const tip=arrow.geometry.boundingBox.max.x

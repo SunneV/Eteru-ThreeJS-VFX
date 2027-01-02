@@ -208,7 +208,7 @@ function birdWatch(t,b,e,cast,framing,aspect){
   turn([e.landing.x,e.landing.y+6.2,e.landing.z],7.2,share(BIRD.reborn+.2,1.7))
   const down=share(BIRD.leaves+.35,1.2),up=share(BIRD.climbs,2)
   const {include,finish}=framingPlanes(framing,aspect,.5-.28*share(2.4,2.6)+.3*down,.05-.1*share(2.4,1.6)-.07*up*(1-down)+.19*down,42)
-  include(...p,size)
+  include(...p as [number,number,number],size)
   const camera=finish(),impulse=age<0?0:Math.exp(-age*4)*Math.sin(age*58)
   camera.eye[1]=Math.max(.55,camera.eye[1]+.42*impulse)
   camera.roll=1.6*impulse

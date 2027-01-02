@@ -19,7 +19,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'))
   const engine=JSON.parse(await readFile(path.join(root,'package.json'),'utf8'))
   if(pkg.dependencies.three!==engine.version)throw Error('Install the pinned Three.js dependency first.')
-  const files=[
+  const files:[string,string|Buffer][]=[
     ['three.core.min.js',await browserThree('three.core')],
     ['three.module.min.js',await browserThree('three.module')],
     ['OrbitControls.js',await readFile(path.join(root,'examples/jsm/controls/OrbitControls.js'))],
