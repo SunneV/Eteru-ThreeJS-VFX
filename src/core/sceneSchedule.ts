@@ -50,7 +50,7 @@ function resolveOutcome(doc,duration,actorMap,events,resolveActorAnchor){
   const outcomeSpec=doc.outcome??{rule:'none'}
   const barrierName=outcomeSpec.barrier
   const barrierActor=barrierName?actorMap.get(barrierName):null
-  const outcome={rule:outcomeSpec.rule??'none',barrier:barrierName??null,result:'protect',breakAt:null,breakNorm:null,maxDamage:0,integrityTimeline:[{at:0,integrity:1}]}
+  const outcome={rule:outcomeSpec.rule??'none',barrier:barrierName??null,result:'protect',breakAt:null,breakNorm:null,maxDamage:0,integrityTimeline:[{at:0,integrity:1}] as {at:number,t?:number,integrity:number,hitPoint?:number[]}[]}
   if(barrierActor&&outcome.rule==='integrity'){
     const params=barrierActor.doc?.render?.params??{}
     const inputs=barrierActor.doc?.inputs??{}

@@ -116,7 +116,7 @@ export function alignAngelPath({angel,from,stance,yaw,bend}){
   angel.apex[1]+=angel.height
 }
 
-function angelBeat({power,motion},victim,{i,start,from,lane},rand){
+function angelBeat({power,motion}:Pick<import('./options.js').CombatInput,'power'|'motion'>,victim,{i,start,from,lane},rand){
   const timing=angelTimings[power],defense=chooseDefense(victim,i)
   const ready=start+timing.step,lift=ready+timing.open,hover=lift+timing.rise
   const release=hover+timing.hang,flight=timing.dive,slow=defense==='evade'?.23:0
@@ -232,8 +232,9 @@ export function planCombat(input:CombatInput={},player=null){
       blade?(heavy?['sword_overhead_cleave','sword_rising_cut','sword_horizontal_slash']:
       ['sword_horizontal_slash','sword_rising_cut','sword_overhead_cleave'])[i%3]:
       c.type==='beam'?'staff_cast_beam':c.type==='orb'?'staff_thrust_fire':'orbit_chant_poise'
-    const beat={i,clip,start:time,from,stance,yaw,ready,release,lane,reverse:i%2===1,main:victim.i,
+    const baseBeat={i,clip,start:time,from,stance,yaw,ready,release,lane,reverse:i%2===1,main:victim.i,
       bend:lane*(.16+rand()*.38),power:ultimate?1.83:heavy?1.45:fast?.74:1}
+    const beat:typeof baseBeat & {end?:number}=baseBeat
     const interval=furrows?.034:meteor||c.variant==='thunder'?0:sweep?.56:chain?.24:burst?.119:(heavy?.115:.078)+rand()*.024
     let finish=release
     for(const [j,target] of targets.entries()){

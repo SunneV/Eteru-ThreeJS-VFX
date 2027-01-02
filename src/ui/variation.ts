@@ -54,7 +54,7 @@ export function variationLink(s,base,keep=false){
   for(const key of ['theme','flame',...Object.keys(channels),'mode','v'])p.delete(key)
   p.set('fx',s.id)
   if(versionsOf(s.id).length>1)p.set('v',versionOf(s))
-  p.set('seed',s.seed>>>0)
+  p.set('seed',String(s.seed>>>0))
   p.set('view',s.viewMode)
   p.set('repeat',s.repeat?'1':'0')
   for(const [name,value,defaultValue] of [['style',s.style,'cinematic'],['scene',s.mood,'night'],['lod',s.lod,'auto']]){
@@ -72,7 +72,7 @@ export function variationLink(s,base,keep=false){
   }
   const themes=bouquet(s)?.themes
   if(themes){
-    const choices=Object.entries(themes)
+    const choices=Object.entries<Record<string,unknown>>(themes)
     const full=choices.find(([,t])=>Object.values(channels).every(k=>same(t[k],s[k]))&&t.roseIce===s.roseIce)
     if(full){
       if(full[0]!=='carmine')p.set('theme',full[0])

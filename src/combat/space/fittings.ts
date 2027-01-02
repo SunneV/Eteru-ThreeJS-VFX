@@ -50,7 +50,7 @@ export function laminate(style){
   }
   m.customProgramCacheKey=()=>'fleet-'+finish
   const result={material:m,prepare,trim}
-  return result as typeof result & {dress?:unknown,tick?:(t:number)=>void}
+  return result as typeof result & {dress?:(mesh:import('three').Mesh,ends:unknown)=>void,tick?:(t:number,gain:number)=>void}
 }
 
 const vertex=`

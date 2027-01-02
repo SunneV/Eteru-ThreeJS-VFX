@@ -12,7 +12,7 @@ class Batch {
   declare mode:string
   declare group:THREE.Object3D
   declare extent:number
-  declare rand:()=>number
+  declare rand:(lo?:number,hi?:number)=>number
   count=0
   capacity=0
   lowerShade=new THREE.Color()

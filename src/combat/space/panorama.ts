@@ -3,7 +3,7 @@ import {stream} from '../math.js'
 
 // Longitude, latitude, angular radius (sine), distance, sunlight,
 // atmosphere and the two ends of the galactic dust lane.
-const worlds=[
+const worlds:[string,number,number,number,number,number[],number[],number[],number[]][]=[
   ['Ochre giant',.652,-.813,.306,1220,[-.76,.66,.05],[.6,.33,.13],[.019,.043,.19],[.24,.083,.05]],
   ['Cinder',-.063,-.742,.306,810,[.64,.72,-.39],[.84,.127,.025],[.019,.054,.12],[.36,.063,.029]],
   ['Ivory rings',.274,-.641,.166,990,[-.81,-.219,.68],[.46,.57,.72],[.17,.029,.21],[.058,.151,.22]],

@@ -4,7 +4,7 @@ import {setStageBuffer} from './stageViewport.js'
 
 // Keep the capture token private so a stale close/frame call cannot touch a
 // later recording, even when both were started on the same canvas.
-export function createStageCapture({canvas,renderer,scene,camera,controls,resize,reset,state,renderFrame}){
+export function createStageCapture({canvas,renderer,scene,camera,controls,resize,reset=undefined,state,renderFrame}){
   let active=null,disposed=false
   const night=new Color(0),ground=new Vector3()
   // Frame sequences allocate the render targets once, not once per tile.

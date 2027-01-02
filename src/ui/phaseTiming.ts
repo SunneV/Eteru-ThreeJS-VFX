@@ -16,7 +16,7 @@ const seconds=n=>n.toFixed(2)+unit(' s')
 export function bindPhaseTiming(lane,phases,s,total,commit){
   const handles=[]
   const score=authoredScore(s)
-  const slots=Array.from(lane.children)
+  const slots=Array.from<HTMLElement>(lane.children)
   let active=null
   function move(i,x){
     const handle=handles[i],left=phases[i-1],right=phases[i]

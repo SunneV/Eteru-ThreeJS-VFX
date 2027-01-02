@@ -191,7 +191,7 @@ export function limb(points:number[][],{sides=7,rows=10,radius=()=>.05,flat=1}:L
 // A stone: a subdivided ball cut by random planes. Centre at the origin.
 export function stone(roll,{detail=1,cuts=9,radius=.5}={}){
   const g=new T.IcosahedronGeometry(radius,detail)
-  const planes=Array.from({length:cuts},()=>{
+  const planes=Array.from({length:cuts},():[T.Vector3,number]=>{
     const n=new T.Vector3(roll.range(-1,1),roll.range(-1,1),roll.range(-1,1)).normalize()
     return [n,radius*roll.range(.6,.92)]
   })
@@ -338,7 +338,7 @@ export function star(roll,{points=2,core=.42,reach=[.72,1.05]}={}){
 
 // Places spread evenly over the skin of a body: [x,y,z, nx,ny,nz, part].
 // `accept` may refuse one, `apart` keeps them off each other.
-export function pointsOn(roll,g,count,{accept=()=>true,apart=0}={}){
+export function pointsOn(roll,g,count,{accept=()=>true,apart=0}:{accept?:(point:number[])=>boolean,apart?:number}={}){
   const p=g.attributes.position,n=g.attributes.normal,part=g.attributes.part,at=i=>g.index?g.index.getX(i):i,faces=(g.index?g.index.count:p.count)/3
   const areas=new Float32Array(faces),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
   let sum=0

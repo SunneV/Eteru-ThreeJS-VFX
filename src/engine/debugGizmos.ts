@@ -25,7 +25,7 @@ function snapshotTree(group){
   return snap
 }
 
-export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilon=1e-4}={}){
+export function checkSeekDeterminism(target,duration=4,{t1,t2,restoreAt=0,epsilon=1e-4}:{t1?:number,t2?:number,restoreAt?:number,epsilon?:number}={}){
   if(!target||typeof target.update!=='function'){
     return {ok:false,t1:0,t2:0,maxDelta:Infinity,comparedNodes:0,mismatches:['No active simulation instance'],summary:'No active instance',issue:{code:'noInstance'}}
   }

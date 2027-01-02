@@ -110,7 +110,7 @@ export function createBeams({group,c,plan,cast,eventsByBeat,colors,tones}){
       uTo.value[slot].set(p.x,p.y,p.z,e.seed%89*.113)
       const way=(e.contact-e.launch)*(1-needle)
       uWide.value[slot].set(front,.35*e.radius*girths[c.power]*(shapes[variant]??1),way,t-(e.contact-way))
-      uBeam.value[slot].set(age,gone,1+.6*Math.exp(-Math.max(0,after)*12)*(after>=0),after)
+      uBeam.value[slot].set(age,gone,1+.6*Math.exp(-Math.max(0,after)*12)*Number(after>=0),after)
       if(gone<1){
         burning=row
         const power=e.radius*(1-gone)*(after<0?.3+.5*run:1.25)

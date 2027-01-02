@@ -176,8 +176,8 @@ export function kindParams(kind){
   if(!hasKind(kind))throw Object.assign(Error('Unknown kind "'+kind+'".'),{code:'not_found'})
   const properties:Record<string,unknown>={}
   for(const [k,spec] of Object.entries(commonParamSpecs))properties[k]={...spec}
-  for(const [k,spec] of Object.entries(kindParamSpecs[kind]??{}))properties[k]=typeof spec==='function'?spec():{...spec}
-  for(const [k,spec] of Object.entries(kindOf(kind).params??{}))properties[k]={...spec}
+  for(const [k,spec] of Object.entries<object | (()=>object)>(kindParamSpecs[kind]??{}))properties[k]=typeof spec==='function'?spec():{...spec}
+  for(const [k,spec] of Object.entries<object>(kindOf(kind).params??{}))properties[k]={...spec}
   for(const [reaction,recipe] of Object.entries(reactions)){
     if(recipe.kind!==kind)continue
     properties.surfaceResponse=str('surfaceResponse',[reaction])

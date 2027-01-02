@@ -11,7 +11,7 @@ const fail=(message,code='invalid')=>{throw Object.assign(Error(message),{code})
 const implicit=['palette','seed','loop','duration','name']
 const defaultPhases=record=>kindOf(record.kind).phases??[[0,'Start'],[.18,'Build-up'],[.46,'Peak'],[.81,'Fade-out']]
 
-export async function resolve(doc,load,{look='cinematic',timeMarks}={}){
+export async function resolve(doc,load,{look='cinematic',timeMarks}:{look?:string,timeMarks?:(record:unknown)=>unknown}={}){
   const out=await component(structuredClone(doc),load,0,new Set())
   out.format??=FORMAT
   derive(out,look,timeMarks)

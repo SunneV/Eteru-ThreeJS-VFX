@@ -17,7 +17,7 @@ function trailSeeds(c,i){
   })
 }
 
-export function createAccents({c,player,colors,wardColor,eventsByBeat,portals,seedCloud,charge,ground,emit,light,streaks=true}){
+export function createAccents({c,player=undefined,colors,wardColor=undefined,eventsByBeat,portals=undefined,seedCloud=undefined,charge=undefined,ground=undefined,emit,light,streaks=true}){
   const blade=isBlade(c.type),ranged=isRanged(c.type),melee=c.type==='slash'
   const warp=c.motion==='teleport',skip=c.motion==='blink',dash=c.motion==='dash'
   const trails=!streaks||warp||skip||isAngelic(c)?null:eventsByBeat.map((_,i)=>trailSeeds(c,i))

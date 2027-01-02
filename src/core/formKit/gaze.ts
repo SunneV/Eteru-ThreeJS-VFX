@@ -4,7 +4,7 @@ import {surface,copiesOf} from './parts.js'
 // accents, turned to the viewer, its iris slides behind the lids to the place
 // it looks at. rows: {spot, size, shape: pupil 0 slit, 1 round, 2 star, 3 cross}.
 // The form gives GLSL `vec3 aimAt(float k,float t)` and `float openAt(float k,float t)`.
-export function gaze(group,a,rows,{name='Eye',look,order=5}={}){
+export function gaze(group,a,rows,{name='Eye',look,order=5}:{name?:string,look?:string,order?:number}={}){
   const {detail,roll}=a,head=a.at+'uniform float life;\n'+look
   return surface(group,{name,columns:detail.pick(24,16,10),rows:detail.pick(14,10,6),detail,order,transparent:true,uniforms:a.uniforms,
     copies:copiesOf(rows.length,i=>[[rows[i].spot,rows[i].size,rows[i].shape,i],[roll.next(),roll.next(),0,0]]),

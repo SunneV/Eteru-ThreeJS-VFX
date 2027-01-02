@@ -43,7 +43,7 @@ export function dragonHead(roll,{level=0,horns=2}={}){
   const pick=(a,b,c)=>[a,b,c][level],sides=pick(14,10,7),long=roll.range(.92,1.12)
   const skull=loft([[-.2,0,.17,.17,.17],[-.02,.01,.215,.2,.18],[.14,.02,.25,.215,.1],[.28,.02,.205,.17,.065],[.48*long,.005,.135,.11,.05],[.7*long,-.01,.115,.09,.05],[.84*long,-.01,.118,.105,.05],[.95*long,-.02,.07,.06,.035]],{sides})
   const jaw=loft([[0,-.11,.17,.05,.1],[.2,-.13,.15,.03,.09],[.45*long,-.115,.1,.02,.065],[.7*long,-.1,.085,.02,.055],[.86*long,-.085,.06,.035,.05],[.92*long,-.08,.02,.02,.02]],{sides:pick(12,8,6)})
-  const pair=make=>[1,-1].map(make),thin={sides:pick(7,5,4),rows:pick(12,7,4)}
+  const pair=<Shape>(make:(side:number)=>Shape)=>[1,-1].map(make),thin={sides:pick(7,5,4),rows:pick(12,7,4)}
   const curve=roll.range(-.12,.3),reach=roll.range(.8,1.15)
   const horn=pair(s=>limb([[s*.1,.16,.06],[s*.17,.32,-.14],[s*(.25+.1*curve),.42+curve*.4,-.45*reach],[s*.22,.42+curve,-.85*reach]],{...thin,radius:v=>(.058*(1-v)+.004)*(1+.12*Math.sin(v*60))}))
   const more=horns>1?pair(s=>limb([[s*.19,.03,.0],[s*.31,.04,-.17],[s*.36,.13,-.42*reach]],{...thin,radius:v=>.04*(1-v)+.003})):[]
@@ -57,7 +57,7 @@ export function dragonHead(roll,{level=0,horns=2}={}){
   const teeth=pick(8,6,0)
   const eyes=pair(s=>stone(roll,{detail:pick(1,1,0),cuts:0,radius:.042}).translate(s*.178,.105,.27))
   const groups=[[skull,...brow,...nose],[jaw],[...horn,...more,...cheek],teeth?tooth(true,teeth):[],teeth?tooth(false,teeth-1):[],eyes]
-  const list=groups.flatMap((g,part)=>g.map(body=>[body,part]))
+  const list=groups.flatMap((g,part)=>g.map(body=>[body,part] as const))
   return merged(list.map(([body])=>body),(g,i,index)=>list[index][1])
 }
 
@@ -123,7 +123,7 @@ float featherCut(vec3 rest,float part){
 // facing +z. Sources for `shattered` or parts of one body: 0 trunk, 1 neck and
 // head, 2 fore legs, 3 hind legs, 4 tail. The neck turns about (0,.95,.42).
 export function wolf({level=0,lean=0}={}){
-  const pick=(a,b,c)=>[a,b,c][level],sides=pick(14,10,7),leg={sides:pick(9,7,5),rows:pick(13,8,5)},pair=make=>[1,-1].map(make),thin=1-.16*lean
+  const pick=(a,b,c)=>[a,b,c][level],sides=pick(14,10,7),leg={sides:pick(9,7,5),rows:pick(13,8,5)},pair=<Shape>(make:(side:number)=>Shape)=>[1,-1].map(make),thin=1-.16*lean
   const dense=list=>list.flatMap((a,i)=>i<list.length-1&&!level?[a,a.map((v,k)=>(v+list[i+1][k])/2)]:[a])
   const trunk=loft(dense([[-.76,.87,.06,.05,.05],[-.64,.87,.135,.12,.15],[-.44,.87,.165*thin,.15,.18*thin],[-.16,.85,.155*thin,.14,.15*thin],[.12,.84,.185,.17,.22],[.34,.87,.205,.20,.28],[.52,.94,.165,.19,.24],[.62,.99,.10,.12,.14]]),{sides})
   const neck=limb([[0,.90,.34],[0,1.06,.56],[0,1.18,.74],[0,1.22,.86]],{sides,rows:pick(8,5,3),radius:v=>.235-.085*v})

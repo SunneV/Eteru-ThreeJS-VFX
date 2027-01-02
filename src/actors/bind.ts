@@ -41,6 +41,13 @@ export const PREVIEW_MODES=Object.freeze({
   guard:'Block',ward:'Magic shield',aura:'On character',slam:'Ground strike',dash:'Dash',summon:'Summon'
 })
 
+export interface PreviewBinding {
+  target?:boolean
+  scenario?:string
+  previewDuration?:number
+  strike?:string
+  distance?:number
+}
 export function planActorBinding(settings:{kind?:string,type?:string,shieldMode?:string,scale?:number,element?:string,duration?:number}={},mode='auto',contactList=[],profile?){
   if(!mode||mode==='off')return null
   const type=settings.type
@@ -64,7 +71,7 @@ export function planActorBinding(settings:{kind?:string,type?:string,shieldMode?
   const colors=pickPalette(settings,style)
   const rig={type:style,style,weapon:tool,cloak:armed,colors,motions:[]}
   const baseOut={rig,profile:meta,position:[0,0,0],rotation:[0,0,0],scale,bindMode:'world',socket:'origin'}
-  const out:typeof baseOut & {events?:number[],scenario?:string,target?:boolean,previewDuration?:number,strike?:number,distance?:number}=baseOut
+  const out:typeof baseOut & PreviewBinding & {events?:number[]}=baseOut
   const play=(clip,at=[0,1],extra={})=>rig.motions.push({clip,at,...extra})
   if(guard||action==='ward'){
     if(!guard){

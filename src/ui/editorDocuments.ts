@@ -26,7 +26,7 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
   function prepareDocument(doc,localLibrary){
     return prepareEditorDocument(doc,session.state.style,localLibrary)
   }
-  async function openDocument(doc,options={}){
+  async function openDocument(doc,options:{entry?:{id:string,name?:string},current?:()=>boolean,[key:string]:unknown}={}){
     if(session.disposed||session.warming)return false
     const {entry,current=selection.begin()}=options
     if(!current())return false

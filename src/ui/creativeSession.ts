@@ -3,7 +3,7 @@ import {createEmptyCreativeDoc} from '../catalog/creativeConvert.js'
 
 // Keep the previous look across consecutive projects. The opening request
 // prepares a valid composition before switching modes or clearing history.
-export function createCreativeSession({session,clock,studio,tracks,projects,dialogs,view,catalog,actors,documents,opener}){
+export function createCreativeSession({session,clock,studio,tracks,projects,dialogs,view,catalog,actors,documents,opener=undefined}){
   const {creativeStudio,liveBridge}=studio
   const {rail,review}=catalog
   let before=null

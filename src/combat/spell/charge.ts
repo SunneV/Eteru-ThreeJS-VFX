@@ -77,7 +77,7 @@ export function createCharge({group,c,plan,eventsByBeat,colors,tones,light,playe
       const {uHead,uWay,uMood}=table.uniforms,k=row.slot,age=t-row.launch
       const now=row.b===b
       uHead.value[k].set(muzzle.x,muzzle.y,muzzle.z,age)
-      uWay.value[k].copy(uAim.value).setW(1)
+      uWay.value[k].set(uAim.value.x,uAim.value.y,uAim.value.z,1)
       const spent=row.burns?1-smooth((t-row.burns+.05)/.14):0
       const size=ranged?(now&&age<0?swell(anim,Math.max(wind,row.e.index?sat((t-row.from)/.08)*.8:0)):0):heartless||!now?0:age<0?swell(anim,wind):row.burns?spent*(.62+.75*Math.exp(-age*7)+.05*Math.sin(anim*51)):Math.max(0,1-age/.05)*1.25
       uMood.value[k].set(size,.55+.8*wind*wind,wind,skin==='lunar'?.12+.2*wind+(row.burns&&age>0?.6*sat(age/.8):0):wind*1.05)

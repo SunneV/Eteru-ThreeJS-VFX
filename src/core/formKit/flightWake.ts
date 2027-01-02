@@ -20,7 +20,11 @@ vec3 surface(vec2 u){
   return flightAt(at)+frame*p+wander(at*3.+id,id*7.)*wild*age*1.4;
 }
 `
-export function flightRibbons(group,{name='Wake',roll,count,distance=.12,long=.14,wide=.2,turns=1,drift=.4,paint,rows=[40,24,12],...rest}){
+export function flightRibbons(group,{name='Wake',roll,count,distance=.12,long=.14,wide=.2,turns=1,drift=.4,paint,rows=[40,24,12],...rest}:
+  Pick<Parameters<typeof surface>[1],'detail'|'uniforms'> & {
+    name?:string,roll:{range:(a:number,b:number)=>number,next:()=>number},count:number,distance?:number,long?:number,
+    wide?:number,turns?:number,drift?:number,paint:string,rows?:[number,number,number]
+  }){
   const {detail}=rest
   return surface(group,{transparent:true,order:4,...rest,name,columns:detail.pick(6,4,2),rows:detail.pick(...rows),shape:ribbon,paint,
     copies:copiesOf(count,i=>[[i/count*6.283+roll.range(-.3,.3),distance*roll.range(.7,1.3),long*roll.range(.6,1.3),roll.next()],

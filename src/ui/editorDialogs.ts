@@ -20,7 +20,7 @@ function homeFooter(){
 // Dialogs that are views of their own and answer "what is where".
 const explained=new Set(['workspaces','catalog','scenes'])
 
-export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast,release,read}){
+export function createEditorDialogs({curtain,dialog,menu,sound,pic,toast=undefined,release,read}){
   const document=dialog.ownerDocument
   const $=selector=>document.querySelector(selector)
   let modal='',pop='',previousFocus

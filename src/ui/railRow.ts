@@ -12,7 +12,7 @@ import {hexColor} from './dom.js'
 export const rowHeight=48
 
 export function mountRailItem(spacer,{index:i,entry:e,isFav,state,total,weapon,icon,esc}){
-  const node=document.createElement('div')
+  const node:HTMLDivElement & {_detachThumb?:()=>void}=document.createElement('div')
   node.className='railItem';node.id='rail-row-'+i
   node.dataset.railId=e.id
   node.dataset.favorite=isFav?'1':'0'

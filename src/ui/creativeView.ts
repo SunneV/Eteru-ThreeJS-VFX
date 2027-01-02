@@ -176,7 +176,7 @@ export function createCreativeView({find,rawDoc,layout,projects,ensureSelection,
       <div class="crBody">${tabBody}</div>${resizeTools()}
     `
     find('.crBody').scrollTop=scroll||0
-    const strip=find('.crLayerStrip'),pill=Array.from(strip.children).find(b=>b.dataset.cr==='selectLayer:'+layer.as)
+    const strip=find('.crLayerStrip'),pill=Array.from<HTMLElement>(strip.children).find(b=>b.dataset.cr==='selectLayer:'+layer.as)
     if(pill)strip.scrollLeft=Math.max(0,pill.offsetLeft-strip.offsetLeft-strip.clientWidth/2)
     layout?.update()
   }

@@ -112,7 +112,7 @@ const mid=new T.Vector3(),tmp=new T.Vector3(),toward=new T.Vector3()
 // knows its piece (hub, dice), the nearest edge of the piece (edge: direction
 // outward and distance) and what it is (kind: 0 front, 1 back, 2 side, 3 chip;
 // second value: 1 on the rim of the whole pane).
-export function solid(pieces,{place,thickness,rng,back=true,rim=()=>false}){
+export function solid(pieces,{place=undefined,thickness,rng,back=true,rim=(_a?:unknown,_b?:unknown)=>false}){
   const position=[],normal=[],hub=[],dice=[],edges=[],kind=[]
   const push=(p,n,h,d,e,w,k,r)=>{
     position.push(p.x,p.y,p.z);normal.push(n.x,n.y,n.z);hub.push(h.x,h.y,h.z)

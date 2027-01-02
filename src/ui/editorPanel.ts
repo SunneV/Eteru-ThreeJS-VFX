@@ -17,7 +17,7 @@ export function display(state,key){
   return num(unit==='%'?v*100:v,key==='interval'?3:2)+unit
 }
 function optionsList(map,selected){
-  return Object.entries(map).map(([v,n])=>'<option value="'+esc(v)+'" '+(String(selected)===v?'selected':'')+'>'+esc(n)+'</option>').join('')
+  return Object.entries<string>(map).map(([v,n])=>'<option value="'+esc(v)+'" '+(String(selected)===v?'selected':'')+'>'+esc(n)+'</option>').join('')
 }
 export function renderEditorPanel(editor,panel,context){
   const {state,stage,linkedTheme,paletteMode,audio,pic}=context
@@ -31,7 +31,7 @@ export function renderEditorPanel(editor,panel,context){
     return '<div class="field"><div class="row"><label for="f-'+key+'">'+esc(term('editorTerms',typeof custom==='string'?custom:label))+'</label><output id="o-'+key+'">'+display(state,key)+'</output></div><input id="f-'+key+'" data-key="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+state[key]+'" style="--pct:'+((state[key]-min)/(max-min)*100)+'%"></div>'
   }
   function choose(field,map){
-    return '<div class="stack">'+Object.entries(map).map(([k,[name,i]])=>btn('set:'+field+':'+k,pic(i)+esc(term('editorTerms',name))+tick(k,state[field]),term('editorTerms',name),'choice'+(k===state[field]?' selected':''),pressed(k===state[field]))).join('')+'</div>'
+    return '<div class="stack">'+Object.entries<[string,string]>(map).map(([k,[name,i]])=>btn('set:'+field+':'+k,pic(i)+esc(term('editorTerms',name))+tick(k,state[field]),term('editorTerms',name),'choice'+(k===state[field]?' selected':''),pressed(k===state[field]))).join('')+'</div>'
   }
   function segments(field,map){
     return '<div class="row" style="gap:6px">'+Object.entries(map).map(([k,v])=>btn('set:'+field+':'+k,esc(term('editorTerms',v)),term('editorTerms',v),'seg'+(state[field]===k?' active':''),pressed(state[field]===k))).join('')+'</div>'
@@ -64,7 +64,7 @@ export function renderEditorPanel(editor,panel,context){
   if(panel==='style')body=btn('linkTheme',`${t('controls.matchInterfaceToStyle')} `+(linkedTheme?t('controls.on'):t('controls.off')),t('controls.matchInterfaceToStyle2'),'action themeSwitch',pressed(linkedTheme))+
     styleOptions(s,{btn,icon,range,modes,section,pic,cadence:cadencePicker(s,optionsList)})
   if(panel==='colors')body=colorPanel(s,btn,paletteMode)
-  if(panel==='wind')body=['wind','direction','gusts'].map(range).join('')+'<div class="grid">'+Object.entries({'0':t('controls.calm'),'2.4':t('controls.breeze'),'7':t('controls.gale'),'15':t('controls.storm')}).sort((a,b)=>a[0]-b[0]).map(([k,v])=>btn('air:'+k,v,v,'seg'+(s.wind===+k?' active':''))).join('')+'</div>'
+  if(panel==='wind')body=['wind','direction','gusts'].map(range).join('')+'<div class="grid">'+Object.entries({'0':t('controls.calm'),'2.4':t('controls.breeze'),'7':t('controls.gale'),'15':t('controls.storm')}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([k,v])=>btn('air:'+k,v,v,'seg'+(s.wind===+k?' active':''))).join('')+'</div>'
   if(panel==='scene')body=section('sky',t('controls.backgroundAndLighting'),choose('mood',skies)+(s.mood!=='none'?layer(t('controls.groundPlatform'),'stones',s.platform,'platform'):''))+
     btn('panel:tech',icon('grid')+t('controls.performanceLodHz'),'LOD','action')+btn('hide',icon('eye')+t('controls.hideInterface'),t('controls.hideInterfaceH'),'action')
   if(panel==='layers')body=layerPanel(context,layer)

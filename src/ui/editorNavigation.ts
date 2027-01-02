@@ -69,7 +69,7 @@ export function createSceneSessions({session,clock,timeline,rail,actors,view}){
 }
 
 export function createWorkspaceNavigation({session,clock,timeline,dialogs,actors,catalog,selection,view,
-  creative,sound,toast,loadCombat,loadSurvival,loadStarfield}){
+  creative,sound,toast,loadCombat=undefined,loadSurvival=undefined,loadStarfield=undefined}){
   const {rail}=catalog
   const sessions=createSceneSessions({session,clock,timeline,rail,actors,view})
   const combatEntry=createCombatEntry({session,selection,toast,load:loadCombat})

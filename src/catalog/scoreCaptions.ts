@@ -254,7 +254,7 @@ reading('cataclysm elemental','The moving streams begin to converge.',
 
 // Family-specific captions also work for scores with two simultaneous
 // actors. Dispatch on the English motion label, never on a translated sentence.
-export const accents=[
+export const accents:[RegExp,string][]=[
   [/incantation|seal|rune|glyph|inscription/i,'Lines join into a seal around the casting point.'],
   [/lightning|bolt|discharge|electric|plasma arc/i,'The current forks into bright secondary branches.'],
   [/crossbeam|beam|lance|laser/i,'The beam tightens along the firing axis.'],

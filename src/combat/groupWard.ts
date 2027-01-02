@@ -239,7 +239,7 @@ export const wardRise=(field,t)=>smooth((t-field.start)/.26)
 
 // Combat precomputes contacts on its timeline. Survival supplies live strikes
 // in the same shell-local coordinates and has no staff feeding the dome.
-export function createWardSurface(root,field,{shell='hex',duration=1.6,palette,seed,hits=[]}){
+export function createWardSurface(root,field,{shell='hex',duration=1.6,palette=undefined,seed,hits=[]}){
   const {center,radius}=field
   const colors=palette?.length>=3?palette:['#112875','#149aae','#87fff0']
   const ctx=createBlockContext({group:root,duration,seed,palette:colors})

@@ -50,7 +50,7 @@ export function createMage(skel,{style}){
   mesh(onTorso,belt,leather,false)
   mesh(onTorso,fused(rings),metal,false)
   mesh(onTorso,fused(stones),gem,false)
-  const tails=strands([-1,1,-1,1].map((s,i)=>({at:new T.Vector3(s*(.026+.020*(i>1)),beltAt-.02,.238),out:new T.Vector3(s*.05,-1,.18).normalize(),length:.27+.09*(i>1),wide:.036,stiff:.25,clear:.24+.02*(i>1)})),{rows:9,flat:.12})
+  const tails=strands([-1,1,-1,1].map((s,i)=>({at:new T.Vector3(s*(.026+.020*Number(i>1)),beltAt-.02,.238),out:new T.Vector3(s*.05,-1,.18).normalize(),length:.27+.09*Number(i>1),wide:.036,stiff:.25,clear:.24+.02*Number(i>1)})),{rows:9,flat:.12})
   mesh(group,tails.geo,sash,false)
   // Two loose hands, each with the end of a sleeve behind it.
   const hands=[1,-1].map(side=>{

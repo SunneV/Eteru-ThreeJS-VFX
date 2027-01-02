@@ -10,7 +10,7 @@ const levelName=level=>lang==='en'||!level?level:label('editorTerms',level[0].to
 
 // Shared legacy settings leave the current playhead alone. Picking a
 // legacy file explicitly starts it at zero, even if a preview was paused.
-export function createDocumentTransfers({isDisposed,begin,toast,openDocument,enterCreative,closeModal,restore}){
+export function createDocumentTransfers({isDisposed,begin=undefined,toast,openDocument,enterCreative,closeModal,restore}){
   const request=()=>begin?begin():()=>!isDisposed()
   function share(state,raw){
     const doc=raw??toDoc(state,{key:packKeyOf(byId.get(state.id))+':'+slug(state.short)})

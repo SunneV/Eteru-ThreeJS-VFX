@@ -5,7 +5,7 @@ import {syncVariation} from './variation.js'
 // Settings edits and composition transactions use independent histories.
 // Slider previews call refresh directly. A committed edit has already fitted
 // its duration before saving, so the renderer does not need to fit it again.
-export function createEditorChanges({session,clock,documents,view}){
+export function createEditorChanges({session,clock,documents=undefined,view}){
   const {settings}=session
   function saveChange(before){
     if(sameData(before,session.state))return

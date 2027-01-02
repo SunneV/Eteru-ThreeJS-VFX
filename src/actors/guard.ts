@@ -10,7 +10,9 @@ const bastionPanels=new Map([
 const baseWall={back:1.37}
 const wall:typeof baseWall & {yaw?:number,fit?:number}=baseWall
 const battery={x:2.31,yaw:-.77,back:.68}
-const profiles=new Map([
+interface GuardProfile {back?:number,lift?:number,x?:number,yaw?:number,fit?:number}
+interface GuardForm {variant?:number,discShield?:boolean,shieldCopies?:number,aureoleWard?:boolean,wardRestore?:boolean}
+const profiles=new Map<string,(s:GuardForm)=>GuardProfile|null>([
   ['wall',()=>wall],
   ['elemental',()=>({back:.95})],
   ['siege',s=>s.variant<5?battery:null],
@@ -30,7 +32,7 @@ const profiles=new Map([
     return {fit:1}
   }]
 ])
-const profileOf=s=>profiles.get(s.kind)?.(s)??(s.energyWall?wall:null)
+const profileOf=(s):GuardProfile|null=>profiles.get(s.kind)?.(s)??(s.energyWall?wall:null)
 export const guardYaw=s=>profileOf(s)?.yaw??0
 
 export function guardScale(s,scale=s.scale??1){

@@ -10,7 +10,7 @@ const deg2rad = d => +(((Number(d) || 0) * Math.PI) / 180).toFixed(4)
 
 // Preview and commit use the same transformation. Copy only the edited
 // branch so an input gesture does not clone every embedded layer.
-export function editField(doc,selected,field,rawVal,{readFrame,fraction}:{readFrame?:()=>unknown,fraction?:number}={}){
+export function editField(doc,selected,field,rawVal,{readFrame,fraction}:{readFrame?:()=>unknown,fraction?:()=>number}={}){
   const next={...doc}
   const numVal = Number(rawVal)
   if(field.startsWith('frame:')){

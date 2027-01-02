@@ -19,6 +19,9 @@ export interface ExportOptions extends InstanceOptions {
   loadTemplate?:(kinds:string[])=>string|Promise<string>
   unpack?:boolean
   query?:string
+  scope?:string
+  includeId?:boolean
+  includeTiming?:boolean
   kind?:string
   robloxMode?:string
   range?:readonly number[]|{from:number,to:number}

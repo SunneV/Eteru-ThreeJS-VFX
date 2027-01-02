@@ -1,7 +1,10 @@
 // Graph data is shared by the overview, the searchable index and the local connection diagram.
 function makeGraph(level,tab){
   const nodes=[],edges=[],byId=new Map(),seen=new Set()
-  function node({id,title,subtitle,meta,role,column,flags}){
+  function node({id,title,subtitle,meta,role,column,flags}:{
+    id:string,title:string,subtitle:string,role:string,column:number,flags?:object,
+    meta?:object & {at?:number[],mute?:boolean,solo?:boolean,shots?:unknown,timeWarp?:unknown,postFx?:unknown}
+  }){
     const nodeType=id.split(':')[0]
     const entry={id,title,subtitle,meta,role,nodeType,column,at:meta?.at??[0,1],
       muted:Boolean(meta?.mute),solo:Boolean(meta?.solo),...flags}

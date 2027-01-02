@@ -19,6 +19,7 @@ interface StageController {
   dispose?:()=>void
 }
 interface SceneOptions {
+  quality?:string
   createStage?:(stage:unknown,options:SceneOptions)=>StageController
   createActor?:typeof import('../actors/rig.js').createActor
   mist?:{volume?:unknown,set:(enabled:boolean)=>void,dispose:()=>void}

@@ -39,7 +39,7 @@ export const CREATIVE_THEMES = [
   {key: 'ashen-ruin', name: 'Ashen Ruin', element: 'Earth', mode: 'harmony', harmony: 'mono', primaryHue: 28, accentHue: 22, temperature: -0.05, contrast: 0.94, palette: ['#1c1d21', '#7c828d', '#f2f4f7']}
 ]
 
-const ROLE_PATTERNS = [
+const ROLE_PATTERNS: [string, RegExp][] = [
   ['void', /(singularity|eclipse|void|black-sun|abyss|umbra)/i],
   ['smoke', /(smoke|plume|dust|ash|soot|mist|cloud|debris|fracture|crater|rock)/i],
   ['accent', /(spark|arc|lightning|bolt|runic|rune|ring|seal|zodiac|star|glint|glyph|flare|flash)/i],

@@ -55,7 +55,7 @@ const fragment=`
 
 // A single instanced, faceted mesh. The visual envelope never exceeds the
 // clearance radius used by the pilots and by the shot planner.
-export function asteroidBelt(group,plan){
+export function asteroidBelt(group,plan,_actors?:unknown[]){
   const rocks=beltLayout(plan)
   if(!rocks)return ()=>{}
   const centers=[],seeds=[]

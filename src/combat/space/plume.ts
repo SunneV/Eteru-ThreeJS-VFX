@@ -42,7 +42,7 @@ export function cards(rows){
   geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3))
   geometry.setIndex([0,1,2,0,2,3])
   let count=0
-  for(const [name,[values,size]] of Object.entries(rows)){
+  for(const [name,[values,size]] of Object.entries<[ArrayLike<number>,number]>(rows)){
     geometry.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(values),size))
     count=values.length/size
   }

@@ -28,7 +28,7 @@ export function sceneEffects(scene,doc){
 }
 // Browsing a card should never depend on an unrelated document. Only the
 // all-scenes view scans the catalog, with bounded fan-out and stable order.
-export async function sceneLibrary(readScene,{scope='',signal}={}){
+export async function sceneLibrary(readScene,{scope='',signal}:{scope?:string,signal?:AbortSignal}={}){
   const entries=scope?SCENES.filter(scene=>scene.id===scope):SCENES
   const items=[]
   const batchSize=4

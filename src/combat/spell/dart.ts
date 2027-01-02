@@ -93,7 +93,7 @@ export function createDarts({group,c,plan,eventsByBeat,colors,tones}){
       uMood.value[slot].set(size*(1+.6*Math.exp(-age*14)),heat*(1+.6*Math.exp(-age*14)),0,skin==='lunar'?.2+.8*u:1)
       if(lanes){
         const over=sat((after-.05)/.3)
-        lanes.uFrom.value[slot].set(e.origin.x,e.origin.y,e.origin.z,(.13+.12*Math.exp(-Math.max(0,after)*16)*(after>0))*e.radius*(1-.55*over))
+        lanes.uFrom.value[slot].set(e.origin.x,e.origin.y,e.origin.z,(.13+.12*Math.exp(-Math.max(0,after)*16)*Number(after>0))*e.radius*(1-.55*over))
         lanes.uTo.value[slot].set(p.x,p.y,p.z,e.seed%89*.113)
         lanes.uBeam.value[slot].set(over<1?age:-1,over,1-.35*over,after)
       }

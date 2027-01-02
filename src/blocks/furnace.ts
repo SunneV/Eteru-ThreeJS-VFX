@@ -50,7 +50,7 @@ function pressureSampler(ctx,params,{holder,inv,tmp}){
   const inverseWorld=new ctx.T.Matrix4()
   let source,name
   const matches=actor=>actor.as===name
-  return function counterPressure({schedule,tDisplay,tScene},length,width,center){
+  return function counterPressure({schedule,tDisplay,tScene}:import('../core/frameTypes.js').BlockFrame,length,width,center){
     center.set(0,0,0,0)
     if(source!==params.quenchSource){
       source=params.quenchSource

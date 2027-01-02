@@ -123,6 +123,25 @@ function mountImage(container,src){
   img.src=src
 }
 
+interface ThumbnailOptions {
+  renderer?:{
+    available?():boolean
+    prepare(entry:unknown,state:unknown):{render():unknown,dispose():void}|null
+    dispose?():void
+  }
+  store?:{
+    get(key:string):unknown
+    put?(key:string,blob:Blob):unknown
+    close?():void
+    clear?():unknown
+  }
+  budgetMs?:number
+  now?:()=>number
+  schedule?:(callback:FrameRequestCallback)=>void
+  Observe?:new(callback:IntersectionObserverCallback)=>Pick<IntersectionObserver,'observe'|'unobserve'|'disconnect'>
+  onError?:(error:unknown)=>void
+  toUrl?:(blob:Blob)=>string|null
+}
 export function createThumbEngine({
   renderer=createWebGLThumbRenderer(),
   store=createIndexedDbStore(),
@@ -132,7 +151,7 @@ export function createThumbEngine({
   Observe=globalThis.IntersectionObserver,
   onError=error=>console.warn(t('navigation.thumbnailPreview'),error),
   toUrl=blob=>typeof URL!=='undefined'&&URL.createObjectURL?URL.createObjectURL(blob):null
-}={}){
+}:ThumbnailOptions={}){
   const mem=new Map()
   const attachments=new WeakMap()
   const stats={rendered:0,cacheHits:0,idbHits:0,dropped:0,ticks:0}

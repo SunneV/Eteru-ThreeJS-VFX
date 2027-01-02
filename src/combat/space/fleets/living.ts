@@ -250,7 +250,7 @@ function leviathan(d,small){
     // Cells of light in uneven rows give the size away.
     for(let i=0;i<32;i++){
       const x=4.3-.28*i,[y,h,w]=at(x),row=i%3,a=1.5+.17*row+.05*sin(i*7)
-      bulb(d,i%7===3?rose:mint,x,y+h*1.02*cos(a),w*1.03*sin(a)*s,.034+.016*(i%4===0),{sides:4,steps:1})
+      bulb(d,i%7===3?rose:mint,x,y+h*1.02*cos(a),w*1.03*sin(a)*s,.034+.016*Number(i%4===0),{sides:4,steps:1})
     }
     for(let i=0;i<8;i++)d.tube(horn,{sides:4,steps:1,light:-1},[3.9-1.05*i,at(3.9-1.05*i)[0]+.42,at(3.9-1.05*i)[2]*1.08*s,.09,.09],[3.2-1.05*i,at(3.9-1.05*i)[0]+.5,at(3.9-1.05*i)[2]*1.27*s,0,0])
   }

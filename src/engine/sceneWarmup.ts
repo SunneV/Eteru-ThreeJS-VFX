@@ -52,10 +52,14 @@ export async function awaitFrame(renderer,signal){
 
 // Linear film passes and direct canvas draws have different shader keys.
 // Draw into a tiny matching target or a single pixel under the loader.
-export async function warmScene(renderer,scene,camera,group,progress,signal?,{film=true,actor}={}){
+export async function warmScene(renderer,scene,camera,group,progress,signal?,{film=true,actor}:{
+  film?:boolean|{target?:WebGLRenderTarget,upload?:(scene:unknown,camera:unknown)=>unknown}
+  actor?:Pick<import('three').Object3D,'traverse'>
+}={}){
   if(signal?.aborted)return
-  const temporary=film&&!film.target?new WebGLRenderTarget(48,27):null
-  const target=film?.target??temporary
+  const pipeline=typeof film==='object'?film:undefined
+  const temporary=film&&!pipeline?.target?new WebGLRenderTarget(48,27):null
+  const target=pipeline?.target??temporary
   const previous=renderer.getRenderTarget()
   const hidden=[],culled=[],textures=new Set()
   let restored=false
@@ -98,7 +102,7 @@ export async function warmScene(renderer,scene,camera,group,progress,signal?,{fi
     if(signal?.aborted)return
     for(const texture of textures)renderer.initTexture(texture)
     renderer.shadowMap.needsUpdate=true
-    if(film?.upload)return film.upload(scene,camera)
+    if(pipeline?.upload)return pipeline.upload(scene,camera)
     const viewport=target?null:renderer.getViewport(new Vector4())
     try{
       if(viewport)renderer.setViewport(0,0,1,1)

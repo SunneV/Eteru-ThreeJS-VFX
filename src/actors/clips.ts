@@ -115,7 +115,8 @@ function emptyBones(){
   return b
 }
 
-function cloneKeyPose(k,withBones){
+interface KeyPose {t?:number,offset:number[],rot:number[],bones?:Record<string,number[]>}
+function cloneKeyPose(k,withBones):KeyPose{
   if(!withBones)return {offset:k.offset,rot:k.rot}
   const out={
     t:k.t??0,

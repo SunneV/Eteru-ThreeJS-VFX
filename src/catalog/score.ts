@@ -112,7 +112,7 @@ const expandedMotifs={reverberate:'Echo',brush:'Brushstroke',inward:'Inward pull
 function motif(code){
   return code?(expandedMotifs[code]||code[0].toUpperCase()+code.slice(1)):null
 }
-function timedMotifs(s){
+function timedMotifs(s,_lang?:string){
   if(s.loop)return null
   const byTime=new Map()
   const assign=(t,key)=>{

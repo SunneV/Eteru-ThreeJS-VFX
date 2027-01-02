@@ -192,7 +192,7 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
   function pickShield(x,y,t){
     return direct(state.settings,sourceSeconds(state.settings,t),controls.target,()=>hitSurface(state.fx.group,camera,state.settings,x,y))
   }
-  async function prewarm(progress=()=>{},startSec=0){
+  async function prewarm(progress:(phase:string)=>void=()=>{},startSec=0){
     const doc=state.sceneDoc,cast=doc??state.fx
     if(state.disposed||!cast||!renderer.compile)return
     state.warming?.abort()

@@ -126,6 +126,6 @@ export function actionProfile(s){
   const followsMuzzle=action==='cast'&&['beam','lightning'].includes(tax.type)&&origin&&origin[1]<3
   const delivery=emitted?(preset?.delivery??(followsMuzzle?'beam':'world')):'world'
   const weapon=isBlast(s)?undefined:override?.weapon??preset?.weapon
-  const tool:{weapon?:string,clip?:string,unarmed?:boolean}=action==='melee'?meleeTool(key??'',override??preset):weapon?{weapon}:{}
+  const tool:{weapon?:string,clip?:string,unarmed?:string}=action==='melee'?meleeTool(key??'',override??preset):weapon?{weapon}:{}
   return {action,label:ACTION_LABELS[action],type:tax.type,delivery,origin,...tool}
 }

@@ -39,7 +39,7 @@ function database(){
 
 // Schedule dependent requests from the same IndexedDB request callback.
 // A failed archive, e.g. on quota exhaustion, must also abort the new head.
-async function transaction(names,mode,body){
+async function transaction<T=unknown>(names,mode,body):Promise<T>{
   const db=await database()
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(names,mode)
@@ -55,9 +55,16 @@ async function transaction(names,mode,body){
   })
 }
 
-export const readProject=id=>transaction(['projects'],'readonly',({projects,read,done})=>
+interface ProjectRow {
+  id:string
+  versionId:number
+  updated:number
+  doc:import('../core/editorPorts.js').Project
+  restoredFrom?:number
+}
+export const readProject=id=>transaction<ProjectRow>(['projects'],'readonly',({projects,read,done})=>
   read(projects.get(id),row=>done(head(row))))
-export const listProjects=()=>transaction(['projects'],'readonly',({projects,read,done})=>
+export const listProjects=()=>transaction<ProjectRow[]>(['projects'],'readonly',({projects,read,done})=>
   read(projects.getAll(),rows=>done(rows.map(head).sort((a,b)=>b.updated-a.updated))))
 
 function metadata({versionId,updated,doc,restoredFrom}){

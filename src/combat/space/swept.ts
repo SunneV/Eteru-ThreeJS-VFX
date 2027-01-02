@@ -10,7 +10,7 @@ function section(n,roundness,arc){
     const a=start+i*(end-start)/n
     return [r*chine(Math.sin(a),roundness),r*chine(Math.cos(a),roundness)]
   }
-  const rim=Array.from({length:n},(_,i)=>at(i,1))
+  const rim:number[][] & {hollow?:boolean}=Array.from({length:n},(_,i)=>at(i,1))
   if(arc){
     rim.push(at(n,1))
     for(let i=n-1;i>0;i--)rim.push(at(i,1-wall))

@@ -1,14 +1,14 @@
 import type {
   BufferGeometry, InstancedBufferGeometry, InstancedMesh, Material, MeshStandardMaterial,
   Object3D, ShaderMaterial, BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute,
-  InstancedBufferAttribute, InstancedInterleavedBuffer, MeshToonMaterial, MeshBasicMaterial
+  InstancedBufferAttribute, MeshToonMaterial, MeshBasicMaterial
 } from 'three'
 
 // A scene traversal can visit groups, lights and renderables. These capabilities
 // are optional. Inspect the flags or the attribute before using it on a new node.
 // Array-backed and interleaved attributes share accessors, but have different
 // upload handles. Custom instanced shaders also expose a divisor on the buffer.
-type InterleavedData=InterleavedBuffer & Partial<Pick<InstancedInterleavedBuffer,'isInstancedInterleavedBuffer'>>
+type InterleavedData=InterleavedBuffer & {readonly isInstancedInterleavedBuffer?:boolean}
 type InstanceFlags=Partial<Pick<InstancedBufferAttribute,'isInstancedBufferAttribute'|'meshPerAttribute'>>
 export type RenderAttribute=InstanceFlags & (
   | BufferAttribute & {data?:InterleavedData}

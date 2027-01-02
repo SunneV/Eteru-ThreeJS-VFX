@@ -50,7 +50,7 @@ export function createBackdrop(scene,renderer){
     mood=''
     return world
   }
-  function applyBackdrop(m,platform,farScale=1,stagePreset?,combat=false,{depth=WATER_DEPTH,wide=1,tall=wide,middle}={}){
+  function applyBackdrop(m,platform,farScale=1,stagePreset?,combat=false,{depth=WATER_DEPTH,wide=1,tall=wide,middle}:{depth?:number,wide?:number,tall?:number,middle?:number[]}={}){
     if(!Object.hasOwn(poses,m))m='night'
     const visible=backdropFor(m,platform,stagePreset,combat)
     const changedLight=mood!==m

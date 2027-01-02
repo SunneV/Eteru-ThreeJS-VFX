@@ -21,10 +21,10 @@ export const references=allPacks().filter(p=>p.search?.reference).map(p=>[p.key,
 // Thematic shelves classify the complete series once. Technique filters
 // may overlap: a shield may intercept an arrow and then launch a counter.
 const themes=[['blades','Swords & Martial Arts'],['sieges','Arsenals & Warfare'],['arcane','Spells & Rituals'],['elements','Elements & Nature'],['shadows','Mind & Shadow'],['heroes','Powers & Summons']]
-export const collectionThemes=themes.map(([key,label])=>[key,label,allPacks()
+export const collectionThemes:[key:string,title:string,kinds:string[]][]=themes.map(([key,label])=>[key,label,allPacks()
   .filter(p=>p.search?.theme?.[0]===key).sort((a,b)=>a.search.theme[1]-b.search.theme[1]).map(p=>p.key)])
 const themeIndex=new Map(collectionThemes.flatMap(([key,,kinds])=>kinds.map(k=>[k,key])))
-const mechanics=[
+const mechanics:[key:string,label:string,match:RegExp][]=[
   ['defense','Shields & defense',/\b(?:shield|ward|barrier|defen[cs]|protect|intercept|block|guard|aegis|armou?r|bulwark|bastion|parry|reflect|dome|rampart|wall)/],
   ['ranged','Projectiles & volleys',/\b(?:arrow|dart|bolt|shot|projectile|volley|salvo|barrage|archer|missile|fireball|lance|spear|cannon|javelin|bow|throw|hur[lt]|shuriken|quiver)/],
   ['cuts','Blades & weapons',/\b(?:blade|slash|cleav|sword|katana|dagger|sickle|cut|axe|scythe|saber|sabre|hammer|weapon|claw|fang|talon|strike|steel|thrust)/],

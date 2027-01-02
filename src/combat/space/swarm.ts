@@ -127,7 +127,7 @@ function shockwave(plan,actors,pilots){
   }
 }
 
-export function fighterScreen(group,plan,actors,secondary=[]){
+export function fighterScreen(group,plan,actors,secondary=[]):((time:number)=>void)&{pilots?:ReturnType<typeof screenFlights>}{
   const pilots=screenFlights(plan,actors)
   if(!pilots.length){
     if(secondary.length)return screenTrails(group,[],secondary,plan.config.compact,plan.rate)

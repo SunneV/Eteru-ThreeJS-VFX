@@ -22,7 +22,7 @@ export function loadStageDocument(doc,{providers,settings,style,scene,renderer,q
     return {instance,mode:'scene',blockCamera:null}
   }
 
-  const instance=createComposition(doc,{settings,style,lod})
+  const instance:ReturnType<typeof createComposition> & {atmosphere?:unknown}=createComposition(doc,{settings,style,lod})
   scene.add(instance.group)
   let blockCamera=null
   try{

@@ -53,7 +53,7 @@ const layouts=[
   }
 ]
 
-export function createScales(root,{seed,radius,compact}){
+export function createScales(root,{seed,radius,compact}:{seed:number,radius:number,compact:boolean,shape?:unknown,turn?:number}){
   const rng=stream(seed,175),plates=layouts[Math.floor(rng()*layouts.length)](rng,radius)
   const pieces=[...plates,...chips(rng,compact?20:80,.028)]
   const place=(x,y,z)=>new Vector(x,y,z-.2*(x*x+.6*y*y)/radius)

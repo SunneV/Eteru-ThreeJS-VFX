@@ -18,7 +18,7 @@ varying vec3 vPos;
 // The runtime exposes independent, editable parameter records and the
 // default draw budgets. The catalog also has field descriptions and
 // tighter per-block budgets for the inspector. Keep these views separate.
-export function definePrismatic({id,description,build}){
+export function definePrismatic({id,description=undefined,build}){
   const spec=blockMeta(id)
   const params={}
   for(const [key,{description:help,...field}] of Object.entries<import('../../core/parameterTypes.js').ParameterSpec>(spec.params)){

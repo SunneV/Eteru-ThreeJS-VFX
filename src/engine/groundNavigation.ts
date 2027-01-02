@@ -6,7 +6,7 @@ const ground=new Plane(up,0)
 const bindings={KeyW:[0,1],KeyS:[0,-1],KeyA:[-1,0],KeyD:[1,0]}
 
 export function groundNavigation(canvas,camera,controls,takeOrbit,invalidate){
-  const ray=new Raycaster(),pointer=new Vector2(),held=new Set()
+  const ray=new Raycaster(),pointer=new Vector2(),held=new Set<string>()
   const forward=new Vector3(),right=new Vector3(),delta=new Vector3()
   const events=listeners(),hit=new Vector3(),previousHit=new Vector3()
   let grab=null

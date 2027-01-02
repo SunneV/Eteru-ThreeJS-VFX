@@ -33,7 +33,7 @@ export function createReviewPreview({createStage,prepareDocument,getState}){
 
 // Live callbacks share the editor's transactional edit path. A proposal may
 // finish while the user is dragging or leaving a workspace.
-export function createEditorLive({session,clock,documents,creative,selectedLayer,handle,seek,syncHud}){
+export function createEditorLive({session,clock,documents,creative=undefined,selectedLayer,handle=undefined,seek=undefined,syncHud}){
   const blocked=()=>session.disposed||session.warming||documents.getDraft()||clock.dragging
   const getState=()=>session.state
   return {

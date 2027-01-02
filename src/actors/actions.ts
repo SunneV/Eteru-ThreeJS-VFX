@@ -64,7 +64,7 @@ export function weaponAction(s,mode,profile,contacts){
   const make=(weapon,motions,bindMode,socket,x,events)=>{const value={
     rig:{style:'mannequin',type:'mannequin',weapon,cloak:false,motions},
     position:[x*scale,0,0],rotation:[0,yaw,0],scale,bindMode,socket,events
-  };return value as typeof value & {target?:boolean,ink?:boolean}}
+  };return value as typeof value & import('./bind.js').PreviewBinding & {ink?:boolean}}
   if((auto||mode==='bow'||mode==='mage')&&profile.delivery==='volley'){
     const bow=mode==='bow'||auto&&profile.action==='archery'
     const paths=planPaths(s)

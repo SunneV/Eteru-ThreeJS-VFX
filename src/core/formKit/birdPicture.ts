@@ -26,7 +26,7 @@ export function phoenixLight(T,bird,summit,prey){
 // What the pressed air does to the picture: once under the first stroke, once
 // where it stops dead, once from the blow. [second, metres a second, how strong]
 function rippleOf(T,summit,prey){
-  const own=[[climbs,26,.018,[0,.8,0]],[stops,40,.046,[summit.x,summit.y+1,summit.z]],[hits,52,.050,[prey.x,prey.y+1,prey.z]]].findLast(([at])=>T>=at)
+  const own=([[climbs,26,.018,[0,.8,0]],[stops,40,.046,[summit.x,summit.y+1,summit.z]],[hits,52,.050,[prey.x,prey.y+1,prey.z]]] as const).findLast(([at])=>T>=at)
   if(!own)return null
   const [at,fast,power,place]=own,age=T-at
   return {at:place,radius:1.5+fast*(1-Math.exp(-age*1.5))/1.5,power:power*held(age/.03)*Math.exp(-age*3.4)}

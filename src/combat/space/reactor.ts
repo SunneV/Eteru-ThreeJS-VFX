@@ -42,7 +42,7 @@ export function reactorFire(parent,shared,jets,geometry,context){
   const body=Math.min(ry,rz,rx)
   const along=(x,y,z)=>x*spine[0]+y*spine[1]+z*spine[2]
   const home=s=>s<cuts[0]?0:s<cuts[1]?1:2
-  function puff([x,y,z]:readonly number[],r,delay,life,heat,[dx,dy,dz]=[0,0,0]){
+  function puff([x,y,z]:readonly number[],r,delay,life,heat,[dx,dy,dz]:readonly number[]=[0,0,0]){
     origins.push(x,y,z,r)
     releases.push(dx,dy,dz,delay)
     traits.push(life,random(),heat,Math.min(pieces-1,home(along(x,y,z))))

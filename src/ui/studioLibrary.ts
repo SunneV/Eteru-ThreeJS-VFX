@@ -51,7 +51,7 @@ export function presetList(grid,rows,sample){
   }
   list.style.height=height*rows.length+'px'
   const mounted=new Map()
-  const pool=Array.from(list.children).reverse()
+  const pool=Array.from<HTMLElement>(list.children).reverse()
   let previous=-1,previousEnd=-1
   function paint(){
     const first=Math.max(0,Math.floor(grid.scrollTop/height)-10)

@@ -280,7 +280,9 @@ export function projectHistory({projects,openProject,prepareDocument,getState,no
     dialog.id='crProjectHistory'
     dialog.setAttribute('aria-labelledby','crHistoryTitle')
     dialog.innerHTML=template()
-    const ui=current={...elements(dialog),id,request:0}
+    const ui:ReturnType<typeof elements> & {
+      id:string,request:number,stop?:()=>void,busy?:boolean,versions?:object[],selected?:object
+    }=current={...elements(dialog),id,request:0}
     localize(ui)
     ui.stop=onLanguageChange(()=>{localize(ui);preview.localize()})
     ui.close.onclick=close

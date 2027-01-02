@@ -26,7 +26,7 @@ export function readReview(raw){
     return {key:row.key,id:e.id,name:e.short,status:row.status,note:row.note.slice(0,2000)}
   })
 }
-export function createSpellReview({root,choose,seek,replay,notify}){
+export function createSpellReview({root,choose,seek=undefined,replay=undefined,notify}){
   let rows=studies.map(e=>({key:keyOfId(e.id),id:e.id,name:e.short,status:'pending',note:''}))
   let current=-1,filter='all'
   try{

@@ -14,7 +14,7 @@ export const previews={}
 export const redrawn={}
 export const stills={}
 
-const pairTargets=[
+const pairTargets:[string,Record<string,[number,string]>][]=[
   ['impact',impactFrames],
   ['review',reviewFrames],
   ['core',null],
@@ -22,7 +22,7 @@ const pairTargets=[
   ['breaker',breakerFrames],
   ['vault',vaultFrames]
 ]
-const urlTargets=[
+const urlTargets:[string,Record<string,string>][]=[
   ['previous',previous],
   ['featured',featured],
   ['previews',previews],
@@ -36,8 +36,8 @@ export function hydrateStills(manifest,base='./'){
   if(!manifest?.sets)return
   for(const [name,target] of pairTargets){
     const entries=manifest.sets[name]||{}
-    for(const [id,item] of Object.entries<{file:string,width?:number,height?:number}>(entries)){
-      const pair=[item.time,base+item.file]
+    for(const [id,item] of Object.entries<{file:string,time:number,width?:number,height?:number}>(entries)){
+      const pair:[number,string]=[item.time,base+item.file]
       if(target)target[id]=pair
       stills[id]=pair
     }

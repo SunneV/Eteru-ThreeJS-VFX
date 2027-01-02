@@ -113,7 +113,7 @@ function strip(steps){
   return geometry
 }
 function instanced(geometry,rows){
-  for(const [name,[values,size]] of Object.entries(rows)){
+  for(const [name,[values,size]] of Object.entries<[ArrayLike<number>,number]>(rows)){
     geometry.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(values),size))
     geometry.instanceCount=values.length/size
   }

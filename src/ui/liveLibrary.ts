@@ -1,6 +1,6 @@
 import {t} from '../i18n/runtime.js'
 
-export async function readProject(projects,{action,id,query,version,offset=0,limit=25}){
+export async function readProject(projects,{action,id,query,version,offset=0,limit=25}:{action:string,id?:string,query?:string,version?:number,offset?:number,limit?:number}){
   if(action==='get'){
     const doc=version?await projects.version(id,version):(await projects.read(id))?.doc
     if(!doc)throw Error('Project or version not found')

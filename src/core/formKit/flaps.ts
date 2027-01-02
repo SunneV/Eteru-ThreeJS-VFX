@@ -145,7 +145,7 @@ vec3 torn(vec3 p,float k,float side,float s,float v,float t,float age){
 float airOn(float k,float side,float s,float t){return flapAt(wingOf(k,side)*2,t).w*2.8*(.3+.7*s);}
 `
 // `hinges`: one [x, y, angle it reaches out at, length] for each row of wings.
-export const flaps=hinges=>({seed,seconds,loop,opens,hit,leaves,plan=flutterPlan({seed,seconds,loop,opens,hit,leaves})})=>{
+export const flaps=hinges=>({seed=undefined,seconds,loop=undefined,opens,hit=undefined,leaves=undefined,plan=flutterPlan({seed,seconds,loop,opens,hit,leaves})})=>{
   const {unfolds,strokes}=plan,flight=flapFlight({seconds,loop,opens,rows:hinges.length,plan})
   return {plan:{unfolds,strokes},code:code(hinges.length,flight.frames,flight.lines),uniforms:{flapMap:{value:texture(flight,loop)},flapTake:{value:[seconds,loop?1:0]},hinge:{value:hinges.map(h=>new Vector4(...h))}}}
 }

@@ -23,7 +23,7 @@
 
 interface DocumentFields {
   inputs?:Record<string,unknown>
-  layers?:unknown[]
+  layers?:{as:string,mod?:boolean,effect?:{format?:string,id?:number,key?:string,[field:string]:unknown}}[]
   taxonomy?:Record<string,unknown>
   anchors?:Record<string,unknown>
   render?:{kind:string,[key:string]:unknown}
@@ -45,7 +45,7 @@ export function publishedId(ref){
 }
 
 // derived: {key, taxonomy:{type, role, playback, family}} from the catalog.
-export function toDoc(record,derived:{taxonomy?:unknown,key?:string}={}){
+export function toDoc(record,derived:{taxonomy?:{type?:string,role?:string,playback?:string,family?:string},key?:string}={}){
   const params={}
   for(const [field,value] of Object.entries(record)){
     if(value===undefined||field in header||field in facets||skipped.has(field))continue

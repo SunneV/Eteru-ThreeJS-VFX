@@ -123,7 +123,7 @@ export function createFilm(renderer){
   }
   // alpha: true for a picture with alpha, 'black' for the same effect over
   // black, without what a camera adds to the whole picture.
-  function draw(scene,camera,t,s,alpha=false,impact=0,rush=0,post:FilmFrame={},atmosphere?){
+  function draw(scene,camera,t,s,alpha:boolean|'black'=false,impact=0,rush=0,post:FilmFrame={},atmosphere?){
     const black=alpha==='black'
     if(black)alpha=false
     renderer.getDrawingBufferSize(dims)

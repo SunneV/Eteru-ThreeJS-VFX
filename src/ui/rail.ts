@@ -34,7 +34,7 @@ function updateNavigation(root,counter,active,total){
   }
 }
 
-export function createRail({root,getCurrent,esc,select,icon,anticipate}){
+export function createRail({root,getCurrent,esc,select,icon,anticipate=undefined}){
   const events=listeners()
   let suspended=false,large=wide(),shown=large,scope='all',search='',facets:{weapon?:string}={},expanded=false,tab='action'
   let collection=null,recentOrder=[],rows=[],active=-1,cursor=-1

@@ -54,7 +54,17 @@ vec4 paint(Hit h){
 `
 
 // `wide` scales the matter with the size of the body.
-export function flightFlames(group,{roll,count,root,long,wide=1,...rest}){
+type FlightPart = Pick<Parameters<typeof surface>[1],'detail'|'uniforms'>
+type FirePart = FlightPart & {roll:{range:(a:number,b:number)=>number,next:()=>number}}
+interface BloomPart extends FlightPart {
+  flight: ReturnType<typeof import('./flight.js').flightOf>
+  radii?:number[]
+  rise?:number
+  lobes?:[number,number,number]
+  strength?:number
+  steps?:number[]
+}
+export function flightFlames(group,{roll,count,root,long,wide=1,...rest}:FirePart & {count:number,root:number,long:number,wide?:number}){
   return surface(group,{...rest,name:'Fire',columns:rest.detail.pick(10,6,4),rows:rest.detail.pick(26,16,8),shape:tongue,paint:tonguePaint,transparent:true,order:4,
     copies:copiesOf(count,i=>[[i/count*6.283*2.4+roll.range(-.4,.4),root*roll.range(.55,1.1),long*roll.range(.6,1.75),roll.next()],
       [roll.next(),roll.range(.34,.62)*wide,roll.range(-1.3,1.3),roll.range(-.5,1)]])})
@@ -95,7 +105,7 @@ vec3 tint(vec3 p,float d,float depth){
 }
 `
 // Returns the update that keeps the bloom hidden before the hit.
-export function flightBloom(group,{flight,radii=[1.9,1.8,1.5],rise=.62,lobes=[7,5,4],strength=7,steps=[34,22,12],...rest}){
+export function flightBloom(group,{flight,radii=[1.9,1.8,1.5],rise=.62,lobes=[7,5,4],strength=7,steps=[34,22,12],...rest}:BloomPart){
   const bloom=volume(group,{...rest,name:'Bloom',radii,density:'uniform float ending;\n'+smokeDensity(rest.detail.pick(...lobes)),tint:smokeTint,strength,steps,order:5})
   flight.carry(bloom,flight.hit)
   bloom.quaternion.identity()
@@ -132,7 +142,7 @@ vec4 paint(Hit h){
   return vec4(col,a*.72*(1.-old));
 }
 `
-export function flightSmoke(group,{roll,wide=1,...rest}){
+export function flightSmoke(group,{roll,wide=1,...rest}:FirePart & {wide?:number}){
   return surface(group,{...rest,name:'Smoke trail',columns:rest.detail.pick(8,5,3),rows:rest.detail.pick(36,22,12),shape:lag,paint:lagPaint,transparent:true,order:3,
     copies:copiesOf(rest.detail.pick(4,3,2),()=>[[roll.range(-.9,.9),roll.range(-.6,.6),0,0],[roll.next(),roll.next(),roll.next(),roll.range(.6,1.2)*wide]])})
 }
@@ -170,7 +180,7 @@ vec4 speck(vec2 f,float speed){
 }
 `
 
-export function flightSparks(group,{roll,count=210,power=1,...rest}){
+export function flightSparks(group,{roll,count=210,power=1,...rest}:FirePart & {count?:number,power?:number,detail:{copies:(count:number,minimum:number)=>number}}){
   return motes(group,{...rest,name:'Sparks',mote,speck,stretch:2.6,blending:AdditiveBlending,copies:copiesOf(rest.detail.copies(count,26),i=>
     [[Math.min(.99,.2+Math.floor(roll.next()*5)*.17+roll.range(0,.06)),power-1,0,i%6===0?0:i%6<3?1:2],[roll.next(),roll.next(),roll.next(),roll.range(.12,.42)]])})
 }

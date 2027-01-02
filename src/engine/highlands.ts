@@ -168,7 +168,7 @@ export function makeHighlands(scene) {
   // covers the small clearing stays behind. middle [x, z]: what they stand round.
   const near=group.children.filter(o=>o!==sky&&o.name!=='Ridge')
   function setWide(across=1,high=across,middle=[0,0]){
-    materials.wide.set(across,high);materials.centre.set(...middle as [number,number,number])
+    materials.wide.set(across,high);materials.centre.set(...middle as [number,number])
     for(const o of near)o.visible=across<=1
   }
   return {group,update,setMood,setPlatform,setWide}

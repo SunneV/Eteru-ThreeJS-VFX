@@ -67,7 +67,7 @@ export function startsInScene(query){
 
 // A shared document suppresses stored projects, combat and review. Library
 // and camera parameters can still direct the user to a specific panel.
-export function startupRoute(query,{hashDoc,reviewing,home}){
+export function startupRoute(query,{hashDoc=undefined,reviewing=undefined,home=undefined}){
   const library=query.get('library')
   if(!hashDoc&&!query.size&&home)return {type:'home'}
   const game=!hashDoc&&gameRoute(query)

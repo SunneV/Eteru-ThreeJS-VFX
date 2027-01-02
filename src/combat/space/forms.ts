@@ -4,7 +4,7 @@ import * as T from 'three'
 // along a curved spine and a cut stone. Both only return triangles with a
 // baked shade. The drydock turns them into pieces of one hull.
 const {PI,sin,cos,abs,max,min}=Math
-export const round=n=>Array.from({length:n},(_,i)=>[sin(2*PI*i/n),cos(2*PI*i/n)])
+export const round=(n):number[][] & {hollow?:boolean}=>Array.from({length:n},(_,i)=>[sin(2*PI*i/n),cos(2*PI*i/n)])
 // A shell plate: the outer arc over the back and the inner arc returning
 // under it. `reach` is the half angle from the crest, `wall` the thickness.
 export function scute(n,reach,wall){

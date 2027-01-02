@@ -40,7 +40,7 @@ function rows(list,s,ui){
   }
   return html
 }
-export function specific(s,{range,optionsList,volleyOptions}){
+export function specific(s,{range,optionsList,volleyOptions=undefined}){
   const list=variations(s),own=controlsOf(s)
   const select=(key,label,map,value)=>'<label class="picker">'+label+'<select id="'+key+'" aria-label="'+label+'">'+optionsList(map,value)+'</select></label>'
   const ui={range,select,names,records:effects,byId}

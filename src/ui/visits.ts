@@ -5,7 +5,7 @@ const account='https://sunnev.goatcounter.com'
 const path='/Eteru-ThreeJS-VFX'
 export const counterURL=account+'/counter/'+encodeURIComponent(path)+'.json'
 const refreshMs=10000
-const request={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'}
+const request={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'} as const
 
 function referringHost(referrer){
   if(referrer){
@@ -80,7 +80,7 @@ function counterView(host,allowed){
     if(pending)return pending.promise
     if(timer!=null)host.clearTimeout(timer)
     const control=new AbortController(),start=now()
-    const job=pending={control}
+    const job:{control:AbortController,promise?:Promise<unknown>}=pending={control}
     timer=host.setTimeout?.(()=>control.abort(),refreshMs)
     // A fetch wrapper can ignore abort or finish decoding a stale response.
     // Settle the read at the deadline even when its transport never settles.
@@ -116,7 +116,16 @@ function counterView(host,allowed){
   return {display,stop,localize}
 }
 
-export function studioVisits(host=globalThis){
+interface VisitHost {
+  location?:Pick<Location,'origin'|'pathname'|'search'|'hash'>
+  navigator?:{doNotTrack?:string,globalPrivacyControl?:boolean}
+  document?:{referrer?:string}
+  fetch(url:string|URL,options?:RequestInit):unknown
+  performance?:{now():number}
+  setTimeout?:(callback:()=>void,delay:number)=>unknown
+  clearTimeout?:(id:unknown)=>void
+}
+export function studioVisits(host:VisitHost=globalThis){
   const {location:site,navigator:preferences,document}=host
   const allowed=site?.origin==='https://sunnev.github.io'&&
     [path,path+'/',path+'/index.html'].includes(site.pathname)&&

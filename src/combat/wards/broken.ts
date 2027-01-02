@@ -4,10 +4,10 @@ import {STUDIO_FLOOR_Y as floorY} from '../../engine/soundstage.js'
 import {flightGLSL,frontGLSL,hallGLSL,heatGLSL,hits} from './glsl.js'
 
 interface BreakPhase {
-  ports?:unknown[]
-  fraction?:number
-  hand?:number
-  tap?:number
+  ports?:T.IUniform<T.Vector3[]>
+  fraction?:T.IUniform<number>
+  hand?:T.IUniform<T.Vector3>
+  tap?:T.IUniform<T.Vector3>
 }
 
 

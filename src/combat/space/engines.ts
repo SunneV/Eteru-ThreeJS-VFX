@@ -46,7 +46,10 @@ void main(){
 // hull's strip range independently of the rest of the fleet.
 export function exhaust(color,flame='ion'){
   const tint=new T.Color(color)
-  function drive(t,sample,gain){
+  type Sample=(t:number,position:T.Vector3,rotation:T.Quaternion)=>void
+  const drive:((t:number,sample:Sample,gain:number)=>void)&{
+    sample?:Sample,motor?:T.Vector4,mesh?:{visible:boolean},flame?:string
+  }=function(t,sample,gain){
     drive.sample=sample
     drive.motor.w=gain
   }
@@ -70,7 +73,7 @@ const torch={name:'Ion exhaust',fragment,reach:8.4,history:.21,spread:2.08}
 
 // One draw for every kind of drive in the fleet.
 export function fleetExhaust(parent,actors,compact,ion=torch){
-  const kinds=Map.groupBy(actors,actor=>actor.thrust.flame)
+  const kinds=Map.groupBy(actors,(actor:{thrust:ReturnType<typeof exhaust>})=>actor.thrust.flame)
   const streams=[...kinds].map(([kind,ships])=>stream(parent,ships,compact,plumes[kind]??ion))
   return (t,rate)=>{for(const update of streams)update(t,rate)}
 }

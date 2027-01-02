@@ -272,7 +272,7 @@ export function combatMist(c,plan,cast,colors){
     mist=null
     return owned
   }
-  function attachRenderer(renderer,quality,previous){
+  function attachRenderer(renderer,quality?,previous?){
     if(disposed)return
     const ext=renderer.extensions
     if(!ext?.has('EXT_color_buffer_float')&&!ext?.has('EXT_color_buffer_half_float')){

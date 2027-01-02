@@ -62,7 +62,7 @@ export function composeAtlas(list,spec){
   const out=new Uint8Array(width*rows*size*4)
   list.forEach(({data},i)=>{
     const x0=i%columns*size,y0=Math.floor(i/columns)*size
-    const source=ArrayBuffer.isView(data)?data:Uint8Array.from(data)
+    const source=ArrayBuffer.isView(data)?data as Uint8Array|Uint8ClampedArray:Uint8Array.from(data)
     for(let y=0;y<size;y++){
       const sy=Math.min(side-1,Math.max(0,y-pad)),row=((y0+y)*width+x0)*4
       const start=sy*side*4,inner=row+pad*4,end=inner+side*4
@@ -130,12 +130,12 @@ export async function exportState(s,target,opts:ExportOptions={}){
       return opts.frames({settings,doc:opts.doc,geometry})
     },opts.doc)
     const {files,spec}=result
-    const name=filePrefix+tag+'-roblox-3d.zip',out=[{name,data:await bytes(zip(files))}]
+    const name=filePrefix+tag+'-roblox-3d.zip',out:{name:string,data:Uint8Array|string}[]=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.slice(0,-4)+'/'+f.name,data:f.data})))
     return {files:out,notes:[...notes,...result.notes],spec}
   }
   if(ports[target]){
-    const range=opts.range??null,roblox=target==='roblox'
+    const range=(opts.range??null) as readonly number[]|null,roblox=target==='roblox'
     const seconds=span(s)*(range?range[1]-range[0]:1)
     const columns=opts.columns??(roblox?defaultGrid(seconds):8)
     if(roblox&&(!grids.includes(columns)||(opts.size??0)*columns>SHEET))fail('Roblox reads flipbooks of 2 × 2, 4 × 4 or 8 × 8 frames up to '+SHEET+' px.')

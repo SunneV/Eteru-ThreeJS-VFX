@@ -33,7 +33,7 @@ export function quillsOf({roll,size,count},{vane,slims},level){
 // strokes there are. acts: what it does when that is not told by the marks, with
 // GLSL for its head (looks), its cries (cryOf), how it strains (strain) and the
 // light of a sun behind it (sunlit).
-export function birdFigureOf(marks,{way=birdPath,beats=strokes.length,acts}={}){
+export function birdFigureOf(marks,{way=birdPath,beats=strokes.length,acts}:{way?:typeof birdPath,beats?:number,acts?:Record<string,string>}={}){
 const {take:TAKE,lands:LANDS,rises:RISES,opens:OPENS,soars:SOARS,stops:STOPS,bursts:BURSTS,shows:SHOWS,cries:CRIES,leaves:LEAVES,hits:HITS,reborn:REBORN}=marks
 // From second a to second b of the take. A moment that never comes gives no
 // light: `smoothstep` turned round would give all of it, always.

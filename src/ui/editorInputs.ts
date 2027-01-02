@@ -20,8 +20,8 @@ export function withBarrierStrength(doc,strength){
   return {...doc,actors}
 }
 
-export function bindEditorInputs(appEvents,{hud,editor,timeline,toast,edit,selectEffect,saveChange,
-  getState,getDoc,openScene,refresh,getHistory,preview,restart,lengthOf}){
+export function bindEditorInputs(appEvents,{hud,editor,timeline=undefined,toast,edit,selectEffect=undefined,saveChange,
+  getState,getDoc,openScene=undefined,refresh,getHistory,preview,restart,lengthOf}){
   let dragStart=null
   const $=selector=>editor.ownerDocument.querySelector(selector)
   appEvents.on(editor,'input',e=>{

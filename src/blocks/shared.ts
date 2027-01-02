@@ -46,7 +46,8 @@ export function timeState(t,ctx,params,playback='once'){
 }
 
 export function createTracker(ctx){
-  const objects=new Set(),geometries=new Set(),materials=new Set()
+  const objects=new Set<import('three').Object3D>()
+  const geometries=new Set<import('three').BufferGeometry>(),materials=new Set<import('three').Material>()
   function attach(object,name,order,parent){
     object.name=name
     object.renderOrder=order

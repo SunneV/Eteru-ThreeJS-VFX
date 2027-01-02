@@ -86,7 +86,7 @@ export function relics(roll,{level=0}={}){
   const cloth=buildGeometry({position:[flag,3]});cloth.computeVertexNormals()
   const planks=turned([[0,-.03],[.30,-.03],[.385,-.005],[.385,.02],[.30,.045],[.14,.075],[0,.085]],round).rotateX(Math.PI/2)
   const iron=merged([turned([[.375,-.02],[.41,-.02],[.41,.035],[.375,.035]],round).rotateX(Math.PI/2),turned([[.13,.07],[.115,.10],[.075,.15],[0,.175]],round).rotateX(Math.PI/2),...(level>1?[]:Array.from({length:6},(_,i)=>turned([[.024,.03],[0,.058]],5).rotateX(Math.PI/2).translate(Math.cos(i*1.047)*.33,Math.sin(i*1.047)*.33,0)))])
-  const blades=sword(roll.int(0,2),rows),list=[[-1,blades],[10,merged([tip,socket])],[11,shaft],[12,cloth],[20,planks],[21,iron]]
+  const blades=sword(roll.int(0,2),rows),list:[number,import('three').BufferGeometry][]=[[-1,blades],[10,merged([tip,socket])],[11,shaft],[12,cloth],[20,planks],[21,iron]]
   return merged(list.map(l=>l[1]),(g,i,index)=>index?list[index][0]:g.attributes.part.array[i])
 }
 export const relicOnly='bool relicOnly(float part,float kind){return abs(floor(part/10.+.01)-kind)<.5;}\n'

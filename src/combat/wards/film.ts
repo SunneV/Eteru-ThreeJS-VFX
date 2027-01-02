@@ -12,7 +12,7 @@ export function wardUniforms(palette,seed=0){
     span:{value:1.15},blunt:{value:0},clock:{value:0},gain:{value:0},rise:{value:1},seed:{value:seed},
     deep:{value:new T.Color(palette[0])},body:{value:new T.Color(palette[1])},pale:{value:new T.Color(palette[2])}
   }
-  return result as typeof result & {contact?:number,age?:number}
+  return result as typeof result & {contact?:T.IUniform<T.Vector3>,age?:T.IUniform<number>}
 }
 
 export const toEyeGLSL=`
@@ -62,7 +62,7 @@ export const swellGLSL=/* glsl */`
   }
 `
 
-export function createFilm(parent,uniforms,{paint,chunks=[],pieces='',size=1.24,order=4,segments=48,name='Ward film',blending}){
+export function createFilm(parent,uniforms,{paint,chunks=[],pieces='',size=1.24,order=4,segments=48,name='Ward film',blending=undefined as T.Blending|undefined}){
   const material=fxMaterial({
     uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
     blending:blending??T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,

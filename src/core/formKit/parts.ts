@@ -36,7 +36,7 @@ export function copiesOf(count,fill){
     seat.set(a,i*4)
     trait.set(b,i*4)
   }
-  return {count,seat:[seat,4],trait:[trait,4]}
+  return {count,seat:[seat,4] as [Float32Array,number],trait:[trait,4] as [Float32Array,number]}
 }
 
 function place(group,name,geometry,material,order){
@@ -49,7 +49,7 @@ function place(group,name,geometry,material,order){
 }
 interface Part {
   name:string
-  uniforms:Record<string,T.IUniform|((...args:never[])=>unknown)>
+  uniforms:import('../material.js').ShaderInputs
   detail:{pick:(high:number,medium:number,low:number)=>number}
   order?:number
   blending?:T.Blending

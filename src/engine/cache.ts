@@ -47,7 +47,7 @@ export function footprint(root){
     o.userData?.warmTextures?.().forEach(texture)
     if(o.geometry){
       for(const a of Object.values<import('three').BufferAttribute>(o.geometry.attributes))buffer(a.array)
-      for(const attributes of Object.values(o.geometry.morphAttributes??{}))
+      for(const attributes of Object.values<import('three').BufferAttribute[]>(o.geometry.morphAttributes??{}))
         for(const a of attributes)buffer(a.array)
       buffer(o.geometry.index?.array)
       buffer(o.instanceMatrix?.array);buffer(o.instanceColor?.array)

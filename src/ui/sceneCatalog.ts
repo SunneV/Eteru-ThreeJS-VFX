@@ -51,7 +51,10 @@ function pageControls(page,total){
     '<button data-act="scPage:next" aria-label="'+th('scenes.next')+'" '+(page===total-1?'disabled':'')+'>'+icon('left')+'</button></nav>'
 }
 
-export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active,scenes=SCENES,themes=catalogThemes(scenes),aliasesFor=sceneAliases}={}){
+export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active,scenes=SCENES,themes=catalogThemes(scenes),aliasesFor=sceneAliases}:{
+  esc?:typeof defaultEsc,state?:ReturnType<typeof initial>,active?:string,favorites?:Set<string>,
+  scenes?:typeof SCENES,themes?:ReturnType<typeof catalogThemes>,aliasesFor?:typeof sceneAliases
+}={}){
   const pool=poolFor(state,favorites,scenes,aliasesFor)
   const list=rowsFor(state,pool)
   const total=Math.ceil(list.length/pageSize)
@@ -86,7 +89,7 @@ export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites
   </div>`
 }
 
-export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite,current=()=>null,play,scenes=SCENES}){
+export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set(),onToggleFavorite=undefined,current=()=>null,play=undefined,scenes=SCENES}){
   const events=listeners()
   const themes=catalogThemes(scenes)
   let state=initial()

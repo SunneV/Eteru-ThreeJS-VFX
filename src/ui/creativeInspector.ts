@@ -114,7 +114,7 @@ function renderMotionTab(layer, gizmos) {
   const blockDef = BLOCK_BY_ID[kind]
   const blockParams = layer.effect?.render?.params ?? {}
   const {dynamics,physicsHint}=controlsOf({kind})
-  const physics=dynamics?Object.entries(dynamics).map(([key,[label,min,max,step,unit,initial]])=>
+  const physics=dynamics?Object.entries<[string,number,number,number,string,number]>(dynamics).map(([key,[label,min,max,step,unit,initial]])=>
     slider('blkParam:'+key,parameter(label),blockParams[key]??initial,min,max,step,unit)).join(''):''
 
   const blockFieldsHtml = blockDef ? Object.entries<import('../core/parameterTypes.js').ParameterSpec>(blockDef.params || {}).map(([pk, spec]) => {

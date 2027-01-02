@@ -99,7 +99,7 @@ export function definePackRuntime(d){
 const kinds=new Map(),packs=[],byKey=new Map(),runtimes=new Map(),layers=[],loaded=new Set()
 const loaders=new Map(),kindOwner=new Map(),inflight=new Map()
 const none=Object.freeze({})
-let fallback=Object.freeze({kind:'*'}),runtimeFallback=Object.freeze({kind:'*'}),ready=false
+let fallback=Object.freeze({kind:'*'}),runtimeFallback:Readonly<{kind:string,basic?:(...args:never[])=>unknown}>=Object.freeze({kind:'*'}),ready=false
 // Light registration is done once by the composition root src/kinds.js.
 export function register(...list){
   for(const p of list){

@@ -29,7 +29,7 @@ function ownContacts(s){
   const first=s.duration-lead-tail
   return (of?.({...s,duration:first})||quiet).map(e=>({...e,at:(lead+e.at*first)/s.duration}))
 }
-export function eventLabel(e){
+export function eventLabel(e,_language?:string){
   const labels={shock:'Shock wave',wave:'Wave crest',splash:'Splash',cut:'Cut',quake:'Ground impact',
     blast:'Blast',impact:'Contact',breach:'Breach'}
   const text=labels[e.breach?'breach':e.shock?'shock':e.type]||labels.impact

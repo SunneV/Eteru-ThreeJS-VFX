@@ -89,7 +89,7 @@ void main(){
   gl_FragColor=vec4(col,soft*env*uAlpha);
 }`
 
-function cookingRing({name,size,height,color,ticks,direction}){
+function cookingRing({name,size,height,color,ticks=undefined,direction=undefined}){
   const geometry=new T.PlaneGeometry(size,size)
   geometry.rotateX(-Math.PI/2)
   const uniforms:Record<string,import('three').IUniform>={

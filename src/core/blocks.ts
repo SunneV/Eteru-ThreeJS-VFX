@@ -45,7 +45,10 @@ export function defineBlock(spec){
   return normalized
 }
 
-export function registerBlockLight(list=[...blockSpecs.values()]){
+export function registerBlockLight(list:ReadonlyArray<{
+  id:string,type:string,role:string,archetype:string,params:Record<string,import('./parameterTypes.js').ParameterSpec>,
+  anchors:object,events:{type:string}[],actions:unknown
+}>=[...blockSpecs.values()]){
   if(blocksPackRegistered||!list.length)return
   blocksPackRegistered=true
   if(packOf('blocks'))return

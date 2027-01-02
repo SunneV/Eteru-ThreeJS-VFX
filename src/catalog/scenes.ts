@@ -465,7 +465,10 @@ function searchable(scene){
   return text
 }
 
-export function queryScenes({category='all',query='',stage='all',sort='featured',favorites=new Set(),aliasesFor}={},list=SCENES){
+export function queryScenes({category='all',query='',stage='all',sort='featured',favorites=new Set(),aliasesFor}:{
+  category?:string,query?:string,stage?:string,sort?:string,favorites?:Set<string>,
+  aliasesFor?:(scene:typeof SCENES[number])=>string
+}={},list=SCENES){
   const words=fold(query).split(/\s+/).filter(Boolean)
   const out=list.filter(sc=>{
     if(category==='favorites'&&!favorites.has(sc.id))return false

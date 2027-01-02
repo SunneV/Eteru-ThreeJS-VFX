@@ -2,7 +2,7 @@ import * as T from 'three'
 
 const place=new T.Vector3(),turn=new T.Quaternion(),euler=new T.Euler(),size=new T.Vector3(),matrix=new T.Matrix4()
 export function put(geo,{at=[0,0,0],turn:r=[0,0,0],size:s=[1,1,1]}={}){
-  geo.applyMatrix4(matrix.compose(place.fromArray(at),turn.setFromEuler(euler.fromArray(r)),size.fromArray(s)))
+  geo.applyMatrix4(matrix.compose(place.fromArray(at),turn.setFromEuler(euler.fromArray(r as T.EulerTuple)),size.fromArray(s)))
   return geo
 }
 // Several closed bodies as one mesh with positions, normals and places.

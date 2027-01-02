@@ -2,7 +2,7 @@
 // to an atlas or another owner must be marked with userData.shared = true.
 // Explicit allocations may be unattached or already present in several
 // roots. The caller owns the hierarchy and decides which nodes to detach.
-export function releaseResources(roots,geometries=[],materials=[]){
+export function releaseResources(roots,geometries:Iterable<import('three').BufferGeometry>=[],materials:Iterable<import('three').Material>=[]){
   const resources=new Set<{dispose:()=>void}>()
   function collectGeometry(geometry){
     if(geometry&&!geometry.userData?.shared)resources.add(geometry)

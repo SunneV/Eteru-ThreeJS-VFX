@@ -148,7 +148,7 @@ const f=x=>x.toFixed(3)
 // wings are closed, how burnt it is, how big and where it looks, and what it
 // spits at: the way there in its own space and how much its neck obeys.
 // Its columns may also begin at a uniform: then one program flies several maps.
-export const birdPathOf=({opens,climbs,stops,leaves},{from,hz,columns},acted?)=>{const start=typeof from==='string'?from:f(from);return `
+export const birdPathOf=({opens,climbs=undefined,stops,leaves},{from,hz,columns},acted?)=>{const start=typeof from==='string'?from:f(from);return `
 uniform float heading,tall,grow${typeof from==='string'?','+from:''};
 uniform vec3 prey;
 uniform sampler2D bodyMap,wingMap;

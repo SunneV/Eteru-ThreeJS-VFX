@@ -12,7 +12,7 @@ const phases={
 
 // Report completed stages, not an estimate of GPU time. A replacement
 // can own the same loader before its predecessor's promise settles.
-function showLoader(loader,{name,entry,effect,compact}){
+function showLoader(loader,{name=undefined,entry=undefined,effect,compact}){
   loader.classList.toggle('effectSwitch',!!compact)
   loader.innerHTML='<div class="sceneLoading"><span class="loadMark" aria-hidden="true"></span>'+
     '<b></b><div role="status" aria-live="polite"></div><progress></progress></div>'

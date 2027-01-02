@@ -88,7 +88,7 @@ export function createSequencer({
     if(host)rebuild()
   }
 
-  function sync(secondsNow,total,viewZoom=1){
+  function sync(secondsNow,total,viewZoom=1,_revision?:number){
     playhead=clamp(secondsNow/Math.max(.0001,total||duration),0,1)
     if(!ui||host.hidden)return
     if(zoom!==viewZoom){
@@ -132,7 +132,7 @@ export function createSequencer({
   function commit(next,before,focus){
     const result=onMutateDoc?.(next,before)
     if(!focus)return result
-    if(result?.then)return result.then(()=>select(focus))
+    if(result&&typeof result==='object'&&result.then)return result.then(()=>select(focus))
     select(focus)
   }
 

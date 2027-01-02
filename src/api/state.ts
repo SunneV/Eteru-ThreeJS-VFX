@@ -17,7 +17,7 @@ function orderLike(record){
 // Editor state of a record with optional settings, as the editor builds it:
 // a new look brings its profile, and the derived duration follows the look
 // unless the document changed the duration on purpose.
-export function stateOf(record,settings={}){
+export function stateOf(record,settings:{style?:string,[field:string]:unknown}={}){
   if(record.id===undefined)throw Object.assign(Error('This draft has no origin. Set origin to "fx:<id>" of the published preset it is based on; legacy renderers key some looks by that ID.'),{code:'needs_origin'})
   const {style,...rest}=settings??{}
   let s=stateFor(orderLike(record))

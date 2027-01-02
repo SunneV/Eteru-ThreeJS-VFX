@@ -50,7 +50,7 @@ export function createSoloInspector({session,clock,dialogs,view,timeline,selecti
   }
 }
 
-export function createScenePlayer({session,clock,dialogs,view,timeline,studio,openDocument,toast}){
+export function createScenePlayer({session,clock,dialogs,view,timeline,studio=undefined,openDocument,toast}){
   return async function playCatalogScene(sceneId,startSec=0,toolAction=null,solo=null){
     const entry=SCENE_BY_ID[sceneId]
     if(!entry||session.disposed)return
@@ -83,7 +83,7 @@ export function createScenePlayer({session,clock,dialogs,view,timeline,studio,op
   }
 }
 
-export function createSceneControls({session,catalog,dialogs,view,play,inspectSoloPart,openSceneActorInCreative}){
+export function createSceneControls({session,catalog,dialogs,view,play,inspectSoloPart=undefined,openSceneActorInCreative=undefined}){
   const {sceneCatalog,sceneEffects}=catalog
   function openSceneCatalog(){
     dialogs.closePop()

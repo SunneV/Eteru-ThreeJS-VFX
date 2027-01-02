@@ -17,7 +17,7 @@ export function gizmoLayout(canvas,overlay,invalidate) {
   const observe = view?.ResizeObserver && view?.MutationObserver
   const sizes = observe && new view.ResizeObserver(reset)
   const changes = observe && new view.MutationObserver(reset)
-  let targets = new Set()
+  let targets = new Set<Element>()
   if (observe) {
     events.on(view,'resize',reset)
     events.on(view,'scroll',reset,true)
@@ -29,7 +29,7 @@ export function gizmoLayout(canvas,overlay,invalidate) {
     targets = next
     // Styles move floating panels without resizing them. Watch their
     // containers for replacement too, but skip writes inside SVG and labels.
-    const containers = new Set()
+    const containers = new Set<Element>()
     for (const el of targets) {
       for (let p = el.parentElement; p && !containers.has(p); p = p.parentElement) containers.add(p)
     }

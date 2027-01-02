@@ -46,7 +46,7 @@ export function editorShortcuts({session,clock,rail,selection,changes,handle,see
   }
 }
 
-export function bindEditorKeyboard(events,{session,dialogs,studio,view,media,actors,panels,review,shortcuts}){
+export function bindEditorKeyboard(events,{session,dialogs,studio,view=undefined,media,actors=undefined,panels=undefined,review=undefined,shortcuts}){
   const {nodeGraph,debugDrawer,liveBridge,creativeStudio}=studio
   function dismiss(){
     if(dialogs.modal)dialogs.closeModal()

@@ -11,7 +11,7 @@ import {bloomCombat} from '../reactions/bloom.js'
 // The movement and impact tracks may overlap. Neither may edit the plan.
 export function createResponses(group,c,plan,cast,colors,equipment){
   const warp=c.motion==='teleport'||c.motion==='blink'
-  const movement=warp?dissolveCombat(group,plan,cast,colors,equipment):null
+  const movement:(ReturnType<typeof dissolveCombat> & {dispose?:()=>void})|null=warp?dissolveCombat(group,plan,cast,colors,equipment):null
   const impact={
     slash:cutsCombat,
     wave:c.skin==='ice'&&frostCombat,

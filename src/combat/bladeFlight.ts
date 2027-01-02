@@ -74,7 +74,7 @@ export function bladeWake(group,colors,flavor,emit,compact=false){
 
 // Each pair of ribbons shares a sweep plane. Only the leading layer
 // touches the ground, so the secondary strip can reuse its local frame.
-export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,lateral,segments,project}){
+export function waveRenderer(c,colors,emit,{strips,body,crossing,point,dir,lateral,segments,project=undefined as ((...args:unknown[])=>void)|undefined}){
   const normal=new T.Vector3(),v=new T.Vector3(),seam=new T.Vector3(),spray=new T.Vector3(),arc=new T.Vector3()
   const shape=c.wave,rift=shape==='rift'
   const tapers=Float64Array.from({length:segments+1},(_,i)=>{

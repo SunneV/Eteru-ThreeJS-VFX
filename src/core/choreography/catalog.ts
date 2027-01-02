@@ -9,7 +9,7 @@ const edit=f=>Object.fromEntries(Object.entries(sliders).map(([key,row])=>[key,f
 
 // Catalog construction stays renderer-free. One time base drives hit events,
 // labels, camera keys and the matching stage even when a take is retimed.
-export function choreographedPack({key,cat=key,title,first,records,tags}){
+export function choreographedPack({key,cat=key,title,first=undefined,records,tags=undefined}){
   const recordOf=s=>records[s.variant]??records[0]
   function preset(record,variant){
     const {short,name,element,keywords,duration,colors,hit,point,previewAt,echoes=[],phases}=record

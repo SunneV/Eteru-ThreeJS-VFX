@@ -15,7 +15,14 @@ import {dealt,layer,tableChunk} from './table.js'
 // blade/masses.js.
 const f3=x=>Number(x).toFixed(3)
 
-export function createMass(group,table,tones,skin,{compact=false,far=1,matter,blade=null,order=3}={}){
+interface ProjectileMatter {
+  wide:number,nose:number,shape:string,paint:string,span?:number,begin?:number,lift?:number,
+  hollow?:boolean,vapour?:boolean,steps?:number,eps?:number,give?:number,own?:string,wall?:string
+}
+export function createMass(group,table,tones,skin,{compact=false,far=1,matter,blade=null,order=3}:{
+  compact?:boolean,far?:number,order?:number,matter?:ProjectileMatter,
+  blade?:{tilt?:import('three').IUniform,masses:Record<string,ProjectileMatter>,least:number,tail:number,bend:number}
+}={}){
   const m=blade?blade.masses[skin]:matter,wide=f3(m.wide),nose=f3(m.nose),steps=compact?(m.hollow||m.vapour?18:24):(m.hollow||m.vapour?42:m.steps??46)
   const field=`
       uniform mat4 projectionMatrix;

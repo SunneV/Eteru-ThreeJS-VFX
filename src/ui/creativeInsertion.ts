@@ -94,7 +94,7 @@ export function createCreativeInsertion({
     const before = doc
     const next = {...doc,layers:doc.layers.slice()}
     const win = insertion(next,fraction)
-    const data=presetToCreativeDoc(rec.id)
+    const data:ReturnType<typeof presetToCreativeDoc> & {cameraTrack?:unknown}=presetToCreativeDoc(rec.id)
     if(!next.layers.length&&!next.beats?.length&&target()==='full'&&!Number.isFinite(fraction)){
       if(next.name==='Untitled')next.name=data.name
       next.beats=data.beats

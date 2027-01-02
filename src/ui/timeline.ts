@@ -68,7 +68,7 @@ function configureZoom(el,view,keepOffset){
   return scroll?target:null
 }
 
-export function createTimeline({hud,btn,esc,state,seek,play,notify,retime,change,
+export function createTimeline({hud,btn,esc,state,seek,play,notify,retime=undefined,change=undefined,
   sequencer=null,syncLaneScroll=true}){
   let root,el,source,language,lanes={phases:[],shots:[],strikes:[]},last=-1,view=1,compact=true,nle=false
   let combat=null,prior=null,autoFold=false

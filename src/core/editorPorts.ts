@@ -1,19 +1,32 @@
 // Structural contracts keep the editor and its test hosts independent of a
 // specific DOM, WebGL renderer, project store or input device.
-interface EditableLayer {
+export interface EditableLayer {
+  at?:number[]
+  beatAnchor?:string
+  speed?:number
+  mute?:boolean
+  solo?:boolean
+  envelope?:{fadeIn?:number,fadeOut?:number}
+  colorRole?:string
   as:string
   motion?:unknown
   transform?:unknown
   [field:string]:unknown
 }
-interface Project {
+export interface Project {
+  actors?:EditableLayer[]
+  inputs?:unknown[]
+  beats?:{id:string,at:number}[]
+  timeWarp?:{at:number[],rate:number,mute?:boolean}[]
+  postFx?:{at:number[],bloomSpike?:number,impactInk?:number,mute?:boolean}[]
   level?:string
   name?:string
   duration?:number
   layers?:EditableLayer[]
   [field:string]:unknown
 }
-interface DocumentView {
+interface DocumentView extends Project {
+  sceneId?:string
   raw?:Project
   resolved?:Project
   [field:string]:unknown
@@ -25,6 +38,8 @@ interface EditorState {
   [field:string]:unknown
 }
 interface Stage {
+  camera?:import('three').Camera
+  controls?:object
   invalidate?:()=>void
   getSceneInstance?:()=>{layers?:unknown[],getDiagnostics?:()=>unknown,[field:string]:unknown}
   stats?:()=>Record<string,unknown>
@@ -51,7 +66,7 @@ export interface EditorPorts {
   onToggleStateLayer?:(name:string,modifier:boolean)=>void
   onMutateLayer?:(name:string,edit:(layer:EditableLayer)=>void,options?:object)=>unknown
   onPathChange?:()=>void
-  onMutateDoc?:(next:Project,before?:Project)=>unknown
+  onMutateDoc?:(next:Project,before?:Project)=>void|boolean|Promise<unknown>
   onPreviewDoc?:(next:Project)=>unknown
   onCommitDoc?:(...args:unknown[])=>unknown
   onLiveRecolor?:(...args:unknown[])=>unknown

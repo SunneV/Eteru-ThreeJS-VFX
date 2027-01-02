@@ -93,7 +93,7 @@ export function mountCombatView(){
       slider.setAttribute('aria-valuetext',slider.value+'%')
     }
   }
-  function show({c,page,player,palette,look,speed,linkedTheme,undo,redo,take,mistOpen,shuffle,library,audio}){
+  function show({c,page,player=undefined,palette,look,speed,linkedTheme=undefined,undo,redo,take,mistOpen=undefined,shuffle=undefined,library,audio=undefined}){
     const space=c.type==='space'
     root.classList.toggle('spaceCombat',space)
     const labels=space?spaceLabels(c):[titleOf(c),npcCount(c.enemies),term(impacts[c.impact]),term(elements[c.skin].name)]

@@ -20,7 +20,7 @@ export function bendTable(motion){
   }
   const length=Math.max(distances[steps],.0001)
   const data=new Float32Array(samples*3*4)
-  const rotation=s=>new Euler(...pathRotation({...motion,frontAxis:'+Z'},point,s,tangentAt(point,s),0))
+  const rotation=s=>new Euler(...pathRotation({...motion,frontAxis:'+Z'},point,s,tangentAt(point,s),0) as import('three').EulerTuple)
   const put=(row,i,p)=>p.toArray(data,(row*samples+i)*4)
   for(let i=0,j=1;i<samples;i++){
     const d=length*i/(samples-1)

@@ -2,7 +2,7 @@
 // flight does not change with the level of detail. Whoever needs a result
 // borrows it and gives it back. `clear` frees what the card holds once nobody
 // uses it any more, and the last few results wait for the next one.
-export function shelf(most,clear=()=>{}){
+export function shelf<Item>(most:number,clear:(item:Item)=>void=()=>{}){
   const held=new Map()
   return {
     borrow(key,make){

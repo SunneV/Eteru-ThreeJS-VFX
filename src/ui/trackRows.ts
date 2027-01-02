@@ -168,7 +168,7 @@ function effectRow(rows,d,duration){
 
 export function docFromState(s){
   if(!s)return {level:'effect',name:t('common.effect'),duration:4,render:{kind:'classic'}}
-  const layers=[{as:s.short||t('timeline.main'),effect:{level:'effect',render:{kind:s.kind}},at:[0,1],mute:s.main===false}]
+  const layers:import('../core/editorPorts.js').EditableLayer[]=[{as:s.short||t('timeline.main'),effect:{level:'effect',render:{kind:s.kind}},at:[0,1],mute:s.main===false}]
   for(const mod of s.mods??[])layers.push({as:mod,mod:true,effect:{level:'effect',render:{kind:mod}},at:[0,1]})
   return {level:layers.length>1?'composition':'effect',name:s.short||t('common.effect'),duration:s.duration||4,layers,render:{kind:s.kind}}
 }

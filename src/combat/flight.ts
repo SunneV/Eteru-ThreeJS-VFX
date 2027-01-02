@@ -72,7 +72,7 @@ function coreMesh(group,orb,colors,seed){
   const color=colors[2]
   const geo=orb?new T.IcosahedronGeometry(1,4):new T.OctahedronGeometry(1)
   const mesh=new T.Mesh(geo,orb?sphereMaterial(colors,seed):new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.75,roughness:.18,metalness:.18,flatShading:true}))
-  if(!orb){mesh.material.color=color;mesh.material.emissive=color}
+  if(!orb){const material=mesh.material as T.MeshStandardMaterial;material.color=color;material.emissive=color}
   group.add(mesh)
   return mesh
 }
@@ -164,7 +164,7 @@ export function flightRenderer(group,c,colors,flavor,emit){
       head.position.copy(point)
       head.quaternion.setFromUnitVectors(forward,dir)
       head.rotateZ(t*(orb?4:1.6)+e.roll)
-      if(orb)head.material.uniforms.uTime.value=t
+      if(orb)(head as T.Mesh<T.BufferGeometry,T.ShaderMaterial>).material.uniforms.uTime.value=t
       const r=(orb?.32:.074)*size*(.07+.93*charging)*gain
       head.scale.set(r,r,r*(orb?1.1:4.7))
       halo(orb?point:e.origin,e.heading,(orb?.76:.38)*size,gain*(orb?.6:1-smooth(age/.15)),t*1.35+e.roll)

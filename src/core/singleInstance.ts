@@ -7,7 +7,7 @@ import {hasBlock} from './blocks.js'
 import {instantiateBlock} from './blockInstance.js'
 
 const ENV_KEYS=new Set(['style','quality','lod','mood','wind','direction','gusts','exposure','bloom','heat','lightingPower','saturation','contrast','vignette','outline','levels','fringe','softness','facets','resolve','lensBlur','air'])
-export function buildLegacyConfig(doc,settings:{lod?:number|'auto'}={}){
+export function buildLegacyConfig(doc,settings:{lod?:number|'auto',style?:string,colors?:string[],repeat?:boolean,scale?:number,height?:number,rate?:number}={}){
   const rec=toRecord(doc)
   const {style,colors,repeat,scale,height,rate}=settings??{}
   let s=stateFor(rec)

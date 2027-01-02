@@ -43,10 +43,11 @@ export function projectNameDialog(name,rename){
   })
 }
 export function myEffects(notify,refresh){
-  let active=null,write=Promise.resolve(),version=0,status='history.save'
-  function queue(task){
-    write=write.catch(()=>{}).then(task)
-    return write
+  let active=null,write:Promise<unknown>=Promise.resolve(),version=0,status='history.save'
+  function queue<T>(task:()=>Promise<T>){
+    const next=write.catch(()=>{}).then(task)
+    write=next
+    return next
   }
   function setStatus(key){
     status=key

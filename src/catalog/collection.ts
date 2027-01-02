@@ -86,7 +86,7 @@ function firstDuration(s){
   const ref=published(s.id)
   return d.duration?d.duration(s,ref):ref.duration
 }
-export function timeMarks(s){
+export function timeMarks(s,_lang?:string){
   if(s.phases?.length && Array.isArray(s.phases[0]))return s.phases
   const d=kindOf(s.kind)
   if(d.controls?.shieldModes&&!d.score?.barrier&&d.marks)return d.marks(s)

@@ -65,7 +65,7 @@ export async function prepareEditorDocument(doc,look?,localLibrary?){
   return resolved
 }
 
-export function documentSettings(state,resolved,{creativeMode,editing,view}){
+export function documentSettings(state,resolved,{creativeMode=undefined,editing=undefined,view=undefined}){
   const scene=resolved.level==='scene'
   return {
     ...state,rate:1,energy:1,clipSeconds:undefined,phaseTiming:null,

@@ -24,7 +24,7 @@ export const contactPlane={
 
 export function freezeBlock(b){
   const params={}
-  for(const [k,v] of Object.entries(b.params))params[k]=Object.freeze({...v})
+  for(const [k,v] of Object.entries<object>(b.params))params[k]=Object.freeze({...v})
   return Object.freeze({
     ...b,
     params:Object.freeze(params),

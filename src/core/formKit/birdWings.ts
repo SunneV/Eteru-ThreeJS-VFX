@@ -83,9 +83,9 @@ const actsOf=BIRD=>{
   const result={wish:(k,T,pair)=>wish(k,T,pair,BIRD),level:T=>levels(T,BIRD),
     limp:T=>eased(leaves-.15,leaves+.12,T)*(1-.55*eased(leaves+.7,hits-.2,T)),soar:T=>eased(soars,soars+.3,T)*(1-eased(stops-.08,stops,T)),
     brace:T=>Math.exp(-(((T-stops-.12)/.2)**2)),free:opens-.1,near:T=>T>hits-.3,struck:hits}
-  return result as typeof result & {bends?:Record<string,unknown>}
+  return result as typeof result & {bends?:{low:number,high:number}}
 }
-export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD,acts=actsOf(BIRD),place,turn,write}){
+export function heaves({from,hz,columns,rows,pairs,reach,tall,strokes,BIRD=undefined,acts=actsOf(BIRD),place,turn,write}){
   const data=new Uint16Array(columns*rows*4),steps=2,dt=1/(hz*steps)
   const p=new Vector3(),q=new Quaternion(),v=new Vector3(),inverse=new Quaternion()
   const goal=pairs.map(()=>new Float64Array(J*2*3)),lead=new Float64Array(J*2*3),load=pairs.map(()=>new Float64Array(J)),size=pairs.map(()=>1)

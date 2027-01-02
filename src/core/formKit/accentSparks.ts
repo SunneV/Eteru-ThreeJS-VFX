@@ -70,7 +70,10 @@ vec4 speck(vec2 f,float speed){
 // look: {grain:[small,large],stretch,throwOf:[speed,spread,fall,bounce],
 // pullOf:[radius,turns,height,lift],shedOf:[speed,carried,fall,sway],airOf:[radius,height,up,sway]}
 export function sparks({group,uniforms,detail,at,roll},list,{name='Sparks',grain=[.013,.04],stretch=5,
-  throwOf=[7,1,3,.12],pullOf=[3,.4,.6,0],shedOf=[.6,.2,1.4,.2],airOf=[2,2.4,1,.3],blending,order}={}){
+  throwOf=[7,1,3,.12],pullOf=[3,.4,.6,0],shedOf=[.6,.2,1.4,.2],airOf=[2,2.4,1,.3],blending,order}:{
+  name?:string,grain?:number[],stretch?:number,throwOf?:number[],pullOf?:number[],
+  shedOf?:number[],airOf?:number[],blending?:import('three').Blending,order?:number
+}={}){
   const counts=list.map(g=>detail.copies(g.count,8)),total=counts.reduce((a,b)=>a+b,0)
   const own=[];list.forEach((g,i)=>{for(let k=0;k<counts[i];k++)own.push(g)})
   const four=v=>({value:new Vector4(...v)})

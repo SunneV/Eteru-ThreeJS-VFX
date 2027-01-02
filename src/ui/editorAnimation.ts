@@ -3,7 +3,7 @@ import {activeGame} from './games.js'
 
 // The editor owns a single animation request, including in Combat. Suspending
 // the tab resets the elapsed-time estimate without changing the playhead.
-export function createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx,previews,playback}){
+export function createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx=undefined,previews=undefined,playback=undefined}){
   let request,running=false,nextDraw=0,lastReadout=0,frames=0,elapsedMS=0
 
   function reset(){

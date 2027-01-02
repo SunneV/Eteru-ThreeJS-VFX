@@ -44,7 +44,7 @@ export function dragSurface(ray,at,tag,camera,plane) {
   return new T.Plane().setFromNormalAndCoplanarPoint(normal,at)
 }
 function positions(p) {return p.map(n => n.toFixed(2)).join(', ')+' m'}
-export function moveDraft(d,e,hit,{gridSnap,showDummy,index}) {
+export function moveDraft(d,e,hit,{gridSnap=undefined,showDummy=undefined,index=undefined}) {
   const {tag,initial,origin,base,offset} = d
   // The gesture owns an immutable snapshot. Copy only the edited branches.
   const layer = {...initial}

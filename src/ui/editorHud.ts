@@ -20,7 +20,7 @@ const shieldlessScenarios=new Set(['passive','crowd'])
 // Change its look, change what surrounds it, take it apart.
 const toolGroups=new Set(['wind','layers'])
 
-export function mountHud(hud,{pic,timeline,liveBridge,sceneView}){
+export function mountHud(hud,{pic,timeline,liveBridge,sceneView=undefined}){
   const toolButtons=Object.entries(tools()).filter(([k])=>k!=='info').map(([k,[i,label,title]])=>(toolGroups.has(k)?split:'')+
     btn('panel:'+k,pic(i)+'<span>'+esc(label)+'</span>',title||label,'','data-tool="'+k+'" aria-controls="editor" aria-expanded="false"')).join('')
   hud.innerHTML='<div class="toolbar">'+

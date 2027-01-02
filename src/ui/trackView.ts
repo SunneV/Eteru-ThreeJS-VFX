@@ -154,7 +154,7 @@ export function renderTracks(host,previous,{rows,doc,duration,onAddLayer,zoom,pl
   const action=focus&&host.contains(focus)?focus.dataset.nle:null
   host.innerHTML=trackMarkup(rows,doc,duration,onAddLayer)
   const find=q=>host.querySelector(q)
-  const all=q=>Array.from(host.querySelectorAll(q))
+  const all=q=>Array.from<HTMLElement>(host.querySelectorAll(q))
   const baseUi={
     scroller:find('.nleTrackScroll'),headers:find('.nleHeaders'),canvas:find('.nleTrackCanvas'),
     ruler:find('.nleRuler'),line:find('.nlePlayhead'),feedback:find('.nleFeedback'),

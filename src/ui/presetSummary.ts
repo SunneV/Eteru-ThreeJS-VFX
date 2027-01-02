@@ -20,7 +20,9 @@ export function presetSummary(entry,current=entry){
 }
 
 export function librarySummary(entry,span){
-  const summary=presetSummary(entry)
+  const summary:ReturnType<typeof presetSummary> & {
+    parts?:number,impact?:string,tags?:ReturnType<typeof contextTags>,tool?:string
+  }=presetSummary(entry)
   const tags=contextTags(entry)
   const impact=Number.isFinite(entry.cine?.hit)&&(!isStudy(entry)||entry.contacts?.length)
   summary.desc=catalogTerm(reactions[entry.surfaceResponse]?.brief)??summary.desc

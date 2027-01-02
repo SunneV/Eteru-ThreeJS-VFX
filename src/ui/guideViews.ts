@@ -63,7 +63,9 @@ export const guideViews={
   ]
 }
 
-export function currentView({modal,survival,combat,creativeMode,scene}){
+export function currentView({modal,survival,combat,creativeMode,scene}:{
+  modal?:string,survival?:boolean,combat?:boolean,creativeMode?:boolean,scene?:boolean
+}){
   if(modal)return {workspaces:'home',catalog:'library',scenes:'scenes'}[modal]??null
   return survival?'survival':combat?'combat':creativeMode?'creative':scene?'scene':'effects'
 }

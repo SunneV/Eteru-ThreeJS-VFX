@@ -88,7 +88,7 @@ vec4 paint(Hit h){
   return vec4(col,1.);
 }
 `
-export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach=7.4,wide=1,skin='fire',matter,smoke=ends,pace,cloud=[0,0,0],wall:walled=true,hold=0,mass,swept=Infinity,thrown=0}){
+export function groundBlow(group,{roll,uniforms,detail,take,hits,ends=take,reach=7.4,wide=1,skin='fire',matter=undefined,smoke=ends,pace=undefined,cloud=[0,0,0],wall:walled=true,hold=0,mass=undefined,swept=Infinity,thrown=0}){
   const root=new Group(),own={...uniforms,uGrit:{value:gritTile()},wide:{value:wide}},{deep,body,glow,pattern,prey}=uniforms
   // One thing of its own inside a form, like an explosion of the library.
   root.name='Layer'

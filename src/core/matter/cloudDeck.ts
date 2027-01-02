@@ -30,7 +30,7 @@ void main(){
   #endif
 }`
 const vec=a=>`vec3(${a.map(v=>v.toFixed(1)).join()})`
-const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops,full,second,grain,quiet,crisp,far2})=>depthSource+grit+`
+const paint=({low:LOW,high:HIGH,floor:FLOOR,tone,dark,pale,far,tops=undefined,full,second=undefined,grain,quiet,crisp,far2})=>depthSource+grit+`
 varying vec3 vAt,vEye;
 varying float vDeep;
 uniform vec4 uFlash,uHole;

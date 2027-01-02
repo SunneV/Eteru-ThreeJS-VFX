@@ -7,9 +7,22 @@ import {slug} from '../core/slug.js'
 import {byId, packKeyOf} from './collection.js'
 import {createBlockLayer, uniqueLayerName} from './creativeBlocks.js'
 
+interface PresetFields {
+  format?:string
+  id?:number
+  key?:string
+  palette?:string[]
+  origin?:string
+  seed?:number
+  duration?:number
+  loop?:boolean
+  render?:{kind?:string,params?:object}
+  level?:string
+}
+
 function presetEffect(rec, record) {
   const doc = toDoc(record, {key: packKeyOf(rec) + ':' + slug(rec.short)})
-  const effect = doc.level === 'composition' ? doc.layers[0].effect : doc
+  const effect:PresetFields = doc.level === 'composition' ? doc.layers[0].effect : doc
   const {format: _f, id: _id, key: _k, ...cleanEffect} = effect
   return cleanEffect
 }

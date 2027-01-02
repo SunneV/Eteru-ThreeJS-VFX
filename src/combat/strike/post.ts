@@ -57,7 +57,7 @@ function standing(marks,t){
   return best&&{light:most,point:best.point}
 }
 
-export function strikePost(marks,nature){
+export function strikePost(marks,nature):(t:number)=>FilmFrame|null{
   const look={dip:.3,early:.2,flash:0,bloom:.3,blur:1,impact:1,rush:0,veil:0,hush:1,shaft:1,...nature.picture}
   const out:FilmFrame={},delay=nature.delay??0,hush=strikeHush(marks,marks[0]?.power??'normal',look.hush)
   return t=>{

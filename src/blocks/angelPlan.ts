@@ -2,7 +2,7 @@
 import {combatConfig,planCombat} from '../combat/plan.js'
 import {mistSettings} from '../combat/mistSettings.js'
 
-export function angelRecipe(input:{wingPitch?:number}={}){
+export function angelRecipe(input:{wingPitch?:number,power?:string,seed?:number,colors?:string[],lod?:number,wingMotion?:string}={}){
   const {power,seed,colors,lod,wingMotion}=input
   return combatConfig({type:'special',variant:'angelic',power,seed,lod,wingMotion,
     wingPitch:input.wingPitch,

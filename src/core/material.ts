@@ -77,7 +77,11 @@ export function bindDrawUniforms(material,uniforms){
   return material
 }
 
-type MaterialOptions=T.ShaderMaterialParameters & Partial<Omit<ShaderPair,'envelope'>> & {
+// Recipes pass a palette including the mix helper. Only the active GLSL
+// uniform names address value cells in Three.js.
+export type ShaderInputs = Record<string,T.IUniform> | ReturnType<typeof import('./formKit/recipe.js').paletteOf>
+type MaterialOptions=Omit<T.ShaderMaterialParameters,'uniforms'> & Partial<Omit<ShaderPair,'envelope'>> & {
+  uniforms?:ShaderInputs
   look?:string|number|T.IUniform
   envelope?:boolean|T.IUniform
   blend?:T.Blending
@@ -102,7 +106,7 @@ export function fxMaterial(opts:MaterialOptions={}){
   }=opts
   const compiled=compileShaderPair({vertex,fragment,vertexChunks,fragmentChunks,chunks,colorspace,envelope:Boolean(envelope)})
   // Isolate names; renderers intentionally animate the shared value cells.
-  const finalUniforms=uniforms===null?undefined:{...uniforms}
+  const finalUniforms=uniforms===null?undefined:{...uniforms} as T.ShaderMaterialParameters['uniforms']
   if(finalUniforms){
     if(look!==undefined&&!('uLook' in finalUniforms)){
       finalUniforms.uLook=typeof look==='object'&&look!==null&&'value' in look?look:{value:lookIndex(look)}

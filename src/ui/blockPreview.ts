@@ -59,8 +59,9 @@ export function blockPreview(shelf,palette,lookup){
       camera.updateProjectionMatrix()
     }
     const post=fx.getPostFx?.()
-    scene.background.set(lighting.background)
-    if(post?.whiteout)scene.background.lerp(whiteoutColor,post.whiteout)
+    const background=scene.background as T.Color
+    background.set(lighting.background)
+    if(post?.whiteout)background.lerp(whiteoutColor,post.whiteout)
     renderer.render(scene,camera)
   }
   function animate(ms){

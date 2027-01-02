@@ -19,8 +19,8 @@ function firstActiveNode(model,time){
   return first?.id
 }
 
-function presetDoc(s:{short?:string,kind?:string,main?:unknown,mods?:unknown[],duration?:number}={}){
-  const layers=[{as:s.short||'Main',effect:{render:{kind:s.kind}},mute:s.main===false}]
+function presetDoc(s:{short?:string,kind?:string,main?:boolean,mods?:string[],duration?:number}={}){
+  const layers:import('../core/editorPorts.js').EditableLayer[]=[{as:s.short||'Main',effect:{render:{kind:s.kind}},mute:s.main===false}]
   for(const name of s.mods??[])layers.push({as:name,mod:true,effect:{render:{kind:name}}})
   return {level:layers.length>1?'composition':'effect',name:s.short||'Effect',duration:s.duration||4,layers}
 }
