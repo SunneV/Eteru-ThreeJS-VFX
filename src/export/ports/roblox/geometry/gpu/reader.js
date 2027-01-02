@@ -1,5 +1,7 @@
 import {needsNeighbours,vertexTable} from './normals.js'
 import {Color,FloatType,NearestFilter,Points,Scene,WebGLRenderTarget} from 'three'
+import {strokeMaterial} from '../strips/pigment.js'
+import {lightMaterial} from './light.js'
 import {vertexMaterial} from './shaders.js'
 
 function carrier(object,geometry,material){
@@ -23,12 +25,13 @@ export function vertexReader(renderer,camera,items){
     const {object,geometry,count,material}=item
     const n=geometry.attributes.position.count
     const adjacent=needsNeighbours(material)
-    const mat=vertexMaterial(material,total,n,adjacent)
+    const source=item.strips?strokeMaterial(material,geometry):lightMaterial(material,item.mode)
+    const mat=vertexMaterial(source,total,n,adjacent,item.volume)
     const points=carrier(object,vertexTable(item,adjacent),mat)
     scene.add(points)
     rows.push({points,item,adjacent})
     item.offset=total
-    total+=count*n
+    total+=count*n/(item.packets??1)
   }
   const w=Math.min(total,2048),h=Math.ceil(total/w)
   if(h>renderer.capabilities.maxTextureSize||total>4e6)throw Error('Too many vertices in one shader batch')
@@ -48,8 +51,8 @@ export function vertexReader(renderer,camera,items){
         points.visible=item.visible
         if(!points.visible)continue
         const src=item.object
-        points.count=item.active
-        if(points.geometry.isInstancedBufferGeometry)points.geometry.instanceCount=item.active
+        points.count=item.active/(item.packets??1)
+        if(points.geometry.isInstancedBufferGeometry)points.geometry.instanceCount=points.count
         points.material.uniforms.rbField.value=null
         points.matrixWorld.copy(src.matrixWorld)
         points.material.uniforms.rbToWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse)

@@ -37,7 +37,15 @@ local function bind(mesh, row, def, stream, start)
         cursor += 6
     end
     row.ids, row.colors, row.last = ids, colors, table.create(row.count)
-    row.points, row.ink = table.create(row.count), table.create(row.count)
+    row.points, row.ink = table.create(row.count, Vector3.zero), table.create(row.count, Color3.new())
+    local count = read16(stream,cursor)
+    cursor += 2
+    row.motion = table.create(count)
+    for i = 1, count do
+        row.motion[i] = {last = read16(stream,cursor), bits = cursor + 2}
+        cursor += 2 + 2*((N + 1)//2)
+    end
+    assert(count > 0 and row.motion[count].last == row.count, "Invalid 3D motion layout")
     if def[5] then
         row.owners, row.windows, row.slots = owners, windows, table.create(#ids)
     end
@@ -49,7 +57,7 @@ local function build(self)
     for _, def in ipairs(layers) do
         assert(not destroyed, "Destroyed")
         local count, tris = def[1], def[2]
-        local row = {first = first, count = count}
+        local row = {first = first, count = count, fade = def[7]}
         table.insert(self.parts, row)
         local mesh = assert(asset:CreateEditableMesh(), "No EditableMesh memory")
         row.mesh = mesh
@@ -67,11 +75,13 @@ local function build(self)
         part.Name = def[3]
         part.Anchored, part.CastShadow = true, false
         part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+        -- The Studio default tint dims the sampled vertex colors a second time.
+        part.Color = def[4] and Color3.new(.88,.88,.88) or Color3.new(1,1,1)
         part.Material = def[4] and Enum.Material.Neon or Enum.Material.SmoothPlastic
         part.Transparency = def[5] and 0 or .015
         part.DoubleSided = true
     end
-    assert(cursor == PREFIX and first * 10 + 16 == STRIDE, "Invalid 3D geometry layout")
+    assert(cursor + 4*N == PREFIX and first * 10 + 16 == STRIDE, "Invalid 3D geometry layout")
 end
 
 `

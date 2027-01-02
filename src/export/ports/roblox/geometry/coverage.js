@@ -1,3 +1,6 @@
+import {timeline} from './timeline.js'
+import {MAX_BYTES,motionRanges} from './motion.js'
+
 // Opaque mesh parts write depth, but Roblox ignores their vertex alpha.
 // Group triangles that are visible at the same times. A vertex at a cut
 // belongs to a separate group on either side, so hiding one face never
@@ -48,10 +51,10 @@ function packLayer(indices,layer,poses,offset){
     indices:Uint16Array.from(faces),coverage:Uint16Array.from(coverage)}
 }
 
-export function clipSurfaces({frames,spec}){
+export function clipSurfaces({frames,spec},measureOnly=false){
   const first=frames[0],input=new DataView(first.buffer,first.byteOffset,first.byteLength)
   const poses=[first.subarray(spec.indexBytes),...frames.slice(1)]
-  const header=[],layers=[]
+  const header=[],layers=[],sets=[]
   let cursor=0,offset=16+9,bytes=0
   for(const source of spec.layers){
     const indices=new Uint16Array(3*source.triangles)
@@ -60,18 +63,24 @@ export function clipSurfaces({frames,spec}){
       if(indices[i]>=source.vertices)throw Error('3D geometry index out of bounds')
     }
     const p=packLayer(indices,source,poses,offset)
-    header.push(p.coverage,p.indices)
-    bytes+=p.coverage.byteLength+p.indices.byteLength
+    const motion=motionRanges(indices,source,poses,offset,spec.box.span)
+    sets.push(motion)
+    header.push(p.coverage,p.indices,motion)
+    bytes+=p.coverage.byteLength+p.indices.byteLength+motion.byteLength
     layers.push(p.layer)
     offset+=10*source.vertices
   }
   if(cursor!==spec.indexBytes||offset-9!==spec.frameSize)throw Error('Invalid 3D geometry layout')
+  const stream=timeline(sets,frames.length,bytes)
+  if(measureOnly)return stream.bytes
+  if(stream.bytes>MAX_BYTES)throw Error('3D cache is full. Reduce vertex count or shorten the range.')
   const prefix=new Uint8Array(bytes),view=new DataView(prefix.buffer)
   let pos=0
   for(const data of header)for(const value of data){
     view.setUint16(pos,value,true)
     pos+=2
   }
-  return {blocks:[prefix,...poses],spec:{...spec,layers,indexBytes:bytes,bytes:bytes+spec.frameSize*frames.length,
+  return {blocks:[prefix,...stream.encode(poses)],spec:{...spec,layers,
+    frameTable:bytes,indexBytes:bytes+4*frames.length,bytes:stream.bytes,layout:'active-islands-v1',
     triangles:layers.reduce((n,a)=>n+a.triangles,0)}}
 }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {instancedPlane} from '../../core/geometry/instanced.js'
+import {chainPattern} from './strokeShader.js'
 import {lcgStep} from '../../core/rng.js'
 import {gestureBeatWindows} from './catalog.js'
 
@@ -100,6 +101,8 @@ export function gestureBuffers(recipe,lod,mode){
   geometry.setAttribute('params',new T.InstancedBufferAttribute(params,4))
   geometry.setAttribute('weights',new T.InstancedBufferAttribute(weights,4))
   geometry.instanceCount=strokes
+  if(beats.some(beat=>beat.id===shapes.get('chains').id))
+    geometry.userData.gestureChain={kind:shapes.get('chains').id,...chainPattern}
   const cloud=instancedPlane({count:particles,attributes:{params:[origins,4],weights:[sparks,4],spread:[layers,4]}})
   return {geometry,cloud}
 }

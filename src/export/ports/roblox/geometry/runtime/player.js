@@ -6,7 +6,7 @@ import {meshSource} from './mesh.js'
 export function takeSource(spec,chunks){
   const {box,frames,duration,indexBytes,frameSize,layers,bytes}=spec
   // Only JSON strings, booleans and numeric scalars can reach generated Luau.
-  const table=layers.map(a=>[a.vertices,a.triangles,JSON.stringify(a.name.replace(/[\x00-\x1f]/g,' ')),a.glow,a.solid,a.groups??0].join(', '))
+  const table=layers.map(a=>[a.vertices,a.triangles,JSON.stringify(a.name.replace(/[\x00-\x1f]/g,' ')),a.glow,a.solid,a.groups??0,a.fade===true].join(', '))
   return `--!native
 -- Eteru VFX · SunneV · SPDX-License-Identifier Apache-2.0
 local anchor = script.Parent
@@ -15,8 +15,9 @@ local encoding = game:GetService("EncodingService")
 local N, LENGTH, STRIDE, PREFIX = ${frames}, ${duration}, ${frameSize}, ${indexBytes}
 local BYTES, CHUNKS = ${bytes}, ${chunks}
 local CENTER, EXTENT = Vector3.new(${box.center.join(', ')}), ${box.span}
+local UNIT = ${spec.studsPerMeter}
 local layers = {{${table.join('},\n    {')}}}
-local take = {duration = LENGTH, frames = N}
+local take = {duration = LENGTH, frames = N, studsPerMeter = UNIT}
 local state, connection, loading, destroyed, generation = nil, nil, false, false, 0
 ${meshSource}
 ${sampleSource}
@@ -60,14 +61,15 @@ end
 
 local function show(seconds, wrap)
     local self = state
-    local scale = math.clamp(tonumber(anchor:GetAttribute("Scale")) or 1, .01, 100)
-    local frame = anchor.CFrame * CFrame.new(CENTER * (3 * scale) - Vector3.yAxis * .1)
+    local requested = math.clamp(tonumber(anchor:GetAttribute("Scale")) or 1, .01, 100)
+    local scale = math.min(UNIT * requested, 2048 / EXTENT)
+    local frame = anchor.CFrame * CFrame.new(CENTER * scale - Vector3.yAxis * .1)
     local steps = wrap and N or N-1
     local cursor = math.clamp(seconds/LENGTH, 0, 1)*steps
     local nearest = math.min(N-1, math.floor(cursor + .5))
     sample(self, nearest, cursor - nearest)
     for _,row in ipairs(self.parts) do
-        local size = row.size * (3 * EXTENT * scale)
+        local size = row.size * (EXTENT * scale)
         local part = row.part
         if part.Size ~= size then part.Size = size end
         if part.CFrame ~= frame then part.CFrame = frame end

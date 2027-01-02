@@ -20,7 +20,8 @@ export function grid(a,limit){
   const [w,h]=size
   const minRows=h===3&&limit>=6?3:2
   let width=2,height=minRows,loss=Infinity
-  for(let x=2;x<=Math.min(w,Math.floor(limit/minRows));x++){
+  const minColumns=w===3&&limit>=3*minRows?3:2
+  for(let x=minColumns;x<=Math.min(w,Math.floor(limit/minRows));x++){
     const y=Math.min(h,Math.floor(limit/x))
     const error=((w-1)/(x-1))**2+((h-1)/(y-1))**2
     if(error<loss){loss=error;width=x;height=y}

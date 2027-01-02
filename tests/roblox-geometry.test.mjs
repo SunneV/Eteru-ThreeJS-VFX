@@ -4,7 +4,7 @@ import * as T from 'three'
 import {convertThree,exportDoc,get} from '../src/api/index.js'
 import {geometrySpec} from '../src/export/ports/roblox/geometry/spec.js'
 import {bakeGeometry} from '../src/export/ports/roblox/geometry/bake.js'
-import {ribbonGrid} from '../src/export/ports/roblox/geometry/gpu/quads.js'
+import {stripGrid,stripLayout} from '../src/export/ports/roblox/geometry/strips/grid.js'
 import {geometryFiles} from '../src/export/ports/roblox/geometry/files.js'
 
 const cube=()=>new T.Mesh(new T.BoxGeometry(1,2,3),new T.MeshBasicMaterial({color:0xe06f34}))
@@ -13,9 +13,10 @@ function read(result){
   const {spec,files}=result,model=files.find(f=>f.name==='Eteru3D.rbxmx').data
   const stream=Buffer.concat([...model.matchAll(/<string name="Value">([^<]+)<\/string>/g)].map(m=>Buffer.from(m[1],'base64')))
   assert.equal(stream.length,spec.bytes)
-  assert.equal(spec.bytes,spec.indexBytes+spec.frames*spec.frameSize)
+  assert.equal(spec.indexBytes,spec.frameTable+spec.frames*4)
+  assert.ok(spec.bytes<=spec.indexBytes+spec.frames*spec.frameSize)
   function vertex(i,j){
-    const base=spec.indexBytes+spec.frameSize*i,start=base+16+j*10
+    const base=stream.readUInt32LE(spec.frameTable+4*i),start=base+16+j*10
     const unit=stream.readFloatLE(base+12)
     return {xyz:[0,1,2].map(k=>stream.readFloatLE(base+k*4)+stream.readUInt16LE(start+2*k)*unit),
       rgba:[...stream.subarray(start+6,start+10)]}
@@ -78,9 +79,9 @@ test('moving an opaque cutout cannot drag the edge of a visible neighbour',async
 
 test('the middle of a two-edge ribbon remains available for glow sampling',()=>{
   const original=new T.PlaneGeometry(10,2,12,1)
-  const grid=ribbonGrid(original)
+  const grid=stripGrid(original,stripLayout(original))
   assert.equal(grid.attributes.position.count,39)
-  for(let i=13;i<26;i++){
+  for(let i=1;i<39;i+=3){
     assert.equal(grid.attributes.uv.getY(i),.5)
     assert.equal(grid.attributes.position.getY(i),0)
   }

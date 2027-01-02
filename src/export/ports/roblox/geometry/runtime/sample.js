@@ -31,42 +31,68 @@ local function sample(self, index, fraction)
     if self.index == index and self.t == t then return end
     self.index, self.t = index, t
     local stream = self.stream
-    local start = PREFIX + index * STRIDE
+    local offset = PREFIX - 4*N
+    local start = read32(stream,offset + 4*index)
     local base, step = origin(stream,start)
-    local shift = (other - index) * STRIDE
-    local target, unit
-    if t ~= 0 then target, unit = origin(stream,start+shift) end
+    local pos = start + 16
+    local target, unit, nextPos
+    if t ~= 0 then
+        local dest = read32(stream,offset + 4*other)
+        target, unit = origin(stream,dest)
+        nextPos = dest + 16
+    end
+    local direction = t < 0 and 4 or 2
     t = math.abs(t)
     for _, row in ipairs(self.parts) do
         local mesh, colors, last = row.mesh, row.colors, row.last
         local points, ink = row.points, row.ink
-        local pos = start + 16 + row.first * 10
-        local dirty, visible = false, false
-        for i = 1, row.count do
-            local value = read32(stream,pos+6)
-            local point = base + Vector3.new(read16(stream,pos),read16(stream,pos+2),read16(stream,pos+4)) * step
-            if t > 0 and value >= 16777216 and read8(stream,pos+shift+9) ~= 0 then
-                local j = pos + shift
-                local nextPoint = target + Vector3.new(read16(stream,j),read16(stream,j+2),read16(stream,j+4)) * unit
-                local delta = nextPoint - point
-                if delta:Dot(delta) < .0225 then point += delta*t end
-            end
-            points[i] = point
-            if value ~= last[i] then
-                if not last[i] or value % 16777216 ~= last[i] % 16777216 then
-                    ink[i] = Color3.fromRGB(read8(stream,pos+6),read8(stream,pos+7),read8(stream,pos+8))
-                    dirty = true
+        local first, dirty, visible, opacity = 1, false, false, nil
+        for _, range in ipairs(row.motion) do
+            local flags = read8(stream,range.bits+index)
+            if flags ~= 0 then
+                local blend = t > 0 and bit32.band(flags,direction) ~= 0
+                local shift = blend and (nextPos - pos) or 0
+                visible = true
+                range.live = true
+                for i = first, range.last do
+                    local value = read32(stream,pos+6)
+                    local point = base + Vector3.new(read16(stream,pos),read16(stream,pos+2),read16(stream,pos+4)) * step
+                    if blend then
+                        local j = pos + shift
+                        local nextPoint = target + Vector3.new(read16(stream,j),read16(stream,j+2),read16(stream,j+4)) * unit
+                        point += (nextPoint - point)*t
+                    end
+                    points[i] = point
+                    if row.fade and not opacity and value >= 16777216 then opacity = value // 16777216 end
+                    if value ~= last[i] then
+                        if not last[i] or value % 16777216 ~= last[i] % 16777216 then
+                            ink[i] = Color3.fromRGB(read8(stream,pos+6),read8(stream,pos+7),read8(stream,pos+8))
+                            dirty = true
+                        end
+                        if not row.slots then
+                            local alpha = read8(stream,pos+9)
+                            if not last[i] or alpha ~= last[i] // 16777216 then mesh:SetColorAlpha(colors[i],alpha/255) end
+                        end
+                        last[i] = value
+                    end
+                    pos += 10
                 end
-                if not row.slots then
-                    local alpha = read8(stream,pos+9)
-                    if not last[i] or alpha ~= last[i] // 16777216 then mesh:SetColorAlpha(colors[i],alpha/255) end
-                end
-                last[i] = value
+            elseif range.live then
+                -- No face crosses a range boundary. Fold the entire island
+                -- once and leave dormant vertices untouched on later frames.
+                for i = first, range.last do points[i] = Vector3.zero end
+                range.live = false
             end
-            if value >= 16777216 then visible = true end
-            pos += 10
+            if nextPos and read8(stream,range.bits+other) ~= 0 then
+                nextPos += 10*(range.last-first+1)
+            end
+            first = range.last + 1
         end
         if row.slots and visible then visible = applyMask(row,stream,index) end
+        if opacity and row.opacity ~= opacity then
+            row.opacity = opacity
+            row.part.Transparency = 1 - opacity/255
+        end
         if dirty then mesh:BatchSetValues(colors,ink) end
         if visible then mesh:BatchSetValues(row.ids,row.slots or points) end
         row.visible = visible

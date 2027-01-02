@@ -10,11 +10,11 @@ export function withNormals(source){
   return source.replace(cross,(_,field)=>/eye|view|^ve$/i.test(field)?
     '(mat3(viewMatrix)*rbNormal)':'rbNormal')
 }
-export function vertexTable({geometry,indices,n},adjacent){
+export function vertexTable({geometry,indices},adjacent){
   const g=geometry.isInstancedBufferGeometry?new InstancedBufferGeometry():new BufferGeometry()
   g.attributes={...geometry.attributes}
   if(adjacent){
-    const pairs=new Float32Array(2*n)
+    const pairs=new Float32Array(2*geometry.attributes.position.count)
     for(let i=0;i+2<indices.length;i+=3){
       const a=indices[i],b=indices[i+1],c=indices[i+2]
       pairs[2*a]=b;pairs[2*a+1]=c

@@ -1,10 +1,13 @@
 import * as T from 'three'
 import {fxMaterial} from '../../core/material.js'
 
+// Share the travel and spacing of linked strokes with mesh exporters.
+export const chainPattern=Object.freeze({count:14,travel:2.1,delay:.044})
+
 // `flown`: numbers of the paths that hang on a body, see flights.js.
 const vertex=flown=>`
     void main(){
-      float age=(phase-params.y-weights.y*.044)/weights.w;
+      float age=(phase-params.y-weights.y*${chainPattern.delay})/weights.w;
       float t=sat(age),u=position.x;
       float amp0=smoothstep(.0,.13,t)*(1.-smoothstep(.59,1.,t));
       if(age<=.0||age>=1.){fx=vec4(0.);nonce=halo=0.;gl_Position=vec4(3.,3.,3.,1.);return;}
@@ -79,7 +82,7 @@ const details=`          if(kind==2||kind==5||kind==7||kind==16){
             a=fx.z*(1.-smoothstep(.9,1.,mask))*(.54+.33*shadow+.41*rim);
           }
           if(kind==27){
-            float along=u*14.-age*2.1;
+            float along=u*${chainPattern.count}.-age*${chainPattern.travel};
             float local=fract(along)-.5;
             float thick=mix(.37,.73,mod(floor(along),2.));
             float link=abs(length(vec2(local*1.95,y/thick))-.77);

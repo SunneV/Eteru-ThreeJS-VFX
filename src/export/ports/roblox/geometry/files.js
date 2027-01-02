@@ -32,6 +32,8 @@ end
 
 Use take.seek(seconds), take.stop() or take.destroy(). Attributes on the
 anchor control Loop, Pause in seconds, Speed and Scale.
+At Scale 1 this model uses ${spec.studsPerMeter.toFixed(5)} studs per source unit.
+The player limits all axes and the pivot together for very large models.
 `
 }
 
@@ -58,6 +60,9 @@ export function geometryFiles(s,bake,doc=null){
   validate(input)
   if(frames.some((f,i)=>f.length!==input.frameSize+(i===0?input.indexBytes:0)))throw Error('Incorrect 3D frame length')
   const {blocks:payload,spec}=clipSurfaces(bake)
+  // Match the visible pivot to the size Roblox will actually accept.
+  spec.studsPerMeter=Math.min(3,2048/spec.box.span)
+  spec.motion='island-v1'
   const chunks=blocks(payload)
   const model={class:'Part',name:'Eteru3D',properties:{
     Anchored:{bool:true},CanCollide:{bool:false},CanQuery:{bool:false},CanTouch:{bool:false},
@@ -68,7 +73,7 @@ export function geometryFiles(s,bake,doc=null){
   const json=(name,value)=>({name,data:JSON.stringify(value,null,2)})
   return [
     {name:'Eteru3D.rbxmx',data:rbxmx([model])},
-    json('effect.json',{...spec,name,seed:s.seed,studsPerMeter:3,format:'eteru-roblox-geometry-v1'}),
+    json('effect.json',{...spec,name,seed:s.seed,format:'eteru-roblox-geometry-v1'}),
     json('project.json',{format:'eteru-threejs-vfx-v1',author:'SunneV',settings:s}),
     ...(doc&&!s.id?[json('document.vfx.json',doc)]:[]),
     {name:'README.md',data:readme({...s,short:name},spec)}

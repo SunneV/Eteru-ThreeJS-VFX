@@ -4,8 +4,9 @@
 export function batches(plan){
   const groups=new Map(),layers=[]
   let first=0
+  const lit=a=>!!(a.emissive||a.additive||a.strips||a.facets||a.volume?.emissive)
   for(const item of plan.layers){
-    const {a}=item,key=Number(a.solid)*2+Number(a.additive)
+    const {a}=item,key=a.fade??(Number(a.solid)*2+Number(lit(a)))
     if(!groups.has(key))groups.set(key,[])
     groups.get(key).push(item)
   }
@@ -19,12 +20,13 @@ export function batches(plan){
         for(const v of row.faces)faces[k++]=v+at
         at+=row.elements
       }
-      const {solid,additive}=parts[0].a
+      const {solid}=parts[0].a,additive=lit(parts[0].a)
       const names=[...new Set(parts.map(p=>p.a.name))]
       const name=names.length===1?names[0]:additive?'Light':solid?'Body':'Veil'
       const spec={name,vertices,triangles:faces.length/3,glow:additive,solid,
         instances:parts.reduce((sum,p)=>sum+p.chosen.length,0),
         originalVertices:[...new Set(parts.map(p=>p.a))].reduce((sum,a)=>sum+a.n*a.peak,0)}
+      if(parts[0].a.fade)spec.fade=true
       if(names.length>1)spec.sources=names
       layers.push({faces,spec})
       first+=vertices

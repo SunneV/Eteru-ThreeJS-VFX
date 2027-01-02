@@ -28,6 +28,12 @@ end
 
 Use `take.seek(seconds)` to hold a pose and `take.stop()` to hide the effect. The general geometry player supports `take.unload()` to reclaim editable meshes before switching effects. Use `take.destroy()` to retire a player permanently. Grove uses the name `EteruGrove`.
 
+### Moving around a large effect
+
+Try [Judgment](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&view=cinema&repeat=1&seed=4561), [Giant Meteor](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=411&view=cinema&repeat=1&seed=411) or [Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=normal&repeat=1&seed=5066). In Studio, move the camera around the anchor to inspect the depth of the impact and the gaps between moving parts. A long flight can take the action well outside a character's view.
+
+At `Scale = 1` the geometry player uses up to three studs per source unit. For a very large scene the player scales the pivot and all three axes together. Read the resulting base scale from `take.studsPerMeter` or `effect.json`. To place a large scene on a smaller stage, reduce `Scale` before Play.
+
 ## Export a preset or your own mesh
 
 In [MCP](MCP.md#export-targets) set `target` to `"roblox"` and `options.robloxMode` to `"3d"` or `"2d"`. Calls without this option retain the previous behaviour. For a variation, set the seed on the effect document before export. The generated animation records that variation. Change the seed in the editor and export again to make another one.
@@ -62,6 +68,8 @@ Omit `update` and `duration` for a static model. The callback receives absolute 
 ## Quality and cost
 
 - `effect.json` reports the number of triangles, layers, poses and bytes. The general converter shares render layers to reduce client allocations. It keeps depth-writing surfaces separate from translucent light. Small particles use closed geometry.
+- The general player preloads up to 48 MiB of animation data. This limit covers the decoded animation buffer. Meshes, tables and the imported model also consume memory. Each pose has a direct offset. Hidden sections use no vertex records in that pose. The player interpolates positions within connected groups and skips discontinuous jumps or changes of particle identity.
+- Some Eteru effects compute a shape inside a shader. Dedicated samplers reconstruct volumes for supported families such as flames, smoke and moving gates. Closed cross-sections give narrow trails depth. Meshes and wing membranes use their original moving positions with fewer vertices.
 - An export samples a finite number of poses. Long takes reduce the sample rate and the vertex budget. For a single attack in a long fight, mark its start and end with **I** and **O**, then export that range.
 - The player does not run Three.js shaders. Material maps, refraction, soft smoke, transparency sorting, highlights, glow, camera choreography and post-processing can look different. A shape drawn entirely by a fragment shader can remain a surface. Inspect the result from multiple directions on the intended device.
 - Render one large effect at a time on memory-constrained clients. Avoid copying a large model for every particle. The 2D mode is available separately when a single camera angle is sufficient.
