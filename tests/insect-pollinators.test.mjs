@@ -5,7 +5,8 @@ import {play} from '../src/core/choreography/stage.js'
 import {varyStage} from '../src/core/choreography/variation.js'
 import {disposeTree} from '../src/core/dispose.js'
 import {discHeight} from '../src/shared/meadow/cornflower/support.js'
-import {disc} from '../src/packs/insects/bee/score.js'
+import {disc,honeybee} from '../src/packs/insects/bee/score.js'
+import * as worker from '../src/packs/insects/bee/stage.js'
 import {scores as flowers,visits} from '../src/packs/insects/apids/scores.js'
 import {pages} from '../scripts/insect-review/pollinators.js'
 import {rig as forager} from '../src/packs/insects/bee/rig.js'
@@ -239,5 +240,45 @@ test('the highlight follows mirrored tarsi and idle water layers survive a seek'
         assert.equal(ring.visible,true)
       }finally{tick.dispose();disposeTree(group)}
     }
+  }
+})
+
+test('paired wing stations, separate roots, fold lag and clean exit hold across the three LODs',()=>{
+  const casts={honeybee:worker,hornet:european,...all}
+  for(const record of [honeybee,...flowers,hornet,...studies])for(const lod of [2,1,0]){
+    const {form,duration,hit,echoes}=record,stage=casts[form]
+    const wasp=record===hornet||!!wasps[form],land=echoes[0][0],lift=wasp?echoes[1][0]:hit
+    const seed=lod===1?0:record.id??(wasp?5191:5189)
+    const group=new Group(),recipe={...record,seed,lod,density:1,hitPower:1.6-.6*lod}
+    const tick=play(group,recipe,record,s=>stage.default(varyStage(s,stage.plan(seed))))
+    try{
+      const membranes=group.children.filter(m=>m.material.uniforms.uWing)
+      assert.equal(membranes.length,1)
+      const [{geometry,material}]=membranes,{seat,uv}=geometry.attributes
+      const {uHinge,uCells,uPair,uChest}=material.uniforms
+      assert.equal(geometry.instanceCount,wasp?8:4)
+      assert.deepEqual(Array.from({length:4},(_,i)=>[seat.getX(i),seat.getY(i)]),[[-1,0],[1,0],[-1,1],[1,1]])
+      assert.ok(uHinge.value.w>uHinge.value.x&&uHinge.value.w<.24)
+      assert.equal(uCells.value.y===0,form==='masonbee')
+      if(form==='carpenter')assert.ok(uCells.value.x-uCells.value.z>.19)
+      const columns=new Set(Array.from({length:uv.count},(_,i)=>uv.getX(i))).size-1
+      assert.equal(columns%3,0,'the shared margin must land on the same vertices')
+      tick(land+.34)
+      const folded=uPair.value.clone()
+      assert.ok(folded.x>folded.y&&folded.y>0)
+      tick(land+.83)
+      assert.equal(uPair.value.x,1)
+      assert.equal(uPair.value.y,1)
+      tick(lift)
+      assert.equal(uPair.value.x+uPair.value.y,0)
+      assert.ok(uPair.value.z>.2)
+      tick(duration)
+      assert.equal(group.visible,false)
+      assert.equal(group.userData.light.intensity,0)
+      assert.equal(uChest.value.w,0)
+      tick(land+.34)
+      assert.equal(group.visible,true)
+      assert.deepEqual(uPair.value,folded)
+    }finally{tick.dispose();disposeTree(group)}
   }
 })

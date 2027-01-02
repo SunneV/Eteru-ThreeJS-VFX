@@ -104,7 +104,9 @@ vec4 paint(Hit h){
   float ring=ink(h.rest.y-.89,.056);
   vec3 dye=mix(vec3(.052,.006,.003),uBody,.225*smoothstep(.27,.76,h.rest.y)+.349*ring);
   dye=mix(dye,umber(),.857*smoothstep(1.63,2.76,h.part+h.rest.y*.4));
-  vec3 c=lacquer(h,dye,67.);
+  float joint=1.-smoothstep(.018,.115,min(abs(h.rest.y),abs(1.-h.rest.y)));
+  float hair=step(.24,h.part-floor(h.part+.25));
+  vec3 c=lacquer(h,dye,67.)*(1.-.34*joint)+.094*hair*uGlow;
   float wet=1.-smoothstep(.0,.17,abs(h.pos.y-water));
   c+=vec3(.542,.78,.924)*wet*(.61*fresnel(h.normal,h.view,2.1)+.52*gloss(h.normal,h.view,62.));
   return finishImage(h,vec4(c,1.));

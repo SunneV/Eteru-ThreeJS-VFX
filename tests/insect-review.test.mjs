@@ -9,6 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {promisify} from 'node:util'
 import {launch} from '../scripts/cdp.mjs'
 import {records as animals} from '../src/packs/insects/list.js'
+import {cues} from '../src/packs/insects/beetles/scores.js'
 import {records as plants} from '../src/packs/meadow/list.js'
 import * as insects from '../scripts/insect-review/catalogue.js'
 import * as meadow from '../scripts/insect-review/plants.js'
@@ -105,9 +106,8 @@ test('links preserve the exact seed, load, view count and selected action',()=>{
   assert.equal(readLink('#5189//1')[1],undefined)
 })
 
-test('browser: a tour carries a chosen seed, tempo and both loads past a matching preset ID',{
-  skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:60000
-},async t=>{
+const browserTest={skip:process.env.VFX_BROWSER_TESTS!=='1'&&'set VFX_BROWSER_TESTS=1',timeout:60000}
+async function openReview(t){
   const root=await mkdtemp(join(tmpdir(),'eteru-insect-tour-'))
   const gallery=join(root,'review')
   let browser
@@ -127,6 +127,11 @@ test('browser: a tour carries a chosen seed, tempo and both loads past a matchin
     }
     assert.fail(expression+' '+page.errors.join(' | '))
   }
+  return {gallery,page,run,waitFor}
+}
+
+test('browser: a tour carries a chosen seed, tempo and both loads past a matching preset ID',browserTest,async t=>{
+  const {gallery,page,run,waitFor}=await openReview(t)
   const rows=lineup(insects.collection,animals,pack.catalog(),insects.pages)
   const [{id:first},{id:chosen}]=rows
   const url=pathToFileURL(join(gallery,'insekty.html'))
@@ -140,6 +145,7 @@ test('browser: a tour carries a chosen seed, tempo and both loads past a matchin
     assert.equal(await run('location.hash'),studyLink(id,chosen,1.6,true))
     assert.equal(await run("el('speed').value"),'.5')
     assert.equal(await run("el('rating').getAttribute('href')"),'ratings.html#fx'+id)
+    assert.deepEqual(await run("[el('frames').hidden,el('frames').getAttribute('href')]"),[false,'anatomia.html#'+id])
     assert.ok(await run("Number(el('time').value)<2"))
     await run("el('time').value=el('time').max;el('time').dispatchEvent(new Event('input'));el('play').click();true")
   }
@@ -147,5 +153,54 @@ test('browser: a tour carries a chosen seed, tempo and both loads past a matchin
   await run("el('moments').firstChild.click();true")
   assert.equal(await run("el('tour').getAttribute('aria-pressed')"),'false')
   assert.equal(await run("el('speed').value"),'.25')
+  assert.deepEqual(page.errors,[])
+})
+
+test('browser: tap a wing root close-up, seek and compare without changing seeds or plant views',browserTest,async t=>{
+  const {gallery,page,run,waitFor}=await openReview(t)
+  const {id}=animals.find(record=>record.form==='rhinoceros')
+  const url=pathToFileURL(join(gallery,'insekty.html'))
+  url.hash=studyLink(id,11,1,false)
+  await page.call('Emulation.setDeviceMetricsOverride',{width:320,height:740,mobile:true,deviceScaleFactor:1})
+  await page.call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2})
+  await page.goto(url.href)
+  await run("window.el=id=>document.getElementById(id);window.shot=name=>document.querySelector('[data-shot='+name+']');true")
+  await waitFor("el('status').hidden")
+  const {x,y,width,height}=await run("shot('wings').getBoundingClientRect().toJSON()")
+  assert.ok(x>=0&&x+width<=320&&width>=44&&height>=32&&y>=0&&y+height<=740)
+  await page.call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+width/2,y:y+height/2}]})
+  await page.call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await waitFor("shot('wings').getAttribute('aria-pressed')==='true'")
+  assert.equal(await run('location.hash'),studyLink(id,11,1,false,'nasady'))
+  assert.deepEqual(await run("[el('speed').value,el('wingRate').textContent]"),['.25','¼×'])
+  const at=await run("Number(el('time').value)")
+  assert.ok(Math.abs(at-cues.rhinoceros.open)<.25)
+  await run("el('time').value='8.123';el('time').dispatchEvent(new Event('input'));el('compare').click();true")
+  assert.equal(await run('location.hash'),studyLink(id,11,1,true,'nasady'))
+  assert.equal(await run("shot('wings').getAttribute('aria-pressed')"),'true')
+  await run("shot('macro').click();shot('wings').click();true")
+  assert.deepEqual(await run("[el('time').value,el('play').getAttribute('aria-label')]"),['8.123','Odtwórz'])
+  await run("el('speed').value='.125';el('speed').dispatchEvent(new Event('change'));el('motions').firstChild.click();true")
+  assert.deepEqual(await run("[el('wingRate').textContent,shot('wings').getAttribute('aria-pressed')]"),['⅛×','true'])
+  await run("shot('wings').click();true")
+  assert.equal(await run("el('speed').value"),'.125')
+  assert.ok(Math.abs(await run("Number(el('time').value)")-at)<.2)
+  await run("el('moments').firstChild.click();true")
+  assert.deepEqual(await run("[el('speed').value,shot('macro').getAttribute('aria-pressed')]"),['.25','true'])
+  await run("el('cycle').click();true")
+  assert.equal(await run("shot('film').getAttribute('aria-pressed')"),'true')
+  const dragonfly=animals.find(r=>r.form==='emperor')
+  const launch=studyLink(dragonfly.id,0,.4,true,'nasady')
+  await run('location.hash='+JSON.stringify(launch))
+  await waitFor("el('species').value==='5204'&&shot('wings').getAttribute('aria-pressed')==='true'")
+  assert.equal(await run('location.hash'),launch)
+  assert.deepEqual(await run("[el('speed').value,el('seed').value,el('compare').getAttribute('aria-pressed')]"),
+    ['.25','0','true'])
+  await run("shot('film').click();true")
+  assert.equal(await run('location.hash'),studyLink(dragonfly.id,0,.4,true))
+  await page.goto(pathToFileURL(join(gallery,'kwiaty.html')).href+'#5192/0/1/1/nasady')
+  await waitFor("document.getElementById('status').hidden")
+  assert.equal(await run("document.querySelector('[data-shot=wings]')===null"),true)
+  assert.equal(await run("document.getElementById('frames').hidden"),true)
   assert.deepEqual(page.errors,[])
 })

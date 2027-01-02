@@ -22,20 +22,29 @@ function circuit(p){
 
 function hinges(p,mass){
   const left=joint(.91),right=joint(.91),crease=joint(1),tip=joint(1),stroke=joint(),web=joint()
+  const abdomen=joint(),anal=joint(1)
   return (t,f,vy)=>{
-    const lock=bell((t-unlock+.036)*17)
-    const open=delay=>1-smooth(2.49-delay,2.93-delay,t)+smooth(unlock+delay,unlock+.415+delay,t)
+    const lock=1-smooth(2.054,2.135,t)+smooth(unlock-.067,unlock,t)
+    const open=delay=>1-smooth(1.683-delay,2.047-delay,t)+smooth(unlock+delay,unlock+.399+delay,t)
     const kick=bell((t-lift+.13)*8.71)
-    const liftCase=delay=>open(delay)*(1-.105*kick-.131*smooth(lift+.1,lift+.73,t))-.017*lock
-    const damping=t<3.51?21:12
+    const liftCase=delay=>open(delay)*(1-.06*kick-.065*smooth(lift+.1,lift+.73,t))
+    const damping=t<3.51?22:14
     // The lip rests against the abdomen. A spring cannot carry the
     // cover through that stop and into the stored membrane.
-    f.left=Math.max(0,left.step(liftCase(-p.later*.5),249,damping,mass))
-    f.right=Math.max(0,right.step(liftCase(p.later*.5),253,damping,mass))
-    f.sweep=1-smooth(1.98,2.539,t)+smooth(spread-.23,spread+.449,t)
-    f.inner=crease.step(1-smooth(2.047,2.396,t)+smooth(spread-.039,spread+.34,t),474,23,.9*p.span)
-    f.outer=tip.step(1-smooth(1.752,2.19,t)+smooth(spread+.17,spread+.615,t),389,16,1.08*p.span)
-    f.drive=1-smooth(land-.15,land+.296,t)+smooth(7.01,lift-.038,t)
+    f.left=lock*clamp(left.step(liftCase(-p.later*.5),305,damping,mass),0,1.082)
+    f.right=lock*clamp(right.step(liftCase(p.later*.5),308,damping,mass),0,1.082)
+    f.sweep=1-smooth(land+.018,1.964,t)+smooth(spread-.217,spread+.475,t)
+    f.fan=clamp(anal.step(1-smooth(land-.079,1.834,t)+smooth(spread+.051,spread+.562,t),671,39,p.span))
+    // The aligned tips still protrude behind a closed shell. Three abdominal
+    // strokes advance the apical fold while the principal fold stays put.
+    const feed=smooth(2.135,2.406,t)*.345+smooth(2.429,2.679,t)*.367+smooth(2.711,2.977,t)*.288
+    f.feed=feed
+    const press=bell((t-2.217)*15)+bell((t-2.507)*15)+.85*bell((t-2.785)*15)
+    f.press=abdomen.step(press,1062,33,mass)
+    const align=1-smooth(2.074,2.213,t)
+    f.inner=clamp(crease.step(align+smooth(spread-.059,spread+.338,t),512,28,.9*p.span))
+    f.outer=clamp(tip.step(align+smooth(spread+.068,spread+.522,t),473,26,1.08*p.span))
+    f.drive=1-smooth(land-.161,land+.134,t)+smooth(7.01,lift-.038,t)
     const hzBeat=p.rhythm*(5.72+.73*mass+.34*clamp(vy,0,2)+.55*kick)
     f.phase+=Math.PI*2*mix(.97,hzBeat,f.drive)/hz
     const front=stroke.step(f.phase,24500,181)
@@ -44,7 +53,8 @@ function hinges(p,mass){
 }
 
 const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,walk:0,stem:0,curl:0,bob:0,plant:0,
-  feel:0,jaw:0,lag:0,phase:0,drive:0,sweep:0,inner:0,outer:0,left:0,right:0,leg:0,sway:0,reach:0}
+  feel:0,jaw:0,lag:0,phase:0,drive:0,sweep:0,inner:0,outer:0,left:0,right:0,leg:0,sway:0,reach:0,
+  fan:1,press:0,feed:0}
 
 export function flight(p,power){
   const mass=.78+.38*p.load*power,travel=circuit(p),guide=[0,0,0,0]

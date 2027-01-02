@@ -1,23 +1,5 @@
 import {bed} from '../../../shared/meadow/level.js'
-
-// Foot shadows use the actual six solver tips. A raised tarsus loses its
-// contact shadow continuously instead of dragging six marks through a stride.
-export const shade=`
-uniform vec3 uPads[6];
-uniform vec4 uChest;
-float shadowAt(vec3 p){
-  vec3 delta=uChest.xyz-p;
-  float belly=exp(-1.39*delta.x*delta.x-3.71*delta.z*delta.z);
-  float near=1.-smoothstep(.41,1.53,delta.y);
-  float shade=.488*belly*near;
-  for(int i=0;i<6;i++){
-    vec3 d=uPads[i]-p;
-    float foot=43.*d.x*d.x+94.*d.z*d.z+172.*d.y*d.y;
-    shade+=.611*max(0.,1.-foot*.497);
-  }
-  return 1.-min(.867,shade*smoothstep(.35,.76,uChest.w));
-}
-`
+import {shade} from '../contact.js'
 
 // The leaf shader exposes contact colour in surface coordinates. Use its
 // deformed point to illuminate veins exactly below the lantern at dusk.

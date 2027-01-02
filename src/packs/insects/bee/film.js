@@ -1,12 +1,13 @@
 import {light} from '../cuticle.js'
-import {venation} from '../venation.js'
+import {veins} from '../hymenoptera/veins.js'
 
-export const film=light+venation+`
+export const film=light+veins+`
 vec4 paint(Hit h){
   float s=h.uv.x,v=h.uv.y,k=h.seat.y;
   vec3 n=h.normal,eye=h.view;
   float edge=min(min(v,1.-v),min(s,1.-s)*2.68);
-  float cell=cells(h.uv,k),radius=mix(.013,.0047,s);
+  vec2 bars=network(h.uv,k);
+  float cell=min(.811*bars.x,1.22*bars.y),radius=mix(.014,.0064,s);
   float vein=ink(cell,radius),rib=ink(edge,.009+.019*(1.-v)*(1.-s));
   float rim=max(vein,rib)*(1.-k*(1.-smoothstep(.0,.11,v)));
   float dotWing=abs(dot(n,eye));
@@ -24,12 +25,15 @@ vec4 paint(Hit h){
   pane+=uGlow*(.18*(1.-dotWing)+.072*grain+.063*stripe);
   pane+=vec3(.125,.221,.28)*(.19*silk+.47*relief);
   vec3 gold=mix(umber(),uBody,.22+.44*edgeLight);
-  float node=1.-smoothstep(.72,1.04,length((h.uv-vec2(.632,.042))*vec2(20.,17.)));
+  float node=stigma(h.uv,k);
   vec3 c=mix(pane,gold,max(rim,node));
   float line=ink(cell-radius*.72,.0035);
-  c+=mix(vec3(.93,1.,1.24),uGlow,.62)*(.36*line+.66*rib)*edgeLight;
+  c+=microtrichia(h.uv,k,uGlow);
+  c+=mix(vec3(.93,1.,1.24),uGlow,.62)*(.357*line+.544*rib)*edgeLight;
+  shine*=1.-.77*uPair.x;
   c+=vec3(.87,.965,1.)*shine*(.48+.53*rim);
   float a=.24+.17*sun+.16*(1.-dotWing)+.094*grain+.107*relief;
-  return vec4(c,min(.97,a+.53*rim+.17*shine+.5*node));
+  float fold=uPair.x*(.282+.157*k);
+  return vec4(c*(1.-fold),min(.97,a+.53*rim+.17*shine+.5*node)*(1.-fold));
 }
 `

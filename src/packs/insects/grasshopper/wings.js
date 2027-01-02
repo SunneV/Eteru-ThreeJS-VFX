@@ -5,8 +5,8 @@ import {light} from '../cuticle.js'
 
 const hinge=frame+bodyFrame+`
 uniform float uSpan,uGirth;
-float down(float phase,float side,float s){
-  return uEffort.w*(.478*sin(phase)+.133*cos(phase)*s-.214*side*uEffort.z);
+float stroke(float phase,float side,float s){
+  return uEffort.w*(.513*sin(phase-.113*cos(phase))+.077*cos(phase)*s-.19*side*uEffort.z);
 }
 `
 // Each leathery forewing rolls up from the flank before swinging away.
@@ -14,39 +14,53 @@ float down(float phase,float side,float s){
 const cover=hinge+`
 vec3 surface(vec2 q){
   float side=seat.x,s=q.x,v=q.y;
-  float r=mix(uTools.x,uTools.y,s*s);
-  float phase=uEffort.x+.73*uEffort.y*s*s+.26-.28*v+.19*side*uEffort.z;
-  float lengthwise=2.337*uSpan*s;
-  float width=(.316+.18*sin(s*3.3))*sqrt(max(0.,1.-pow(s,8.)));
-  float chord=(.435-v)*width;
-  float tilt=mix(1.02,-.31*uEffort.w*cos(phase),r);
-  float lift=.047*sin(v*3.14159)+.077*sin(s*3.91)+r*.049*s;
-  vec3 p=vec3(-lengthwise,lift+chord*sin(tilt),-chord*cos(tilt));
-  p.xy=spun(-r*(.191+down(phase,side,s)))*p.xy;
-  p.xz=spun(-r*(1.569+.091*cos(phase)*uEffort.w))*p.xz;
-  p+=vec3(.162,.162+.16*r,.146*uGirth+.088*r);
+  float r=mix(uTools.x,uTools.y,.64*s*s);
+  float phase=uEffort.x+.79*uEffort.y*s*s-.357+.136*(v-.5)+.19*side*uEffort.z;
+  float lengthwise=2.368*uSpan*s;
+  float cuff=smoothstep(.0,.137,s),end=sqrt(max(.002,1.-pow(s,8.)));
+  float curve=1.536*v;
+  float roof=.089-.169*s-(.253+.017*s)*(1.-cos(curve))*end;
+  float notch=.024*bell((s-.198)*7.71);
+  float flank=mix(.031,.006+(.353-.107*s-notch)*sin(curve),end)-.184;
+  float width=(.344+.162*sin(s*3.31))*end;
+  float chord=(v-.489)*width;
+  float pitch=(.395-.229*s)*uEffort.w*cos(phase);
+  float camber=.074*width*sin(v*3.14159)+.073*sin(s*3.91);
+  vec3 p=vec3(-lengthwise,mix(roof,camber+chord*sin(pitch),r)*cuff,
+    mix(flank*uGirth,chord*cos(pitch),r)*cuff);
+  float rise=.224+.92*stroke(phase,side,s);
+  p.xy=spun(-r*rise-.147*sin(r*3.14159))*p.xy;
+  p.xz=spun(-r*(1.615+.045*cos(phase)*uEffort.w))*p.xz;
+  p+=vec3(-.081,.316,.184*uGirth);
   p.z*=side;
   return world(p);
 }
 `
 
-// A radial pleat is packed into a strip along the abdomen. Expansion
-// propagates out along the costa first, then into the scalloped lobes.
+// The remigium leads the fan. A taut trailing edge cups the radial
+// veins on the downstroke. On recovery they concertina together again
+// (Walker et al., J. R. Soc. Interface 2009, doi:10.1098/rsif.2008.0435).
 const fan=hinge+`
 vec3 surface(vec2 q){
   float s=q.x,v=q.y,side=seat.x;
   float root=side>0.?uTools.z:uTools.w;
-  float a=smoothstep(.183*v,1.,root);
-  float phase=uEffort.x+uEffort.y*s*s-.431*v*s+.069*side*uEffort.z;
-  float ridge=cos(v*turn*10.);
-  float radius=(2.18+.341*sin(v*4.1)-.579*v*v+.024*ridge)*s*uSpan;
-  float open=a*(1.416-1.189*v+.087*cos(phase)*uEffort.w);
-  float fold=(.02+.039*(1.-a))*ridge;
-  float curl=(fold+.081*sin(v*3.14)+.149*(.21-v)*uEffort.w*cos(phase))*s;
-  vec3 p=vec3(-radius,curl+.036*sin(s*3.14),(.056-.12*v)*(1.-a));
-  p.xy=spun(-a*(.195+down(phase,side,s)*(1.-.9*v)))*p.xy;
+  float a=smoothstep(.114*v,1.,root);
+  float phase=uEffort.x+uEffort.y*s*s-.241*v*s+.126*side*uEffort.z;
+  float ridge=cos(v*turn*10.),thrust=cos(phase)*uEffort.w;
+  float recover=smoothstep(-.35,.956,thrust);
+  float radius=(2.058+.259*sin(v*3.984)-.462*v*v+.016*ridge)*s*uSpan;
+  float fan=1.232*(1.-.268*recover);
+  float open=a*(1.439-fan*v+.034*thrust);
+  float fold=mix(.018,.012+.019*recover,a)*ridge;
+  float curl=(fold+a*(.139-.231*recover)*sin(v*3.141593))*s;
+  float along=radius/(2.2*uSpan);
+  float folded=.071*(.5-v)*(1.-.49*along)-.126*along;
+  float slope=stroke(phase,side,s)*(1.-.805*v);
+  float attack=(.191-.124*s)*thrust*(.29-v);
+  vec3 p=vec3(-radius,curl-(1.-a)*.081*along,(1.-a)*folded*smoothstep(.0,.17,s)*uGirth);
+  p.xy=spun(-a*(.203+slope+attack)-.041*sin(a*3.14159))*p.xy;
   p.xz=spun(-open)*p.xz;
-  p+=vec3(-.059,.194+.082*a,.181*uGirth+.08*a);
+  p+=vec3(-.238,.263,.173*uGirth);
   p.z*=side;
   return world(p);
 }
@@ -59,46 +73,49 @@ vec4 paint(Hit h){
   float grain=lattice(vec3(s*144.,v*47.,uPattern));
   float row=s-.056*v+.082*(noise-.51)+uStripe;
   float bars=max(ink(row-.242,.083),max(ink(row-.529,.069),ink(row-.801,.042)));
-  float lane=v+.112*s+.111*sin(7.*s+.37*v);
-  float costa=ink(lane-.224,.019);
+  float lane=v+.116*sin(v*3.141593)*sin(7.*s+.37*v);
+  float costa=ink(lane-.862,.016);
   float mesh=ink(fract(lane*9.)-.5,.064);
   float bridges=ink(fract(s*30.+.41*sin(v*13.)+.114*noise)-.5,.063);
   float rim=ink(min(v,1.-v),.034);
-  float strake=smoothstep(.137,.34,s)*ink(v-.508-.096*sin(6.7*s),.024);
+  float strake=smoothstep(.137,.34,s)*ink(v-.508-.096*sin(6.7*s),.017);
+  float fork=ink(lane-.862+.561*smoothstep(.32,.998,s),.009)*smoothstep(.26,.39,s);
   vec3 moss=mix(vec3(.136,.218,.048),vec3(.69,.544,.157),noise);
   vec3 dye=mix(moss,vec3(.033,.023,.014),bars*(.84+.12*grain));
   dye*=.75+.426*grain-.432*mesh-.223*bridges;
-  dye+=vec3(.294,.249,.066)*(.927*costa+.583*rim+.42*strake+.437*ink(v-.814,.013));
+  dye*=1.-.49*ink(abs(v-.223)-.024,.016);
+  dye+=vec3(.294,.249,.066)*(.824*costa+.517*rim+.392*strake+.377*fork+.267*ink(v-.224,.013));
   return vec4(lacquer(h,dye,83.),1.);
 }
 `
 const fanPaint=light+`
 uniform float uStripe;
-uniform vec4 uTools;
 vec4 paint(Hit h){
   float s=h.uv.x,v=h.uv.y;
-  float fan=h.seat.x>0.?uTools.z:uTools.w;
-  float sector=10.*v,arc=fract(sector)-.5;
-  float x=s+.051*sin(4.7*v+.104)+.032*sin(9.*v)+uStripe;
-  float edge=ink(x-.808,.091+.027*sin(v*13.));
-  float inner=ink(abs(arc),.048-.031*s);
-  float divide=ink(abs(fract(2.*sector+.021*sin(14.*s))-.5),.034)*smoothstep(.42,.808,s);
-  float wires=ink(abs(fract(s*16.+.61*abs(arc)+.127*sin(34.*v))-.5),.057)*smoothstep(.28,.92,s);
+  float grain=lattice(vec3(67.*s,48.*v,uPattern));
+  float sector=10.*v+.057*sin(v*26.)*sin(s*4.6),arc=fract(sector)-.5;
+  float x=s+.048*sin(4.7*v+.104)+.026*sin(9.*v)+.013*grain+uStripe;
+  float edge=ink(x-.784,.094+.024*sin(v*13.)+.025*arc);
+  float stem=ink(min(v,1.-v),.007);
+  float inner=max(stem,ink(.5-abs(arc),.043-.024*s));
+  float divide=ink(abs(arc-.041*sin(14.*s)),.031)*smoothstep(.38,.724,s);
+  float fork=ink(abs(arc)-.349*smoothstep(.574,.932,s),.022)*smoothstep(.519,.74,s);
+  float wires=ink(fract(s*18.+.48*abs(arc)+.116*sin(32.*v)+.087*grain)-.5,.061)*smoothstep(.236,.91,s);
   float lip=ink(1.-s,.012);
   float glimmer=sky(h.normal,h.view),key=keyed(h.normal);
   float rim=fresnel(h.normal,h.view,2.1);
   vec3 iris=.5+.5*cos(turn*(dot(h.view,h.normal)+.237*s+.183*v)+vec3(3.2,1.81,.18));
-  vec3 dye=mix(uBody*1.126,vec3(.043,.266,.951),smoothstep(.16,.76,s));
-  dye+=.173*iris+.253*rim*vec3(.513,.821,1.);
+  vec3 dye=mix(uBody*1.136,vec3(.039,.344,.869),smoothstep(.126,.76,s));
+  dye+=.126*iris+.253*rim*vec3(.513,.821,1.);
   dye=mix(dye,vec3(.577,.631,.602),smoothstep(.818,.936,x));
   dye*=.671+.317*key+.076*cos(sector*turn);
-  dye=mix(dye,vec3(.026,.021,.047)+.086*iris,edge);
-  float vein=max(inner,max(lip,.74*divide));
-  dye=mix(dye,vec3(.025,.073,.131),.811*vein+.176*wires);
+  dye=mix(dye,vec3(.012,.017,.024)+.021*iris,edge);
+  float vein=max(inner,max(lip,max(.76*divide,.57*fork)));
+  dye=mix(dye,vec3(.018,.061,.118),.818*vein+.187*wires);
   dye+=vec3(.47,.619,.712)*(.36*glimmer+.304*gloss(h.normal,h.view,77.));
-  dye+=vec3(.235,.413,.493)*ink(abs(arc+.062),.024);
+  dye+=vec3(.201,.337,.441)*ink(arc+.441,.026)*(.57+.36*key);
   float a=mix(.694,.197,smoothstep(.78,.956,x))+.39*edge+.37*vein+.174*wires;
-  return vec4(dye,min(.97,a)*smoothstep(.031,.307,fan));
+  return vec4(dye,min(.97,a));
 }
 `
 

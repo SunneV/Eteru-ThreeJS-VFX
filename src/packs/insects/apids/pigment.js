@@ -108,10 +108,12 @@ vec4 paint(Hit h){
   float v=h.rest.y;
   float ridge=ink(fract(v*9.)-.334,.084);
   float elbow=ink(v-.861,.041);
-  float hair=step(.24,fract(h.part));
-  float tibia=step(1.,h.part)*(1.-step(2.,h.part));
+  float bone=floor(h.part+.25);
+  float hair=step(.24,h.part-bone);
+  float tibia=step(1.,bone)*(1.-step(2.,bone));
   float amber=uPelt>1.5?.112:uPelt>.5?.125:.076;
   vec3 dye=umber()*.68+uBody*(amber+.033*ridge+.064*elbow+.26*hair*tibia);
+  if(h.part>4.9)dye=mix(umber(),vec3(.11,.097,.192),.164+.24*keyed(h.normal));
   float wax=.711+.336*keyed(h.normal);
   return vec4(lacquer(h,dye,48.)*wax+.114*uGlow*hair+.039*uGlow*elbow,1.);
 }

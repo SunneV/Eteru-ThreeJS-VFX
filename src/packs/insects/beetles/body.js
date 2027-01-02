@@ -9,7 +9,8 @@ import {enamel} from './enamel.js'
 
 const pose=frame+bodyFrame+`
 uniform vec4 uShell;
-uniform float uWidth,uBreed,uArm;
+uniform float uWidth,uBreed,uArm,uNod;
+uniform vec3 uSocket;
 void pose(inout vec3 p,inout vec3 n){
   float side=sign(p.z);
   if(part==0.||part==9.){
@@ -45,6 +46,11 @@ void pose(inout vec3 p,inout vec3 n){
     p.xy=spun(uJoints.y)*p.xy;n.xy=spun(uJoints.y)*n.xy;
     p.x+=uShell.w;
   }
+  if((part>=2.&&part<=8.)||part==10.){
+    vec2 base=vec2(uSocket.x,.086);
+    p.xy=base+spun(uNod)*(p.xy-base);
+    n.xy=spun(uNod)*n.xy;
+  }
   p.z*=uWidth;n.z/=uWidth;
   carry(p,n);
 }
@@ -77,6 +83,12 @@ vec4 paint(Hit h){
     c*=.216+.083*plate;
     vec3 band=uBreed>1.5&&uBreed<2.5?vec3(.017,.044,.079):vec3(.115,.033,.004);
     c+=band*stripe+vec3(.013,.014,.026)*grain;
+  }else if(tag==11.||tag==12.){
+    float hinge=tag==12.?1.:.0;
+    vec3 plate=mix(vec3(.032,.014,.021),vec3(.078,.046,.026)+uBody*.33,hinge);
+    if(uBreed<.5)plate=mix(plate,vec3(.039,.126,.071),.819);
+    c=lacquer(h,plate*(.71+.31*grain),91.);
+    c+=vec3(.166,.131,.079)*(hinge*.43+edge*.391);
   }else if(tag==5.||tag==7.){
     float gold=smoothstep(1.034,1.571,p.x);
     c=lacquer(h,mix(vec3(.016,.01,.023),vec3(.134,.049,.008),gold),51.);

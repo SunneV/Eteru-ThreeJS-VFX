@@ -66,10 +66,11 @@ void pose(inout vec3 p,inout vec3 n){
   carry(p,n);
 }
 `
-export function legs(s,shell,grains){
+export function legs(s,shell,grains,tibiae){
   const draw=(name,geometry,count,offset,paint)=>bodies(s.group,{name,geometry,paint,pose:'uniform float uBias;\n'+skeleton,
     detail:s.detail,uniforms:s.uniforms,side:DoubleSide,
     copies:copiesOf(count,i=>[[offset+i,i%2?1:-1,(offset+i)>>1,0],[0,0,0,0]])})
   draw('Six jointed legs and hooked feet',limbs(s.detail),6,0,shell)
   if(grains)draw('Hind tibiae · paired pollen baskets',corbicula(s.detail,s.recipe.seed),2,4,grains)
+  if(tibiae)draw('Hind tibial teeth and scopal hairs',tibiae(s.detail),2,4,shell)
 }

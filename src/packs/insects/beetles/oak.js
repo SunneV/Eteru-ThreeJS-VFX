@@ -4,7 +4,7 @@ import {frame} from '../../../core/choreography/variation.js'
 import {dice} from '../../../core/formKit/recipe.js'
 import {bed} from '../../../shared/meadow/level.js'
 import {light} from '../cuticle.js'
-import {shade} from './shade.js'
+import {shade} from '../contact.js'
 import {understory} from './understory.js'
 
 // Preserve the analytical patch used by the leg solver along the crown.

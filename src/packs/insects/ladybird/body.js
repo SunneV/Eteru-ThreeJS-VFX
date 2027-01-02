@@ -8,12 +8,12 @@ import {eyes,light} from '../cuticle.js'
 function form(detail){
   const m=model(detail)
   for(let i=0;i<7;i++){
-    const u=i/6,r=Math.sqrt(1-1.03*(u-.195)**2)
-    m.oval(0,[-.031-u*.82,-.002+.025*u,0],[.262-.102*u,.242*r,.675*r],0,0,detail.pick(27,16,9))
+    const u=i/6,r=Math.sqrt(1-1.104*(u-.195)**2)
+    m.oval(0,[-.031-u*.802,-.001-.024*u,0],[.255-.113*u,.223*r,.658*r],0,0,detail.pick(27,16,9))
   }
   m.oval(1,[.19,.084,0],[.382,.247,.49],-.31)
-  m.hull(2,[[.281,.178,.485,.233,.267],[.402,.183,.627,.259,.279],
-    [.505,.184,.692,.289,.27],[.616,.163,.666,.277,.27],
+  m.hull(2,[[.281,.158,.347,.253,.246],[.402,.148,.513,.294,.247],
+    [.505,.149,.603,.324,.251],[.616,.163,.647,.277,.27],
     [.785,.085,.522,.235,.216],[.848,.048,.347,.183,.154]])
   m.oval(3,[.846,.025,0],[.222,.205,.384],-.365,0,detail.pick(33,22,12))
   for(const s of [-1,1]){
@@ -23,7 +23,9 @@ function form(detail){
     for(let i=0;i<3;i++)m.oval(5,[1.298+i*.058,.229,s*(.495+.019*i)],[.05,.037+i*.004,.038],-.014,-s*.31,detail.pick(12,9,5))
     m.line(6,[[.991,-.052,.168*s],[1.094,-.093,s*.135],[1.134,-.149,.025*s]],q=>.064-.043*q)
     m.line(7,[[.976,-.113,.22*s],[1.07,-.15,.244*s],[1.153,-.18,.194*s]],q=>.025+.015*q)
-    m.oval(8,[.27,.268,.369*s],[.166,.081,.082],0,-s*.2)
+    m.oval(8,[.343,.189,.513*s],[.128,.104,.104],0,-s*.2)
+    m.oval(9,[.061,.248,.291*s],[.135,.098,.103],.108,-s*.23)
+    m.oval(10,[.017,.291,.32*s],[.078,.055,.064],-.04,-s*.23)
   }
   return m.finish()
 }
@@ -32,6 +34,12 @@ const pose=frame+bodyFrame+`
 uniform float uWidth;
 void pose(inout vec3 p,inout vec3 n){
   p.z*=uWidth;n.z/=uWidth;
+  if(part<.5){
+    float tail=smoothstep(.13,.96,-p.x);
+    p.y+=tail*uEffort.w*.089;
+    p.x+=tail*uEffort.w*.037;
+    n.xy=spun(-.131*tail*uEffort.w)*n.xy;
+  }
   if(part>2.5&&part<7.5){
     float side=sign(p.z);
     if(part==5.){
@@ -58,6 +66,7 @@ vec4 paint(Hit h){
   float grain=lattice(p*102.+uPattern);
   vec3 inkBlue=vec3(.008,.009,.019)+vec3(.021,.034,.054)*grain;
   vec3 dye=inkBlue;
+  if(partId>7.5)dye=mix(inkBlue,vec3(.272,.093,.027),.294+.156*grain);
   if(partId==2.||partId==3.){
     float shield=length((vec2(p.x,abs(p.z))-vec2(.705,.524))*vec2(4.93,5.08));
     float cheek=length((vec2(p.x,abs(p.z))-vec2(.946,.147))*vec2(13.7,14.4));
@@ -72,7 +81,9 @@ vec4 paint(Hit h){
     float channel=ink(abs(p.y+.091+.036*sin(p.x*5.)),.015);
     c=c*(.86-.43*seams)+side*vec3(.212,.104,.029)*ridge;
     c+=side*vec3(.136,.071,.021)*channel*(.61+.28*grain);
-    c+=vec3(.018,.012,.033)*smoothstep(.0,.13,p.y);
+    // Paired roughened fields on the tergites grip the folded membrane.
+    float grip=ink(abs(p.z)-.23-.031*sin(p.x*11.),.112)*(1.-seams);
+    c+=mix(vec3(.018,.012,.033),vec3(.113,.084,.063)*grain,grip)*smoothstep(.0,.13,p.y);
   }
   return vec4(c,1.);
 }

@@ -12,9 +12,11 @@ vec3 vault(vec2 uv){
   float phi=1.734*(1.-abs(uv.y*2.-1.));
   float section=sin(lat),r=section*(1.-.053*thick);
   float lip=smoothstep(1.59,1.73,phi);
-  float x=-.245+.988*cos(lat)+.16*lip*pow(1.-uv.x,8.);
+  float shoulder=pow(1.-uv.x,5.);
+  float x=-.245+.988*cos(lat)-shoulder*(.102+.02*smoothstep(0.,1.43,phi));
   float y=.049+.756*r*cos(phi)-.036*uv.x+.047*lip;
-  float z=.005+r*.828*sin(phi)+.023*lip;
+  y+=.063*smoothstep(.697,1.,uv.x)-.108*pow(1.-uv.x,8.)*max(0.,cos(phi));
+  float z=.002+(r*.828+.072*pow(1.-uv.x,6.))*sin(phi)+.023*lip;
   return vec3(x,y,z);
 }
 `
@@ -22,14 +24,17 @@ const shape=frame+bodyFrame+map+`
 uniform float uWidth;
 vec3 surface(vec2 q){
   float signZ=seat.x,spread=signZ>0.?uTools.y:uTools.x;
-  vec3 axis=vec3(.352,.126,.44);
+  vec3 axis=vault(vec2(0.,1./3.));
   vec3 p=vault(q)-axis;
-  float vibration=.018*sin(uEffort.x-.46+q.x*.93)*uTools.w;
-  p.yz=spun(.413*spread)*p.yz;
-  p.xy=spun(-1.221*spread-vibration)*p.xy;
-  p.xz=spun(spread*(-.635+.056*uEffort.z*signZ))*p.xz;
+  p.z*=uWidth;
+  axis.z*=uWidth;
+  float vibration=.036*sin(uEffort.x-.46+.18*signZ)*uTools.w;
+  float release=1.-pow(max(0.,1.-spread),2.);
+  p.yz=spun(.116*release+.054*spread)*p.yz;
+  p.xz=spun(spread*(-.996+.053*uEffort.z*signZ))*p.xz;
+  p.xy=spun(-1.14*spread-vibration)*p.xy;
   p+=axis;
-  p.z*=signZ*uWidth;
+  p.z*=signZ;
   return world(p);
 }
 `

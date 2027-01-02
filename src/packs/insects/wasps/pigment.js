@@ -102,15 +102,23 @@ vec4 paint(Hit h){
 export const foot=light+reflected+`
 uniform float uMark;
 vec4 paint(Hit h){
-  float t=floor(h.part)+h.rest.y;
+  // A vertex tag may interpolate just below its integer. Keep the
+  // half-step bristle tags on the same segment as their cuticle.
+  float bone=floor(h.part+.25),t=bone+h.rest.y;
   float ridge=ink(fract(h.rest.y*7.9)-.117,.089);
-  float joint=ink(h.rest.y-.962,.033);
+  float joint=1.-smoothstep(.012,.139,min(abs(h.rest.y),abs(1.-h.rest.y)));
+  float band=ink(fract(h.rest.y*4.+.134)-.162,.094)*step(1.5,bone);
+  float bristle=step(.24,h.part-bone);
   float tip=1.-smoothstep(3.74,3.98,t);
   float start=uMark<.5?1.477:.656;
   float sock=smoothstep(start,start+.237,t)*tip;
   vec3 amber=mix(uBody,uGlow,uMark>1.5?.247:.729);
   vec3 dye=mix(.286*umber()+uBody*.033,amber,sock);
-  vec3 c=lacquer(h,dye,58.)*(.92+.113*ridge-.339*joint);
+  float rear=smoothstep(.011,.058,abs(h.rest.z-.032));
+  dye*=1.-.221*rear-.167*bristle;
+  dye=mix(dye,vec3(.113,.031,.009),sock*(.541*joint+.274*band));
+  vec3 c=lacquer(h,dye,58.)*(.944+.096*ridge-.218*joint);
+  c+=uGlow*.106*bristle*keyed(h.normal);
   float wet=1.-smoothstep(.0,.161,abs(h.pos.y-water));
   c+=vec3(.47,.729,.953)*wet*(.477*fresnel(h.normal,h.view,2.1)+.424*gloss(h.normal,h.view,66.));
   return finishImage(h,vec4(c,1.));

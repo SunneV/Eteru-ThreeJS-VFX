@@ -20,7 +20,7 @@ export function contact(t,row,{land,lift}){
 
 const rest={x:0,y:0,z:0,pitch:0,yaw:1.16,bank:0,scale:0,walk:0,stem:0,curl:0,bob:0,plant:0,
   feel:0,jaw:0,lag:0,phase:0,drive:0,sweep:0,inner:0,outer:0,left:0,right:0,leg:0,sway:0,reach:0,
-  gap:0,flash:0,tail:0,clearance:0}
+  gap:0,flash:0,tail:0,clearance:0,prime:0,slot:0}
 
 function action(form,p,act,mass){
   const gape=joint(),head=joint(),tail=joint(),lamp=joint()
@@ -126,9 +126,18 @@ export function flight(form,p,power=1){
   })
   // Anchor the impulse to a downstroke without resetting the moving phase.
   const bias=Math.PI-sample(lift+.046,{}).phase%(2*Math.PI)
+  const response=.89/Math.sqrt(mass)
   return (t,out)=>{
     sample(t,out)
     out.phase+=bias*smooth(open,lift-.61,t)
+    // The thorax follows the pressure peak with a short delay. Feet keep
+    // the body restrained during priming, then transfer the load in order.
+    const recoil=(out.drive+.347*out.prime)*response
+    const air=1-out.plant,beat=out.phase-.471*mass
+    out.y+=recoil*(.006+.021*air)*Math.cos(beat)
+    out.pitch-=recoil*(.004+.013*air)*Math.sin(beat)
+    out.tail+=recoil*(.009+.021*air)*Math.sin(beat-.68)
+    out.tail+=.041*out.sweep*(1-out.outer)*Math.sin(t*23.14+p.pattern)
     return out
   }
 }

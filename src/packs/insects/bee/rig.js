@@ -74,7 +74,8 @@ export function rig(own,follow){
   const rotation=new Matrix3(),euler=new Euler(),matrix=new Matrix4()
   const feet=legs(own,follow.timing),f={},chest=new Vector4(),joints=new Vector4(),effort=new Vector4(),tools=new Vector4()
   const spar=new Vector3(),baskets=new Vector4()
-  const uniforms={uBaskets:{value:baskets},uLook:{value:0},uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},
+  const pair=new Vector4()
+  const uniforms={uPair:{value:pair},uBaskets:{value:baskets},uLook:{value:0},uFlex:{value:spar},uAttitude:{value:rotation},uChest:{value:chest},uJoints:{value:joints},uEffort:{value:effort},uSteer:{value:0},
     uTools:{value:tools},uBones:{value:feet.bones}}
   function pose(t){
     follow(t,f)
@@ -88,6 +89,7 @@ export function rig(own,follow){
     uniforms.uLook.value=f.look
     baskets.set(f.near,f.far,f.brushNear,f.brushFar)
     spar.set(f.flex,f.bend,f.effort)
+    pair.set(f.sweep,f.under,f.brake,f.twist)
     effort.set(f.phase,f.drive,f.spread,f.bank)
     tools.set(f.load,f.stem,f.brush,f.plant)
     return f

@@ -23,12 +23,15 @@ void pose(inout vec3 p,inout vec3 n){
   float wind=.057*sin(5.31*uT+trait.x)+.33*uLeaf.y-.161*uLeaf.x;
   float breezeGain=1.-fresh*(1.-smoothstep(6.53,7.23,uT));
   float arc=wind*breezeGain;
+  float give=bell((uT-6.731)*7.08)*fresh;
   float fraction=part>.5?1.:p.y;
   if(part>.5)p.y=p.y*spawn+height+.036;
   else p.y=p.y*(height+.036);
   p.xz*=amount;
-  p.x+=fraction*arc;
-  p.z+=fraction*fraction*arc*.863;
+  float bow=sin(3.141593*fraction)*draw;
+  p.x+=fraction*arc+bow*(.038-.081*give+.397*arc);
+  p.z+=fraction*fraction*arc*.863+bow*.019;
+  p.y-=fraction*.021*give;
   if(fresh>.5)p+=vec3(0.,uEgg.y-at.y-.036-height,0.)*fraction;
   p+=at;
 }
@@ -38,7 +41,8 @@ vec4 paint(Hit h){
   vec3 n=h.normal,v=h.view;
   float wax=lattice(h.rest*141.+uPattern);
   vec3 c=mix(vec3(.291,.516,.193),vec3(.849,1.,.844),.163+.67*keyed(n)+.14*wax);
-  if(h.part<.5)c=vec3(.552,.716,.469);
+  if(h.part<.5)c=mix(vec3(.184,.344,.128),vec3(.696,.829,.474),.17+.77*keyed(n));
+  else c*=.81+.22*smoothstep(-.072,.061,h.rest.y);
   c+=vec3(.64,.882,.921)*(.273*fresnel(n,v,2.)+.418*gloss(n,v,74.));
   return vec4(c,1.);
 }
@@ -52,7 +56,7 @@ export function eggs({group,detail,own,uniforms,roll}){
   uniforms.uEgg={value:pin}
   bodies(group,{name:'Lacewing · silk stalks and pearl eggs',uniforms,detail,geometry:m.finish(),
     pose,paint:pigment,side:DoubleSide,copies:copiesOf(own.count,i=>{
-      const at=x+.647+.274*(i-1)+.047*own.layout+roll.range(-.046,.046)
+      const at=x+.812+.247*(i-1)+.041*own.layout+roll.range(-.046,.046)
       return [i?[at,-roll.range(.816,1.058),i,roll.range(.218,.341)]:[x,z,0,.422],
         [roll.range(0,6.28),0,0,0]]
     })})

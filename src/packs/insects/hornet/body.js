@@ -2,6 +2,7 @@ import {DoubleSide} from 'three'
 import {bodies} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {model} from '../model.js'
+import {mounts} from '../hymenoptera/planform.js'
 import {bonePlacement,limbs} from '../armature.js'
 import {images,reflection} from './mirror.js'
 import {shell,foot} from './chitin.js'
@@ -99,6 +100,7 @@ export function body({group,detail,own,uniforms},study){
   const m=model(detail)
   abdomen(m,own,study?.sections)
   thorax(m,detail)
+  mounts(m,own,detail)
   head(m,detail)
   study?.details(m,detail)
   bodies(group,{name:study?.name??'Hornet · copper head, thorax and nine nested plates',detail,uniforms,

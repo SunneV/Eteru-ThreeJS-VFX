@@ -28,6 +28,7 @@ test('grasshopper holds alternating tripods, then the hind feet alone push off t
       let solid=0
       for(let leg=0;leg<6;leg++){
         const at=leg*5,foot=world(bones[at+4],uniforms)
+        assert.ok(foot.distanceTo(uniforms.uPads.value[leg])<1e-8)
         const x=foot.x*own.direction,z=foot.z,gap=foot.y-blade(x,z,f.stem)
         assert.ok(gap>=-1e-5,'buried foot '+leg+' at '+t+' seed '+seed)
         if(Math.abs(gap)<1e-5&&contact(t,leg>>1)===1){
@@ -71,6 +72,55 @@ test('the leg stroke launches the jumper before the fans open, then wingbeats gi
     assert.ok(sample(8.52,{}).drive<.1&&sample(9.56,{}).drive>.96)
     assert.ok(sample(end-.4,{}).reach<.26)
     assert.equal(sample(end-.016,{}).reach,0)
+  }
+})
+
+test('tegmina settle over the folded fans, hold the tail down, then lift from the leading edge',()=>{
+  for(const seed of seeds)for(const weight of powers){
+    const sample=flight(plan(seed),weight)
+    const receive=sample(land+.3,{}),fold=sample(land+.53,{})
+    assert.ok(receive.leading>.91&&Math.max(receive.fanL,receive.fanR)<.54)
+    assert.ok(Math.max(fold.fanL,fold.fanR)<.03&&fold.trailing>fold.leading+.1)
+    for(let i=0;i<221;i++){
+      const f=sample(walk+i/60,{})
+      assert.ok(Math.max(f.leading,f.trailing,f.fanL,f.fanR)<.001)
+      assert.ok(f.tail>-.0091)
+    }
+    const rise=sample(lift+.18,{}),beat=sample(spread+.32,{})
+    assert.ok(rise.leading>Math.max(rise.trailing,rise.fanL,rise.fanR)+.1)
+    assert.ok(Math.min(beat.leading,beat.trailing,beat.fanL,beat.fanR,beat.drive)>.97)
+  }
+})
+
+test('wing timing and the centre of thrust stay with both hind feet across detail levels and seeks',()=>{
+  for(const seed of [0,7,5194]){
+    let full
+    for(const lod of [0,1,2]){
+      const group=new Group(),spellReach=1.48
+      const recipe={...grasshopper,seed,lod,spellReach,hitPower:1.6}
+      const tick=play(group,recipe,grasshopper,s=>show(varyStage(s,plan(seed))))
+      try{
+        const mesh=group.children.find(c=>c.name.includes('Hindwings'))
+        const u=mesh.material.uniforms
+        tick(lift)
+        const mid=new Vector3()
+        for(const i of [24,29])mid.addScaledVector(world(u.uBones.value[i],u),.5*spellReach)
+        const point=new Vector3().fromArray(group.userData.picture.contact)
+        assert.ok(point.distanceTo(mid)<1e-5)
+        assert.deepEqual(group.userData.picture.contact,group.userData.light.position)
+        const wings=[spread,8.52,land+.35,spread].map(t=>{
+          tick(t)
+          return [u.uTools.value.toArray(),u.uEffort.value.toArray()]
+        })
+        assert.deepEqual(wings[0],wings.at(-1))
+        assert.ok(wings[0][0][0]>wings[0][0][1]&&wings[1][1][3]<.1)
+        if(full)assert.deepEqual(wings,full)
+        else full=wings
+      }finally{
+        tick.dispose()
+        disposeTree(group)
+      }
+    }
   }
 })
 

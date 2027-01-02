@@ -74,6 +74,7 @@ vec4 paint(Hit h){
     dye=mix(dye,russet,.526*ink(fract(15.8*at)-.5,.124));
   }else if(part==8.)return vec4(glass(h)+vec3(.325,.206,.063),1.);
   else if(part==9.)dye=mix(leaf,coal,.741);
+  else if(part>=10.)dye=mix(leaf,wheat,.216+.188*grain)*(.41+.49*mottle);
   else dye=mix(coal,russet,.68*mottle);
   float fold=ink(length(vec2(p.x-.215,p.y-.126)),.12);
   float occlusion=part<1.5?.71+.126*fold:.997;

@@ -2,7 +2,15 @@ import {Vector3,Vector4} from 'three'
 import {skeleton,solve} from '../armature.js'
 import {bell,smooth,stepPhase} from '../../../shared/meadow/motion.js'
 import {centre,high,walkLength,perchStart} from './motion.js'
-import {water,end,waterPass} from './score.js'
+import {water,end,waterPass,land,lift} from './score.js'
+
+// Fore tarsi carry the first impulse. At release the middle pair unloads
+// before the hind feet, which continue accelerating the body off the reed.
+export function grip(t,row,study){
+  const touch=(study?.land??land)-.006-.034*(2-row)
+  const release=(study?.lift??lift)+.006+.026*row
+  return smooth(touch-.227,touch,t)*(1-smooth(release,release+.139+.014*row,t))
+}
 
 function feet(p,study){
   const at=new Vector3(),length=p.extension??0,passAt=study?.pass??waterPass
@@ -37,13 +45,14 @@ function feet(p,study){
       at.set(-.678-.278*trail+skate*side,(level-f.y)/scale,drift).applyMatrix3(back)
       toe.lerp(at,reach)
     }
-    if(f.plant>0){
+    const contact=grip(f.time,row,study)
+    if(contact>0){
       const swing=stepPhase(f.walk,row,side)
       const x=perchStart+.5*walkLength*(Math.floor(f.walk)+swing)+(.614-.668*row)*p.size
       const z=centre(x)+side*p.size*(row===1?.593:.441)
       const y=high(x,z,f)+(.132+length*.163)*Math.sin(swing*Math.PI)
       at.set(x-f.x,y-f.y,z-f.z).applyMatrix3(back).multiplyScalar(1/scale)
-      toe.lerp(at,f.plant)
+      toe.lerp(at,contact)
       if(fore)study?.comb?.(toe,f,side)
     }
     // In the inverse rotation its columns map the toe back onto each world axis.
@@ -51,7 +60,7 @@ function feet(p,study){
     if(f.tuck===0&&f.scale>.67){
       const x=f.x+scale*(e[0]*toe.x+e[1]*toe.y+e[2]*toe.z)
       const z=f.z+scale*(e[6]*toe.x+e[7]*toe.y+e[8]*toe.z)
-      const floor=high(x,z,f),h=f.y+scale*(e[3]*toe.x+e[4]*toe.y+e[5]*toe.z)
+      const floor=high(x,z,f)+.049*(1-contact),h=f.y+scale*(e[3]*toe.x+e[4]*toe.y+e[5]*toe.z)
       if(x> -3.4&&x<.92&&Math.abs(z-centre(x))<.988&&h<floor)
         toe.add(bend.set(0,(floor-h)/scale,0).applyMatrix3(back))
     }
@@ -77,7 +86,8 @@ export function rig(p,sample,study){
   const skin=skeleton(p.direction),locate=feet(p,study),pond=new Vector4(),perch=new Vector4(),f={}
   const {uChest,uAttitude,uBones}=skin.uniforms
   const contact=new Vector4(),toe=new Vector3()
-  const uniforms={...skin.uniforms,uPond:{value:pond},uPerch:{value:perch},uPerchTip:{value:0},uSkates:{value:contact}}
+  const pair=new Vector4()
+  const uniforms={...skin.uniforms,uPair:{value:pair},uPond:{value:pond},uPerch:{value:perch},uPerchTip:{value:0},uSkates:{value:contact}}
   const pass=study?.pass??waterPass,skim=pass(1).start,release=pass(-1).end
   if(study)uniforms.uWatch={value:new Vector4()}
   function pose(t){
@@ -91,6 +101,7 @@ export function rig(p,sample,study){
     uniforms.uPerchTip.value=f.curl
     skin.joints.set(f.head,f.feel,f.tilt,f.tip)
     skin.effort.set(f.phase,f.flex,f.bank,f.power*f.drive)
+    pair.set(f.sweep,f.under,f.brake,f.twist)
     skin.tools.set(f.rudder,f.lash,f.drag,f.reach)
     perch.set(f.stem,f.tuck,f.plant,f.fold)
     pond.set(smooth(.04,1.22,t)*(1-smooth(end-1.42,end-.035,t)),f.reed,

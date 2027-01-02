@@ -28,8 +28,11 @@ const pose=grass+`
 void pose(inout vec3 p,inout vec3 n){
   float t=p.y*.448;
   float sway=sin(2.713*uT+uPattern+trait.x-1.42*t);
-  float angle=seat.x+t*(.209*seat.y+.067*sway-.143*uReed.y+.066*uReed.x+.006*breeze.x);
-  p.yz=spun(seat.z)*p.yz;n.yz=spun(seat.z)*n.yz;
+  // The landing gust sweeps the heads aft, clear of the descending tibiae.
+  float gust=downdraft();
+  float angle=seat.x+t*(.209*seat.y+.067*sway-.143*uReed.y+.066*uReed.x+.006*breeze.x+.484*gust);
+  float spread=seat.z+(seat.z>0.?.342:-.135)*gust*t;
+  p.yz=spun(spread)*p.yz;n.yz=spun(spread)*n.yz;
   p.xy=spun(angle)*p.xy;n.xy=spun(angle)*n.xy;
   p*=seat.w;
   p+=vec3(-3.331,.021,0.);
@@ -49,7 +52,7 @@ vec4 paint(Hit h){
 }
 `
 export function ears({group,detail,own,uniforms}){
-  const set=[[-.196,-.923,-.458,.868],[.052,1.02,-.51,1.075],[-.19,-1,.437,.549],[-.79,-.77,.269,.706]]
+  const set=[[-.196,-.923,-.458,.868],[.052,1.02,-.51,1.075],[-.19,-1,.437,.549],[-.79,-.77,.46,.706]]
   bodies(group,{name:'Marram · weighted ears and wind-bent awns',
     geometry:ear(detail),detail,uniforms,side:DoubleSide,pose,paint:gold,
     copies:copiesOf(own.layout>1?4:3,i=>[set[i],[i+own.pattern,0,0,0]])})

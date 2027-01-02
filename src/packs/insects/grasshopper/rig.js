@@ -1,11 +1,19 @@
 import {Vector3,Vector4} from 'three'
 import {stepPhase,smooth,mix} from '../../../shared/meadow/motion.js'
 import {skeleton,solve} from '../armature.js'
+import {contacts} from '../contact.js'
 import {blade,distance} from './motion.js'
 import {land,lift,push} from './score.js'
 
 const feet=[.893,.047,-.831],stance=[.428,.581,.553]
 const femora=[.396,.438,1.164],tibiae=[.436,.459,1.204]
+
+// Midpoint of the two contacts at the end of the power stroke.
+export function thrustPoint(p,sag,out){
+  const x=feet[2]*p.size,z=stance[2]*p.size
+  out[0]=p.direction*x
+  out[1]=.5*(blade(x,z,sag)+blade(x,-z,sag))
+}
 
 export function contact(t,row){
   const reach=land+.067*(row-1),free=[push-.168,push+.011,lift][row]
@@ -50,9 +58,12 @@ function struts(p){
       // Opening the coxa splays the knees while the wings roll shut.
       // After the costal edges have passed, raise the knees for walking.
       const sweep=smooth(land-.393,land-.107,f.t)*(1-smooth(land+.629,land+.996,f.t))
+      const receive=smooth(land-.231,land-.124,f.t)*(1-smooth(land+.021,land+.163,f.t))
       const trail=1-smooth(land-.54,land-.1,f.t)+smooth(push+.133,lift+.091,f.t)
-      const flex=1-.776*sweep-.593*trail-.506*f.tuck
-      bend.set((ankle.y-hip.y)*flex,(hip.x-ankle.x)*flex,side*(.197+.78*sweep+.59*trail))
+      const brace=smooth(push-.023,push+.12,f.t)*(1-smooth(push+.144,lift+.031,f.t))
+      const flex=1-.439*sweep-.183*receive-.593*trail-.506*f.tuck
+      const spread=.197+.416*sweep+.148*receive+.59*trail+.207*brace
+      bend.set((ankle.y-hip.y)*flex,(hip.x-ankle.x)*flex,side*spread)
     }else bend.set(.932-1.982*row,.541,.488*side)
     const scale=hind?p.spring:1
     solve(hip,knee,ankle,bend,axis,femora[row]*scale,tibiae[row]*scale)
@@ -64,16 +75,16 @@ function struts(p){
 
 export function rig(s,sample){
   const {pose,uniforms,joints,tools,effort}=skeleton(s.own.direction)
-  const reed=new Vector4(),jump=new Vector4(),step=struts(s.own),f={}
-  Object.assign(s.uniforms,uniforms,{uReed:{value:reed},uJump:{value:jump}})
+  const reed=new Vector4(),step=struts(s.own),f={},stamp=contacts(uniforms)
+  Object.assign(s.uniforms,uniforms,{uReed:{value:reed}})
   return t=>{
     sample(t,f)
     f.t=t
     pose(f,step)
+    stamp()
     joints.set(f.feel,f.gaze,f.tail,f.charge)
     tools.set(f.leading,f.trailing,f.fanL,f.fanR)
     effort.set(f.phase,f.lag,f.bank,f.drive)
-    jump.set(f.sway,f.pitch,f.leg,f.load)
     reed.set(f.stem,f.curl,f.x,f.reach)
     return f
   }

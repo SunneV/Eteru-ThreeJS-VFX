@@ -15,7 +15,7 @@ export function study(canvas,manual,{render,camera:rail}){
   controls.minDistance=1.6
   controls.maxDistance=28
   controls.autoRotateSpeed=1.02
-  let studies=[],settings,focus,shot='film',dirty=true,stacked=false
+  let studies=[],settings,focus,wings,shot='film',dirty=true,stacked=false
   controls.addEventListener('change',()=>{dirty=true})
   controls.addEventListener('start',()=>{
     shot='manual'
@@ -50,7 +50,7 @@ export function study(canvas,manual,{render,camera:rail}){
     }
     dirty=true
   }
-  function load(preset,seed,power,compare,focusAt){
+  function load(preset,seed,power,compare,focusAt,wingAt){
     focus=focusAt
     for(const {root,tick} of studies){
       tick.dispose?.()
@@ -58,6 +58,7 @@ export function study(canvas,manual,{render,camera:rail}){
     }
     settings={...preset,viewMode:'cinema',lod:0,density:1,seed}
     const levels=compare?[.4,1.6]:[power]
+    wings=wingAt?.(levels)
     const resized=levels.length!==studies.length
     studies=levels.map(hitPower=>{
       const root=new Group(),scene=new Scene()
@@ -67,6 +68,7 @@ export function study(canvas,manual,{render,camera:rail}){
     })
     if(resized)resize()
     dirty=true
+    return wings?.at
   }
   // One camera for both loads. Scissors isolate depth and colour clears
   // without introducing a second WebGL context or animation loop.
@@ -89,8 +91,8 @@ export function study(canvas,manual,{render,camera:rail}){
   function frame(t,elapsed,playing){
     if(shot==='orbit')controls.update(elapsed)
     if(!playing&&!dirty)return
-    if(shot==='film'||shot==='macro'){
-      const framing=rail.frame(settings,t/settings.duration)
+    if(shot==='film'||shot==='macro'||shot==='wings'){
+      const framing=shot==='wings'?wings.frame(t):rail.frame(settings,t/settings.duration)
       if(shot==='macro')focus(t,framing)
       const {eye,aim,lens,fitLens}=framing
       controls.target.fromArray(aim)

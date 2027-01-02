@@ -4,6 +4,7 @@ import {frame} from '../../../core/choreography/variation.js'
 import {dice} from '../../../core/formKit/recipe.js'
 import {strands} from '../filaments.js'
 import {model} from '../model.js'
+import {mounts} from '../hymenoptera/planform.js'
 import {abdomen,face,thorax,jointPose} from '../bee/anatomy.js'
 import {downwash} from '../bee/fur.js'
 import {shell,pile} from './pigment.js'
@@ -102,6 +103,7 @@ export function insect(s){
   const profile=shapes[form].map(([x,...rest])=>[-.32+(x+.32)*own.length,...rest])
   const m=model(detail)
   build(m,form,detail)
+  mounts(m,own,detail)
   abdomen(m,own,profile)
   bodies(group,{name:short+' · head, ocelli, thorax and abdominal plates',
     geometry:m.finish(),uniforms,detail,side:DoubleSide,paint:shell,

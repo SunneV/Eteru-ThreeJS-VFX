@@ -50,6 +50,7 @@ canvas:active{cursor:grabbing}
 #camera{bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px;gap:2px;border-radius:40px;background:#0b141be8;border:1px solid #bdd7ff21}
 #camera button,button.link,.transport button:not(#play){background:transparent;border:0}
 #camera button{font-size:12px;padding:7px 14px;border-radius:24px;color:var(--low)}
+[data-shot=wings] span{color:var(--tone);font-variant-numeric:tabular-nums}
 #camera button[aria-pressed=true],#camera button:hover{background:#37464b;color:#fff4da}
 button svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #full{top:13px;right:13px;padding:7px;background:#10191c9c;border-color:#acc3d02e}
@@ -63,6 +64,7 @@ button svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;st
 .stacked #captions span{padding-top:12px}
 .stacked #captions span+span{border:0;border-top:1px solid #ccdded2a}
 .stacked .caption{left:15px;top:14px;font-size:10px;letter-spacing:.04em}
+#flight:has([data-shot=wings][aria-pressed=true]) #captions span{align-items:flex-end;justify-content:flex-start;padding:0 15px 12px}
 #status{left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
 .transport{gap:6px;border-top:1px solid #cde2f112;padding:14px 21px}
 .transport button{padding:7px}
@@ -185,6 +187,8 @@ footer{padding:20px 0 35px;border-top:1px solid #29383e;font-size:13px;color:var
  .caption{left:15px;top:17px}
  #full{top:9px;right:10px;padding:5px}
  #camera button{padding:7px 7px;font-size:11px}
+ [data-book=insects] #camera{width:min(97%,458px)}
+ [data-book=insects] #camera button{flex:1 1 auto;padding:0 2px;min-height:36px;font-size:clamp(10px,2.77vw,12px)}
  #quick{padding:9px 6px;gap:4px}
  #quick button{padding:10px 1px;font-size:clamp(10px,2.77vw,12px);border-radius:8px;overflow-wrap:normal}
  .transport{display:grid;grid-template-columns:38px 32px 32px 1fr 60px;gap:5px;padding:6px 14px 14px}
@@ -206,6 +210,9 @@ footer{padding:20px 0 35px;border-top:1px solid #29383e;font-size:13px;color:var
  [data-book=meadow] #quick{grid-template-columns:1fr 1fr 1fr}
  [data-book=meadow] #quick #cycle{grid-row:span 2}
  [data-book=meadow] #quick button{font-size:11px;padding:8px 0}
+}
+@media(max-width:380px){
+ [data-book=insects] [data-shot=orbit] span{display:none}
 }
 @media(max-width:360px){
  #quick{grid-template-columns:.79fr 1fr 1fr}

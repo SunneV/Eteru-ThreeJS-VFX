@@ -87,6 +87,43 @@ spray first and keep these same eleven paths. At 6.724 s the
 [remaining water](../src/packs/meadow/lens.js) leaves the tip with its last
 supported velocity, just before the blade recoils.
 
+## Wing mechanics
+
+Start with the anatomy of the family. Each rig samples one motion clock.
+The membranes, raised veins, covers and shadows read that pose even when
+the user steps backwards or changes detail level.
+
+| Family | Articulation and placement |
+| --- | --- |
+| [Bees, wasps and hornets](../src/packs/insects/hymenoptera/planform.js) | The forewing and shorter hindwing align at the hook row. The [surface](../src/packs/insects/hymenoptera/foil.js) overlaps at rest in bees and folds lengthwise in wasps. [Inertia](../src/packs/insects/hymenoptera/drive.js) follows the span and load. |
+| [Beetles](../src/packs/insects/beetles/hinges.js) | The two covers clear the [fan](../src/packs/insects/beetles/fan.js) before the tips deploy. The returning tip pivots away from the inner fold. The tucked membrane relaxes under the cover up to the abdominal midline. The [struts](../src/packs/insects/beetles/spars.js) flatten between the layers. The rose chafer feeds the three layers through a lateral slot while the median seam stays closed. |
+| [Ladybird](../src/packs/insects/ladybird/motion.js) | The tips stay outside as the covers close. Three abdominal strokes tuck them away. Two creases and the posterior lobe unfold before takeoff. |
+| [Grasshopper](../src/packs/insects/grasshopper/wings.js) | The hind legs launch the body. The leathery forewings rotate clear, the blue fans spread and their trailing edge cups during each downstroke. |
+| [Dragonfly and damselfly](../src/packs/insects/veils/anatomy.js) | Ten segments, four stationary sockets and two [rocking plates](../src/packs/insects/veils/fulcrum.js) per wing. The [strokes](../src/packs/insects/veils/strokes.js) carry both the membrane and the [raised spars](../src/packs/insects/veils/spars.js). |
+| [Lacewing](../src/packs/insects/veils/motion.js) | The rear pair tucks first. The roof lifts over the silk stalks before opening. The [tip](../src/packs/insects/veils/rig.js) releases the [egg](../src/packs/insects/veils/eggs.js) as the forelegs take the weight. |
+
+The emperor keeps the wings spread at rest. It brings the two strokes
+closer together to accelerate and switches to counterstroking in a hover.
+A [single midge](../src/packs/insects/veils/swarm.js) moves from the
+middle feet to the turning head. The male demoiselle closes both pairs
+above the abdomen, opens them briefly on the sedge and glides after launch.
+
+The proportions follow the species accounts for
+[Anax imperator](https://www.delta-intkey.com/britin/odo/www/imperato.htm)
+and [Calopteryx virgo](https://www.delta-intkey.com/britin/odo/www/virgo.htm).
+The male emperor has rounded upper appendages and one short, toothed
+lower plate. The damselfly has a lower pair. For the emperor's plate
+and forehead mark see [Degabriele, figs. 36–37](https://www.um.edu.mt/library/oar/handle/123456789/1502).
+See also the [wing base diagram, fig. 23](https://repository.si.edu/server/api/core/bitstreams/329aec87-72f6-441b-b56c-1ebd3080e3dc/content#page=68),
+[stroke phasing](https://pubmed.ncbi.nlm.nih.gov/17930724/),
+[ladybird folding](https://pmc.ncbi.nlm.nih.gov/articles/PMC5465895/),
+[beetle deployment](https://arxiv.org/abs/2407.18180),
+[the lateral notch in rose chafers](https://www.sciencedirect.com/science/article/pii/S1055790316300938),
+[the hook row in honeybees](https://www.sciencedirect.com/science/article/pii/S002219101930191X),
+[longitudinal folding in wasps](https://www.danforthlab.entomology.cornell.edu/wp-content/uploads/3danforth_michener_1988_aesa.pdf) and
+[hindwing deformation in a locust](https://pubmed.ncbi.nlm.nih.gov/19091683/).
+These are motion references. The timings and the spring parameters are authored for this gallery.
+
 ## Watching a motion
 
 Run `npm run review:insects` and open either page in `build/insect-review/`.
@@ -95,7 +132,10 @@ Both pages play on entry and loop automatically. Open
 to cycle through the four groups from the current insect at the selected
 speed. A custom seed, load and paired view carry into the next cycle.
 Default seeds follow each species' library ID. Choosing a particular action
-or insect ends the tour. In Atelier each study links to its own film rating. The buttons under the
+or insect ends the tour. In Atelier each study links to its own film rating.
+The insect navigation also opens the selected species in the frame viewer
+(`anatomia.html#ID`). These links are omitted from the standalone build.
+The buttons under the
 canvas start a motion at normal speed. Six detail buttons per study choose
 the [macro camera](../scripts/insect-review/macro.js) at quarter speed.
 The camera lifts over the dew for the walking shot and leaves extra room
@@ -103,8 +143,18 @@ for the wing stroke on narrow screens. Choose `Pełny cykl` to return to
 the full film. Other angles include the
 side, top, underside and orbit. Drag to inspect any angle.
 
+In the insect gallery, choose `Skrzydła` to follow the wing bases.
+The first tap starts just before the motion at quarter speed. Tap the
+active button again to replay it at the selected speed. Returning from
+another lens preserves the current time and pause state. The [lens](../scripts/insect-review/wing-view.js)
+uses the midpoint of the two thoraxes when comparing loads. The [cue and
+framing](../scripts/insect-review/wing-motion.js) follow the species.
+The camera crops the tips deliberately. Choose `Góra` for the whole span.
+
 | Local review URL | Entry point |
 | --- | --- |
+| `insekty.html#5204/5204/1/1/nasady` | First powered beat on the rush |
+| `insekty.html#5199/0/1/2/nasady` | Opening the stag beetle covers at two loads |
 | `insekty.html#5189/5189/1/1/start` | Bee preparing to launch |
 | `insekty.html#5190/5190/1/1/chodzenie` | Alternating tripods on the leaf |
 | `insekty.html#5191/5191/1/1/detal-dwie-smugi` | Both wakes at quarter speed |

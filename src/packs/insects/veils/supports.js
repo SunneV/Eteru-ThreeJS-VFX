@@ -1,6 +1,7 @@
 import {surface,copiesOf} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {leaf} from '../../../shared/meadow/blade/leaf.js'
+import {shade} from '../contact.js'
 import {cues} from './scores.js'
 import {sedge} from './sedge.js'
 
@@ -27,8 +28,15 @@ vec3 surface(vec2 q){
 `
 }
 
-const pigment=frame+`
-uniform vec4 uChest,uLeaf;
+const cradleShade=shade+`
+uniform vec3 uStalk;
+vec3 lightThroughWater(vec3 color,vec2 uv){
+  vec2 d=(vPos.xz-uStalk.xz)*vec2(4.97,7.66);
+  float near=exp(-dot(d,d))*smoothstep(uHit-.128,uHit+.12,uT);
+  return color*shadowAt(vPos)*(1.-.481*near);
+}
+`
+const pigment=frame+shade+`
 vec4 paint(Hit h){
   float u=h.uv.x,v=1.-abs(h.uv.y*4.-2.);
   float grain=lattice(vec3(u*22.,v*54.,uPattern));
@@ -39,11 +47,9 @@ vec4 paint(Hit h){
   vec3 c=mix(vec3(.004,.033,.028),vec3(.098,.293,.059),.21*u+.531*wash+.151*grain);
   c+=vec3(.147,.189,.051)*(.29*fibre+rib);
   c+=vec3(.064,.052,.016)*edge*(.41+grain);
-  vec3 dist=h.pos-uChest.xyz;
-  float shadow=exp(-dot(dist.xz,dist.xz)*1.78)*exp(-2.36*max(.0,dist.y*dist.y-.32));
   c*=vec3(.36,.43,.48)+vec3(.89,.83,.62)*keyed(h.normal);
   c+=vec3(.07,.091,.114)*gloss(h.normal,h.view,31.);
-  return vec4(c*(1.-.71*shadow),1.);
+  return vec4(c*shadowAt(h.pos),1.);
 }
 `
 const skirt=frame+`
@@ -62,7 +68,7 @@ vec3 surface(vec2 q){
 `
 export function support(s){
   const {record:{form},detail,uniforms,group,own,roll}=s
-  if(form==='lacewing')return leaf(s)
+  if(form==='lacewing')return leaf(s,cradleShade)
   if(form==='demoiselle')sedge(s)
   surface(group,{name:form+' · pliant perch',detail,uniforms,shape:blade(form),paint:pigment,
     columns:detail.pick(132,78,33),rows:detail.pick(48,28,14)})

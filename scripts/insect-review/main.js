@@ -8,6 +8,7 @@ import * as bugs from './catalogue.js'
 import * as leaves from './plants.js'
 import {closeUp} from './macro.js'
 import {study} from './stage.js'
+import {wingView} from './wing-view.js'
 import {lineup,navigatorFor} from './navigation.js'
 import {validSeed,cueKey,studyLink,readLink} from './links.js'
 
@@ -19,14 +20,31 @@ const get=id=>document.getElementById(id)
 const seed=get('seed'),time=get('time'),speed=get('speed'),weight=get('weight')
 const play=get('play'),full=get('full'),screen=get('screen')
 const compare=get('compare')
+const wingButton=document.querySelector('[data-shot=wings]')
+if(garden)wingButton.remove()
+else wingButton.hidden=false
 const shots=document.querySelectorAll('[data-shot]')
 const catalogue=pack.catalog()
 const fixed=(n,d=2)=>Number(n).toFixed(d).replace('.',',')
 const line=time=>fixed(time)+' s'
 let nav,last=0,paired=false,playing=true,t=0,page,record,active,stage,previousPhase
-let currentSeed,pinnedSeed,action=''
+let currentSeed,pinnedSeed,action='',wingStart,visitedWings=false
+function watchingWings(){
+  return wingButton.getAttribute('aria-pressed')==='true'
+}
+function showRate(){
+  if(garden)return
+  get('wingRate').textContent=visitedWings?speed.selectedOptions[0].textContent:'¼×'
+  wingButton.title=watchingWings()?'Powtórz otwarcie skrzydeł':visitedWings?
+    'Śledź skrzydła od bieżącego momentu':'Pokaż nasady skrzydeł w zwolnionym tempie'
+}
 function mark(name){
+  if(name!=='wings'&&action==='nasady'){
+    action=''
+    address()
+  }
   for(const button of shots)button.setAttribute('aria-pressed',String(button.dataset.shot===name))
+  showRate()
 }
 function run(on){
   playing=on
@@ -71,8 +89,9 @@ function change(){
   screen.classList.toggle('paired',paired)
   get('sync').hidden=get('captions').hidden=!paired
   get('marks').hidden=weight.hidden=paired
-  const focus=closeUp(record.form,forms[record.form].plan(value))
-  stage.load(active,value,Number(weight.value),paired,focus)
+  const plan=forms[record.form].plan(value)
+  const inspect=garden?undefined:loads=>wingView(record,plan,loads)
+  wingStart=stage.load(active,value,Number(weight.value),paired,closeUp(record.form,plan),inspect)
   currentSeed=value
   address()
 }
@@ -88,13 +107,26 @@ function playFrom(at,rate,name=''){
   address()
   if(name.startsWith('detal-'))selectCamera('macro')
   else if(!name||get('camera').querySelector('[data-shot=macro][aria-pressed=true]'))selectCamera('film')
+  resume(at,watchingWings()?speed.value:rate)
+}
+function resume(at,rate){
   jump(at)
   speed.value=rate
+  showRate()
   last=0
   run(true)
   if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
 }
 function selectCamera(name){
+  if(name==='wings'){
+    nav.stop()
+    if(!visitedWings||watchingWings()){
+      action='nasady'
+      address()
+      resume(wingStart,visitedWings?speed.value:'.25')
+    }
+    visitedWings=true
+  }
   stage.view(name)
   mark(name)
 }
@@ -116,6 +148,7 @@ function cycle(id){
 }
 function open(id,number,power=1,views=1,start='',automatic=false){
   action=''
+  visitedWings=false
   paired=views===2
   active=catalogue.find(c=>c.id===id)??catalogue[0]
   nav.select(active.id,automatic)
@@ -125,6 +158,12 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   seed.value=String(validSeed(number)?number:active.id)
   weight.value=String(power>=.4&&power<=1.6?power:1)
   get('number').textContent='#'+active.id+' · V1'
+  const frames=get('frames')
+  if(frames&&!garden){
+    frames.href='anatomia.html#'+active.id
+    frames.setAttribute('aria-label','Klatka po klatce · '+page.label)
+    frames.hidden=false
+  }
   const rating=get('rating')
   if(rating){
     rating.href='ratings.html#fx'+active.id
@@ -144,7 +183,8 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   selectCamera('film')
   if(!automatic)speed.value=paired?'.25':'1'
   const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
-  if(jumpTo)jumpTo.click()
+  if(start==='nasady'&&!garden)selectCamera('wings')
+  else if(jumpTo)jumpTo.click()
   else playFrom(paired&&!automatic?record.hit-.48:0,speed.value)
 }
 function bind(){
@@ -153,7 +193,7 @@ function bind(){
   get('back').onclick=()=>{run(false);jump(t-1/60)}
   get('next').onclick=()=>{run(false);jump(t+1/60)}
   time.oninput=()=>{run(false);jump(Number(time.value))}
-  speed.onchange=()=>run(true)
+  speed.onchange=()=>{showRate();run(true)}
   for(const button of shots)button.onclick=()=>selectCamera(button.dataset.shot)
   get('seeds').onsubmit=e=>{e.preventDefault();applySeed()}
   seed.oninput=()=>seed.setCustomValidity('')

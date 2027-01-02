@@ -1,11 +1,17 @@
 import {surface,copiesOf} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
-import {bed} from './score.js'
+import {shade} from '../contact.js'
+import {bed,land} from './score.js'
 
 export const grass=frame+`
 uniform vec4 uReed;
+float downdraft(){
+  float age=uT-${land};
+  return smoothstep(-.91,-.38,age)*outAt(.91,1.64,age);
+}
 float spanAt(float x){
-  return (.938+.018*uLayout)*smoothstep(-3.39,-1.98,x)*outAt(.706,2.77,x);
+  // Give the approaching hind tarsi room inside the rippled margins.
+  return (.938+.018*uLayout)*smoothstep(-3.39,-2.31,x)*outAt(.706,2.77,x);
 }
 // The last downdraft bows and rolls the blade back into its sheath.
 vec3 foldIntoSheath(vec3 p){
@@ -44,7 +50,8 @@ vec3 surface(vec2 uv){
 const shoots=grass+`
 vec3 surface(vec2 q){
   float u=q.x,v=1.-abs(q.y*4.-2.);
-  float a=seat.x+.371*u*trait.z;
+  float gust=downdraft()*smoothstep(.04,.44,u);
+  float a=seat.x+.371*u*trait.z+.103*gust*sign(seat.x);
   vec3 base=vec3(-3.337,.031,0.);
   float raw=sin(3.14159*u);
   float width=seat.w*(.093+pow(max(0.,raw),.747))*outAt(.893,1.,u);
@@ -54,11 +61,11 @@ vec3 surface(vec2 q){
   base.x*=uDirection;
   base.y+=seat.z*(u+.39*raw)+.413*raw+bend-.172*u*u;
   base.y+=width*(.23*v*v+.618*v*u*trait.z-.061*smoothstep(.49,.51,q.y));
+  base.y*=1.-.396*gust;
   return foldIntoSheath(base);
 }
 `
-const pigment=frame+`
-uniform vec4 uReed,uJump;
+const pigment=frame+shade+`
 vec4 paint(Hit h){
   float u=h.uv.x,v=1.-abs(h.uv.y*4.-2.);
   float across=abs(v);
@@ -82,12 +89,7 @@ vec4 paint(Hit h){
   c*=vec3(.263,.321,.362)+vec3(.748,.821,.64)*keyed(n);
   c+=vec3(.229,.33,.213)*(.29*fresnel(n,eye,2.97)+.267*gloss(n,eye,27.));
   if(h.seat.w>.001)c*=vec3(.724,.854,.912)*(.861+.152*h.trait.y);
-  else{
-    float dx=u*6.12-3.36-uReed.z;
-    float shadow=exp(-1.31*(dx+.18)*(dx+.18)-5.41*v*v);
-    shadow+=.41*exp(-2.51*(dx+.282)*(dx+.282)-84.*(across-.541)*(across-.541));
-    c*=1.-.648*shadow*uJump.w;
-  }
+  else c*=shadowAt(h.pos);
   return vec4(c,1.);
 }
 `
@@ -95,7 +97,7 @@ export function grassBlade({group,detail,uniforms,roll}){
   surface(group,{name:'Dune grass · arched landing blade',detail,uniforms,
     columns:detail.pick(128,74,42),rows:detail.pick(56,34,16),shape:surfaceShape,paint:pigment})
   const shootsAt=[[-.69,2.636,.331,.35],[.153,3.58,.272,.269],[-.335,3.2,.644,.311],
-    [.72,1.563,.89,.172],[1.14,1.279,.377,.142],[-1.372,1.794,1.062,.129],[2.163,1.16,.093,.173]]
+    [.72,1.563,.706,.172],[1.14,1.279,.377,.142],[-1.936,1.794,.937,.129],[2.163,1.16,.093,.173]]
   surface(group,{name:'Dune grass · twisted basal shoots',detail,uniforms,shape:shoots,paint:pigment,
     columns:detail.pick(42,27,15),rows:detail.pick(16,12,8),copies:copiesOf(detail.pick(7,6,4),
       i=>[shootsAt[i],[roll.range(0,23),roll.next(),roll.sign(),0]])})

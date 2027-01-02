@@ -1,5 +1,6 @@
 import {joint,track,hz,clamp,smooth,mix,bell,route} from '../../../shared/meadow/motion.js'
 import {foothold,gather,passes} from './forage.js'
+import {jointDrive,resting} from '../hymenoptera/drive.js'
 import {land,press,lift,home,disc} from './score.js'
 
 const defaults={land,press,lift}
@@ -22,7 +23,7 @@ function course({path,layout,size}){
   ])
 }
 
-const initial={x:0,y:0,z:0,yaw:0,pitch:0,bank:0,scale:0,load:0,bob:0,stem:0,
+const initial={...resting,x:0,y:0,z:0,yaw:0,pitch:0,bank:0,scale:0,load:0,bob:0,stem:0,
   near:0,far:0,brushNear:0,brushFar:0,slopeX:0,slopeZ:0,sway:0,look:0,
   tail:0,steer:0,feel:0,leg:0,pendulum:0,phase:0,flex:0,bend:0,effort:0,drive:0,spread:0,nod:0,feed:0,brush:0,plant:0,walk:0}
 
@@ -50,6 +51,7 @@ export function flight(own,visit){
   const guide=visit?.guide??course(own),aim=[0,0,0,0]
   const head=joint(),tail=joint(),roll=joint(),pitch=joint(),turn=joint(1.32)
   const rudder=joint(),leg=joint(),swing=joint(),thorax=joint(),stem=joint(),feel=joint()
+  const actuate=jointDrive(own,land,lift,visit?.weight??1)
   const beat=wingMotor(own,visit),transfer=foothold(timing),gaze=joint(),pass=passes(rhythm)
   let prevX=-5,prevY=2.1,prevZ=-13,vx=0,vy=0,vz=0,lastYaw=1.32
   const state=visit?{...initial,scoop:0,vibration:0,brace:0,heave:0,prowl:0}:initial
@@ -98,7 +100,12 @@ export function flight(own,visit){
     const ahead=clamp(.65*(aim[3]-f.yaw)+.032*rate,-.34,.34)
     f.look=gaze.step(air*ahead+.126*(f.brushNear-f.brushFar)+.45*f.sway,217,17)
     f.bank=roll.step(air*clamp(across+.104*rate,-.767,.767)+bias*f.load+f.sway,247,20+15*f.load,1+1.35*f.load)
-    f.pitch=pitch.step(air*(.077-thrust+clamp(.047*dy,-.16,.145))-.146*settled-.148*dip+.022*Math.cos(2*gait)*settled+.207*bell((after-.07)*9),357,24)
+    // Arrest the approach with the thorax pitched up, then roll the
+    // weight over the first two pairs of legs. The loaded body lags.
+    const brake=.128*bell((t-land+.218)*8.45)-.066*bell((t-land+.02)*14.1)
+    const liftAngle=.207*bell((after-.07)*9)-.058*mass*bell((after+.119)*13)
+    const angle=air*(.077-thrust+clamp(.047*dy,-.16,.145))-.146*settled-.148*dip
+    f.pitch=pitch.step(angle+.022*Math.cos(2*gait)*settled+brake*mass+liftAngle,357,24,.834+.166*mass)
     f.tail=tail.step(.07+.081*f.load+clamp(ay*.009,-.205,.249)-.106*settled+.026*f.brush+(f.heave??0),162,12,mass)
     f.steer=rudder.step(air*clamp(.065*rate-.16*across,-.25,.25),133,12,mass)
     f.leg=leg.step(clamp(.108*dy+thrust,-.374,.47),136,11,1+1.037*f.load)
@@ -107,6 +114,7 @@ export function flight(own,visit){
     f.feel=feel.step(clamp(-.14*dy-.04*ay,-.63,.65),126,9)
     visit?.settle?.(f,t)
     beat(f,t,dy)
+    actuate(f,t,1-f.spread,f.drive)
   })
   // Anchor the strongest downstroke to release for every load and seed.
   // Phase shifts are invisible while the wings rest on the abdomen.

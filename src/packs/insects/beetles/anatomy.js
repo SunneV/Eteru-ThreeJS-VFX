@@ -1,9 +1,12 @@
 import {model} from '../model.js'
 import {profiles} from './profiles.js'
+import {socket} from './shoulder.js'
+import {axilla} from './fan.js'
 import {hornTip} from './lever.js'
 
 // 0 ventrites, 1 mesothorax, 2 pronotum, 3 head, 4 compound eyes,
-// 5 antennae, 6 mandibles, 7 mouthparts, 8 horn, 9 lantern, 10 rim.
+// 5 antennae, 6 mandibles, 7 mouthparts, 8 horn, 9 lantern, 10 rim,
+// 11 thoracic sockets, 12 axillary plates and the supporting ridge.
 function abdomen(m,detail,form,p){
   const {length,rise,half}=profiles[form]
   const lantern=form==='firefly'
@@ -24,6 +27,28 @@ function abdomen(m,detail,form,p){
   m.oval(1,[.278,.012,0],[.368,.071+.393*rise,.847*half],-.091,0,detail.pick(23,16,9))
   m.hull(1,[[.069,.046+rise*.947,.007,.012,.024],[.19,.052+rise*.941,.082,.021,.063],
     [.286,.05+rise*.834,.147,.027,.104]])
+}
+
+function thorax(m,detail,form){
+  const profile=profiles[form]
+  const {half,rise}=profile
+  const mount=socket(profile,1),base=axilla(form,profile,1)
+  const size=profile.half+.361,n=detail.pick(15,9,6)
+  // The covers and flight wings occupy different thoracic segments.
+  // Leave the saddle between them visible as the covers rotate away.
+  m.hull(11,[[-.174,.107,.316*half,.253*rise,.098],
+    [-.064,.132,.643*half,.347*rise,.147],[.128,.134,.747*half,.377*rise,.148],
+    [.202,.122,.641*half,.418*rise,.161]])
+  for(const s of [-1,1]){
+    const a=mount.z*s,b=base.z*s
+    m.oval(11,[mount.x,mount.y,a],[.102*size,.081*size,.057*size],.314,0,n)
+    m.oval(11,[base.x,base.y-.043,b],[.128*size,.079*size,.087*size],.08,-s*.241,n)
+    m.oval(12,[base.x,base.y,b],[.073*size,.046*size,.055*size],.197,s*.18,n)
+    m.line(12,[[mount.x,mount.y,a],[.071,mount.y+.039,a*.847],
+      [.005,base.y-.037,b*.984],[base.x,base.y,b]],u=>size*(.025+.016*Math.cos(u*6.28)),n)
+    m.line(12,[[base.x,base.y,b],[.008,.109+.572*rise,b*.613],[.116,.113+.59*rise,s*.045]],
+      u=>size*(.023+.015*u),n)
+  }
 }
 
 function chafer(m,detail){
@@ -115,6 +140,7 @@ const makers={rosechafer:chafer,stagbeetle:stag,rhinoceros:rhino,firefly}
 export function anatomy(form,detail,p){
   const m=model(detail)
   abdomen(m,detail,form,p)
+  thorax(m,detail,form)
   makers[form](m,detail)
   feelers(m,detail,form)
   return m.finish()

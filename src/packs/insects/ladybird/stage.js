@@ -4,6 +4,7 @@ import {rig} from './rig.js'
 import {body} from './body.js'
 import {cases} from './cases.js'
 import {fans} from './fans.js'
+import {footfalls} from '../contact.js'
 import {leaf} from '../../../shared/meadow/blade/leaf.js'
 import {beads} from '../../../shared/meadow/blade/dew.js'
 import {bell,smooth} from '../../../shared/meadow/motion.js'
@@ -15,7 +16,7 @@ const paths=shelf(6)
 export default function show(s){
   const key=s.recipe.seed+'/'+s.power
   const sample=paths.borrow(key,()=>flight(s.own,s.power)),pose=rig(s,sample)
-  leaf(s)
+  leaf(s,footfalls)
   body(s)
   cases(s)
   fans(s)
@@ -30,6 +31,7 @@ export default function show(s){
     s.group.scale.setScalar(reach*arrival)
     s.group.rotation.z=(1-arrival)*s.own.direction*-.613
     s.light.intensity=(.81+release*1.72)*f.reach*arrival
+    s.picture.contact[1]=bed+f.stem
     s.light.position[1]=bed+f.stem+.18
     s.light.distance=4
     s.picture.hush*=.14

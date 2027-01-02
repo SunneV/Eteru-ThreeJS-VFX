@@ -5,6 +5,7 @@ import {legs} from '../bee/legs.js'
 import {load} from '../bee/chitin.js'
 import {insect} from './anatomy.js'
 import {shins} from './pigment.js'
+import {scopa} from './scopa.js'
 import {iridescence} from './wings.js'
 import {foraging} from './actions.js'
 import {blossom} from './blossom.js'
@@ -32,7 +33,7 @@ function stage({form,id,seed:claims}){
   }
   function draw(s){
     insect(s)
-    legs(s,shins,form==='bumblebee'?load:null)
+    legs(s,shins,form==='bumblebee'?load:null,form==='carpenter'?scopa:null)
     wings(s,iridescence)
   }
   return [form,{plan,default:s=>visit(s,fly,draw,pollen,blossom(form))}]

@@ -40,5 +40,5 @@ export function sedge({group,detail,own,uniforms}){
       t=>.012-.007*t,detail.pick(5,3,2),detail.pick(5,4,3))
   }
   bodies(group,{name:'Sedge · flower spikes',detail,uniforms,geometry:m.finish(),side:DoubleSide,
-    pose,paint:gold,copies:copiesOf(2,i=>[[i?-.164:-.524,.87+.124*i,.064-.133*i,.76+2.31*i],[0,0,0,0]])})
+    pose,paint:gold,copies:copiesOf(2,i=>[[i?-.16:-.462,.836+.108*i,-.495-.198*i,.76+2.31*i],[0,0,0,0]])})
 }

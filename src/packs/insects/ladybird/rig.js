@@ -1,6 +1,7 @@
 import {Vector3,Vector4} from 'three'
 import {stepPhase} from '../../../shared/meadow/motion.js'
 import {skeleton,solve} from '../armature.js'
+import {contacts} from '../contact.js'
 import {leafHeight,walkLength} from './motion.js'
 
 function tripod(p){
@@ -44,15 +45,16 @@ function tripod(p){
 
 export function rig(s,sample){
   const {pose,uniforms,joints,tools,effort}=skeleton(s.own.direction)
-  const leaf=new Vector4(),hinges=new Vector4(),f={},step=tripod(s.own)
+  const leaf=new Vector4(),hinges=new Vector4(),f={},step=tripod(s.own),stamp=contacts(uniforms)
   Object.assign(s.uniforms,uniforms,{uLeaf:{value:leaf},uHinges:{value:hinges}})
   return t=>{
     sample(t,f)
     pose(f,step)
+    stamp()
     joints.set(f.feel,f.jaw,f.leg,f.plant)
     tools.set(f.left,f.right,f.sweep,f.drive)
-    effort.set(f.phase,f.lag,f.bank,f.walk)
-    hinges.set(f.inner,f.outer,f.sway,f.pitch)
+    effort.set(f.phase,f.lag,f.bank,f.press)
+    hinges.set(f.inner,f.outer,f.fan,f.feed)
     leaf.set(f.stem,f.curl,f.reach,f.x)
     return f
   }

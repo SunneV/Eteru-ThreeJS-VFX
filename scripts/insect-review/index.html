@@ -11,7 +11,7 @@
 <body>
   <header>
     <a class="brand" href="stan.html"><svg viewBox="0 0 42 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 1 40 12v21L21 45 2 33V12Z M21 1v44M2 12l19 11 19-11M2 33l19-10 19 10"/><path d="m21 10 8 13-8 13-8-13Z" fill="currentColor"/></g></svg>ETERU <span>VFX</span></a>
-    <nav><a href="insekty.html"{{insectsNav}}>Insekty</a><a href="kwiaty.html"{{meadowNav}}>Kwiaty i liście</a><a data-atelier href="stan.html">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="postep.html">Postęp i uwagi</a></nav>
+    <nav><a href="insekty.html"{{insectsNav}}>Insekty</a><a data-atelier id="frames" href="anatomia.html" hidden>Klatka po klatce</a><a href="kwiaty.html"{{meadowNav}}>Kwiaty i liście</a><a data-atelier href="stan.html">Drzewa</a><a data-atelier href="efekty.html">41 efektów</a><a data-atelier href="postep.html">Postęp i uwagi</a></nav>
   </header>
   <main>
     <div class="title">
@@ -33,7 +33,9 @@
           <div class="caption"><i></i><span id="phase"></span></div>
           <button id="full" aria-label="Pełny ekran" title="Pełny ekran"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
           <div id="camera" class="switch" aria-label="Kamera">
-            <button data-shot="film" aria-pressed="true">Film</button><button data-shot="macro">Makro</button><button data-shot="side">Bok</button><button data-shot="top">Góra</button><button data-shot="under">Spód</button><button data-shot="orbit">Obrót 360°</button>
+            <button data-shot="film" aria-pressed="true">Film</button><button data-shot="macro">Makro</button>
+            <button data-shot="wings" aria-label="Skrzydła" title="Pokaż nasady skrzydeł w zwolnionym tempie" hidden>Skrzydła <span id="wingRate">¼×</span></button>
+            <button data-shot="side">Bok</button><button data-shot="top">Góra</button><button data-shot="under">Spód</button><button data-shot="orbit"><span>Obrót </span>360°</button>
           </div>
           <p id="status">Przygotowuję podgląd…</p>
         </div>

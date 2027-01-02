@@ -2,6 +2,7 @@ import {DoubleSide} from 'three'
 import {bodies} from '../../../core/formKit/parts.js'
 import {frame} from '../../../core/choreography/variation.js'
 import {model} from '../model.js'
+import {mounts} from '../hymenoptera/planform.js'
 import {bodyFrame} from '../armature.js'
 
 // The abdomen has six overlapping tergites. Preserve its arched dorsal
@@ -30,11 +31,16 @@ export function face({oval,hull,line},detail){
     oval(3,[.672,.006,s*.255],[.193,.282,.122],-.31,-s*.44,detail.pick(32,19,11))
     oval(4,[.599,.287,s*.075],[.052,.046,.048])
     oval(5,[.736,-.289,s*.098],[.149,.074,.073],-.42,-s*.29)
-    const arc=[[.777,.089,.103],[.893,.174,.128],[1.046,.316,.171],
-      [1.124,.334,.222],[1.293,.251,.31],[1.357,.148,.349]]
-    line(6,arc.map(([x,y,z])=>[x,y,z*s]),q=>.021+.019*Math.sin(q*2.88)**8,detail.pick(25,15,9))
-    oval(6,[1.357,.148,.349*s],[.024,.029,.024])
-    oval(6,[1.047,.315,.171*s],[.037,.034,.033])
+    // A long scape, a short pedicel at the elbow and a ten-segment
+    // flagellum. Only resolve individual joints in the two closest LODs.
+    const tip=[[1.047,.315,.171],[1.124,.334,.222],[1.293,.251,.31],[1.357,.148,.349]]
+    oval(6,[.787,.091,.106*s],[.044,.048,.045],0,0,detail.pick(9,7,5))
+    line(6,[[.777,.089,.103*s],[.893,.174,.128*s],[1.047,.315,.171*s]],q=>.024+.005*q,detail.pick(9,6,4))
+    const joint=detail.pick(.161,.117,0)
+    line(6,tip.map(([x,y,z])=>[x,y,z*s]),q=>(.035-.011*q*q)*(1-joint*Math.cos(20*Math.PI*q)),
+      detail.pick(40,20,7),detail.pick(7,6,4))
+    oval(6,[1.357,.148,.349*s],[.024,.029,.024],0,0,detail.pick(9,7,5))
+    oval(6,[1.047,.315,.171*s],[.041,.039,.037],0,0,detail.pick(10,8,6))
     line(7,[[.747,-.274,.053*s],[.813,-.36,.036*s],[.757,-.471,.012*s]],q=>.039-.024*q)
   }
   oval(4,[.693,.25,0],[.045,.041,.042])
@@ -66,8 +72,12 @@ void articulate(inout vec3 p,inout vec3 n,float tag){
   else if(tag>1.5){
     if(tag==6.){
       float a=smoothstep(.78,1.36,p.x);
-      p.y+=a*(.17*uJoints.z+.05*sin(11.*uT+sign(p.z)*1.8-3.*a));
-      p.z+=a*sign(p.z)*(.045*sin(7.*uT+2.*a)+.071*uJoints.w);
+      float side=sign(p.z),flex=smoothstep(1.039,1.357,p.x);
+      float bend=a*(.244*uJoints.z+.064*sin(11.*uT+side*1.8-3.*a));
+      float lag=flex*(.146*uJoints.z+.079*sin(11.*uT+side*1.8-3.63));
+      bow(p,n,vec2(.777,.089),bend);
+      bow(p,n,vec2(1.047,.315),lag);
+      p.z+=a*side*(.045*sin(7.*uT+2.*a)+.071*uJoints.w);
     }
     if(tag==7.)bow(p,n,vec2(.73,-.26),-1.54*(1.-uJoints.w));
     bow(p,n,vec2(.354,.013),uJoints.y);
@@ -82,6 +92,7 @@ void articulate(inout vec3 p,inout vec3 n,float tag){
 export function body(s,paint){
   const m=model(s.detail)
   thorax(m,s.detail)
+  mounts(m,s.own,s.detail)
   face(m,s.detail)
   abdomen(m,s.own)
   return bodies(s.group,{name:'Worker · tergites, eyes, ocelli and antennae',detail:s.detail,

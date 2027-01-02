@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Vector3} from 'three'
+import {stages} from '../src/packs/insects/wasps/stages.js'
+import {studyOf} from '../src/packs/insects/wasps/actions.js'
 import {flight,high} from '../src/packs/insects/hornet/motion.js'
 import {rig} from '../src/packs/insects/hornet/rig.js'
 import {contactTrace} from '../src/packs/insects/hornet/pond.js'
@@ -83,5 +85,34 @@ test('wings fold after landing and the extra mass delays the launch',()=>{
     assert.ok(Math.abs(Math.cos(light(lift+.039,{}).phase)+1)<.00001)
     assert.ok(heavy(lift-.073,{}).stem<light(lift-.073,{}).stem-.05)
     assert.ok(heavy(lift+.321,{}).y<light(lift+.321,{}).y-.119)
+  }
+})
+
+test('paired tarsi take the weight in three steps and the hind pair leaves last',()=>{
+  const toe=new Vector3()
+  for(const form of ['hornet',...Object.keys(stages)]){
+    const study=form==='hornet'?undefined:studyOf(form)
+    const catchAt=study?.land??land,push=study?.lift??lift
+    for(const seed of [0,11,4294967295]){
+      const p=(stages[form]?.plan??plan)(seed),sample=flight(p,1.6,study)
+      const actor=rig(p,sample,study),{uBones,uAttitude,uChest}=actor.uniforms
+      const contacts=t=>{
+        const f=actor.pose(t),rows=[]
+        for(let i=0;i<6;i++){
+          toe.copy(uBones.value[i*5+4]).applyMatrix3(uAttitude.value).multiplyScalar(f.scale).add(uChest.value)
+          const gap=toe.y-high(toe.x*p.direction,toe.z,f)
+          assert.ok(gap>=-1e-6)
+          if(gap<1e-6)rows.push(i)
+        }
+        return rows
+      }
+      assert.deepEqual(contacts(catchAt-.063),[0,1])
+      assert.deepEqual(contacts(catchAt-.029),[0,1,2,3])
+      assert.deepEqual(contacts(catchAt),[0,1,2,3,4,5])
+      assert.deepEqual(contacts(push+.021),[2,3,4,5])
+      assert.deepEqual(contacts(push+.047),[4,5])
+      assert.deepEqual(contacts(push+.069),[])
+      assert.deepEqual(contacts(catchAt-.063),[0,1])
+    }
   }
 })

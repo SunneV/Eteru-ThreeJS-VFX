@@ -35,10 +35,13 @@ function valves(p,mass){
   return (t,f,vy,ax,turn)=>{
     const close=smooth(land-.038,land+.513,t)
     const open=delay=>1-close+smooth(spread-.193+delay,spread+.127+delay,t)
-    f.leading=clamp(ahead.step(1-smooth(land+.173,land+.724,t)+smooth(lift+.015,lift+.31,t),538,31))
-    f.trailing=clamp(behind.step(f.leading,425,22,p.span))
-    f.fanL=clamp(spreadL.step(open(p.later*.5),475,29,p.span))
-    f.fanR=clamp(spreadR.step(open(-p.later*.5),475,28,p.span))
+    // Once seated, the margins retain the folded fan against the flank.
+    const free=1-smooth(land+.736,walk-.031,t)+smooth(lift-.12,lift,t)
+    const edge=1-smooth(land+.173,land+.724,t)+smooth(lift+.015,lift+.31,t)
+    f.leading=free*clamp(ahead.step(edge,538,31))
+    f.trailing=free*clamp(behind.step(f.leading,425,22,p.span))
+    f.fanL=free*clamp(spreadL.step(open(p.later*.5),475,29,p.span))
+    f.fanR=free*clamp(spreadR.step(open(-p.later*.5),475,28,p.span))
     const glide=smooth(7.68,8.01,t)*(1-smooth(8.99,9.34,t))
     const crest=smooth(10.49,10.81,t)*(1-smooth(11.13,11.353,t))
     f.drive=(1-smooth(land-.33,land+.123,t)+smooth(spread-.04,spread+.289,t))*(1-.916*glide-.826*crest)
@@ -47,7 +50,10 @@ function valves(p,mass){
     const front=shaft.step(f.phase,23000,172)
     f.lag=tip.step(front,11200,144,p.span*p.span)-front
     f.gaze=head.step(.166*bell((t-stop-.21)*6)-.12*bell((t-walk+.24)*7)-.56*f.pitch+.059*turn,247,16)
-    f.tail=abdomen.step(.29*f.pitch-.041*vy+.003*ax+.019*Math.sin(f.phase)*f.drive,125,13,mass)
+    // The closed tegmina limit upward flexion until the hindwings clear.
+    const tail=abdomen.step(.29*f.pitch-.041*vy+.003*ax+.019*Math.sin(f.phase)*f.drive,125,13,mass)
+    const clearance=smooth(.28,.92,Math.min(f.fanL,f.fanR))
+    f.tail=Math.max(-.009-.254*clearance,tail)
     f.feel=feel.step(clamp(-.057*vy+.021*ax-.36*f.gaze,-.39,.38),164,9)
   }
 }

@@ -43,7 +43,7 @@ export const shin=light+`
 vec4 paint(Hit h){
   float noise=lattice(h.rest*vec3(38.,24.,38.)+uPattern);
   float joint=smoothstep(.66,.93,h.rest.y);
-  float hair=step(.24,fract(h.part));
+  float hair=step(.24,h.part-floor(h.part+.25));
   float rib=ink(fract(h.rest.y*9.+noise*.24)-.33,.12);
   float heel=smoothstep(.03,.25,h.rest.y)*(1.-smoothstep(.87,.968,h.rest.y));
   vec3 dye=umber()+uBody*(.014+.1*joint+.045*noise+.033*rib+.24*hair);

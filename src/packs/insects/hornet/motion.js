@@ -1,5 +1,6 @@
 import {joint,track,route,hz,smooth,clamp,bell,mix} from '../../../shared/meadow/motion.js'
 import {water,end,skim,pull,approach,land,lift,waterPass} from './score.js'
+import {jointDrive,resting} from '../hymenoptera/drive.js'
 
 const defaults={land,lift,approach,skim,release:pull,pass:waterPass}
 export const walkLength=.891,perchStart=-1.321
@@ -27,7 +28,7 @@ function routeOverPond(p,mass){
   ])
 }
 
-const rest={x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,rate:0,phase:0,flex:0,
+const rest={...resting,x:0,y:0,z:0,pitch:0,yaw:0,bank:0,scale:0,rate:0,phase:0,flex:0,
   plant:0,walk:0,stem:0,curl:0,tuck:0,bob:0,fold:0,drive:0,power:0,sway:0,drag:0,reach:0,
   tilt:0,tip:0,rudder:0,lash:0,leg:0,head:0,feel:0,buzz:0,reed:0,dip:0}
 
@@ -49,7 +50,12 @@ function attitude(mass,p,study){
       +.088*bell((t-skim+.039)*12.8)-.104*bell((t-release+.124)*9.3)+(f.heel??0)
     f.bank=bank.step(mix(bankGoal,.082*Math.sin(step+.71)*smooth(.0,.13,f.walk)*(1-smooth(1.87,2,f.walk))+(f.brace??0),f.plant),272,17*mass,mass)
     const angle=.065-thrust+.133*climb+clamp(.069*vy,-.22,.157)+.079*touch
-    f.pitch=pitch.step(mix(angle,-.064+.036*Math.cos(step)+(f.nod??0),f.plant),251,19,mass)
+    // Pitch up to brake, then rock onto the front feet and spring off the
+    // hind pair. The tail and head catch up through their own joints.
+    const nod=.141*bell((t-land+.193)*8)-.066*bell((t-land+.02)*14)
+    const push=.159*bell((t-lift-.049)*9.4)-.051*bell((t-lift+.131)*13.2)
+    const target=mix(angle,-.064+.036*Math.cos(step)+(f.nod??0),f.plant)
+    f.pitch=pitch.step(target+mass*(nod+push),251,19,mass)
     // The thorax initiates each change. The waist carries the first two
     // tergites and then the distal segments catch up with the bend.
     const slope=.087+clamp(.0067*ay,-.134,.124)-.113*f.reach+.054*f.drag
@@ -98,6 +104,7 @@ function touchdown(mass,study){
 export function flight(p,power,study){
   const mass=.663+.39*p.load*power,route=(study?.route??routeOverPond)(p,mass),aim=[0,0,0,0]
   const {lift,skim,release,pass}=study??defaults
+  const actuate=jointDrive(p,study?.land??land,lift,mass)
   const turn=attitude(mass,p,study),bow=joint(),trail=joint(),spar=joint(),film=joint()
   const brace=touchdown(mass,study),far=pass(-1),near=pass(1)
   const state=study?{...rest,scan:0,groomNear:0,groomFar:0,glance:0,nod:0,heave:0,heel:0,brace:0,pressure:0,hover:0}:rest
@@ -128,6 +135,7 @@ export function flight(p,power,study){
     f.phase+=Math.PI*2*7.83*p.rhythm*f.power*(.138+.862*f.drive)*(1-.18*holding)/hz
     const edge=spar.step(f.phase,26200,181)
     f.flex=film.step(edge,14520,124*(1+1.29*holding),p.span*p.span)-edge
+    actuate(f,t,f.fold,f.drive)
   })
   const pin=Math.PI-sample(lift+.039,{}).phase%(2*Math.PI)
   return (t,out)=>{sample(t,out);out.phase+=pin;return out}
