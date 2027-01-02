@@ -1,5 +1,6 @@
 import {names,timecode} from '../i18n/lang.js'
 import {t} from '../i18n/runtime.js'
+import {isNative} from '../export/ports/roblox/rules.js'
 import {exportRange,setExportLabel,setExportTitle} from './exportMenu.js'
 
 export const frameCount=count=>t('delivery.frames',{count},count)
@@ -7,7 +8,7 @@ const numbered=(list,unit)=>Object.fromEntries(list.map(n=>[n,unit(n)]))
 const pixels=n=>n+' px'
 const grid=n=>n+' × '+n+' · '+frameCount(n*n)
 
-function formLabels({format,range,s,capture,doc},captureName){
+function formLabels({format,range,s,capture,doc,flat},captureName){
   const movie=format==='gif',fight=capture&&!doc
   const length=s.duration/(s.energy*s.rate)
   const fields=movie?[
@@ -17,9 +18,11 @@ function formLabels({format,range,s,capture,doc},captureName){
     ['target',t('delivery.engine'),{
       all:t('delivery.everyEngine'),bevy:t('delivery.bevy'),bevy018:t('delivery.legacyBevy'),
       godot:'Godot 4 · gdshader',unity:'Unity URP · ShaderLab',unreal:'Unreal Engine · HLSL',
-      roblox:'Roblox · rbxmx'
+      ...(flat?{}:{roblox3d:'Roblox · 3D'}),
+      ...(!flat&&(!capture||doc)&&isNative(s,doc?.raw)?{phoenix:'Roblox · 3D · Phoenix (Luau)'}:{}),
+      roblox:'Roblox · 2D'
     },'all'],
-    ['columns',t('delivery.grid'),numbered([4,6,8,12,16],grid),8],
+    ['columns',t('delivery.grid'),numbered([2,4,6,8,12,16],grid),8],
     ['size',t('delivery.tile'),numbered([128,192,256,320,384,512],pixels),384]
   ]
   if(!fight)fields.push(['view',t('common.camera'),{normal:t('delivery.fixed'),current:t('delivery.current')},movie?'current':'normal'])

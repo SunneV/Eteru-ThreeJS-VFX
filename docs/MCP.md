@@ -1,6 +1,6 @@
 # MCP server
 
-Eteru VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 5058 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
+Eteru VFX includes a [Model Context Protocol](https://modelcontextprotocol.io) server. An AI assistant can use it to find an effect among the 5,223 presets, read and edit it, layer it with other effects, preview frames and export the result for Three.js, Bevy, Godot, Unity or Unreal Engine.
 
 The server works on **eteru-vfx/1 documents** (JSON). An `effect` is one renderer with its parameters. A `composition` stacks layers of components. A `scene` places actors and links their events. Every published preset is available as a document: presets without layers are effects, presets with extra layers (`mods`) are compositions.
 
@@ -149,7 +149,7 @@ References: `4767`, `"#4767"` or `"fx:4767"` for a published preset, `"key:curre
 | `godot` | Atlas + Godot 4 spatial shader and `play.gd`. |
 | `unity` | Atlas + Unity URP unlit shader and `EteruVfxPlayer.cs`. |
 | `unreal` | Atlas + HLSL for a Custom expression. |
-| `roblox` | #419: a native 3D effect as `.rbxmx` with Luau scripts. Other effects: flipbook sheets of 1024 px and a model that plays them. `columns: 4` gives four sheets and twice the sharpness. |
+| `roblox` | Set `options.robloxMode` to `"3d"` for animated MeshParts or `"2d"` for a flipbook. Omitting the mode preserves the hand-authored Luau player for the full #419 take and uses flipbooks elsewhere. See [Roblox export](ROBLOX.md). |
 | `all-engines` | One atlas with the files of all four engines. |
 | `png`, `png-alpha`, `spritesheet`, `gif` | Still frame, transparent still, 4 × 4 sprite sheet, animated GIF. |
 
@@ -209,7 +209,7 @@ The result is saved as `draft:tide-ember`. It has no `id`, and `origin` is `"fx:
   "options": {"size": 256, "columns": 8}}}
 ```
 
-Each export writes the ZIP and its unpacked files to `exports/<name>-<target>/` in the workspace. For Bevy, copy `Bevy/main.rs`, `Bevy/effect.wesl` and `atlas.png` into a project as described in [Use in Bevy](../README.md#use-in-bevy). Export `threejs-module` for the live 3D effect, or `json-project` to keep editing it in the editor.
+Each export writes the ZIP and its unpacked files to `exports/<name>-<target>/` in the workspace. For Bevy, copy `Bevy/main.rs`, `Bevy/effect.wesl` and `atlas.png` into a project as described in [Use in Bevy](STUDIO.md#use-in-bevy). Export `threejs-module` for the live 3D effect, or `json-project` to keep editing it in the editor.
 
 ## Mixing components
 

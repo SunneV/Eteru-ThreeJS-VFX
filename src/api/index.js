@@ -222,3 +222,9 @@ export async function exportDoc(doc,target,opts={},ctx={}){
   return exportState(state,target,{...opts,doc:resolved})
 }
 export {FORMAT as format}
+
+// Convert a live Three.js object without a catalog document.
+export async function convertThree(object,options){
+  const port=await import('../export/ports/roblox/geometry/index.js')
+  return port.convertThree(object,options)
+}

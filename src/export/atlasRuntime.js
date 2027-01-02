@@ -4,10 +4,10 @@ import {phaseScore} from '../catalog/score.js'
 const delay=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const atlasCols=new Set([4,6,8,12,16]),atlasSizes=new Set([128,192,256,320,384,512])
 const gifFps=new Set([12,15,20,24,30]),gifWidths=new Set([384,480,640,800,960])
-export function layout(s,{size=384,columns=8,sheets=1,interpolate=true,loop=s.repeat,range=null}={}){
+export function layout(s,{target='',size=384,columns=8,sheets=1,interpolate=true,loop=s.repeat,range=null}={}){
   const [a,b]=range??[0,1]
   const duration=s.duration/(s.energy*s.rate)
-  if(!atlasCols.has(columns)||!atlasSizes.has(size)||size*columns>4096)
+  if((!atlasCols.has(columns)&&!(target==='roblox'&&columns===2))||!atlasSizes.has(size)||size*columns>4096)
     throw Error('Atlas size exceeds 4096 pixels')
   const count=typeof sheets==='function'?sheets((b-a)*duration):sheets
   if(!(0<=a&&b<=1&&b>a&&Number.isFinite(duration)&&duration>0))throw Error('Invalid capture range')
@@ -168,6 +168,14 @@ Shader templates and playback code by SunneV, SPDX-License-Identifier Apache-2.0
     if(options.native){
       const {nativeFiles}=await import('./ports/roblox/index.js')
       return zip(await nativeFiles(s,{progress,signal}))
+    }
+    if(options.target==='roblox'&&options.robloxMode==='3d'){
+      const {geometryPort}=await import('./ports/roblox/geometry/index.js')
+      const result=await geometryPort(s,{...options,signal},async spec=>{
+        const {bakeStage}=await import('./ports/roblox/geometry/bake.js')
+        return bakeStage(stage,spec,{progress,signal})
+      },doc)
+      return zip(result.files)
     }
     const spec=layout(s,options)
     const sheets=Array.from({length:spec.sheets??1},()=>surface(spec.columns*spec.size,spec.rows*spec.size))

@@ -14,7 +14,7 @@ import {combatSettings,createCombat} from '../../src/combat/runtime.js'
 setupSceneProviders()
 
 const canvas=document.querySelector('#view')
-let stage,batch,tile,ctx,size,profiler,matted,shutter
+let stage,batch,tile,ctx,size,profiler,matted,shutter,geometry
 function base64(bytes){
   if(bytes.toBase64)return bytes.toBase64()
   let out=''
@@ -75,7 +75,25 @@ window.__vfx={
   },
   profileFrame(t,mode){return profiler.frame(t,mode)},
   report(heatmap){return profiler.report(heatmap)},
+  async geometry(settings,doc,plan){
+    this.end()
+    prepare(settings,doc)
+    const {bakeStage}=await import('../../src/export/ports/roblox/geometry/bake.js')
+    geometry=await bakeStage(stage,plan,{yieldToUI:()=>{}})
+    return geometry.spec
+  },
+  geometryChunk(first){
+    const out=[]
+    let bytes=0
+    for(let i=first;i<geometry.frames.length&&bytes<1024*1024;i++){
+      const frame=geometry.frames[i]
+      bytes+=frame.byteLength
+      out.push(base64(frame))
+    }
+    return out
+  },
   end(){
+    geometry=null
     shutter?.dispose();shutter=null
     profiler?.dispose();profiler=null
     batch?.close();batch=null

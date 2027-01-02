@@ -134,8 +134,20 @@ export function createRenderer({root,profiles,log=()=>{}}){
   }
   // request: {doc?, settings, times, width, height, transparent} -> RGBA frames.
   // matte and window serve the flipbooks of Roblox, whose frames know their view.
-  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,matte,window,shutter,writeJpeg}){
+  async function draw(s,{doc=null,settings,times,width,height,transparent,actor='off',distance,weapon,scenario,matte,window,shutter,writeJpeg,geometry}){
     try{
+      if(geometry){
+        const args=JSON.stringify([settings,doc,geometry])
+        const spec=await evaluate(s,'__vfx.geometry(...'+args+')',600000)
+        const frames=[]
+        while(frames.length<spec.frames){
+          const chunk=await evaluate(s,'__vfx.geometryChunk('+frames.length+')')
+          if(!chunk.length)throw Error('Missing geometry frames')
+          for(const data of chunk)frames.push(Buffer.from(data,'base64'))
+        }
+        if(s.errors.length)throw Error('Geometry capture failed: '+s.errors[0])
+        return {frames,spec}
+      }
       if(shutter&&(transparent||matte||window||!writeJpeg))throw Error('Shutter requires full-frame opaque video')
       const args=[settings,width,height,!!transparent,doc,actor,{distance,weapon,scenario,matte,window,shutter}]
       await evaluate(s,'__vfx.begin(...'+JSON.stringify(args)+')')

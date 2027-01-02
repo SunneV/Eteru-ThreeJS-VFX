@@ -19,10 +19,36 @@ export function matte(clear,black){
 // flake smaller than a pixel is bright in the capture and dim in the tile.
 export function lift(data){
   for(let o=0;o<data.length;o+=4){
-    const cover=data[o+3],most=Math.max(data[o],data[o+1],data[o+2])*cover/255
+    const cover=data[o+3]
+    if(!cover)continue
+    const most=Math.max(data[o],data[o+1],data[o+2])*cover/255
     if(!most)continue
     const k=lifted(most)/most,alpha=Math.min(255,Math.max(cover,most*k)),c=k*cover/alpha
     data[o]=data[o]*c+.5;data[o+1]=data[o+1]*c+.5;data[o+2]=data[o+2]*c+.5;data[o+3]=alpha+.5
+  }
+  return data
+}
+
+// Compensate for bilinear filtering when a player magnifies a small
+// flipbook frame. Neighbours contribute by coverage. Sharpen opacity
+// separately so a fully transparent sample cannot tint a lit edge.
+function sharpen(value,contrast){
+  return Math.min(255,Math.max(0,Math.round(value+Math.max(-24,Math.min(24,.72*contrast)))))
+}
+export function sharpenTile(data,side,copy=new Uint8Array(data.length)){
+  const stride=side*4
+  copy.set(data)
+  for(let y=1;y<side-1;y++)for(let x=1;x<side-1;x++){
+    const i=y*stride+4*x,a=copy[i+3]
+    if(!a)continue
+    const l=copy[i-1],r=copy[i+7],u=copy[i-stride+3],d=copy[i+stride+3]
+    const weight=l+r+u+d
+    data[i+3]=sharpen(a,a-.25*weight)
+    if(!weight)continue
+    for(let k=i;k<i+3;k++){
+      const mean=(l*copy[k-4]+r*copy[k+4]+u*copy[k-stride]+d*copy[k+stride])/weight
+      data[k]=sharpen(copy[k],copy[k]-mean)
+    }
   }
   return data
 }

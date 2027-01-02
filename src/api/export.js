@@ -5,7 +5,7 @@ import {base as fileBase,filePrefix,project,slugPrefix} from '../export/mediaFil
 import {zip} from '../export/archive.js'
 import {gifSpec,layout,pinContact,portFiles,timeForFrame} from '../export/atlas.js'
 import {atelierBevyFiles} from '../export/ports/atelierBevy.js'
-import {SHEET,grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
+import {SHEET,defaultGrid,grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
 import {createGif} from '../export/gif.js'
 import {encodePng} from '../export/png.js'
 export {stateOf} from './state.js'
@@ -26,7 +26,7 @@ export const targets={
   unity:{engine:'Unity',version:'URP',language:'ShaderLab / HLSL',file:'.zip',baked:true,summary:'Flipbook atlas + URP unlit shader and EteruVfxPlayer.cs.',options:['size','columns','interpolate','loop','range','view','settings']},
   unreal:{engine:'Unreal Engine',version:'5',language:'HLSL Custom expression',file:'.zip',baked:true,summary:'Flipbook atlas + Custom node HLSL.',options:['size','columns','interpolate','loop','range','view','settings']},
   'all-engines':{engine:'Bevy 0.20, Godot 4, Unity URP, Unreal 5',file:'.zip',baked:true,summary:'One atlas with the shaders of all four engines.',options:['size','columns','interpolate','loop','range','view','settings']},
-  roblox:{engine:'Roblox',version:'Studio',language:'Luau + .rbxmx',file:'.zip',baked:true,summary:'Phoenix Summoning (#419): a native 3D effect of beams, trails and particles with its flight; for the full look upload the images in pictures/ once and paste their ids. Every other effect: a 1024 px flipbook and a ParticleEmitter model; upload atlas.png in Studio and paste its asset id.',options:['columns','interpolate','loop','range','view','settings']},
+  roblox:{engine:'Roblox',version:'Studio',language:'Luau + .rbxmx',file:'.zip',baked:true,summary:'Choose robloxMode "3d" for animated world-space MeshParts or "2d" for sharp particle flipbooks. Full Phoenix Summoning also has a native Luau player. The mesh requires Mesh & Image APIs. The 2D option uses uploaded PNGs.',options:['robloxMode','columns','interpolate','loop','range','view','settings']},
   png:{file:'.png',baked:true,summary:'Still frame with background, 1920 × 1080 by default.',options:['time','width','height','settings']},
   'png-alpha':{file:'.png',baked:true,summary:'Still frame of the effect only with alpha, 1536 × 1536.',options:['time','size','settings']},
   spritesheet:{file:'.png',baked:true,summary:'16 transparent frames over the full take, 4 × 4 tiles of 512 px.',options:['settings']},
@@ -36,7 +36,8 @@ export const targets={
 export const engineOptions={
   contact:{type:'number',description:'Bevy 0.20 only. Pin the contact frame in seconds within the capture range.'},
   size:{enum:[128,192,256,320,384,512],default:384,description:'Tile size in px; size × columns ≤ 4096.'},
-  columns:{enum:[4,6,8,12,16],default:8,description:'Grid is columns × columns frames.'},
+  columns:{enum:[2,4,6,8,12,16],description:'Square grid, default 8. Roblox 2D chooses 2, 4 or 8 by duration. Only Roblox supports 2.'},
+  robloxMode:{enum:['2d','3d'],description:'Roblox only. Choose a 2D flipbook or an animated 3D mesh.'},
   interpolate:{type:'boolean',description:'Blend neighbouring frames. Default true except the toon look.'},
   loop:{type:'boolean',description:'Seamless repeat. Default: the preset loops or a range is set.'},
   range:{type:'array',description:'[a, b] part of the take, fractions 0..1.'},
@@ -108,20 +109,37 @@ export async function exportState(s,target,opts={}){
     return {files:[text(indexFilename,serialize({query,kind,scope,includeId,includeTiming,currentId:s.id}))],notes}
   }
   const request=(settings,times,width,height,transparent)=>({doc:opts.doc,settings,times,width,height,transparent,look:settings.style})
-  if(target==='roblox'&&isNative(s,opts.doc)){
+  if(opts.robloxMode!=null&&(target!=='roblox'||!['2d','3d'].includes(opts.robloxMode)))fail('Expected robloxMode "2d" or "3d" for Roblox.')
+  const mode=opts.robloxMode?'-'+opts.robloxMode:''
+  if(target==='roblox'&&!opts.robloxMode&&!opts.range&&isNative(s,opts.doc)){
     const [{ensureKinds},{nativeFiles}]=await Promise.all([import('../core/registry.js'),import('../export/ports/roblox/index.js'),import('../loaders.js')])
     await ensureKinds(kindsOf(s))
-    const files=await nativeFiles(s),name=filePrefix+tag+'-roblox.zip'
+    const files=await nativeFiles(s),name=filePrefix+tag+'-roblox'+mode+'.zip'
     notes.push('Native 3D effect for Roblox: drag EteruPhoenix.rbxmx into Studio and press Play. For the full look upload the images in pictures/ and paste their ids into the script Pictures, see README.md. Seed, colours, size and tempo come from the settings; looks and moods do not.')
     const out=[{name,data:await bytes(zip(files))}]
     if(opts.unpack)out.push(...files.map(f=>({name:name.replace(/\.zip$/,'')+'/'+f.name,data:f.data})))
     return {files:out,notes}
   }
+  if(target==='roblox'&&opts.robloxMode==='3d'){
+    const {geometryPort}=await import('../export/ports/roblox/geometry/index.js')
+    const loop=opts.loop??(s.loop||!!opts.range)
+    const settings={...s,viewMode:'normal',shot:'fixed',repeat:loop}
+    const result=await geometryPort(settings,{range:opts.range,loop},geometry=>{
+      if(typeof opts.frames!=='function')fail('Roblox 3D needs a WebGL renderer with geometry support.','needs_renderer')
+      return opts.frames({settings,doc:opts.doc,geometry})
+    },opts.doc)
+    const {files,spec}=result
+    const name=filePrefix+tag+'-roblox-3d.zip',out=[{name,data:await bytes(zip(files))}]
+    if(opts.unpack)out.push(...files.map(f=>({name:name.slice(0,-4)+'/'+f.name,data:f.data})))
+    return {files:out,notes:[...notes,...result.notes],spec}
+  }
   if(ports[target]){
-    const range=opts.range??null,roblox=target==='roblox',columns=opts.columns??8
-    if(roblox&&(!grids.includes(columns)||(opts.size??0)*columns>SHEET))fail('Roblox reads flipbooks of 4 × 4 or 8 × 8 frames up to '+SHEET+' px.')
-    const o={size:opts.size??(roblox?tileFor(columns):384),columns,sheets:roblox?sheetsFor(columns):1,loop:opts.loop??(s.loop||!!range),
-      interpolate:opts.interpolate??s.style!=='toon',range,view:opts.view??'normal'}
+    const range=opts.range??null,roblox=target==='roblox'
+    const seconds=span(s)*(range?range[1]-range[0]:1)
+    const columns=opts.columns??(roblox?defaultGrid(seconds):8)
+    if(roblox&&(!grids.includes(columns)||(opts.size??0)*columns>SHEET))fail('Roblox reads flipbooks of 2 × 2, 4 × 4 or 8 × 8 frames up to '+SHEET+' px.')
+    const o={target,size:opts.size??(roblox?tileFor(columns):384),columns,sheets:roblox?sheetsFor(columns):1,loop:opts.loop??(s.loop||!!range),
+      interpolate:opts.interpolate??(s.style!=='toon'&&!(roblox&&columns===2)),range,view:opts.view??'normal'}
     const config={...s,...(o.view==='normal'?{viewMode:'normal',shot:'fixed'}:{}),repeat:o.loop}
     const spec=layout(config,o),edge=spec.size-2*spec.pad
     if(opts.contact!=null){
@@ -133,8 +151,14 @@ export async function exportState(s,target,opts={}){
     if(roblox){
       const {fitted}=await import('../export/ports/roblox/framing.js')
       const cut=await fitted(async(at,{width,height,window},each)=>{
-        const drawn=await frames(opts,{...request(config,at,width,height,true),matte:true,window})
-        return {list:drawn.map(each),view:drawn.view}
+        const list=[],batch=Math.max(1,Math.min(32,Math.floor(2097152/(width*height))))
+        let view
+        for(let i=0;i<at.length;i+=batch){
+          const drawn=await frames(opts,{...request(config,at.slice(i,i+batch),width,height,true),matte:true,window})
+          view??=drawn.view
+          for(const image of drawn)list.push(each(image))
+        }
+        return {list,view}
       },times,edge)
       list=cut.list;spec.frame=cut.frame
     }else list=await frames(opts,request(config,times,edge,edge,true))
@@ -142,7 +166,7 @@ export async function exportState(s,target,opts={}){
     const pngs=[]
     for(const sheet of atlases)pngs.push(await encodePng(sheet))
     const files=portFiles(config,spec,roblox?pngs:pngs[0],ports[target],'WebGL 2',opts.doc)
-    const name=filePrefix+tag+'-'+ports[target]+(roblox?'.zip':'-shaders.zip')
+    const name=filePrefix+tag+'-'+ports[target]+(roblox?mode+'.zip':'-shaders.zip')
     if(roblox)notes.push((sheets>1?'Upload atlas-1.png to atlas-'+sheets+'.png in Roblox Studio and paste their asset ids into the emitters':'Upload atlas.png in Roblox Studio and paste its asset id into the emitter')+', see README.md.')
     notes.push((sheets>1?sheets+' × ':'')+atlas.width+' × '+atlas.height+' px atlas · '+spec.frames+' frames · '+spec.duration.toFixed(3)+' s · RGBA, straight alpha')
     const out=[{name,data:await bytes(zip(files))}]

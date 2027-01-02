@@ -4,7 +4,8 @@ import {formatNumber,onLanguageChange,t} from '../i18n/runtime.js'
 import {deliveryForm,frameCount} from './deliveryForm.js'
 import {setExportTitle} from './exportMenu.js'
 import {layout,gifSpec,atlasEncoder} from '../export/atlasRuntime.js'
-import {grids,isNative,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
+import {geometrySpec} from '../export/ports/roblox/geometry/spec.js'
+import {defaultGrid,grids,sheetsFor,tileFor} from '../export/ports/roblox/rules.js'
 import {download,filePrefix} from '../export/mediaFiles.js'
 
 // The menu and dimensions are synchronous. Only opening a GIF or engine
@@ -54,31 +55,52 @@ export function delivery(config){
     update()
     if(!encoder)warm()
   }
-  // Roblox reads two grids at one sheet size, and draws some effects natively.
-  // The choice made for the other engines returns with them.
+  // Roblox 2D owns its sheet choice. Restore the other engines' settings
+  // on exit, even if the user goes through the 3D option first.
   function rules(){
-    const target=get('target').value,roblox=target==='roblox',columns=get('columns'),size=get('size')
-    const native=active.native=roblox&&!active.capture&&isNative(active.s,active.doc?.raw)
-    if(roblox&&!active.sheet)active.sheet=[columns.value,size.value]
-    else if(!roblox&&active.sheet){
+    const target=get('target').value,flip=target==='roblox',spatial=target==='roblox3d',native=target==='phoenix'
+    const columns=get('columns'),size=get('size'),s=active.s
+    const range=get('part')?.value==='ab'?active.range:null
+    if(flip&&!active.sheet)active.sheet=[columns.value,size.value,get('blend')?.checked]
+    if(!flip&&active.sheet){
       ;[columns.value,size.value]=active.sheet
+      if(get('blend'))get('blend').checked=active.sheet[2]
+      active.lastGrid=null
       active.sheet=null
+      active.gridRange=undefined
     }
-    for(const option of columns.querySelectorAll('option'))option.disabled=roblox&&!grids.includes(Number(option.value))
-    if(roblox){
-      if(!grids.includes(Number(columns.value)))columns.value='8'
+    for(const option of columns.querySelectorAll('option')){
+      option.disabled=flip?!grids.includes(Number(option.value)):option.value==='2'
+    }
+    if(flip){
+      if(active.gridRange!==range){
+        columns.value=String(defaultGrid(s.duration/(s.energy*s.rate)*(range?range[1]-range[0]:1)))
+        active.gridRange=range
+      }
+      if(get('blend')&&active.lastGrid!==columns.value){
+        get('blend').checked=columns.value!=='2'&&active.sheet[2]
+        active.lastGrid=columns.value
+      }
       size.value=String(tileFor(Number(columns.value)))
     }
-    for(const input of dialog.querySelectorAll('[data-output]'))input.disabled=native&&input!==get('target')
-    size.disabled=roblox
-    dialog.querySelector('.hint').textContent=t(native?'delivery.robloxNative':roblox?'delivery.robloxInfo':active.capture&&!active.doc?'delivery.fightInfo':'delivery.shaderInfo')
+    for(const input of dialog.querySelectorAll('[data-output]')){
+      const key=input.dataset.output
+      const unused=native?key!=='target':spatial&&['columns','size','view','blend'].includes(key)
+      input.disabled=unused||flip&&key==='size'
+      const label=input.closest('label')
+      if(label)label.hidden=unused
+    }
+    const hint=native?'robloxNative':spatial?'robloxSpatial':flip?'robloxInfo':active.capture&&!active.doc?'fightInfo':'shaderInfo'
+    dialog.querySelector('.hint').textContent=t('delivery.'+hint)
   }
   function options(){
     const val=k=>get(k)?.value||get(k)?.querySelector('option[selected]')?.value
     const range=val('part')==='ab'?active.range:null
-    const columns=Number(val('columns'))
-    return {range,target:val('target'),size:Number(val('size')),columns,sheets:val('target')==='roblox'?sheetsFor(columns):1,width:Number(val('width')),
-      fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,native:!!active.native,transparent:get('alpha')?.checked,view:val('view')}
+    const columns=Number(val('columns')),engine=val('target')
+    if(engine==='phoenix')return {native:true,range:null,view:'normal',target:'roblox',robloxMode:'3d',loop:active.s.loop}
+    const robloxMode=engine==='roblox3d'?'3d':engine==='roblox'?'2d':undefined
+    return {range,target:robloxMode?'roblox':engine,robloxMode,size:Number(val('size')),columns,sheets:val('target')==='roblox'?sheetsFor(columns):1,width:Number(val('width')),
+      fps:Number(val('fps')),loop:get('loop').checked,interpolate:get('blend')?.checked,transparent:get('alpha')?.checked,view:robloxMode==='3d'?'normal':val('view')}
   }
   function update(){
     if(!get('loop'))return
@@ -90,6 +112,12 @@ export function delivery(config){
       spec=gifSpec(s,o)
       const fps=t('delivery.fps',{rate:formatNumber(spec.frames/spec.duration,1,1)})
       label=spec.width+' × '+spec.height+' px · '+frameCount(spec.frames)+' · '+fps+' · '+timecode(spec.duration)
+    }else if(o.native){
+      spec={frames:1}
+      label='3D · Luau · '+timecode(s.duration/(s.energy*s.rate))
+    }else if(o.robloxMode==='3d'){
+      spec=geometrySpec(s,o)
+      label='3D · '+(frameCount(spec.frames)+' · '+t('delivery.fps',{rate:formatNumber(spec.frames/spec.duration,1,1)}))+' · '+timecode(spec.duration)
     }else{
       const max=Math.floor(4096/o.columns)
       for(const opt of get('size').querySelectorAll('option'))opt.disabled=Number(opt.value)>max
@@ -98,7 +126,7 @@ export function delivery(config){
         get('size').value=String(o.size)
       }
       spec=layout(s,o)
-      label=active.native?'3D · Luau · '+timecode(spec.duration):(spec.sheets>1?spec.sheets+' × ':'')+(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
+      label=(spec.sheets>1?spec.sheets+' × ':'')+(o.size*o.columns)+'² px · '+frameCount(spec.frames)+' · '+timecode(spec.duration)+' · RGBA'
     }
     active.frames=spec.frames
     dialog.querySelector('#outBudget').textContent=label
@@ -160,7 +188,7 @@ export function delivery(config){
         ?await tools.makeGif(config,stage,opts,progress,signal)
         :await tools.makePort(config,stage,opts,progress,signal,doc?.raw??null)
       if(signal.aborted)return false
-      download(blob,filePrefix+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+(opts.target==='roblox'?'.zip':'-shaders.zip')))
+      download(blob,filePrefix+(capture?.slug??s.id)+(isGif?'.gif':'-'+opts.target+(opts.target==='roblox'?'-'+opts.robloxMode+'.zip':'-shaders.zip')))
       return true
     }catch(error){
       if(signal.aborted||error?.name==='AbortError')return false

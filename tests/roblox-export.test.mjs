@@ -149,15 +149,15 @@ test('the matte shows over black what the editor shows, and lifts what Roblox da
   assert.ok(lifted(24)>34&&Math.abs(lifted(160)-160)<1)
 })
 
-test('every other effect is a flipbook of 1024 px that plays where the part stands',async()=>{
-  for(const columns of [4,8]){
-    const result=await api.exportDoc('fx:1','roblox',{unpack:true,frames,columns}),sheets=columns===4?4:1
+test('a 2D export is a flipbook of 1024 px that plays where the part stands',async()=>{
+  for(const columns of [2,4,8]){
+    const result=await api.exportDoc('fx:1','roblox',{unpack:true,frames,columns,robloxMode:'2d'}),sheets=sheetsFor(columns)(result.spec.duration)
     const files=Object.fromEntries(result.files.slice(1).map(f=>[f.name.replace(/^[^/]+\//,''),f.data])),model=files['EteruEffect.rbxmx']
     well(model)
-    const names=sheets===1?['atlas.png']:[1,2,3,4].map(i=>'atlas-'+i+'.png')
+    const names=sheets===1?['atlas.png']:Array.from({length:sheets},(_,i)=>'atlas-'+(i+1)+'.png')
     assert.deepEqual(Object.keys(files).filter(n=>n.endsWith('.png')),names)
     for(const name of names)assert.deepEqual(api.pngSize(files[name]),{width:1024,height:1024})
-    assert.equal(model.split('<token name="FlipbookLayout">'+(columns===8?3:2)+'</token>').length-1,sheets)
+    assert.equal(model.split('<token name="FlipbookLayout">'+Math.log2(columns)+'</token>').length-1,sheets)
     assert.equal(model.split('<Item class="ParticleEmitter"').length-1,sheets)
     assert.match(files['README.md'],/asset id/)
     // A particle is twice as wide as its Size, and an emitter in a part starts
@@ -184,7 +184,7 @@ test('one picture hands over to the next without a gap, and a long take gets mor
   assert.deepEqual(four.map(([life])=>life>1.5),[true,true,true,false])
   assert.deepEqual([four[0][1][1],four[1][1][1],four[3][1].at(-2)],[0,1,0])
   const count=(seconds,columns)=>sheetsFor(columns)(seconds)
-  assert.deepEqual([count(3,8),count(8,8),count(9,8),count(17,8),count(90,8),count(3,4)],[1,1,2,3,4,4])
+  assert.deepEqual([count(3,8),count(8,8),count(9,8),count(17,8),count(90,8),count(3,4)],[1,1,2,3,12,4])
   const long=atlas.layout({...s,duration:9*s.energy*s.rate},{size:128,columns:8,sheets:sheetsFor(8)})
   assert.deepEqual([long.sheets,long.frames],[2,128])
 })
@@ -226,9 +226,9 @@ test('the export form offers what Roblox can read and gives the old choice back'
   const {dialog,get,pick}=form(t,2)
   const hint=dialog.querySelector('.hint').textContent
   pick('target','roblox')
-  assert.equal(get('size').value,'128')
+  assert.equal(get('size').value,'512')
   assert.equal(get('size').disabled,true)
-  assert.deepEqual([...get('columns').querySelectorAll('option')].filter(o=>!o.disabled).map(o=>o.value),['4','8'])
+  assert.deepEqual([...get('columns').querySelectorAll('option')].filter(o=>!o.disabled).map(o=>o.value),['2','4','8'])
   assert.match(dialog.querySelector('#outBudget').textContent,/1024² px/)
   assert.match(dialog.querySelector('.hint').textContent,/asset id/)
   pick('columns','4')
@@ -239,9 +239,21 @@ test('the export form offers what Roblox can read and gives the old choice back'
   assert.equal(get('size').disabled,false)
   assert.equal(dialog.querySelector('.hint').textContent,hint)
 })
-test('the form of the phoenix leaves only the engine to choose and asks for the native package',async t=>{
+for(const id of [2,419,4868,5182])test('the animated mesh keeps its loop control for #'+id,async t=>{
+  const {dialog,get,pick,asked,bake}=form(t,id)
+  pick('target','roblox3d')
+  for(const key of ['columns','size','view','blend'])assert.equal(get(key).disabled,true,key)
+  assert.equal(!!get('loop').disabled,false)
+  assert.match(dialog.querySelector('.hint').textContent,/moving vertices/)
+  await bake()
+  assert.equal(asked[0].target,'roblox')
+  assert.equal(asked[0].robloxMode,'3d')
+  assert.ok(!asked[0].native)
+})
+
+test('the full phoenix also offers the hand-authored Luau player',async t=>{
   const {dialog,get,pick,asked,bake}=form(t,419)
-  pick('target','roblox')
+  pick('target','phoenix')
   for(const key of ['columns','size','view','loop','blend'])assert.equal(get(key).disabled,true,key)
   assert.equal(!!get('target').disabled,false)
   assert.match(dialog.querySelector('.hint').textContent,/real 3D/)

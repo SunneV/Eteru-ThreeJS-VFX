@@ -97,7 +97,7 @@ export function catalogHandlers({workspace,ctx,source,playable,tools,combatSchem
     },
     async vfx_engines(){
       const data={targets:api.targets,engineOptions:api.engineOptions,
-        notes:['Engine targets bake the effect into a flipbook atlas (RGBA, straight alpha, sRGB, top-left origin, 2 px gutters) and add playback shaders; they do not reproduce the 3D simulation. Use threejs-module for live 3D.',
+        notes:['Roblox supports robloxMode "3d" (animated MeshParts) and "2d" (flipbook). Other shader targets bake the effect into a flipbook atlas (RGBA, straight alpha, sRGB, top-left origin, 2 px gutters) and add playback shaders; they do not reproduce the 3D simulation. Use threejs-module for live 3D.',
           'Bevy 0.20 uses a .wesl material (import bevy_pbr::render::forward_io::VertexOutput; constants::MATERIAL_BIND_GROUP). Bevy 0.18 uses the legacy .wgsl #import syntax and #{MATERIAL_BIND_GROUP}.',
           'size × columns must stay ≤ 4096. Defaults: 8 × 8 frames of 384 px, fixed viewpoint, interpolation except for the toon look.',
           'settings (any target) change the look before baking, e.g. {"style":"toon"} or {"mood":"none"} for a transparent background.']}
