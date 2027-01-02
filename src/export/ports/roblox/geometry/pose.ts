@@ -1,4 +1,5 @@
 import {Vector3} from 'three'
+import {emitFlares} from './strips/flares.js'
 import {emitLinks} from './strips/links.js'
 import {emitTubes} from './strips/pose.js'
 import {emitPrimitives} from './primitives.js'
@@ -65,7 +66,7 @@ function paint(c,j,rgba,k,opacity){
 export function gather(plan,positions,rgba){
   rgba.fill(0)
   plan.assign?.()
-  for(const {a,chosen,first,dots,vertices,ends,links} of plan.layers){
+  for(const {a,chosen,first,dots,vertices,ends,links,flares} of plan.layers){
     const {world:w,colors:c,n,active,offset}=a
     let out=first
     for(const i of chosen){
@@ -78,6 +79,7 @@ export function gather(plan,positions,rgba){
       }
       if(ends){
         emitTubes(a,base,vertices,ends,positions,rgba,out,paint)
+        if(flares)emitFlares(a,base,flares,positions,rgba,out,alloy)
         out+=vertices.length
         continue
       }

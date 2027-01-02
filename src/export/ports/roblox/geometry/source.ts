@@ -1,3 +1,4 @@
+import {markFlares} from './strips/flares.js'
 import {flightReader} from './flight/reuse.js'
 import {sculptFade} from './sculpt.js'
 import {portalSource} from './portals/index.js'
@@ -38,10 +39,11 @@ function layer(object,material,group?){
   const shader=!!material.isShaderMaterial
   const volume=shader&&!packed&&!facets&&!group&&object.isMesh?volumeSource(object,material,requested):null
   const count=volume?.instances??requested
-  const quad=!!packed||shader&&!volume&&object.isMesh&&src.attributes.position.count===4&&src.index?.count===6
+  const quad=!!packed||shader&&(!volume||volume.spark)&&object.isMesh&&src.attributes.position.count===4&&src.index?.count===6
   const strips=shader&&!volume&&object.isMesh&&material.transparent&&!quad&&!group&&
     !/\bgl_VertexID\b/.test(material.vertexShader)?stripLayout(src)??(material.blending===AdditiveBlending?luminousGrid(src,material):null):null
   const geometry=volume?.geometry??(quad?quadGrid(src,count===1?32:2,packets):strips?stripGrid(src,strips):src)
+  if(strips)markFlares(strips,geometry,material)
   const mode=quad&&!packed?lightMode(material,src,count):''
   if(mode==='max')sampleInterior(geometry)
   const streak=mode==='streak'?streakAxes(geometry):null

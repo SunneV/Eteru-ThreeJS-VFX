@@ -39,7 +39,7 @@ function surface(a,limit){
 export function topology(items,limit){
   const layers=[]
   let total=0
-  function append(a,chosen,{vertices,indices,ends,links},dots=false){
+  function append(a,chosen,{vertices,indices,ends,links,flares},dots=false){
     if(!chosen.length||!indices.length)return
     if(indices.length%3||indices.length>59997)throw Error('Invalid 3D surface size')
     const batch=Math.floor(59997/indices.length)
@@ -48,7 +48,7 @@ export function topology(items,limit){
       const elements=picks.length*vertices.length
       const faces=new Uint16Array(picks.length*indices.length)
       for(let i=0,j=0;i<picks.length;i++)for(const p of indices)faces[j++]=i*vertices.length+p
-      layers.push({a,chosen:picks,vertices,faces,elements,first:total,dots,ends,links})
+      layers.push({a,chosen:picks,vertices,faces,elements,first:total,dots,ends,links,flares})
       total+=elements
     }
   }

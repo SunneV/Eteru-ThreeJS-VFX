@@ -29,6 +29,10 @@ function chart(a){
 // The three outer fans on each wing collapse to one point at the wrist.
 export function sails(a,capacity){
   const {vertices,indices,sample,w,h}=chart(a)
+  // Two rows can meet on the same live texel at a torn edge.
+  function face(i,j,k){
+    if(vertices[i]!==vertices[j]&&vertices[i]!==vertices[k]&&vertices[j]!==vertices[k])indices.push(i,j,k)
+  }
   let nx=3,ny=3,score=0
   for(let x=3;x<=w;x+=2)for(let y=3;y<=h;y++){
     const cost=6*(1+x*(y-1))+2*x*y+2*x*Math.ceil(y/2)
@@ -45,8 +49,8 @@ export function sails(a,capacity){
         line.push(point)
         if(!j||!i)continue
         const l=previous[i-1],r=previous[i],b=line[i-1]
-        if(l!==r)indices.push(l,r,b)
-        indices.push(r,point,b)
+        face(l,r,b)
+        face(r,point,b)
       }
       previous=line
     }

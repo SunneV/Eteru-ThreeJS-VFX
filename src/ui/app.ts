@@ -58,7 +58,6 @@ const disposeLanguageMenu=mountLanguageMenu()
 const appEvents=listeners()
 let view,unbindAim,unbindPractice,cancelPrefetch
 const $=q=>document.querySelector(q)
-const sound=createMonitor()
 const hud=$('#hud'),editor=$('#editor'),curtain=$('#curtain'),dialog=$('#dialog'),menu=$('#pop')
 let canvas=$('#view')
 const keepPopover=new Set(['speed','quality','phases','frameBack','frameNext','demos'])
@@ -70,6 +69,8 @@ const reviewing=query.get('review')==='legends'
 const requestedId=Number(query.get('fx'))||(reviewing?firstStudyId:0)
 const session=createEditorSession(query,requestedId,reviewing)
 const {settings,filmUI,inScene,currentSceneId}=session
+const sound=createMonitor(undefined,()=>inScene()&&!session.combat&&!!session.currentDoc.resolved.sound)
+for(const event of ['pointerdown','touchend','keydown'])appEvents.on(window,event,sound.wake,true)
 session.panel=homePanel()
 const pic=k=>'<span class="art">'+(filmUI()?engraving(k):art(k))+'</span>'
 const actorPreview=createActorPreview(session.state,query)

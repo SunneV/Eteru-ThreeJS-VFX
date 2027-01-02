@@ -29,7 +29,7 @@ function priority(a){
   const cut=glyph?.32*(rank[ids[Math.floor(ids.length*.2)]]||0):0
   const first=glyph?ids.filter(i=>rank[i]>cut).length:0
   const population=Math.max(1,high*.35+.65*live/Math.max(1,frames))
-  const share=population**.62*(field?2.5:1)
+  const share=population**.62*(a.volume?.share??(field?2.5:1))
   // A sparse small population benefits from one spare slot for handover.
   const desired=ids.length<=8||high>=.85*ids.length?ids.length:high+Number(ids.length<=48)
   return {a,ids,first,centers,share,n:0,cores:0,anchors:anchors(a,ids,peak),cap:glyph?first:Math.min(ids.length,desired)}

@@ -34,6 +34,7 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
     if(!entry&&doc.level!=='scene')return install(doc,request)
     session.warming=true
     sound.stop()
+    sound.beginScene()
     try{
       const name=entry?.name??doc?.name
       return await withSceneLoader(document.querySelector('#loader'),{name,entry},async progress=>{
@@ -61,6 +62,7 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
     const raw=structuredClone(doc)
     inheritProjectTitle(editing?session.currentDoc?.raw:doc,raw)
     session.currentDoc={raw,resolved,sceneId}
+    if(scene)sound.warmScene(resolved.sound)
     session.state=documentSettings(session.state,resolved,{creativeMode,editing,view:viewMode})
     const instance=stage.configureDoc?.(resolved,session.state,null,creativeMode||!!editing)
     if(creativeMode&&!editing&&doc.cameraTrack?.eye)stage.setShot?.(compositionShot(doc),true)

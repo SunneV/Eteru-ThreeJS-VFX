@@ -36,7 +36,7 @@ test('Both hands keep their four hooks and five live panels even at the minimum 
   for(let i=0;i<n;i++)a.world[4*i]=i
   for(let i=0;i<10;i++){
     const start=4*i*a.n
-    a.colors.fill(0,start,start+4*23)
+    a.colors.fill(0,start,start+4*23*9)
     studySail(a,i,start)
   }
   for(const budget of [350,661,1126,5567]){
@@ -45,6 +45,10 @@ test('Both hands keep their four hooks and five live panels even at the minimum 
     assert.equal(check(a,web,x).size,10)
     assert.equal(check(b,bone,y).size,8)
     for(const i of web.vertices)assert.ok(a.sailMask[i])
+    for(let i=0;i<web.indices.length;i+=3){
+      const ids=web.indices.slice(i,i+3).map(k=>web.vertices[k])
+      assert.equal(new Set(ids).size,3)
+    }
     for(let i=0;i<8;i++)assert.ok(bone.vertices.includes(i*b.n))
   }
   Object.assign(a,{offset:0,active:10})
@@ -64,7 +68,8 @@ test('Both hands keep their four hooks and five live panels even at the minimum 
 test('Six moving fans keep their own lifted coverts and separate tips',()=>{
   const seats=[]
   for(let pair=0;pair<3;pair++)for(const side of [-1,1])for(const lift of [0,.028,.055,.115]){
-    for(let i=0;i<8;i++)seats.push([side,i/7,pair,lift])
+    const count=lift>.1?4:8
+    for(let i=0;i<count;i++)seats.push([side,i/(count-1),pair,lift])
   }
   const a=chart(seats.length,5,13),seat=a.geometry.attributes.seat
   Object.assign(seat,{getX:i=>seats[i][0],getY:i=>seats[i][1],getZ:i=>seats[i][2],getW:i=>seats[i][3]})
@@ -73,8 +78,9 @@ test('Six moving fans keep their own lifted coverts and separate tips',()=>{
     check(a,shape,capacity)
     const fan=i=>{const s=Math.floor(i/a.n);return seat.getX(s)*(1+seat.getZ(s))}
     for(let j=0;j<shape.indices.length;j+=3){
-      const ids=shape.indices.slice(j,j+3).map(i=>fan(shape.vertices[i]))
-      assert.equal(new Set(ids).size,1)
+      const ids=shape.indices.slice(j,j+3).map(i=>shape.vertices[i])
+      assert.equal(new Set(ids).size,3)
+      assert.equal(new Set(ids.map(fan)).size,1)
     }
     const tips=shape.vertices.filter(i=>i%a.n===2)
     assert.equal(new Set(tips.map(fan)).size,6)

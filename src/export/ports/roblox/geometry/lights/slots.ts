@@ -1,3 +1,4 @@
+import {corona} from '../particles.js'
 import {distribute} from './budget.js'
 
 import {bindPool} from '../pool.js'
@@ -27,7 +28,11 @@ export function attachLights(rows,remaining,{layers,append,core,spark}){
     const {a,chosen,cores}=p
     // Dedicated emitters keep their identity throughout the take. A small
     // unrelated speck must not occupy the head when the hit begins.
-    if(cores)append(a,chosen.slice(0,cores),core,true)
+    if(cores){
+      const analytic=a.material.fragmentShader?.includes('float corona=exp(-abs(edge)')&&
+        a.geometry.attributes.info?.itemSize===4
+      append(a,chosen.slice(0,cores),analytic?corona:core,true)
+    }
     if(cores===chosen.length)continue
     const start=layers.length
     append(a,chosen.slice(cores),spark,true)

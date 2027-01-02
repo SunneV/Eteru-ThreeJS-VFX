@@ -87,6 +87,12 @@ On your [first flight](docs/STARFIELD.md#fly-the-first-contract), use the touch 
 
 ## What's new
 
+**v2027.01.3 · Roblox 3D · Motion and depth**
+
+[Open the exporter](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&view=cinema&repeat=1&seed=4561&src=github) and choose **VFX → Export → Engine shaders → Roblox · 3D**. Extract the ZIP, drag the model into **Workspace** and press **Play** in Roblox Studio. Orbit [a meteor impact](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=411&view=cinema&repeat=1&seed=411&src=github) to see the light disappear behind the rocks. Try [a butterfly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5099&view=cinema&repeat=1&seed=5099&src=github) or the [duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=normal&repeat=1&seed=5066&src=github). [Import steps, 2D and 3D options, and limits](docs/ROBLOX.md).
+
+In the [duel scene](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&view=normal&t=108.5&src=github), press **V**, fly with **WASD** and drag to turn. **Q/E** change height, **Shift** boosts speed and **Esc** returns to the previous view. Scene audio starts on. If the browser needs a gesture, tap the stage to hear the current chapter. Press **M** to mute.
+
 **v2027.01.2 · Butterfly Storm + Duel of the Summons**
 
 Watch [Butterfly Storm](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=9&src=github) with up to 980 butterflies from [16 species](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=vfx&q=lepidoptera&src=github). Switch to [seed 12](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5108&view=cinema&repeat=1&seed=12&src=github) to reverse the turn and change the shape and markings of the giant.
@@ -151,11 +157,11 @@ Watch [Christmas Eve](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=christma
 
 **v2026.12.22 · A voice for every spell**
 
-Both duels sound new. Ice and glass ring high, lightning snaps, stone and fire carry the weight, and everything goes quiet for a moment before the great blows. A song from Eteru Survival plays under each fight. Open the [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) or the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) and press the speaker button.
+Both duels sound new. Ice and glass ring high, lightning snaps, stone and fire carry the weight, and everything goes quiet for a moment before the great blows. A song from Eteru Survival plays under each fight. Open the [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) or the [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github) and tap the stage if the browser blocks audio.
 
 **v2026.12.21 · Two duels, rebuilt**
 
-Watch two mages take down a [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) and a [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github). Both fights have new places, new figures, heavier hits, fog and grass that move out of the way, and sound. Press the speaker button to hear them. Their spells are in the library as 20 new effects, starting with [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&view=cinema&repeat=1&seed=4931&src=github).
+Watch two mages take down a [cathedral](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&src=github) and a [meadow](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&src=github). Both fights have new places, new figures, heavier hits, fog and grass that move out of the way, and sound. Use the speaker button to mute them. Their spells are in the library as 20 new effects, starting with [Dawnlance](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4931&view=cinema&repeat=1&seed=4931&src=github).
 
 **v2026.12.20 · Phoenix in Roblox**
 

@@ -1,3 +1,5 @@
+import {flareShape} from './flares.js'
+
 // Select entire independent paths. A missing path is preferable to a
 // triangle bridging the end of one stroke and the start of another.
 export function studyStrips(a,lo){
@@ -24,13 +26,13 @@ export function studyStrips(a,lo){
   }
 }
 
-function sections({ends,peaks},capacity){
+function sections({ends,peaks,flares},capacity){
   const paths=ends.map((end,i)=>{
     const start=i?ends[i-1]:0,n=end-start
     return {start,n,score:(peaks?.[i]??1)*Math.pow(n,.25),steps:0}
   })
   let remaining=capacity
-  const ranked=paths.slice().sort((a,b)=>b.score-a.score)
+  const ranked=paths.filter(p=>!flares?.has(p.start)).sort((a,b)=>b.score-a.score)
   let weight=0
   for(const path of ranked){
     const floor=Math.min(path.n,3)
@@ -57,7 +59,15 @@ function sections({ends,peaks},capacity){
 // plus two copies of the bright centre, separated later along the normal.
 export function tubes(strips,limit){
   const vertices=[],indices=[],ends=[]
-  for(const {start,n,steps} of sections(strips,Math.floor(limit/4))){
+  const flares=[]
+  let cost=0
+  if(strips.flares)for(const [start,loop] of strips.flares){
+    const shape=flareShape(loop)
+    if(cost+shape.points.length>limit*.27)continue
+    flares.push({shape,start})
+    cost+=shape.points.length
+  }
+  for(const {start,n,steps} of sections(strips,Math.floor((limit-cost)/4))){
     if(steps<2)continue
     const base=vertices.length
     for(let i=0;i<steps;i++){
@@ -74,5 +84,10 @@ export function tubes(strips,limit){
     indices.push(base,base+2,base+1,base,base+3,base+2,k,k+1,k+2,k,k+2,k+3)
     ends.push(vertices.length)
   }
-  return {vertices,indices,ends}
+  for(const row of flares){
+    row.first=vertices.length
+    for(const i of row.shape.indices)indices.push(i+row.first)
+    for(const _ of row.shape.points)vertices.push(row.start*3+4)
+  }
+  return {vertices,indices,ends,flares:flares.length?flares:null}
 }

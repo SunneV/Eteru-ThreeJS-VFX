@@ -41,7 +41,9 @@ export function feathers(a,capacity){
       // overlap down the shaft but end in separate, independently moving tips.
       if(previous){
         const [p,r,z,e]=previous
-        indices.push(p,r,root,r,edge,root,p,z,root,z,ridge,root,r,e,edge)
+        indices.push(p,r,root,r,edge,root,p,z,root)
+        if(vertices[z]!==vertices[ridge])indices.push(z,ridge,root)
+        indices.push(r,e,edge)
       }
       previous=[root,shaft,ridge,tip]
     }

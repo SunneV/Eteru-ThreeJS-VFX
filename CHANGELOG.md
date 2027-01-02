@@ -4,9 +4,12 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
+## [2027.01.3] - 2027-01-02 · Roblox 3D · Motion and depth
+
 - Re-export [Judgment](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=4561&view=cinema&repeat=1&seed=4561), [Giant Meteor](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=411&view=cinema&repeat=1&seed=411) or the [duel](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=normal&repeat=1&seed=5066) as [Roblox 3D](docs/ROBLOX.md). The player keeps trail sections and chain links separate, restores depth to erupting stones and gives the dragon and phoenix more of their original wing shapes.
-- The 3D exporter now samples flame and smoke volumes, gates, glowing paths, butterfly wing patterns, fireworks and winter branches. The animation buffer skips sleeping geometry. Interpolation stops at cuts and particle handovers.
+- The 3D exporter now samples flame and smoke volumes, vortex cores, gates, glowing paths, butterfly wing patterns, fireworks and winter branches. Lightning and star flares keep a narrower core. The animation buffer skips sleeping geometry. Interpolation stops at cuts and particle handovers.
 - In the [duel scene](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&view=normal&t=108.5), press **V** to fly with **WASD** and drag to look around, even on pause. The tornado now occludes beams seen from the other side. Catalog names and artwork open seeded live demos.
+- Scenes with a soundtrack open with sound on. If the browser needs a gesture, tap the stage and the mix joins at the current playhead. Press **M** to mute scenes without changing effect previews.
 
 ## [2027.01.2] - 2027-01-02 · Butterfly Storm + Duel of the Summons
 
