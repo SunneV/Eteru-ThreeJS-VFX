@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Große Königslibelle · Jagd in der Luft",
   fx5205Title:"Blauflügel-Prachtlibelle · Indigofächer",
   fx5206Title:"Leuchtkäfer · Lichtsignal in der Dämmerung",
-  fx5207Title:"Gemeine Florfliege · Seidene Wiege"
+  fx5207Title:"Gemeine Florfliege · Seidene Wiege",
+  fx5208Title:"Orchideenmantis · Die Blüte schlägt zu",
+  fx5209Title:"Iberischer Fadenhaft · Bänder im Flug",
+  fx5210Title:"Riesiges Wandelndes Blatt · Ein Blatt läuft los",
+  fx5211Title:"Gemeiner Ohrwurm · Seidene Fächer",
+  fx5212Title:"Wasserläufer · Zwillingswirbel",
+  fx5213Title:"Taubenschwänzchen · Nektar im Schwebeflug",
+  fx5214Title:"Blattschneiderameise · Eine Mitfahrerin auf dem Blatt",
+  fx5215Title:"Pillendreher · Himmelskompass",
+  fx5216Title:"Gemeine Eintagsfliege · Tanz im Auf und Ab",
+  fx5217Title:"Europäische Maulwurfsgrille · Unter den Wurzeln",
+  fx5218Title:"Winterhaft · Vier Sprungfedern",
+  fx5219Title:"Schneckenköcherfliege · Sandkörner",
+  fx5220Title:"Tarsenspinner · Ein Versteck aus Seide",
+  fx5221Title:"Wintersteinfliege · Ein lebendes Segel",
+  fx5222Title:"Florida-Termite · Vom Flug zum Tandem",
+  fx5223Title:"Neuseeländische Leuchtmücke · Lebendes Sternbild"
 }
 
 export const filters={

@@ -11,8 +11,14 @@ import {stages as apids} from './apids/stages.js'
 import {stages as beetles} from './beetles/stages.js'
 import {stages as wasps} from './wasps/stages.js'
 import {stages as veils} from './veils/stages.js'
+import {stages as mimics} from './mimics/stages.js'
+import {stages as silks} from './silks/stages.js'
+import {stages as burrows} from './burrows/stages.js'
+import {stages as spinners} from './spinners/stages.js'
+import {stages as brooks} from './brooks/stages.js'
 
-export const forms={honeybee,ladybird,hornet,grasshopper,...apids,...beetles,...wasps,...veils}
+export const forms={honeybee,ladybird,hornet,grasshopper,...apids,...beetles,...wasps,...veils,
+  ...mimics,...silks,...burrows,...spinners,...brooks}
 
 function render(group,recipe){
   const record=records[recipe.variant]??records[0],form=forms[record.form]

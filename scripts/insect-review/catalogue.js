@@ -1,8 +1,10 @@
 import {pages as hymenoptera} from './pollinators.js'
 import {pages as beetles} from './beetles.js'
 import {pages as veils} from './veils.js'
+import * as orders from './orders.js'
 
 export const collection=[
+  ...orders.collection,
   ['Pszczoły i trzmiele',['Pszczoła miodna','honeybee'],['Trzmiel ziemny','bumblebee'],
     ['Murarka ogrodowa','masonbee'],['Zadrzechnia fioletowa','carpenter']],
   ['Chrząszcze',['Biedronka siedmiokropka','ladybird'],['Kruszczyca złotawka','rosechafer'],
@@ -14,7 +16,7 @@ export const collection=[
 ]
 
 export const pages={
-  ...hymenoptera,...beetles,...veils,
+  ...orders.pages,...hymenoptera,...beetles,...veils,
   grasshopper:{
     label:'Konik polny',latin:'Oedipoda caerulescens',mass:'Ciężar konika',
     story:'Siwoszek przysiada i ugina źdźbło tylnymi nogami. Wybija się, zostawiając za sobą wirujące nasiona. Dopiero w powietrzu odsłania błękitne skrzydła.',

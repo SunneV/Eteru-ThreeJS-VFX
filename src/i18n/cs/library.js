@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Šídlo královské · Lov ve vzduchu",
   fx5205Title:"Motýlice obecná · Indigový vějíř",
   fx5206Title:"Světluška · Signál za soumraku",
-  fx5207Title:"Zlatoočka obecná · Hedvábná kolébka"
+  fx5207Title:"Zlatoočka obecná · Hedvábná kolébka",
+  fx5208Title:"Kudlanka orchidejová · Květ útočí",
+  fx5209Title:"Stuholetka iberská · Stuhy v zatáčce",
+  fx5210Title:"Lupenitka obrovská · List vykročí",
+  fx5211Title:"Škvor obecný · Hedvábné vějíře",
+  fx5212Title:"Bruslařka · Dva víry",
+  fx5213Title:"Dlouhozobka svízelová · Nektar za letu",
+  fx5214Title:"Mravenec střihač · Pasažérka na listu",
+  fx5215Title:"Vruboun · Nebeský kompas",
+  fx5216Title:"Jepice obecná · Tanec vzhůru a dolů",
+  fx5217Title:"Krtonožka obecná · Pod kořeny",
+  fx5218Title:"Sněžnice matná · Čtyři pružiny",
+  fx5219Title:"Larva chrostíka · Zrnka písku",
+  fx5220Title:"Snovatka · Hedvábný úkryt",
+  fx5221Title:"Zimní pošvatka · Živá plachta",
+  fx5222Title:"Floridský termit · Z letu do dvojice",
+  fx5223Title:"Bedlobytka novozélandská · Živé souhvězdí"
 }
 
 export const filters={

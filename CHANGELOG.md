@@ -4,7 +4,7 @@ All notable changes to **Eteru-ThreeJS-VFX** are documented in this file.
 
 ## [Unreleased]
 
-- [Insects, flowers and leaves](docs/INSECTS.md) now includes 17 insects and two independent plant studies. Watch a grasshopper kick off a bending blade, a beetle lever bark away or a lacewing lay an egg on a thread. The local gallery loops through all 17 insects. Pick a landing, walk, takeoff or flight, slow down for one of 102 insect close-ups, or compare two loads in sync.
+- [Insects, flowers and leaves](docs/INSECTS.md) now offers 33 insects and two independent plant studies. The 16 new scenes span 16 insect orders, from an orchid mantis catching a fly to a glowworm reeling in its fishing line. Search by species, action or ID, follow a close-up at quarter speed and compare two loads on the same clock.
 
 - [Watercolor Grove](docs/WATERCOLOR_GROVE.md) now opens each of the 80 plants with its finished crown and a richer wash of colour. Existing seeds work in the single edition. The local review matches the camera and wind when comparing bare and snow-covered branches.
 

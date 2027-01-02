@@ -8,7 +8,7 @@ import * as bugs from './catalogue.js'
 import * as leaves from './plants.js'
 import {closeUp} from './macro.js'
 import {study} from './stage.js'
-import {wingView} from './wing-view.js'
+import {detailView} from './detail.js'
 import {lineup,navigatorFor} from './navigation.js'
 import {validSeed,cueKey,studyLink,readLink} from './links.js'
 
@@ -20,26 +20,27 @@ const get=id=>document.getElementById(id)
 const seed=get('seed'),time=get('time'),speed=get('speed'),weight=get('weight')
 const play=get('play'),full=get('full'),screen=get('screen')
 const compare=get('compare')
-const wingButton=document.querySelector('[data-shot=wings]')
-if(garden)wingButton.remove()
-else wingButton.hidden=false
+const detail=get('detail')
+if(garden)detail.remove()
+else detail.hidden=false
 const shots=document.querySelectorAll('[data-shot]')
 const catalogue=pack.catalog()
 const fixed=(n,d=2)=>Number(n).toFixed(d).replace('.',',')
 const line=time=>fixed(time)+' s'
 let nav,last=0,paired=false,playing=true,t=0,page,record,active,stage,previousPhase
-let currentSeed,pinnedSeed,action='',wingStart,visitedWings=false
-function watchingWings(){
-  return wingButton.getAttribute('aria-pressed')==='true'
+let currentSeed,pinnedSeed,action='',detailStart,visitedDetail=false
+function watchingDetail(){
+  return detail.getAttribute('aria-pressed')==='true'
 }
 function showRate(){
   if(garden)return
-  get('wingRate').textContent=visitedWings?speed.selectedOptions[0].textContent:'¼×'
-  wingButton.title=watchingWings()?'Powtórz otwarcie skrzydeł':visitedWings?
-    'Śledź skrzydła od bieżącego momentu':'Pokaż nasady skrzydeł w zwolnionym tempie'
+  get('wingRate').textContent=visitedDetail?speed.selectedOptions[0].textContent:'¼×'
+  const target=page.focus?.label??'Skrzydła'
+  detail.title=watchingDetail()?'Powtórz zbliżenie · '+target:visitedDetail?
+    'Śledź od bieżącego momentu · '+target:'Zobacz w zwolnionym tempie · '+target
 }
 function mark(name){
-  if(name!=='wings'&&action==='nasady'){
+  if(name!==detail.dataset.shot&&(action==='nasady'||action==='zblizenie')){
     action=''
     address()
   }
@@ -90,8 +91,9 @@ function change(){
   get('sync').hidden=get('captions').hidden=!paired
   get('marks').hidden=weight.hidden=paired
   const plan=forms[record.form].plan(value)
-  const inspect=garden?undefined:loads=>wingView(record,plan,loads)
-  wingStart=stage.load(active,value,Number(weight.value),paired,closeUp(record.form,plan),inspect)
+  const macro=closeUp(record.form,plan)
+  const inspect=garden?undefined:(loads,rail)=>detailView(record,plan,loads,rail,macro)
+  detailStart=stage.load(active,value,Number(weight.value),paired,macro,inspect)
   currentSeed=value
   address()
 }
@@ -107,7 +109,7 @@ function playFrom(at,rate,name=''){
   address()
   if(name.startsWith('detal-'))selectCamera('macro')
   else if(!name||get('camera').querySelector('[data-shot=macro][aria-pressed=true]'))selectCamera('film')
-  resume(at,watchingWings()?speed.value:rate)
+  resume(at,watchingDetail()?speed.value:rate)
 }
 function resume(at,rate){
   jump(at)
@@ -118,14 +120,14 @@ function resume(at,rate){
   if(screen.getBoundingClientRect().top<0)screen.scrollIntoView({block:'start'})
 }
 function selectCamera(name){
-  if(name==='wings'){
+  if(name===detail.dataset.shot){
     nav.stop()
-    if(!visitedWings||watchingWings()){
-      action='nasady'
+    if(!visitedDetail||watchingDetail()){
+      action=page.focus?'zblizenie':'nasady'
       address()
-      resume(wingStart,visitedWings?speed.value:'.25')
+      resume(detailStart,visitedDetail?speed.value:'.25')
     }
-    visitedWings=true
+    visitedDetail=true
   }
   stage.view(name)
   mark(name)
@@ -148,12 +150,18 @@ function cycle(id){
 }
 function open(id,number,power=1,views=1,start='',automatic=false){
   action=''
-  visitedWings=false
+  visitedDetail=false
   paired=views===2
-  active=catalogue.find(c=>c.id===id)??catalogue[0]
+  active=catalogue.find(c=>c.id===id)??catalogue.find(c=>c.id===nav.first)
   nav.select(active.id,automatic)
   record=records[active.variant]
   page=pages[record.form]
+  if(!garden){
+    const title=page.focus?.label??'Skrzydła'
+    detail.dataset.shot=page.focus?'focus':'wings'
+    get('subject').textContent=title
+    detail.setAttribute('aria-label',title)
+  }
   seed.setCustomValidity('')
   seed.value=String(validSeed(number)?number:active.id)
   weight.value=String(power>=.4&&power<=1.6?power:1)
@@ -183,7 +191,7 @@ function open(id,number,power=1,views=1,start='',automatic=false){
   selectCamera('film')
   if(!automatic)speed.value=paired?'.25':'1'
   const jumpTo=[...document.querySelectorAll('[data-cue]')].find(button=>button.dataset.cue===start)
-  if(start==='nasady'&&!garden)selectCamera('wings')
+  if(!garden&&(start==='nasady'||start==='zblizenie'))selectCamera(detail.dataset.shot)
   else if(jumpTo)jumpTo.click()
   else playFrom(paired&&!automatic?record.hit-.48:0,speed.value)
 }

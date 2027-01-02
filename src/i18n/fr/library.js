@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Anax empereur · Chasse au vol",
   fx5205Title:"Caloptéryx vierge · Éventail indigo",
   fx5206Title:"Luciole · Signal du crépuscule",
-  fx5207Title:"Chrysope verte · Berceau de soie"
+  fx5207Title:"Chrysope verte · Berceau de soie",
+  fx5208Title:"Mante orchidée · La fleur frappe",
+  fx5209Title:"Némoptère ibérique · Rubans en vol",
+  fx5210Title:"Phyllie géante · Une feuille fait un pas",
+  fx5211Title:"Perce-oreille commun · Éventails de soie",
+  fx5212Title:"Gerris · Tourbillons jumeaux",
+  fx5213Title:"Moro-sphinx · Nectar en vol stationnaire",
+  fx5214Title:"Fourmi coupe-feuille · Une passagère sur la feuille",
+  fx5215Title:"Bousier · Boussole céleste",
+  fx5216Title:"Éphémère commun · Danse verticale",
+  fx5217Title:"Courtilière commune · Sous les racines",
+  fx5218Title:"Puce des neiges · Quatre ressorts",
+  fx5219Title:"Trichoptère à fourreau spiralé · Grains de sable",
+  fx5220Title:"Embie · Un abri de soie",
+  fx5221Title:"Plécoptère d’hiver · Une voile vivante",
+  fx5222Title:"Termite de Floride · Du vol au tandem",
+  fx5223Title:"Ver luisant de Nouvelle-Zélande · Constellation vivante"
 }
 
 export const filters={

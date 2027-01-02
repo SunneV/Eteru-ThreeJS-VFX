@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Husarz władca · Łowy w powietrzu",
   fx5205Title:"Świtezianka dziewica · Wachlarz indygo",
   fx5206Title:"Świetlik · Sygnał o zmierzchu",
-  fx5207Title:"Złotook pospolity · Jedwabna kołyska"
+  fx5207Title:"Złotook pospolity · Jedwabna kołyska",
+  fx5208Title:"Modliszka storczykowa · Kwiat atakuje",
+  fx5209Title:"Nemoptera iberyjska · Wstęgi na zakręcie",
+  fx5210Title:"Liściec olbrzymi · Liść robi krok",
+  fx5211Title:"Skorek pospolity · Jedwabne wachlarze",
+  fx5212Title:"Nartnik · Dwa wiry",
+  fx5213Title:"Fruczak gołąbek · Nektar w locie",
+  fx5214Title:"Mrówka grzybiarka · Pasażerka na liściu",
+  fx5215Title:"Skarabeusz metaliczny · Niebiański kompas",
+  fx5216Title:"Jętka pospolita · Taniec w pionie",
+  fx5217Title:"Turkuć podjadek · Pod korzeniami",
+  fx5218Title:"Pośnieżek lodowcowy · Cztery sprężyny",
+  fx5219Title:"Larwa chruścika · Ziarenka piasku",
+  fx5220Title:"Nogoprządka · Jedwabne schronienie",
+  fx5221Title:"Widelnica zimowa · Żywy żagiel",
+  fx5222Title:"Termit florydzki · Z lotu do tandemu",
+  fx5223Title:"Arachnocampa luminosa · Żywy gwiazdozbiór"
 }
 
 export const filters={

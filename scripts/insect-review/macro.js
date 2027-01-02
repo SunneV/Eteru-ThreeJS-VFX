@@ -2,9 +2,10 @@ import {route,bell} from '../../src/shared/meadow/motion.js'
 import {tracks as bees} from './pollinators.js'
 import {tracks as beetles} from './beetles.js'
 import {tracks as veils} from './veils.js'
+import {tracks as orders} from './orders.js'
 import {pages} from './catalogue.js'
 
-const paths={...bees,...beetles,...veils}
+const paths={...orders,...bees,...beetles,...veils}
 
 // Seconds, framing distance, lateral shift, rise and depth relative to
 // the authored camera. Preserve its direction, including mirrored seeds.
@@ -71,14 +72,14 @@ const tracks={
 // per-frame camera objects. A time seek always lands on the same framing.
 export function closeUp(form,plan){
   const path=tracks[form],key=[1,0,0,0]
-  const wings=Object.hasOwn(pages,form)
+  const insect=Object.hasOwn(pages,form)
   return (t,frame)=>{
     if(!path)return
     const {eye,aim}=frame
     path(t,key)
     // A tall viewport needs more side room during a horizontal pass.
     // Keep at least the authored field of view when comparing two loads.
-    if(wings)frame.fitLens=Math.max(frame.fitLens??1,Math.min(1.77,1.26/key[0]))
+    if(insect)frame.fitLens=Math.max(frame.fitLens??1,Math.min(1.77,1.26/key[0]))
     for(let i=0;i<3;i++){
       const delta=key[i+1]*(i===0?plan.direction:1)
       eye[i]=aim[i]+delta+(eye[i]-aim[i])*key[0]

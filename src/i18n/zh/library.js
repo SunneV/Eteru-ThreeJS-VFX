@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"帝王蜻蜓 · 空中捕猎",
   fx5205Title:"蓝翅色蟌 · 靛蓝折扇",
   fx5206Title:"萤火虫 · 暮色信号",
-  fx5207Title:"普通草蛉 · 丝线摇篮"
+  fx5207Title:"普通草蛉 · 丝线摇篮",
+  fx5208Title:"兰花螳螂 · 花间一击",
+  fx5209Title:"伊比利亚旌蛉 · 回旋的飘带",
+  fx5210Title:"巨型叶子虫 · 迈步的叶子",
+  fx5211Title:"欧洲蠼螋 · 折叠的绢扇",
+  fx5212Title:"水黾 · 双涡",
+  fx5213Title:"蜂鸟鹰蛾 · 悬空吸蜜",
+  fx5214Title:"切叶蚁 · 叶片上的乘客",
+  fx5215Title:"蜣螂 · 星辰罗盘",
+  fx5216Title:"欧洲蜉蝣 · 升降之舞",
+  fx5217Title:"欧洲蝼蛄 · 树根之下",
+  fx5218Title:"雪蝎蛉 · 四根弹簧",
+  fx5219Title:"螺石蛾 · 细沙筑巢",
+  fx5220Title:"足丝蚁 · 丝织小屋",
+  fx5221Title:"冬日的石蝇 · 活的风帆",
+  fx5222Title:"佛罗里达暗翅白蚁 · 从分飞到结伴",
+  fx5223Title:"新西兰发光蕈蚊 · 活的星座"
 }
 
 export const filters={

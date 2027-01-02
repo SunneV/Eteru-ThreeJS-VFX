@@ -17,11 +17,14 @@ export function choreographedPack({key,cat=key,title,first,records,tags}){
     // their contiguous block and their existing variant numbers.
     const id=first===undefined?record.id:first+variant
     if(!Number.isSafeInteger(id)||id<1)throw Error('Missing catalog ID for '+short)
+    // Scale all impulses together so a tiny physical action can keep its
+    // timeline contact without kicking a macro lens like a heavy strike.
+    const gain=record.contactGain??1
     const strikes=[[hit,1.2,point,'impact'],...echoes].sort((a,b)=>a[0]-b[0])
     return {
       id,cat,kind:key,variant,short,name,element,inspiration:title,
       scaleTag:record.scale??'epic',keywords:record.reference?record.reference+' '+keywords:keywords,colors:[...colors],duration,loop:false,size:1,energy:1,mods:[],previewAt,
-      contacts:strikes.map(([t,power,spot,type])=>({at:t/duration,type,power,span:.2,x:spot[0],y:spot[1],point:[...spot]})),
+      contacts:strikes.map(([t,power,spot,type])=>({at:t/duration,type,power:power*gain,span:.2,x:spot[0],y:spot[1],point:[...spot]})),
       phases:phases.map(([t,label])=>[t/duration,label])
     }
   }

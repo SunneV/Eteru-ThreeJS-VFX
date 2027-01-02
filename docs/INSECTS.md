@@ -1,7 +1,7 @@
 # Insects, flowers and leaves
 
 Search for `insecta` or `owady` in the library. Each insect, flower and
-leaf has one catalog ID and one edition. The gallery groups 17 insects by
+leaf has one catalog ID and one edition. The gallery groups 33 insects by
 appearance and behaviour. The two plants have their own page and keep
 their existing IDs between the first three insects and the grasshopper.
 
@@ -26,6 +26,48 @@ their existing IDs between the first three insects and the grasshopper.
 | `?fx=5205&view=cinema` | 12.90 s | A beautiful demoiselle displays its indigo wings above a sedge leaf before taking off. |
 | `?fx=5206&view=cinema` | 13.12 s | A male firefly lights the leaf veins, flies low and flashes again on a rising turn. |
 | `?fx=5207&view=cinema` | 13.25 s | A green lacewing probes a leaf, then draws a thread up from the surface with an egg on top. |
+| `?fx=5208&view=cinema` | 12.40 s | An orchid mantis tracks a fly, clamps her forelegs and shakes a dew bead loose. |
+| `?fx=5209&view=cinema` | 12.35 s | The trailing wings of an Iberian spoonwing follow a turn after a visit to a flower. |
+| `?fx=5210&view=cinema` | 13.00 s | A giant leaf insect rocks with a twig and tests a new leaf before transferring its weight. |
+| `?fx=5211&view=cinema` | 12.80 s | An earwig bends its abdomen and unfolds two pleated hindwing fans from short covers. |
+| `?fx=5212&view=cinema` | 12.00 s | A water strider pushes against two dimples and leaves a pair of vortices behind. |
+| `?fx=5213&view=cinema` | 12.60 s | A hummingbird hawk-moth uncoils its proboscis in a hover and follows two moving flowers. |
+| `?fx=5214&view=cinema` | 13.40 s | A leafcutter ant cuts an arc, raises the piece and carries a smaller worker with it. |
+| `?fx=5215&view=cinema` | 13.80 s | A scarab rolls a ball backwards, changes footholds and turns on its summit. |
+| `?fx=5216&view=cinema` | 13.10 s | A mayfly dips its median filament into the water twice as the swarm rises. |
+| `?fx=5217&view=cinema` | 13.60 s | A mole cricket braces its feet, scatters soil and displaces a root. |
+| `?fx=5218&view=cinema` | 12.50 s | A snow scorpionfly gathers its legs, jumps twice and leaves tracks in fresh snow. |
+| `?fx=5219&view=cinema` | 13.50 s | A caddisfly larva collects grains for the lip of its coiled case. |
+| `?fx=5220&view=cinema` | 13.20 s | A webspinner crosses silk threads above her back with her forefeet, then retreats. |
+| `?fx=5221&view=cinema` | 12.50 s | A winter stonefly hoists its wings and sails on the water surface. |
+| `?fx=5222&view=cinema` | 13.60 s | A winged termite lands, sheds four wings and forms a tandem pair. |
+| `?fx=5223&view=cinema` | 13.70 s | A New Zealand glowworm lifts a trapped midge with six successive grips on the line. |
+
+## Sixteen orders in motion
+
+The studies above 5207 belong to five modules in
+[the insect pack](../src/packs/insects/). Each exports separate score and
+stage lists. ID order determines the saved variant. The [gallery](../scripts/insect-review/orders.js)
+groups the same studies by behaviour. Each has four actions and six detail cues.
+
+| Module | Examples and motion references |
+| --- | --- |
+| [mimics](../src/packs/insects/mimics/) | A [mantis](https://researchers.une.edu.au/en/publications/orchid-mantis-3/) hides its outline. The [strike](https://pubmed.ncbi.nlm.nih.gov/36596320/) transfers the fly to the grasping legs. A [leaf insect](https://www.tokyo-zoo.net/en/tama/encyclopedia/giant-leaf-insect/index.html) changes supports. |
+| [silks](../src/packs/insects/silks/) | Follow [spoonwing ribbons](https://onlinelibrary.wiley.com/doi/10.1002/mmnd.19960430111/full), a [hovering moth](https://elifesciences.org/articles/37606), the [mayfly swarm](https://pubmed.ncbi.nlm.nih.gov/41755759/) and [termite flight](https://ask.ifas.ufl.edu/publication/IN269). |
+| [burrows](../src/packs/insects/burrows/) | Watch [earwig folding](https://www.sciencedirect.com/science/article/pii/S1467803900000256), a [hitchhiking ant](https://bpb-us-w2.wpmucdn.com/web.sas.upenn.edu/dist/1/212/files/2017/04/linksvayer_et_al_2002_biotropica_function_of_hitchhiking-1u3hycz.pdf#page=1), a [beetle turning on its ball](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0030211) and [digging forelegs](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0204628). |
+| [brooks](../src/packs/insects/brooks/) | Compare [rowing](https://pubmed.ncbi.nlm.nih.gov/12904790/), [jumping on snow](https://pubmed.ncbi.nlm.nih.gov/21697428/), [case construction](https://www.journals.uchicago.edu/doi/10.2307/1467159) and [surface sailing](https://www.nature.com/articles/377332a0). |
+| [spinners](../src/packs/insects/spinners/) | Trace a [webspinner's forefoot strokes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4423565/) or a [glowworm's beaded fishing lines](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0162687). |
+
+These references informed silhouette and motion. The geometry, deformation
+and timings are procedural. The shared [prey rig](../src/packs/insects/prey/fly.js)
+accepts a world position from either predator. The mantis closes its tibiae
+against the spines on its forelegs. The larva winds in a pendulum whose
+free length changes after each grip. The droplets stay at a fixed distance
+from the lower end.
+
+A score can set `contactGain` to soften the contact impulses in a macro
+shot. It multiplies the main event and its echoes together. Event positions,
+timing and load remain independent. Existing scores default to one.
 
 ## Timing
 
@@ -35,7 +77,7 @@ their existing IDs between the first three insects and the grasshopper.
 | [Ladybird](../src/packs/insects/ladybird/motion.js) | 1.48 | 3.13–5.38 | Cases at 5.63, fans at 6.36 | 7.90 | Bank from 9.02 |
 | [Hornet](../src/packs/insects/hornet/motion.js) | 1.89 | 2.23–3.53 | Wings open at 3.53 | 3.97 | Dive from 5.49, skim from 6.69 to 7.47 |
 
-For the other insects the review reads cue lists for
+The original flight studies use cue lists for
 [bees and wasps](../scripts/insect-review/pollinators.js),
 [beetles](../scripts/insect-review/beetles.js),
 [dragonflies and lacewings](../scripts/insect-review/veils.js) and
@@ -129,7 +171,7 @@ These are motion references. The timings and the spring parameters are authored 
 Run `npm run review:insects` and open either page in `build/insect-review/`.
 Both pages play on entry and loop automatically. Open
 `insekty.html#gatunki` to see the thumbnails. Choose `Odtwórz wszystkie`
-to cycle through the four groups from the current insect at the selected
+to cycle through the eight groups from the current insect at the selected
 speed. A custom seed, load and paired view carry into the next cycle.
 Default seeds follow each species' library ID. Choosing a particular action
 or insect ends the tour. In Atelier each study links to its own film rating.
@@ -143,7 +185,13 @@ for the wing stroke on narrow screens. Choose `Pełny cykl` to return to
 the full film. Other angles include the
 side, top, underside and orbit. Drag to inspect any angle.
 
-In the insect gallery, choose `Skrzydła` to follow the wing bases.
+Filter the gallery by Polish or Latin name, movement or ID. For example,
+`ssawka`, `Macroglossum` and `#5213` find the same moth. Enter opens the first
+match. Escape clears the filter. Searching preserves tour order.
+
+In the 16 behaviour studies the [detail button](../scripts/insect-review/detail.js)
+names the main action. A short arc follows that action on the macro rail.
+For the original 17 flight studies, choose `Skrzydła` to follow the wing bases.
 The first tap starts just before the motion at quarter speed. Tap the
 active button again to replay it at the selected speed. Returning from
 another lens preserves the current time and pause state. The [lens](../scripts/insect-review/wing-view.js)
@@ -166,6 +214,10 @@ The camera crops the tips deliberately. Choose `Góra` for the whole span.
 | `kwiaty.html#5192/5192/1/1/detal-lot-platkow` | Detached outer petals |
 | `kwiaty.html#5193/5193/1/1/detal-oderwanie` | The tip sheds the last bead |
 | `kwiaty.html#5193/5193/1/1/detal-korona-wody` | Splash crown at quarter speed |
+| `insekty.html#5208/5208/1/1/zblizenie` | Mantis strike in slow motion |
+| `insekty.html#5211/5211/1/1/zblizenie` | Earwig hindwings unfolding |
+| `insekty.html#5213/5213/1/1/detal-ssawka` | The moth's proboscis |
+| `insekty.html#5223/0/1/2/zblizenie` | The same seed at both loads on a fishing line |
 | `insekty.html#5189/5189/1/2` | Two loads just before the bee pushes off |
 
 The first three fields are ID, unsigned 32-bit seed and load multiplier.
@@ -180,7 +232,9 @@ These two shelves grow independently. IDs can have gaps within either shelf.
 Append the score to [the insect list](../src/packs/insects/list.js) or
 [the plant list](../src/packs/meadow/list.js), register its stage in that
 pack's `runtime.js` and add a row in the [insect](../scripts/insect-review/catalogue.js)
-or [plant](../scripts/insect-review/plants.js) review. Keep catalog data
+or [plant](../scripts/insect-review/plants.js) review. Each behaviour study
+needs a focus time, a short label, a macro track and an entry in
+[the arc table](../scripts/insect-review/detail.js). Keep catalog data
 independent from rendering code. See [EXTENDING.md](EXTENDING.md) for
 IDs, translations and previews. Run the insect and meadow tests with
 `VFX_BROWSER_TESTS=1` for seeded replay, geometry budgets, contacts and WebGL.

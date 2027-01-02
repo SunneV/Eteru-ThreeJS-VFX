@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Libellula imperatore · Caccia aerea",
   fx5205Title:"Damigella vergine · Ventaglio indaco",
   fx5206Title:"Lucciola · Segnale al crepuscolo",
-  fx5207Title:"Crisopa verde · Culla di seta"
+  fx5207Title:"Crisopa verde · Culla di seta",
+  fx5208Title:"Mantide orchidea · Il fiore colpisce",
+  fx5209Title:"Nemottera iberica · Nastri in volo",
+  fx5210Title:"Insetto foglia gigante · Una foglia fa un passo",
+  fx5211Title:"Forbicina comune · Ventagli di seta",
+  fx5212Title:"Gerride · Vortici gemelli",
+  fx5213Title:"Sfinge colibrì · Nettare in volo",
+  fx5214Title:"Formica tagliafoglie · Una passeggera sulla foglia",
+  fx5215Title:"Scarabeo stercorario · Bussola celeste",
+  fx5216Title:"Effimera comune · Danza verticale",
+  fx5217Title:"Grillotalpa · Sotto le radici",
+  fx5218Title:"Mosca scorpione delle nevi · Quattro molle",
+  fx5219Title:"Tricottero dall’astuccio a spirale · Granelli di sabbia",
+  fx5220Title:"Embiottero · Un rifugio di seta",
+  fx5221Title:"Plecottero invernale · Una vela viva",
+  fx5222Title:"Termite della Florida · Dal volo alla marcia in coppia",
+  fx5223Title:"Verme luminoso della Nuova Zelanda · Costellazione vivente"
 }
 
 export const filters={

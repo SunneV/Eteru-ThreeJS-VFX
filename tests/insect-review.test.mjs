@@ -20,7 +20,7 @@ import {cueKey,validSeed,studyLink,readLink} from '../scripts/insect-review/link
 
 test('the gallery and continuous tour visit every published insect once, without the plant IDs',()=>{
   const rows=lineup(insects.collection,animals,pack.catalog(),insects.pages)
-  assert.equal(new Set(rows.map(r=>r.group)).size,4)
+  assert.equal(new Set(rows.map(r=>r.group)).size,8)
   assert.deepEqual(rows.map(r=>r.id).sort((a,b)=>a-b),animals.map(r=>r.id))
   for(const {form,id} of animals){
     const row=rows.find(entry=>entry.id===id)
@@ -51,7 +51,10 @@ test('each study has four actions and six detail cues inside its own cycle',()=>
           keys.add(key)
         }
       }
-      if(book===insects)for(const action of ['start','ladowanie','lot','chodzenie'])assert.ok(keys.has(action))
+      if(book===insects&&page.focus){
+        assert.ok(page.focus.label&&page.focus.at>0&&page.focus.at<duration)
+        assert.ok(page.title&&page.story&&page.mass)
+      }else if(book===insects)for(const action of ['start','ladowanie','lot','chodzenie'])assert.ok(keys.has(action))
     }
   }
 })
@@ -202,5 +205,31 @@ test('browser: tap a wing root close-up, seek and compare without changing seeds
   await waitFor("document.getElementById('status').hidden")
   assert.equal(await run("document.querySelector('[data-shot=wings]')===null"),true)
   assert.equal(await run("document.getElementById('frames').hidden"),true)
+  assert.deepEqual(page.errors,[])
+})
+
+test('browser: find a behaviour, compare it and reopen the same close-up with seed zero',browserTest,async t=>{
+  const {gallery,page,run,waitFor}=await openReview(t)
+  const href=pathToFileURL(join(gallery,'insekty.html')).href
+  await page.goto(href)
+  await run("window.el=id=>document.getElementById(id);true")
+  await waitFor("el('status').hidden")
+  assert.equal(await run("el('species').value"),'5208')
+  await run("el('find').value='ssawka';el('find').dispatchEvent(new Event('input'));true")
+  assert.equal(await run("el('total').textContent"),'1 z 33')
+  await run("el('find').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));true")
+  await waitFor("el('species').value==='5213'")
+  assert.equal(await run("el('subject').textContent"),'Ssawka')
+  await run("el('find').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));el('detail').click();true")
+  assert.equal(await run("el('total').textContent"),'33 w 3D')
+  assert.equal(await run('location.hash'),studyLink(5213,5213,1,false,'zblizenie'))
+  const link=studyLink(5223,0,1.6,true,'zblizenie')
+  await run('location.hash='+JSON.stringify(link)+';true')
+  await waitFor("el('species').value==='5223'&&el('detail').getAttribute('aria-pressed')==='true'")
+  assert.deepEqual(await run("[el('subject').textContent,el('seed').value,el('speed').value,el('compare').getAttribute('aria-pressed')]"),
+    ['Połów','0','.25','true'])
+  assert.equal(await run('location.hash'),link)
+  await run("document.querySelector('[data-shot=film]').click();true")
+  assert.equal(await run('location.hash'),studyLink(5223,0,1.6,true))
   assert.deepEqual(page.errors,[])
 })

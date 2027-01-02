@@ -1,4 +1,5 @@
 import {studyLink} from './links.js'
+import {matcher,filterGallery} from './finder.js'
 
 // One ordering for keyboard navigation, the selector, the image gallery
 // and continuous playback, even when catalog IDs belong to other packs.
@@ -7,7 +8,8 @@ export function lineup(collection,records,catalogue,pages){
   return collection.flatMap(([group,...species])=>species.map(([name,form])=>{
     const preset=byName.get(form)
     if(!preset||!pages[form])throw Error('Missing insect or plant study '+form)
-    return {group,name,id:preset.id,latin:pages[form].latin}
+    const row={group,name,id:preset.id,latin:pages[form].latin}
+    return {...row,matches:matcher(row,pages[form])}
   }))
 }
 
@@ -58,7 +60,7 @@ export function navigatorFor(rows,open,cycle){
     list.append(li)
     links.push(li.firstChild)
   }
-  get('total').textContent=rows.length+' w 3D'
+  filterGallery(rows,links)
   const move=step=>rows[(index+step+rows.length)%rows.length]
   function mode(on){
     touring=on
@@ -92,5 +94,5 @@ export function navigatorFor(rows,open,cycle){
     cycle(move(1).id)
     return true
   }
-  return {select,advance,stop:()=>mode(false)}
+  return {first:rows[0].id,select,advance,stop:()=>mode(false)}
 }

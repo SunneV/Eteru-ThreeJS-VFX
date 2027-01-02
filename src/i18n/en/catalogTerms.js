@@ -435,5 +435,21 @@ export default {
   fx5204Title:"Emperor Dragonfly · Aerial Hunt",
   fx5205Title:"Beautiful Demoiselle · Indigo Fan",
   fx5206Title:"Firefly · Dusk Signal",
-  fx5207Title:"Green Lacewing · Silken Cradle"
+  fx5207Title:"Green Lacewing · Silken Cradle",
+  fx5208Title:"Orchid Mantis · A Flower Strikes",
+  fx5209Title:"Iberian Spoonwing · Turning Ribbons",
+  fx5210Title:"Giant Leaf Insect · A Leaf Takes a Step",
+  fx5211Title:"European Earwig · Hinged Silk",
+  fx5212Title:"Water Strider · Twin Vortices",
+  fx5213Title:"Hummingbird Hawk-moth · Siphon Flight",
+  fx5214Title:"Leafcutter Ant · A Passenger on a Leaf",
+  fx5215Title:"Dung Beetle · Celestial Compass",
+  fx5216Title:"Common Mayfly · Vertical Dance",
+  fx5217Title:"European Mole Cricket · Under the Roots",
+  fx5218Title:"Snow Scorpionfly · Four Springs",
+  fx5219Title:"Snailcase Caddisfly · Grains of Sand",
+  fx5220Title:"Webspinner · A Room of Silk",
+  fx5221Title:"Winter Stonefly · A Living Sail",
+  fx5222Title:"Florida Darkwinged Termite · Flight to Tandem",
+  fx5223Title:"New Zealand Glowworm · A Living Constellation"
 }

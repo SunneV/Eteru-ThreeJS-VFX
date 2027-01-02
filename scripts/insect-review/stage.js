@@ -15,7 +15,7 @@ export function study(canvas,manual,{render,camera:rail}){
   controls.minDistance=1.6
   controls.maxDistance=28
   controls.autoRotateSpeed=1.02
-  let studies=[],settings,focus,wings,shot='film',dirty=true,stacked=false
+  let studies=[],settings,focus,detail,shot='film',dirty=true,stacked=false
   controls.addEventListener('change',()=>{dirty=true})
   controls.addEventListener('start',()=>{
     shot='manual'
@@ -50,7 +50,7 @@ export function study(canvas,manual,{render,camera:rail}){
     }
     dirty=true
   }
-  function load(preset,seed,power,compare,focusAt,wingAt){
+  function load(preset,seed,power,compare,focusAt,inspect){
     focus=focusAt
     for(const {root,tick} of studies){
       tick.dispose?.()
@@ -58,7 +58,7 @@ export function study(canvas,manual,{render,camera:rail}){
     }
     settings={...preset,viewMode:'cinema',lod:0,density:1,seed}
     const levels=compare?[.4,1.6]:[power]
-    wings=wingAt?.(levels)
+    detail=inspect?.(levels,cinema)
     const resized=levels.length!==studies.length
     studies=levels.map(hitPower=>{
       const root=new Group(),scene=new Scene()
@@ -68,7 +68,7 @@ export function study(canvas,manual,{render,camera:rail}){
     })
     if(resized)resize()
     dirty=true
-    return wings?.at
+    return detail?.at
   }
   // One camera for both loads. Scissors isolate depth and colour clears
   // without introducing a second WebGL context or animation loop.
@@ -88,11 +88,15 @@ export function study(canvas,manual,{render,camera:rail}){
       renderer.render(scene,camera)
     }
   }
+  function cinema(t){
+    return rail.frame(settings,t/settings.duration)
+  }
   function frame(t,elapsed,playing){
     if(shot==='orbit')controls.update(elapsed)
     if(!playing&&!dirty)return
-    if(shot==='film'||shot==='macro'||shot==='wings'){
-      const framing=shot==='wings'?wings.frame(t):rail.frame(settings,t/settings.duration)
+    const inspecting=shot==='wings'||shot==='focus'
+    if(shot==='film'||shot==='macro'||inspecting){
+      const framing=inspecting?detail.frame(t):cinema(t)
       if(shot==='macro')focus(t,framing)
       const {eye,aim,lens,fitLens}=framing
       controls.target.fromArray(aim)

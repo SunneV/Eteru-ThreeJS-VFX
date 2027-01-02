@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Libélula emperador · Caza en el aire",
   fx5205Title:"Caballito del diablo · Abanico añil",
   fx5206Title:"Luciérnaga · Señal al anochecer",
-  fx5207Title:"Crisopa verde · Cuna de seda"
+  fx5207Title:"Crisopa verde · Cuna de seda",
+  fx5208Title:"Mantis orquídea · La flor ataca",
+  fx5209Title:"Duende ibérico · Cintas al viento",
+  fx5210Title:"Insecto hoja gigante · Una hoja da un paso",
+  fx5211Title:"Tijereta europea · Abanicos de seda",
+  fx5212Title:"Zapatero · Remolinos gemelos",
+  fx5213Title:"Esfinge colibrí · Néctar al vuelo",
+  fx5214Title:"Hormiga cortadora de hojas · Una pasajera sobre la hoja",
+  fx5215Title:"Escarabajo pelotero · Brújula celeste",
+  fx5216Title:"Efímera común · Danza vertical",
+  fx5217Title:"Grillotopo europeo · Bajo las raíces",
+  fx5218Title:"Mosca escorpión de las nieves · Cuatro resortes",
+  fx5219Title:"Tricóptero de estuche espiral · Granos de arena",
+  fx5220Title:"Embióptero · Un refugio de seda",
+  fx5221Title:"Plecóptero de invierno · Una vela viva",
+  fx5222Title:"Termita de Florida · Del vuelo al tándem",
+  fx5223Title:"Gusano luminoso de Nueva Zelanda · Constelación viva"
 }
 
 export const filters={

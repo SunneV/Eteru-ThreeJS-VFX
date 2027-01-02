@@ -12,7 +12,7 @@ import {rig} from '../src/packs/insects/bee/rig.js'
 import {disc,land,lift} from '../src/packs/insects/bee/score.js'
 import {suite} from './lib/choreography.mjs'
 
-suite({kind:'insects',term:'insecta',count:17,records,forms,
+suite({kind:'insects',term:'insecta',count:33,records,forms,
   textureOwners:['rosechafer','stagbeetle','rhinoceros','firefly']})
 
 test('there is one edition of every insect',()=>{

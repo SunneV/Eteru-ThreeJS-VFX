@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"İmparator yusufçuk · Havada av",
   fx5205Title:"Kız böceği · Çivit mavisi yelpaze",
   fx5206Title:"Ateş böceği · Alacakaranlık işareti",
-  fx5207Title:"Yeşil dantel kanat · İpek beşik"
+  fx5207Title:"Yeşil dantel kanat · İpek beşik",
+  fx5208Title:"Orkide peygamberdevesi · Çiçeğin hamlesi",
+  fx5209Title:"İber kaşık kanadı · Kıvrılan kurdeleler",
+  fx5210Title:"Dev yaprak böceği · Adım atan yaprak",
+  fx5211Title:"Avrupa kulağakaçanı · Katlanan ipek",
+  fx5212Title:"Su koşucusu · İkiz girdaplar",
+  fx5213Title:"Sinek kuşu güvesi · Havada bir yudum",
+  fx5214Title:"Yaprak kesen karınca · Yapraktaki yolcu",
+  fx5215Title:"Gübre böceği · Yıldız pusulası",
+  fx5216Title:"Birgün sineği · Dikey dans",
+  fx5217Title:"Avrupa danaburnu · Köklerin altında",
+  fx5218Title:"Kar akrep sineği · Dört yay",
+  fx5219Title:"Sarmal evcikli böcek · Kum taneleri",
+  fx5220Title:"Ağören · İpekten oda",
+  fx5221Title:"Kış taş sineği · Canlı yelken",
+  fx5222Title:"Florida’nın koyu kanatlı termiti · Uçuştan takibe",
+  fx5223Title:"Yeni Zelanda ışık kurdu · Canlı takımyıldız"
 }
 
 export const filters={

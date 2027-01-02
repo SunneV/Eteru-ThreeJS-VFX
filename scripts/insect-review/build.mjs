@@ -29,7 +29,7 @@ await writeFile(path.join(target,'insects/review.css'),style)
 const page=html.replace(/insects\/review\.(js|css)/g,url=>url+'?v='+stamp)
 const studies=[
   {file:'insekty.html',book:'insects',title:'Insekty',choose:'Wybierz owada',
-    heading:'Gatunki',study:'Studium lotu',collection:insects},
+    heading:'Gatunki',study:'Studium zachowań',collection:insects},
   {file:'kwiaty.html',book:'meadow',title:'Kwiaty i liście',choose:'Wybierz roślinę',
     heading:'Rośliny',study:'Studium ruchu',collection:meadow}
 ]

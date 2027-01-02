@@ -1,12 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Euler,Vector3} from 'three'
-import {records} from '../src/packs/insects/list.js'
+import {records as animals} from '../src/packs/insects/list.js'
 import {forms} from '../src/packs/insects/runtime.js'
 import {wingView} from '../scripts/insect-review/wing-view.js'
 import {wingMotion} from '../scripts/insect-review/wing-motion.js'
+import {pages} from '../scripts/insect-review/catalogue.js'
+
+const records=animals.filter(({form})=>!pages[form].focus)
 
 test('each wing shot starts at rest just before visible articulation and seeks reversibly',()=>{
+  assert.equal(records.length,17)
   const keys=['left','slot','leading','drive','spread','fold']
   for(const record of records){
     const {form,id,duration}=record,plan=forms[form].plan(id)

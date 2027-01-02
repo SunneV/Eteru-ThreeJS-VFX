@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Óriás szitakötő · Légi vadászat",
   fx5205Title:"Kisasszony-szitakötő · Indigólegyező",
   fx5206Title:"Szentjánosbogár · Alkonyi fényjel",
-  fx5207Title:"Közönséges fátyolka · Selyembölcső"
+  fx5207Title:"Közönséges fátyolka · Selyembölcső",
+  fx5208Title:"Orchideamanó · A virág lecsap",
+  fx5209Title:"Ibériai kardszárnyú-fátyolka · Két lebegő szalag",
+  fx5210Title:"Óriás vándorló levél · Lép egyet a levél",
+  fx5211Title:"Közönséges fülbemászó · Selyemlegyezők",
+  fx5212Title:"Molnárpoloska · Két örvény",
+  fx5213Title:"Kacsafarkú szender · Nektár röptében",
+  fx5214Title:"Levélvágó hangya · Utas a levélen",
+  fx5215Title:"Galacsinhajtó bogár · Égi iránytű",
+  fx5216Title:"Tarka kérész · Tánc fel és le",
+  fx5217Title:"Lótücsök · A gyökerek alatt",
+  fx5218Title:"Fekete hótücsök · Négy rugó",
+  fx5219Title:"Tegzeslárva · Homokszemek",
+  fx5220Title:"Szövőlábú · Selyemrejtek",
+  fx5221Title:"Téli álkérész · Élő vitorla",
+  fx5222Title:"Floridai termesz · Repülés után párban",
+  fx5223Title:"Új-zélandi gombaszúnyog · Élő csillagkép"
 }
 
 export const filters={

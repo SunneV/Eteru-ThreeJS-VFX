@@ -435,7 +435,23 @@ export const catalogTerms={
   fx5204Title:"Libélula-imperador · Caça aérea",
   fx5205Title:"Donzelinha · Leque índigo",
   fx5206Title:"Pirilampo · Sinal ao anoitecer",
-  fx5207Title:"Crisopa-verde · Berço de seda"
+  fx5207Title:"Crisopa-verde · Berço de seda",
+  fx5208Title:"Louva-a-deus-orquídea · A flor ataca",
+  fx5209Title:"Neuróptero-de-duas-penas · Fitas ao vento",
+  fx5210Title:"Inseto-folha-gigante · Uma folha dá um passo",
+  fx5211Title:"Bicha-cadela · Leques de seda",
+  fx5212Title:"Alfaiate · Dois remoinhos",
+  fx5213Title:"Esfinge-colibri · Néctar em pleno voo",
+  fx5214Title:"Formiga-cortadeira · Uma passageira na folha",
+  fx5215Title:"Escaravelho-bosteiro · Bússola celeste",
+  fx5216Title:"Efémera-comum · Dança vertical",
+  fx5217Title:"Ralo · Sob as raízes",
+  fx5218Title:"Mosca-escorpião-das-neves · Quatro molas",
+  fx5219Title:"Tricóptero de estojo em espiral · Grãos de areia",
+  fx5220Title:"Embióptero · Um abrigo de seda",
+  fx5221Title:"Plecóptero de inverno · Uma vela viva",
+  fx5222Title:"Térmita da Florida · Do voo à marcha a dois",
+  fx5223Title:"Verme-luminoso da Nova Zelândia · Constelação viva"
 }
 
 export const filters={
