@@ -76,13 +76,14 @@ export function createEditorDocuments({session,clock,timeline,selection,projects
     if(scene||resolved.level==='composition')timeline.setNle(true)
     timeline.clear()
     clock.time=startSec>0?Math.min(clock.lengthOf()-.000015,startSec):0
-    if(scene)await stage.prewarm?.(progress,clock.time)
-    if(!valid())return false
+    // Install the final HUD while the scene loader still owns the clock.
+    // The browser can lay out and rasterize the timeline during compilation.
     clock.playing=true
     clock.now=0
     stage.invalidate?.()
     onInstalled(false)
-    return true
+    if(scene)await stage.prewarm?.(progress,clock.time)
+    return valid()
   }
   async function editDocument(next){
     if(session.disposed)return false

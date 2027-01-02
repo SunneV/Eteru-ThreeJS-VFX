@@ -44,6 +44,7 @@ export const smoothEdges=`
 
 const sampling=`
     uniform sampler2D image,m1,m2,m3,m4;
+    uniform bool pixelCenters;
     uniform vec2 inv;
     uniform float exposure,glare,hot,phase,alphaMode,mode,impact,rush,fringe,softness,facets,sat,grade,vignette,outline,bands,economy,whiteout,bloomSpike,exposureBoost,impactInk,inkFlip,fadeBlack;
     ${contactStreak}
@@ -70,7 +71,9 @@ const sampling=`
     }`
 
 const lens=`
-      vec2 uv=rippled(screenUV);
+      // Lock directed captures to pixel centers before lens distortion. Even a
+      // sub-texel interpolation difference can cross an HDR conversion boundary.
+      vec2 uv=rippled(pixelCenters?gl_FragCoord.xy*inv:screenUV);
       if(impact>.001){
         vec2 d=uv-.5;
         float r=length(d);

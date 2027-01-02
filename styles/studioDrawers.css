@@ -346,8 +346,37 @@ body.noHud #nodeGraphDrawer{display:none}
 #soloBanner .soloTag{font-weight:900;color:var(--accent);white-space:nowrap}
 #soloBanner .soloName{font-weight:780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 #soloBanner .seg{height:24px;padding:0 8px;font-size:.7rem;border-radius:999px;flex:none}
-#loader .sceneLoading{display:grid;gap:12px;width:min(440px,88vw);justify-items:center}
-#loader .sceneLoading img{width:100%;height:min(240px,44dvh);object-fit:cover;border-radius:12px;box-shadow:0 6px 24px #0003}
-#loader .sceneLoading b{font-size:clamp(22px,5vw,32px);line-height:1.15;overflow-wrap:anywhere;max-width:100%}
-#loader .sceneLoading [role=status]{font-size:14px;font-weight:750}
-#loader progress{width:min(260px,70vw);height:6px;accent-color:var(--accent)}
+/* GPU preparation lives above the canvas. A new pick can replace a pending one. */
+#loader:has(.sceneLoading){background:radial-gradient(ellipse at 50% 43%,#2c3a42fc,#0b131afc)}
+#loader.effectSwitch{pointer-events:none;background:radial-gradient(ellipse at center,#10192088,transparent 70%)}
+#loader .sceneLoading{
+  display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:5px 16px;
+  width:min(430px,100%);padding:17px 19px;text-align:start;color:#fff4d9;
+  background:linear-gradient(120deg,#26343dfc,#111b23fa 80%);border:1px solid #efd19766;
+  border-radius:14px;box-shadow:inset 0 1px #fff1,0 12px 45px #050b134d
+}
+#loader .loadMark{
+  position:relative;display:grid;place-items:center;grid-row:1/4;aspect-ratio:1;
+  background:radial-gradient(ellipse,#d8bb7b35,transparent 68%)
+}
+#loader .loadMark::before{
+  content:"";width:55%;aspect-ratio:1;background:linear-gradient(125deg,#fff3ca 30%,#e0ad5b);
+  clip-path:polygon(50% 0,60% 38%,100% 50%,60% 62%,50% 100%,40% 62%,0 50%,40% 38%)
+}
+#loader .loadMark::after{
+  content:"";position:absolute;inset:0;border-radius:50%;border:1px solid #ecce9440;
+  border-top:2px solid #ffdc94;animation:spin 1.4s linear infinite
+}
+#loader .loadMark img{position:absolute;width:86%;height:86%;border-radius:50%;object-fit:cover}
+#loader .sceneLoading b{font-size:clamp(18px,3vw,23px);line-height:1.12;overflow-wrap:anywhere}
+#loader .sceneLoading [role=status]{font-size:13px;font-weight:690;line-height:1.3;color:#d1dce3;overflow-wrap:anywhere}
+#loader progress{appearance:none;display:block;width:100%;height:4px;margin-top:3px;border:0;border-radius:4px;overflow:hidden;background:#40505a}
+#loader progress::-webkit-progress-bar{background:transparent}
+#loader progress::-webkit-progress-value{background:linear-gradient(90deg,#d4a361,#ffe1a0)}
+#loader progress::-moz-progress-bar{background:#ffdc94}
+@media(max-width:480px){
+  #loader .sceneLoading{grid-template-columns:44px minmax(0,1fr);gap:5px 12px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  #loader .loadMark::after,#loader i{animation:none}
+}

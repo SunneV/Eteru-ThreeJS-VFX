@@ -63,7 +63,7 @@ export function createFilm(renderer){
     impactInk:u(0),inkFlip:u(0),fadeBlack:u(0)
   })
   const pen=()=>({...grade(),anchor:u(new T.Vector2(.5,.5)),accent:u(new T.Color())})
-  const final=pass(grade(),finalGrade)
+  const final=pass({...grade(),pixelCenters:u(false)},finalGrade)
   const inkPass=pass(pen(),illustration(true))
   const cartoon=pass(pen(),illustration(false))
   const point=new T.Vector3(),center=new T.Vector3()
@@ -136,6 +136,7 @@ export function createFilm(renderer){
     const illustrated=flat||ink,eco=s.quality==='eco'
     const output=flat?cartoon:ink?inkPass:final
     const a=output.uniforms
+    if(!illustrated)a.pixelCenters.value=!!post.pixelCenters
     a.image.value=prev.texture
     a.inv.value.set(1/w,1/h);a.exposure.value=(s.exposure??1)*(post.exposureBoost??1);a.glare.value=(s.bloom??.75)+(post.bloomSpike??0)
     a.whiteout.value=black?0:post.whiteout??0
@@ -223,5 +224,36 @@ export function createFilm(renderer){
       renderer.setRenderTarget(previous)
     }
   }
-  return {draw,dispose,prepare}
+  // Link the selected grade alongside the stage, including the reduction
+  // pass which can be absent while the opening picture fades from black.
+  function preparePasses({style,soft}){
+    const previous=renderer.getRenderTarget(),material=quad.material
+    const flat=style==='cartoon'||style==='toon',ink=style==='ink'
+    try{
+      quad.material=flat||ink?inkReduce:down
+      renderer.setRenderTarget(frame)
+      renderer.compile(quad,cam)
+      quad.material=flat?cartoon:ink?inkPass:final
+      renderer.setRenderTarget(null)
+      renderer.compile(quad,cam)
+    }finally{
+      quad.material=material
+      renderer.setRenderTarget(previous)
+    }
+    // Exercise the real framebuffer and soft-particle depth copy, even
+    // when the first transparent particles enter later in the shot.
+    function upload(scene,camera){
+      // The HUD can finish resizing the canvas while programs are linking.
+      renderer.getDrawingBufferSize(dims)
+      frame.setSize(dims.x,dims.y)
+      const viewport=frame.viewport.clone()
+      try{
+        frame.viewport.set(0,0,48,27)
+        renderer.setRenderTarget(frame)
+        particles.render(scene,camera,soft)
+      }finally{frame.viewport.copy(viewport)}
+    }
+    return {target:frame,upload}
+  }
+  return {draw,dispose,prepare,preparePasses}
 }

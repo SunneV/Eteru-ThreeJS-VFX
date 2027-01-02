@@ -1,4 +1,4 @@
-import {Group,WebGLRenderTarget} from 'three'
+import {Group,Vector4,WebGLRenderTarget} from 'three'
 
 const nextFrame=()=>typeof requestAnimationFrame==='function'?new Promise(resolve=>requestAnimationFrame(resolve)):Promise.resolve()
 
@@ -19,46 +19,91 @@ export function visibleMaterials(scene){
   return source
 }
 
-// Compile and upload against the same linear output as the film pass.
-// Compiling for the canvas first would build a second set of shader variants.
-export async function warmScene(renderer,scene,camera,group,progress,signal){
+// A newer pick need not wait for an obsolete fetch or shader link.
+export async function untilReady(work,signal){
+  if(!signal)return work
+  let stop
+  const cancelled=new Promise(resolve=>{stop=resolve})
+  if(signal.aborted)stop()
+  else signal.addEventListener('abort',stop,{once:true})
+  try{return await Promise.race([work,cancelled])}
+  finally{signal.removeEventListener('abort',stop)}
+}
+
+// The driver may still be uploading buffers or specializing the pipeline
+// after render() returns. Wait for this frame, without blocking the browser.
+export async function awaitFrame(renderer,signal){
+  const gl=renderer.getContext?.()
+  if(signal.aborted||!gl?.fenceSync||gl.isContextLost())return
+  const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  if(!fence)return
+  try{
+    gl.flush()
+    for(let i=0;i<600;i++){
+      await nextFrame()
+      if(signal.aborted||gl.isContextLost())return
+      const result=gl.clientWaitSync(fence,0,0)
+      if(result===gl.ALREADY_SIGNALED||result===gl.CONDITION_SATISFIED)return
+      if(result===gl.WAIT_FAILED)throw Error('GPU frame preparation failed')
+    }
+    throw Error('Timed out waiting for the first frame')
+  }finally{gl.deleteSync(fence)}
+}
+
+// Linear film passes and direct canvas draws have different shader keys.
+// Draw into a tiny matching target or a single pixel under the loader.
+export async function warmScene(renderer,scene,camera,group,progress,signal,{film=true,actor}={}){
   if(signal?.aborted)return
-  const target=new WebGLRenderTarget(48,27)
+  const temporary=film&&!film.target?new WebGLRenderTarget(48,27):null
+  const target=film?.target??temporary
   const previous=renderer.getRenderTarget()
-  const hidden=[],culled=[]
+  const hidden=[],culled=[],textures=new Set()
   let restored=false
-  // The scene may be replaced or disposed while the driver compiles.
-  // Restore immediately, before the next stage starts using the renderer.
+  function expose(object){
+    // A take can swap pose maps as it plays. Only the opening pair is
+    // bound to its materials now. Ownership stays with the emitter.
+    if(object.userData.warmTextures){
+      for(const texture of object.userData.warmTextures())textures.add(texture)
+    }
+    if(!object.visible)hidden.push(object)
+    if(object.frustumCulled)culled.push(object)
+    object.visible=true
+    object.frustumCulled=false
+  }
+  // Release the renderer immediately when another selection takes over,
+  // even if the driver is still linking the abandoned effect.
   function restore(){
     if(restored)return
     restored=true
     renderer.setRenderTarget(previous)
     for(const object of hidden)object.visible=false
     for(const object of culled)object.frustumCulled=true
-    target.dispose()
+    temporary?.dispose()
   }
   signal?.addEventListener('abort',restore,{once:true})
   try{
     progress('shaders')
     await nextFrame()
     if(signal?.aborted)return
-    group.traverse(object=>{
-      if(!object.visible)hidden.push(object)
-      if(object.frustumCulled)culled.push(object)
-      object.visible=true
-      object.frustumCulled=false
-    })
+    group.traverse(expose)
+    actor?.traverse(expose)
     renderer.setRenderTarget(target)
     const source=hasHiddenBranch(scene)?visibleMaterials(scene):scene
     const lighting=source===scene?undefined:scene
-    if(renderer.compileAsync)await renderer.compileAsync(source,camera,lighting)
+    if(renderer.compileAsync)await untilReady(renderer.compileAsync(source,camera,lighting),signal)
     else renderer.compile(source,camera,lighting)
     if(signal?.aborted)return
     progress('upload')
     await nextFrame()
     if(signal?.aborted)return
+    for(const texture of textures)renderer.initTexture(texture)
     renderer.shadowMap.needsUpdate=true
-    renderer.render(scene,camera)
+    if(film?.upload)return film.upload(scene,camera)
+    const viewport=target?null:renderer.getViewport(new Vector4())
+    try{
+      if(viewport)renderer.setViewport(0,0,1,1)
+      renderer.render(scene,camera)
+    }finally{if(viewport)renderer.setViewport(viewport)}
   }finally{
     signal?.removeEventListener('abort',restore)
     restore()

@@ -137,7 +137,7 @@ export function createThumbEngine({
   const attachments=new WeakMap()
   const stats={rendered:0,cacheHits:0,idbHits:0,dropped:0,ticks:0}
   const queue=createThumbQueue({Observe,kick,stats})
-  let scheduled=false,staged=null,running=false,disposed=false,generation=0
+  let scheduled=false,staged=null,running=false,disposed=false,generation=0,deferred=false
 
   function revoke(url){
     if(typeof url==='string'&&url.startsWith('blob:'))globalThis.URL?.revokeObjectURL?.(url)
@@ -158,8 +158,16 @@ export function createThumbEngine({
     }
   }
 
+  // A second WebGL context can stall the player while compiling a rail
+  // thumbnail. Keep cache hits live and park only the render queue.
+  function defer(value){
+    if(deferred===value)return
+    deferred=value
+    if(!value)kick()
+  }
+
   function kick(){
-    if(disposed||scheduled||(!staged&&!queue.firstVisible()))return
+    if(disposed||deferred||scheduled||(!staged&&!queue.firstVisible()))return
     scheduled=true
     schedule(step)
   }
@@ -168,6 +176,7 @@ export function createThumbEngine({
     // The rail and the library share a canvas. Never start a second render
     // while a pack import, shader compile or WebP encode is pending.
     if(disposed||running)return
+    if(deferred){scheduled=false;return}
     running=scheduled=true
     try{await renderNext()}finally{
       running=scheduled=false
@@ -183,10 +192,12 @@ export function createThumbEngine({
       const job=staged?.job??queue.nextJob()
       if(!job)return
       try{
-        if(!staged){
+        if(!staged?.prep){
+          staged=null
           await ensureKinds([...kindsOf(job.e),'classic'])
           if(!queue.owns(job))return
           if(!job.targets.size)continue
+          if(deferred){staged={job};return}
           const prep=renderer.prepare(job.e,job.state)
           if(!prep)continue
           staged={job,prep}
@@ -265,7 +276,7 @@ export function createThumbEngine({
   function reset(){
     generation++
     queue.reset()
-    staged?.prep.dispose()
+    staged?.prep?.dispose()
     staged=null
     for(const url of mem.values())revoke(url)
     mem.clear()
@@ -279,6 +290,7 @@ export function createThumbEngine({
   }
   return {
     attachThumb,
+    defer,
     dispose,
     stillFor,
     cacheKey,
@@ -293,6 +305,7 @@ export function createThumbEngine({
 
 const defaultEngine=createThumbEngine()
 export const attachThumb=defaultEngine.attachThumb
+export const deferThumbs=defaultEngine.defer
 export const thumbStats=defaultEngine.stats
 export const clearThumbCache=defaultEngine.clearCache
 export const disposeThumbs=defaultEngine.dispose

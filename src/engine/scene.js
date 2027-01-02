@@ -17,7 +17,7 @@ function stageState(settings){
   return {
     settings,disposed:false,warming:null,world:null,film:null,cinematic:undefined,
     style:undefined,nearView:false,quality:undefined,changed:true,
-    fx:null,prepareSelection:false,subject:null,previewActor:null,previewBinding:null,practice:null,
+    fx:null,prepareSelection:false,cold:true,prepared:new WeakSet(),subject:null,previewActor:null,previewBinding:null,practice:null,
     docMode:null,sceneDoc:null,sceneRef:null,outgoing:null,debugOverlay:null,cookingOverlay:null,
     userOrbit:false,clipShot:null,manualFrame:false,blockCamera:null,lastPose:null
   }
@@ -106,6 +106,8 @@ export function createStage(canvas,initial) {
   }
 
   return {beginCapture,dispose,setPractice,clearCache(){cache.clear();combatPreviews.clear()},pickShield,configure,configureDoc,
+    get cold(){return state.cold&&!state.sceneDoc},
+    get preparing(){return !!state.warming&&!state.warming.signal.aborted},
     clearDoc,prewarm,setPreviewActor,getPreviewBinding:()=>state.sceneDoc?null:state.previewBinding,
     resize,preparePreview,navigation,
     takeCombat:combatPreviews.take,

@@ -33,6 +33,7 @@ import {createEditorSession,homePanel} from './editorSession.js'
 import {createEditorClock} from './editorClock.js'
 import {createEditorView} from './editorView.js'
 import {createEditorAnimation} from './editorAnimation.js'
+import {createPreviewLoading} from './sceneLoading.js'
 import {createActorControls} from './actorControls.js'
 import {createSceneControls,createScenePlayer,createSoloInspector} from './editorScenes.js'
 import {createWorkspaceNavigation} from './editorNavigation.js'
@@ -76,6 +77,7 @@ const clock=createEditorClock(session,actorPreview,requestedId)
 const {lengthOf,positionInCycle}=clock
 const status=createEditorStatus($('#notice'),$('#loader'))
 const {toast}=status
+const previews=createPreviewLoading($('#loader'),{session,clock,sound,toast})
 const dialogs=createEditorDialogs({
   curtain,dialog,menu,sound,pic,toast,release:type=>{
     catalog.closeDialog(type)
@@ -93,7 +95,7 @@ const selection=createEditorSelection({
     state:session.state,working:session.working,currentDoc:session.currentDoc,
     combat:session.combat,actorsEnabled:actorPreview.enabled,stage:session.stage
   }),
-  apply:(...args)=>applySelected(...args),toast
+  apply:(...args)=>applySelected(...args),toast,loading:previews.begin
 })
 const {anticipate,selectEffect}=selection
 const guide=createViewGuide({
@@ -274,9 +276,13 @@ const inputs=bindEditorInputs(appEvents,{
 })
 const shortcuts=editorShortcuts({session,clock,rail,selection,changes,handle,seek:jumpTo})
 bindEditorKeyboard(appEvents,{session,dialogs,studio:studioWorkspace,view,media,actors,panels,review,shortcuts})
-const animation=createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx})
+function playback(active){
+  catalog.playback(active)
+  if(!active&&!cancelPrefetch&&!session.currentDoc)cancelPrefetch=schedulePrefetch(session.state.id)
+}
+const animation=createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx,previews,playback})
 appEvents.on(document,'visibilitychange',animation.reset)
-const fail=error=>status.fail(error,media.saveSource)
+const fail=error=>{previews.close();status.fail(error,media.saveSource)}
 function openStartupRoute(){
   const hash=typeof location==='undefined'?null:location.hash
   const route=startupRoute(query,{hashDoc:transfers.loadHash(hash),reviewing,home:typeof location!=='undefined'&&!hash})
@@ -311,7 +317,7 @@ function openStartupRoute(){
   }
 }
 
-function startApp(){
+async function startApp(){
   if(session.disposed)return
   try{
     ;({canvas,stage:session.stage}=createPreview(canvas,session.state))
@@ -333,11 +339,16 @@ function startApp(){
     })
     const sceneStart=startsInScene(query)
     if(requestedId&&!sceneStart&&!query.has('seed'))syncVariation(session.state)
-    if(!sceneStart&&!gameStart)session.stage.draw(clock.time,0,true)
-    $('#loader').hidden=true
+    if(previewStart&&session.stage.cold){
+      await previews.warmPreview()
+      if(session.disposed)return
+    }else{
+      previews.close()
+      if(!sceneStart&&!gameStart)session.stage.draw(clock.time,0,true)
+      $('#loader').hidden=true
+    }
     animation.start()
     catalog.loadStills()
-    if(!sceneStart&&!gameStart)cancelPrefetch=schedulePrefetch(session.state.id)
     if(document.prerendering)appEvents.on(document,'prerenderingchange',visits.record,{once:true})
     else visits.record()
     openStartupRoute()
@@ -356,6 +367,7 @@ function disposeApp(event){
   for(const entry of gameEntries.values())entry.dispose()
   animation.dispose()
   cancelPrefetch?.()
+  previews.close()
   status.dispose()
   disposeLanguageMenu()
   removeLanguageListener()
@@ -380,6 +392,8 @@ function disposeApp(event){
 }
 appEvents.on(window,'pagehide',disposeApp)
 
+const previewStart=!globalThis.location?.hash&&['preview','review'].includes(startupRoute(query,{reviewing,home:true}).type)
+if(previewStart)previews.begin(session.state,true)
 const initial=prepareEditor(query,startupKinds(session.state),combatEntry.warm)
 const removeLanguageListener=onLanguageChange(()=>{
   if(session.disposed||!session.stage)return

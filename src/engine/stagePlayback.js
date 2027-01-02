@@ -6,7 +6,7 @@ import {sourceSeconds} from './retime.js'
 import {windAt} from './engine.js'
 import {heldTime,impactMotion} from './impactMotion.js'
 import {sampleTime} from './clock.js'
-import {visibleMaterials,warmScene} from './sceneWarmup.js'
+import {awaitFrame,untilReady,visibleMaterials,warmScene} from './sceneWarmup.js'
 import {hitSurface} from './picking.js'
 
 // Live playback, capture and shader warm-up must all advance the same clock.
@@ -126,6 +126,7 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
         post.contact=controls.target.toArray()
       }
       post.smooth=state.docMode==='combat'
+      post.pixelCenters=captureSession.active
       try{
         render(t,alpha,post,post.impact??0,post.rush??0,state.sceneDoc.atmosphere)
       }finally{
@@ -185,23 +186,41 @@ export function stagePlayback(state,context,{releaseOutgoing,render}){
     return direct(state.settings,sourceSeconds(state.settings,t),controls.target,()=>hitSurface(state.fx.group,camera,state.settings,x,y))
   }
   async function prewarm(progress=()=>{},startSec=0){
-    if(state.disposed||!state.sceneDoc||!renderer.compile)return
+    const doc=state.sceneDoc,cast=doc??state.fx
+    if(state.disposed||!cast||!renderer.compile)return
     state.warming?.abort()
-    state.warming=new AbortController()
-    const {signal}=state.warming
-    await providers.whenAssetsReady?.()
-    if(signal.aborted)return
-    // Keep the six slots active even when the opening shot emits no light.
-    step(0)
-    await warmScene(renderer,scene,camera,state.sceneDoc.group,progress,signal)
-    if(signal.aborted)return
-    progress('frame')
-    if(signal.aborted)return
-    const at=sourceSeconds(state.settings,startSec)
-    step(at)
-    renderer.shadowMap.needsUpdate=true
-    drawScene(at)
-    state.changed=true
+    const owner=state.warming=new AbortController()
+    const {signal}=owner
+    try{
+      const pending=providers.whenAssetsReady?.()
+      if(pending)await untilReady(pending,signal)
+      if(signal.aborted)return
+      // Drive every lamp slot and the active LOD before compiling the cast.
+      step(0)
+      const film=state.film?.preparePasses?.(state.settings)??!!state.film
+      await warmScene(renderer,scene,camera,cast.group,progress,signal,{
+        film,actor:doc?null:state.previewActor?.group
+      })
+      if(signal.aborted)return
+      progress('frame')
+      if(signal.aborted)return
+      const at=sourceSeconds(state.settings,startSec)
+      step(at)
+      renderer.shadowMap.needsUpdate=true
+      drawScene(at)
+      await awaitFrame(renderer,signal)
+      if(signal.aborted)return
+      if(!doc){
+        state.drawn=true
+        state.prepareSelection=false
+        state.prepared?.add(cast.group.children[0]??cast)
+        if(state.previewActor)state.prepared?.add(state.previewActor.group)
+      }
+      state.changed=true
+    }finally{
+      if(state.warming===owner)state.warming=null
+      if(!signal.aborted&&!doc)state.cold=false
+    }
   }
   return {renderFrame,stats,pickShield,prewarm}
 }

@@ -31,6 +31,7 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
 
   function configure(input) {
     if(state.disposed)throw Error('Stage has closed')
+    state.warming?.abort()
     source=input
     const selfContained=source.surfaceResponse==='dissolve'&&source.subject==='actor'
     const view=selfContained?source:providers.previewSettings?.(source,previewActorMode,scenario)??source
@@ -38,6 +39,9 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     // controls, authored scenes and actor bindings in their own units.
     const unit=previewActorMode==='off'?(cameraOf(view).previewScale?.(view)??1):1
     const s=unit===1?view:{...view,scale:(view.scale??1)*unit}
+    const series=s.id+'-'+s.style
+    const selected=series!==lastSeries||s.seed!==state.settings.seed||s.lod!==state.settings.lod
+    const actor=state.previewActor
     if(state.docMode)clearDoc()
     const {mood:m,platform,quality:q,lod,height,scale,girth,stretch,rate}=s
     const needsClose=!!lookOf(s).close&&!hasView(s)
@@ -56,7 +60,6 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     if(!state.fx||key!==prev) {
       const cached=cache.take(key)
       const replacement=cached||buildPreview(s,bladePaths)
-      const series=s.id+'-'+state.style
       // A new selection needs linking, and most of all the very first one: whoever
       // follows a link waits for it, on a phone too. Hover and revisits already
       // have programs.
@@ -71,6 +74,13 @@ export function stagePreview(state,context,{environment,setQuality,reset,clearDo
     }
     state.fx.setTransform(scale,height,rate,girth??1,stretch??1)
     state.fx.setLOD(lod==='auto'?lodForDistance(controls.getDistance(),state.fx.lod):lod)
+    // Only a discrete selection waits. Check the actual LOD after the
+    // swap, since the pool can return an emitter last seen at another zoom.
+    if(selected||actor!==state.previewActor){
+      // A render-only backend has no linking phase to wait for.
+      state.cold=!!renderer.compile&&(!state.prepared?.has(state.fx.group.children[0]??state.fx)||
+        !!state.previewActor&&!state.prepared?.has(state.previewActor.group))
+    }
     const fogScale=state.previewBinding?.distance?Math.max(1,controls.getDistance()/13):1
     applyBackdrop(m,platform,fogScale)
     if(q!==state.quality)setQuality(q)

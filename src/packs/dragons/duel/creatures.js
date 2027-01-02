@@ -60,6 +60,7 @@ export function duelBird(group,{plan,uniforms,detail}){
   const {roll}=plan,form={roll,count:3,layout:plan.seed%3,shape:roll.int(0,2),tails:roll.int(6,9),size:1},wings=wingsOf(form),{vane,slims,pairs,reach}=wings
   const key=JSON.stringify([pairs,reach]),lives=birds.borrow(key,()=>BIRD_LIVES.map(l=>bakeBird(l,{pairs,reach,size:SIZE,eyeAt}))),root=new Group()
   root.name='Phoenix of the duel';group.add(root)
+  root.userData.warmTextures=()=>lives.flatMap(l=>[l.bodyMap,l.wingMap])
   const own={...uniforms,life:{value:0},mapFrom:{value:20},uStrain:{value:0},uSun:{value:0},uCry:{value:0},uGrit:{value:gritTile()},lively:{value:.6},pace:{value:4},slender:{value:slims[0]},second:{value:CLOCK},torn:{value:vane.torn*.8},point:{value:vane.point},heading:{value:1},prey:{value:new Vector3()},tall:{value:SIZE},grow:{value:0},
     strokes:{value:Array.from({length:BEATS},()=>new Vector3(-9,-8,0))},bodyMap:{value:lives[0].bodyMap},wingMap:{value:lives[0].wingMap}}
   birdFigure(root,{figure,roll,uniforms:own,detail,quills:quillsOf(form,wings,detail.level).filter(([seat])=>seat[2]<7.5),tails:form.tails,hides:true})
@@ -95,6 +96,7 @@ const story={shade:.55,born:[.1,.2],stops:never,flung:'0.',
 export function duelDragon(group,{plan,uniforms,detail}){
   const lives=wyrms.borrow('all',()=>DRAGON_LIVES.map(bakeDragon)),root=new Group(),{roll}=plan,p=new Vector3()
   root.name='Dragon of the duel';group.add(root)
+  root.userData.warmTextures=()=>lives.flatMap(l=>[l.map,l.skin])
   const own={...uniforms,...lightUniforms(),uPose:{value:lives[0].map},uSkin:{value:lives[0].skin},uFrame:{value:0},uSpark:{value:0}},HEAD=new Vector3(),heart=new Vector3(),mouth=new Vector3(0,-.14,4.72)
   dragonBody(root,{uniforms:own,detail})
   dragonWings(root,{roll,uniforms:own,detail})

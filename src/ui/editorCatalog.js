@@ -5,7 +5,7 @@ import {createGallery} from './gallery.js'
 import {createLibrary} from './library.js'
 import {createSavedSceneCatalog} from './sceneCatalog.js'
 import {createSceneEffects} from './sceneEffects.js'
-import {loadBakedStills,disposeThumbs} from './thumbs.js'
+import {loadBakedStills,disposeThumbs,deferThumbs} from './thumbs.js'
 import {artFor,btn} from './editorButtons.js'
 
 export const firstStudyId=studies[0]?.id
@@ -14,7 +14,19 @@ export const firstStudyId=studies[0]?.id
 // document. The main library still needs the underlying preset settings.
 export function createEditorCatalog({events,dialog,panels,railRoot,reviewRoot,read,currentScene,play,
   icon,esc,showModal,toast,anticipate,select,choose,seek,replay}){
-  let disposed=false
+  let disposed=false,playing=true,hover=false,focus=false
+  const schedule=()=>deferThumbs(playing&&!hover&&!focus)
+  function playback(value){
+    if(value===playing)return
+    playing=value
+    schedule()
+  }
+  schedule()
+  // Explicit browsing takes precedence over passive playback.
+  events.on(panels,'pointerenter',()=>{hover=true;schedule()})
+  events.on(panels,'pointerleave',()=>{hover=false;schedule()})
+  events.on(panels,'focusin',()=>{focus=true;schedule()})
+  events.on(panels,'focusout',()=>{focus=false;schedule()})
   function getCurrent(){
     const {state,currentDoc,fav,recent}=read()
     return {state:currentDoc?{...state,id:null}:state,fav,recent}
@@ -67,5 +79,5 @@ export function createEditorCatalog({events,dialog,panels,railRoot,reviewRoot,re
     sceneCatalog.dispose()
     sceneEffects.close()
   }
-  return {rail,review,jsIndex,frames3d,library,sceneEffects,sceneCatalog,closeDialog,localize,loadStills,dispose}
+  return {rail,review,jsIndex,frames3d,library,sceneEffects,sceneCatalog,closeDialog,localize,loadStills,playback,dispose}
 }

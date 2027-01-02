@@ -44,6 +44,7 @@ export function footprint(root){
     }
   }
   root.traverse(o=>{
+    o.userData?.warmTextures?.().forEach(texture)
     if(o.geometry){
       for(const a of Object.values(o.geometry.attributes))buffer(a.array)
       for(const attributes of Object.values(o.geometry.morphAttributes??{}))

@@ -49,7 +49,7 @@ export function selectionState(state,id,reviewingSpell=false,keepVariant=false){
 
 // Loading a preset or opening a project supersedes an earlier request.
 // Hovering only replaces the pending preview, never an explicit selection.
-export function createEditorSelection({read,apply,toast}){
+export function createEditorSelection({read,apply,toast,loading}){
   let generation=0,preview=null,closed=false,onCancel
 
   function cancelPreview(){
@@ -99,13 +99,20 @@ export function createEditorSelection({read,apply,toast}){
     if(closed)return
     const rec=byId.get(id)
     if(!rec)return
-    const current=begin()
+    let close
+    const current=begin(()=>close?.())
     const needed=[...kindsOf(rec),'classic']
     if(areKindsLoaded(needed)){apply(id,keepVariant,fromRail,reviewingSpell);return}
-    toast(`${t('navigation.loading')} `+rec.kind+'…')
+    if(loading)close=loading(rec)
+    else toast(`${t('navigation.loading')} `+rec.kind+'…')
     ensureKinds(needed).then(()=>{
-      if(current())apply(id,keepVariant,fromRail,reviewingSpell)
-    }).catch(error=>{if(current())toast(`${t('navigation.failedToLoadEffect')} `+error.message)})
+      if(!current())return
+      apply(id,keepVariant,fromRail,reviewingSpell)
+      if(!read().stage?.cold)close?.()
+    }).catch(error=>{
+      close?.()
+      if(current())toast(`${t('navigation.failedToLoadEffect')} `+error.message)
+    })
   }
   function dispose(){
     closed=true

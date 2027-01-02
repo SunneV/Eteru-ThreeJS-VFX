@@ -3,7 +3,7 @@ import {activeGame} from './games.js'
 
 // The editor owns a single animation request, including in Combat. Suspending
 // the tab resets the elapsed-time estimate without changing the playhead.
-export function createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx}){
+export function createEditorAnimation({session,clock,timeline,dialogs,view,sound,inputs,cookingVfx,previews,playback}){
   let request,running=false,nextDraw=0,lastReadout=0,frames=0,elapsedMS=0
 
   function reset(){
@@ -42,9 +42,16 @@ export function createEditorAnimation({session,clock,timeline,dialogs,view,sound
     request=requestAnimationFrame(animate)
     const {combat,working,warming,practice,state,stage}=session
     const game=activeGame(session)
+    const preparing=warming||stage.preparing||previews?.waiting
+    playback?.(!!(working||preparing||!dialogs.modal&&(game||combat||clock.playing||stage.cold)))
     if(game){game.frame(ms,!!dialogs.modal||working);return}
     if(combat){combat.frame(ms,!!dialogs.modal||working);return}
-    if(warming||dialogs.modal&&(!working||dialogs.modal==='progressOut')){clock.now=0;return}
+    if(preparing||dialogs.modal&&(!working||dialogs.modal==='progressOut')){clock.now=0;return}
+    if(!working&&previews&&stage.cold){
+      clock.now=0
+      previews.warmPreview()
+      return
+    }
     const tick=state.hz&&!working?1000/state.hz:0
     if(tick&&ms+.6<nextDraw&&!clock.dirty)return
     nextDraw=tick?Math.max(ms-tick,nextDraw)+tick:ms
