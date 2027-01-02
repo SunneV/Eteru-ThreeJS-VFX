@@ -29,7 +29,7 @@ function skeleton({roll,count,pose},fine){
   add(limb([[0,.92,-.04],[0,1.1,.01],[0,1.28,-.07],[0,1.44,-.03]],{sides,rows:rows*2+4,radius:v=>.045*(1.1-.2*v)*(1+.33*Math.cos(v*76))}),[0,1.15,-.03],.52)
   for(const s of [-1,1])for(let i=0;i<count;i++){
     const v=i/(count-1),y=1.41-.34*v,w=(.13+.075*Math.sin(Math.PI*(.18+.72*v)))*wide/.3*1.12,front=v<.72?.03:.09+.1*v
-    add(limb([[s*.015,y,-.07],[s*w*.8,y+.015,-.09],[s*w*1.12,y-.045,.02],[s*w*.72,y-.1,.13],[s*front,y-.115+.03*(v<.72),.155]],
+    add(limb([[s*.015,y,-.07],[s*w*.8,y+.015,-.09],[s*w*1.12,y-.045,.02],[s*w*.72,y-.1,.13],[s*front,y-.115+.03*Number(v<.72),.155]],
       {sides,rows,radius:t=>.0165*(1.1-.25*t),flat:.62}),[s*w*.7,y-.03,0],.56+.24*(1-v)+roll.range(-.04,.04))
   }
   add(limb([[0,1.4,.13],[0,1.25,.165],[0,1.13,.15]],{sides,rows,radius:v=>.026*(1.2-.4*v),flat:.5}),[0,1.27,.15],.78)

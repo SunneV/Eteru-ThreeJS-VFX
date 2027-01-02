@@ -39,7 +39,7 @@ function surface(a,limit){
 export function topology(items,limit){
   const layers=[]
   let total=0
-  function append(a,chosen,{vertices,indices,ends,links,flares},dots=false){
+  function append(a,chosen,{vertices,indices,ends=undefined,links=undefined,flares=undefined},dots=false){
     if(!chosen.length||!indices.length)return
     if(indices.length%3||indices.length>59997)throw Error('Invalid 3D surface size')
     const batch=Math.floor(59997/indices.length)

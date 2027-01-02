@@ -34,7 +34,7 @@ function plates(count,rows,roll){
   return [north,...rings.flat(),south]
 }
 
-function geometry({own,recipe,detail},{rows,project,depth}){
+function geometry({own,recipe,detail},{rows,project,depth}:{rows:number,project:(point:Vector3)=>Vector3,depth:number}){
   const roll=dice(recipe.seed,633),points=[],centres=[],stats=[],rims=[],supports=[],index=[]
   for(const {p,corners} of plates(own.count,rows,roll)){
     const x=new Vector3().crossVectors(p,Math.abs(p.y)<.8?new Vector3(0,1,0):new Vector3(0,0,1)).normalize()

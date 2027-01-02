@@ -4,7 +4,7 @@ import {blend,held,lattice,mix,painted,plus,ringed,smooth,strata,times} from './
 // and its lace. x from -1 to 1, y from its foot to its end, Y: where on the
 // moving air it lies, which repeats after `rounds` times CELLS. `endless`: it has no end.
 const CELLS=4
-function sheetOf({pattern,deep,body,glow},endless,rounds=1){
+function sheetOf({pattern,deep,body,glow}:Record<string,string>,endless,rounds=1){
   const hot=blend(body,glow,.62).map((x,k)=>x*[1.5,1.2,.9][k]),warm=times(blend(deep,body,.9),1.12)
   return (x,y,Y)=>{
     const id=7.31+pattern,z=id*1.7,X=2.4*x+id

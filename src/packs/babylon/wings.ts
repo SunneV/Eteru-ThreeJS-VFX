@@ -42,7 +42,7 @@ export function bindWings(ctx){
   }
   // A point of a resting feather and where its flight has taken it, both
   // measured from the ground under the chest.
-  function place({angle,long,z,bow},s,off,[turn,sweep,stretch],[height,,,tilt],side,grown){
+  function place({angle,long,z,bow},s,off,[turn,sweep,stretch]:readonly number[],[height,,,tilt]:readonly number[],side,grown){
     const a=angle+turn,l=s*long*grown*(1+stretch),up=bow*long*S(pi*s)+off
     const x=.12+C(a)*l-S(a)*up,y=S(a)*l+C(a)*up
     rest[0]=side*x-tilt*y;rest[1]=max(.03-chest,y+side*tilt*x+height*reach)

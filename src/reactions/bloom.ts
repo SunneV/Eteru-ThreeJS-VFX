@@ -10,7 +10,7 @@ const v=()=>new T.Vector3()
 // Sort by arrival, remembering gaps in release order as well. A late dodge
 // must not allow a root to join its two neighbours behind the target.
 export function growthSites(events,soil,compact){
-  const sites=[],links=[],skips=new Set(),joined=new Set()
+  const sites=[],links=[],skips=new Set<number>(),joined=new Set()
   const accepted=e=>e.defense==='hit'&&e.damage>0&&!e.groupWard&&!e.barrier
   for(const e of events)if(!accepted(e))skips.add(e.id)
   function interrupted(a,b){

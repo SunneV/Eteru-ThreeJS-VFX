@@ -32,7 +32,7 @@ const spring={tree:[54,2.5,4.4],bush:[120,4.6,4.8]}
 const CLIP=1.05
 const smooth=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 
-export function createGrove(root,{field,contact,flow}){
+export function createGrove(root,{field,contact,flow=undefined}){
   const group=new T.Group()
   group.name='Grove'
   root.add(group)
@@ -51,7 +51,7 @@ export function createGrove(root,{field,contact,flow}){
   const slotOf=plant=>slots[plant.species*SHAPES[0]+plant.shape]
   function createSlot(kind,n){
     const plant=species[kind],shrub=kind===BUSH
-    const buffers={}
+    const buffers:Record<string,T.InterleavedBufferAttribute>={}
     const part=(SHAPES.slice(0,kind).reduce((a,b)=>a+b,0)+n)*CAPACITY*RECORD
     for(const [name,[size,at]] of Object.entries(LIVE))buffers[name]=new T.InterleavedBufferAttribute(live,size,part+at)
     const slotsOf=()=>value(Array.from({length:CLUMPS},()=>new T.Vector4(0,0,0,1)))

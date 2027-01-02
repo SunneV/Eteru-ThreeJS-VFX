@@ -54,7 +54,7 @@ function mesh(group,{name,geometry,rows,vertex,fragment,uniforms,order,...how}){
 }
 const plane=rows=>{const g=new PlaneGeometry(rows?1:2,rows?1:2,1,rows||1);g.deleteAttribute('normal');g.deleteAttribute('uv');return g}
 // Round signs keep their shape: their flags wave in long, upright folds.
-const round=['ja','ko','br','tr','zh','ca','in','au','ph','mx','ar','pk','bd','vn','eg'],calmed=(code,[many,short,lean,shiver])=>round.includes(code)?[many*(code==='ko'?.72:.88),short*(code==='ko'?.2:.45),lean,shiver]:[many,short,lean,shiver]
+const round=['ja','ko','br','tr','zh','ca','in','au','ph','mx','ar','pk','bd','vn','eg'],calmed=(code,[many,short,lean,shiver]:readonly number[])=>round.includes(code)?[many*(code==='ko'?.72:.88),short*(code==='ko'?.2:.45),lean,shiver]:[many,short,lean,shiver]
 
 // `facing`: GLSL, how the plane of the flag stands. `many`: sparks of the
 // field, `trails`: how many of them draw a bending tail. The rest are the

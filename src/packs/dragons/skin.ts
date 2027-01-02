@@ -34,7 +34,7 @@ vec3 board(int k,float x,float v,float bow){
   return mix(arm(x),low,w)+mix(finger(3,w),flank(w),x)-mix(mix(J[2],J[0],x),low,w);
 }
 `
-export const FLANK=[['chest',[.36,.14,-.35]],['hips',[.30,.12,-1.95]]]
+export const FLANK:[string,number[]][]=[['chest',[.36,.14,-.35]],['hips',[.30,.12,-1.95]]]
 // Air faster than this tears at the skin no harder: it would run away.
 const BOW=.22,GALE=560
 const mix=(a,b,u)=>a+(b-a)*u

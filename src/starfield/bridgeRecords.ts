@@ -82,7 +82,7 @@ export function updateRecords(panel,state,rate){
   }
   const scroll=panel.scrollTop
   if(crew){
-    const open=Array.from(body.querySelectorAll('[data-post][open]'),el=>el.dataset.post)
+    const open=Array.from(body.querySelectorAll('[data-post][open]'),(el:HTMLElement)=>el.dataset.post)
     body.innerHTML=dutyList(state.save,hero.spec,hero,rate)
     for(const entry of body.querySelectorAll('[data-post]'))entry.open=open.includes(entry.dataset.post)
   }else{

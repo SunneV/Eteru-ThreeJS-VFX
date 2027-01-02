@@ -1,6 +1,6 @@
 // The pole, contact and shatter wave all use the same local coordinates.
 // This also gives camera and sound consumers a deterministic cue sheet.
-const wards=[
+const wards:[string,string,string,number,string,string,string,string][]=[
   ['Golden firmament','Light','b45b18 f6bd62 fff5d9',3.15,'A thread of gold closes a dome. The first strike reveals honeycomb cells. The second shatters the glass.','Golden weave','Honeycomb','Glass shards'],
   ['Conjunction','Arcane','5125c1 c389fe aefffb',5.4,'Twin orbital bands cross over a hovering sphere. Starlight flows along its equator.','Orbits','Alignment','Sphere collapse'],
   ['Winter glass','Ice','1956ce 79deff f5ffff',4.4,'Slender arches of ice seal the ward. Pressure shatters the crystalline vault.','Ice pillars','Frost','Vault fracture'],

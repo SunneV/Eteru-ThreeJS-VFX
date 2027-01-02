@@ -63,9 +63,9 @@ export function sampleGesture(out,e,arrival?){
   out.grip=(e.action==='eclipse'||e.action==='dive')?strength*ease(k,.3,.92):0
   return out
 }
-const channels=Object.keys(rest)
+const channels=Object.keys(rest) as (keyof typeof rest)[]
 type Gesture = {[K in keyof typeof rest]:number[]} & {energy?:number,cut?:number,grip?:number}
-export const gestureState=()=>Object.fromEntries(channels.map(key=>[key,[...rest[key]]])) as Gesture
+export const gestureState=()=>Object.fromEntries<number[]>(channels.map(key=>[key,[...rest[key]]])) as Gesture
 
 export function bindCountPose(rig,face){
   const {group,sockets}=rig

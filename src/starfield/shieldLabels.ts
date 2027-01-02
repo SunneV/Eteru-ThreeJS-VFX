@@ -8,7 +8,7 @@ import {shieldColors} from './shieldStyle.js'
 // a screen-space scan of every triangle on each frame.
 export function crest(geometry){
   const vertices=geometry.attributes.position.array
-  const indices=new Set()
+  const indices=new Set<number>()
   for(const slope of [0,.28,.65,1.4,6]){
     let best=-Infinity,index=0
     for(let i=0;i<vertices.length;i+=3){

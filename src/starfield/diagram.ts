@@ -194,7 +194,11 @@ function surface(){
 
 // One projection per actor. Replacing equipment updates the diagram
 // without rerasterizing the hull or retaining a second scene.
-export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}={}){
+export type DrawPath=new()=>Pick<Path2D,'moveTo'|'lineTo'|'arc'|'closePath'>
+export function createDiagram({Path=globalThis.Path2D,makeSurface=surface}:{
+  Path?:DrawPath
+  makeSurface?:(dim:number)=>{getContext(type:'2d'):object}
+}={}){
   const cache=new WeakMap()
   function draw(ctx,actor,gun,relative,x,y,radius,mode='battle',time=0,spec=actor.unit.spec){
     const {unit,armor}=actor

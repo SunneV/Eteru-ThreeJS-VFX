@@ -13,7 +13,7 @@ export function pulsesOf(strokes,from,to){
 }
 // Puts the three youngest fronts into the uniforms: how far out each is, 0 the
 // shoulder and 1 the tips, and how strong.
-export function pulse(all,T,{uFront,uFrontPower}){
+export function pulse(all,T,{uFront,uFrontPower}:Record<string,import('three').IUniform>){
   let n=0
   for(let i=all.findLastIndex(p=>p[0]<=T);i>=0&&n<3;i--,n++){const x=(T-all[i][0])/OUT;uFront.value[n]=x;uFrontPower.value[n]=all[i][1]*Math.min(1,Math.max(0,2.3-x)*1.6)}
   for(;n<3;n++)uFrontPower.value[n]=0

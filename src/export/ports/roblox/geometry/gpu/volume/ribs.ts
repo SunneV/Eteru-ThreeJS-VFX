@@ -41,7 +41,7 @@ export function wingSurface(rows,cols){
     const height=Math.min(rows,Math.floor(limit/(2*count)))
     const step=new Uint8Array(height*height)
     const score=new Float32Array(height*height)
-    const tone=Float32Array.from(tint,c=>Math.sqrt(Math.min(1,Math.max(0,c||0))))
+    const tone=Float32Array.from(tint as ArrayLike<number>,c=>Math.sqrt(Math.min(1,Math.max(0,c||0))))
     function diagonal(a,b){
       const x=vertices[a],y=vertices[b]
       let cost=.0045*(x%rows-y%rows)**2

@@ -122,7 +122,10 @@ const wavePixel=`
 
 // A burst lives at an explicit 3D point. Do not orient it to the camera:
 // the pressure rings must be seen edge-on along a glancing trajectory.
-export function shock(effect,{count=1,delay=0,size=1,profile='impact',targets,penetrated=false}={}){
+export function shock(effect,{count=1,delay=0,size=1,profile='impact',targets,penetrated=false}:{
+  count?:number,delay?:number,size?:number,profile?:string,penetrated?:boolean,
+  targets?:{destinations?:unknown[],points?:unknown[],normals?:unknown[]}
+}={}){
   const {add,uniforms,seed,options}=effect
   const p=new T.Vector3(),n=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3()
   Object.assign(uniforms,{epicentre:cell(p),outward:cell(n),across:cell(x),upward:cell(y),

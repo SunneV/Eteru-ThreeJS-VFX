@@ -5,7 +5,7 @@ import {noise3} from '../core/formKit/glsl.js'
 // edges, damp near the floor. style.blocks: width and height of a block,
 // width 0 leaves the joints of a drum only. light, shine and air are the GLSL of
 // the place: helper functions, what the stone throws back and the haze before it.
-export function cutStone({light='',shine='',air='',family='stone',color,rough=.8,metal=.04,roughAt='',metalAt='',double=false,blocks=[1.9,.86],dirt=1,moving=false,physical=false,extra='',extraHead='',uniforms={},key='stone',vertexHead='',vertex='',glow=1,defines={}}){
+export function cutStone({light='',shine='',air='',family='stone',color,rough=.8,metal=.04,roughAt='',metalAt='',double=false,blocks=[1.9,.86],dirt=1,moving=false,physical=false as false|T.MeshPhysicalMaterialParameters,extra='',extraHead='',uniforms={},key='stone',vertexHead='',vertex='',glow=1,defines={}}){
   const material=new (physical?T.MeshPhysicalMaterial:T.MeshStandardMaterial)({color,roughness:rough,metalness:metal,...(double?{side:T.DoubleSide}:{}),...(physical||{})})
   const own={...uniforms}
   material.defines={...material.defines,OCTAVES:3,...defines,...(moving?{STONE_MOVING:1}:{})}

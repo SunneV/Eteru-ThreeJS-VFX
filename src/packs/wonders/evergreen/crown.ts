@@ -161,7 +161,7 @@ vec4 paint(Hit h){
 
 export function crown(group,{base,H,roll,detail,boughs}){
   const cards=[],keep=detail.pick(1,.64,.40),fat=detail.pick(1,1.20,1.52),range=roll.range
-  const put=(kind,{h,a,id,ball},v,long,turn,wide,always=false)=>{
+  const put=(kind,{h,a,id,ball=undefined},v,long,turn,wide,always=false)=>{
     if(!always&&roll.next()>keep)return
     const near=ball===undefined||role[kind]>3?0:Math.max(0,1-Math.abs(v+.12-ball)/.22)
     cards.push([[h,a,v,long],[id,role[kind]+range(.004,.996),turn,Math.min(.96,wide*(always?1:fat))+Math.floor(3.4*near)]])

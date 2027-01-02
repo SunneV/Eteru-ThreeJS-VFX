@@ -6,7 +6,7 @@ const twig=ink('#7a6331'),stalk=ink('#758444')
 
 // Alternate small cups around the arch. The base of every cup shares a
 // knot with the stem, even in the outer third where the larger heads stop.
-export function raceme({out,rgb,random,lod,s,share,density}){
+export function raceme({out,rgb,random,lod,s,share,density,fullness: _fullness=1}){
   const golden=s.raceme==='forsythia',low=lod>1
   const size=golden?.329:.234,petals=golden?4:5
   const n=Math.max(low?3:4,Math.round(s.count*share*(.78+.22*density)*.84))

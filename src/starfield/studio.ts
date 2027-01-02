@@ -18,7 +18,7 @@ import {popup} from './orders.js'
 import {animateReport} from './debrief.js'
 import {icon,label} from './instruments.js'
 
-export function startStarfield({stageEl,onClose,fullscreen}){
+export function startStarfield({stageEl,onClose,fullscreen}:{stageEl:HTMLElement,onClose?:(destination?:string)=>void,fullscreen?:()=>void}){
   const root=document.createElement('section')
   root.id='starfieldStudio'
   root.setAttribute('aria-label','Eteru Starfield Command')

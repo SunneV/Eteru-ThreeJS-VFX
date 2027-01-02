@@ -144,7 +144,7 @@ void main(){
 export function maelstrom(group,{uniforms,detail,seed=1}){
   const V=()=>({value:new Vector4()}),D=()=>({value:new Vector3()}),own={uMouthA:V(),uMouthB:V(),uEndA:V(),uEndB:V(),uWhirl:V(),uRun:V(),uAxis:D(),uRight:D(),uUp:D()}
   const {mesh,reset,reach,fit}=marched(group,{name:'Rivers and the whirl',order:5.5,steps:detail.pick(64,38,20),uniforms,own,paint}),axis=own.uAxis.value,right=own.uRight.value,p=new Vector3()
-  return ({t,a,b,at,size=0,flash=0,cone=0})=>{
+  return ({t,a=undefined,b=undefined,at,size=0,flash=0,cone=0})=>{
     const on=[a,b].map(s=>s&&s.width*s.power>.01)
     mesh.visible=on[0]||on[1]||size>.2
     if(!mesh.visible)return

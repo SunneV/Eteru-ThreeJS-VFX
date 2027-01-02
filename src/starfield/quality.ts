@@ -9,7 +9,7 @@ const bands=[
   {name:'high',scale:1,pixels:2950000,density:1}
 ]
 
-export function graphicsQuality(mode='auto',device=globalThis.navigator){
+export function graphicsQuality(mode='auto',device:{hardwareConcurrency?:number,deviceMemory?:number}=globalThis.navigator){
   const cores=device?.hardwareConcurrency??8,ram=device?.deviceMemory??8
   const initial=cores<=2||ram<=2?1:cores<=4||ram<=4?2:3
   let chosen,level,elapsed,slow,fast,count,good,overload,quiet

@@ -64,7 +64,7 @@ function validFaces(positions,indices){
 
 // The returned vertex array is a gather map into every original frame.
 // Never invent a position, UV or color that the animation cannot reproduce.
-export function reduceSurface({positions,indices,uv,colors},maxVertices){
+export function reduceSurface({positions,indices,uv=undefined,colors=undefined},maxVertices){
   const count=positions.length/3,limit=Math.floor(maxVertices)
   if(!Number.isInteger(count)||uv&&uv.length!==count*2||colors&&colors.length!==count*4)
     throw new RangeError('Surface attribute sizes do not match')

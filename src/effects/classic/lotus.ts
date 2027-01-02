@@ -78,7 +78,7 @@ export function lotus(group,recipe){
   const grain=['hash21_a','noise2d','fbm3']
   const flower=fxMaterial({vertex:flowerVertex,fragment:flowerFragment,uniforms:shared,
     side:T.DoubleSide,fragmentChunks:grain})
-  for(const [name,geometry] of [['Crown',crown(low,random)],['Pads',understory(low,random)],['Stamens',stamens(low,random)]]){
+  for(const [name,geometry] of [['Crown',crown(low,random)],['Pads',understory(low,random)],['Stamens',stamens(low,random)]] as const){
     const mesh=new T.Mesh(geometry,flower)
     mesh.name=name
     mesh.frustumCulled=false

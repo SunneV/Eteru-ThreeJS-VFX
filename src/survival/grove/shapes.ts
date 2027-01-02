@@ -42,7 +42,7 @@ export function leafGeometry(plant){
   const face=new Int8Array(total*16),leaf=new Uint8Array(total*16),clump=new Uint8Array(total*4)
   const {joints}=clumpsOf(plant)
   const byte=v=>Math.round(Math.max(-1,Math.min(1,v))*127)
-  function vertex(card,k,at,way,facing,[index,tint,phase,sky]){
+  function vertex(card,k,at,way,facing,[index,tint,phase,sky]:readonly number[]){
     const v=card*4+k
     spot.set(at,v*3)
     arm.set(way,v*3)

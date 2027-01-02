@@ -24,7 +24,7 @@ function layer(object,material,group?){
   const actor=!group?duelVolume(object,material,instancesInDraw)??portalSource(object,material,instancesInDraw):null
   if(actor){
     const row={object,material,geometry:src,name:String(object.name||material.name||object.type),
-      count:1,packets:1,shader:true,volume:actor,additive:!!actor.additive,solid:false,
+      count:1,packets:1,shader:true,volume:actor,additive:!!('additive' in actor&&actor.additive),solid:false,
       weight:new Float64Array(1),radius:new Float64Array(1)}
     actor.select(row,0)
     return row

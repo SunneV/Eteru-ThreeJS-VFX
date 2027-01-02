@@ -123,7 +123,7 @@ export function hornOf(level){
   })
   // Blades from the nape to the tail: high over the shoulders, a comb of
   // thorns further back. In them the light climbs before it roars.
-  const chain=[...Array.from({length:4},(_,i)=>['neck'+(4-i),3]),['neck0',3],['chest',4],['loin',3],['hips',3],...TAIL.map((_,i)=>['tail'+i,3])] as const,back={chest:.54,loin:.44,hips:.46}
+  const chain=[...Array.from({length:4},(_,i):[string,number]=>['neck'+(4-i),3]),['neck0',3],['chest',4],['loin',3],['hips',3],...TAIL.map((_,i):[string,number]=>['tail'+i,3])] as const,back={chest:.54,loin:.44,hips:.46}
   const count=chain.reduce((n,c)=>n+c[1],0);let n=0
   for(const [bone,many] of chain){
     const [,y,from]=rest[boneOf[bone]],i=+bone.slice(4),long=bone.startsWith('tail')?-TAIL[i]:.55,thick=back[bone]??(bone.startsWith('tail')?.45*(1-i/9)**1.22+.045:[.44,.36,.31,.28,.255][i])

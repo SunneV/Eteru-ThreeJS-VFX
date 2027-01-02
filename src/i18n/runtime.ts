@@ -4,7 +4,7 @@ import {defaultLanguage,languageFor} from './languages.js'
 // Language affects presentation only. Document data, action IDs and URLs remain canonical.
 export let lang=defaultLanguage.code,locale=defaultLanguage.locale
 let active=english,revision=0,plurals
-const listeners=new Set(),numbers=new Map(),dates=new Map(),lookup=new Map()
+const listeners=new Set<(lang:string)=>void>(),numbers=new Map(),dates=new Map(),lookup=new Map()
 const owns=(object,key)=>object&&Object.hasOwn(object,key)
 const placeholder=/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g
 

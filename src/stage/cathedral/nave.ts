@@ -118,7 +118,7 @@ export function wallBay(){
   shape.holes.push(hole)
   const panel=new T.ExtrudeGeometry(shape,{depth:1.1,bevelEnabled:false,curveSegments:6})
   panel.translate(0,0,-1.1)
-  const parts=[panel]
+  const parts:T.BufferGeometry[]=[panel]
   // Two orders of moulding round the opening, a sill, a string course.
   const jamb=(w,r,z)=>{
     const points=[[-w,OPENING.sill,z],[-w,OPENING.spring*.6,z],[-w,OPENING.spring,z]]

@@ -6,7 +6,7 @@ import {asteroidBelt} from './belt.js'
 
 // The two colours of the ion front, surface shadows, lit terrain, air,
 // then wind regime, inclination, ring opening and solar direction.
-export const skySystems=[
+export const skySystems:[string,string,string,string,string,number,number,number,number[]][]=[
   ['#3379b0','#f0b37b','#092f60','#91b9b6','#79caff',0, .28,.25,[ .83,.54,-.27]],
   ['#be5731','#9edff4','#772e32','#f3d09d','#ffc07d',1,-.38,.35,[ .77,.63, .22]],
   ['#6253ae','#7de4e6','#365878','#e0e7f2','#a3d8ff',2, .53,.17,[ .79,.41,-.38]],

@@ -77,7 +77,7 @@ export function createChestVisuals(scene,view){
     boxes[type]=createBatch(root,'Coffer '+type,strongbox(type),MAX_CHESTS)
     colors[type]=new T.Color(def.accent).multiplyScalar(1.48)
   }
-  const all=Object.values(boxes)
+  const all=Object.values<{flush():void}>(boxes)
   const dome=createBatch(root,'Coffer wards',new T.IcosahedronGeometry(1,2),MAX_CHESTS,
     fxMaterial({vertex,fragment,transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,forceSinglePass:true}))
   const beacons=createBatch(root,'Treasure beacons',new T.OctahedronGeometry(1),MAX_CHESTS*5,

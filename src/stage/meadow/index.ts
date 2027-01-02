@@ -19,7 +19,7 @@ import {createForest,createRays,createSky,SUN_AT} from './sky.js'
 
 const pulse=(t,from,to,ease=1)=>smooth((t-from)/ease)*(1-smooth((t-to)/ease))
 
-export function createMeadowAqueduct(params:{seed?:number,archCount?:number,flowerPos?:number[],furrow?:number,rushes?:number,hits?:unknown[],keepGrass?:boolean}={},opts:{seed?:number,quality?:string,lod?:number}={}){
+export function createMeadowAqueduct(params:{seed?:number,archCount?:number,flowerPos?:number[],furrow?:number,rushes?:unknown[],hits?:unknown[],keepGrass?:boolean}={},opts:{seed?:number,quality?:string,lod?:number}={}){
   const seed=(params.seed??opts.seed??4042)>>>0,eco=opts.quality==='eco'||opts.lod>1
   const num=(key,fallback)=>Number(params[key]??fallback)
   const radius=num('fieldRadius',165),arches=Math.max(3,Math.min(11,Math.round(params.archCount??7))),span=num('archSpan',9),height=num('archHeight',14),X=num('aqueductX',7.5),Z=num('aqueductZ',-21)

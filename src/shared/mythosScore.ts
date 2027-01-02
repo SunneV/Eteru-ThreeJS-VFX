@@ -9,7 +9,9 @@ const dustOps=['rain','pyre','soul','dust','wave','blast','fog','embers']
 
 // Curve definitions do not depend on the caller, seed or detail level. Wings and
 // loose feathers are drawn at rest, mythosFlights.js gives them their weight.
-const strokes=new Map([
+type StrokePath=(u:number,i:number,a:number,side:number)=>number[]
+type Stroke=[count:number,width:number,spin?:number,path?:StrokePath]
+const strokes=new Map<string,Stroke>([
   ['bird',[30,.128,.16,(u,i,a,h)=>{
     const k=i/30,arc=sin(u*PI)
     return [h*(.12+u*(3.92-2.23*k)),1.78+u*(3.76-4.9*k)+arc*.69,.51*sin(a+u*3.)-.47*u]
@@ -78,7 +80,9 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random,s
   const stars=[],stones=[],masks=[],points=[],dirs=[],uvs=[],states=[],indices=[]
   const schedules=spellSchedule(kind)
   // `way` in place of a spin marks what flies, `motes` 0 leaves the sparks out.
-  const pen=(tick,count,width,spin,path,{window=schedules[tick],way,share=1,motes=1}={})=>{
+  const pen=(tick,count,width,spin,path,{window=schedules[tick],way,share=1,motes=1}:{
+    window?:number[],way?:(index:number)=>number,share?:number,motes?:number
+  }={})=>{
     const [start,span]=window
     const N=max(5,Math.round(pathSegments*share)),weight=style===3?1.26:style===2?1.18:style===1?.79:1.
     for(let i=0;i<count;i++){
@@ -166,7 +170,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random,s
     if(!stroke)throw Error('Unknown mythos cue '+key)
     if(flies(key)){
       const window=flightWindow(kind,stage,key,hold),[count,width,,path]=stroke
-      if(path)pen(stage,...stroke as [number,number,number],{window,way:i=>onWing((i>>1)/(count/2-1))})
+      if(path)pen(stage,...stroke,{window,way:i=>onWing((i>>1)/(count/2-1))})
       else{
         const loose=looseFeathers(seed+stage)
         pen(stage,count,width*.56,0,(u,i)=>loose[i].wake(u),{window,way:onWake,share:.7})
@@ -174,7 +178,7 @@ export function compileScore(score,{kind,style,eco,pathSegments,density,random,s
       }
       return
     }
-    pen(stage,...stroke as [number,number,number,object])
+    pen(stage,...stroke)
   }
   score.split(' ').forEach((beat,k)=>beat.split('+').forEach(op=>cue(op,k)))
   return {stars,stones,masks,points,dirs,uvs,states,indices}

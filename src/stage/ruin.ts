@@ -106,7 +106,7 @@ export function pieces(parent,geometry,material,items,{shadow=true,name='Pieces'
 }
 
 // Rubble a hit throws out: many small ones, few big ones, all away from it.
-export function rubbleOf(hits,seed,{ground=0,count=20,tone=1}={}){
+export function rubbleOf(hits,seed,{ground=0,count=20,tone=1}:{ground?:number|((x:number,z:number)=>number),count?:number,tone?:number}={}){
   const random=lcg(seed),list=[]
   for(const h of hits){
     const n=Math.round(count*(.5+.6*h.power)*Math.min(1.6,h.radius/6))

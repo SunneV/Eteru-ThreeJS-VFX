@@ -6,7 +6,9 @@ import {lightFootprint} from './footprint.js'
 import {vertexMaterial} from './shaders.js'
 
 function carrier(object,geometry,material){
-  const node=new Points(geometry,material)
+  type Carrier=Points & {isInstancedMesh?:boolean} & Partial<Pick<import('three').InstancedMesh,
+    'instanceMatrix'|'instanceColor'|'morphTexture'>>
+  const node:Carrier=new Points(geometry,material)
   node.frustumCulled=node.matrixAutoUpdate=node.matrixWorldAutoUpdate=false
   if(object.isInstancedMesh){
     node.isInstancedMesh=true

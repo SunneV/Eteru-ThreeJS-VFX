@@ -138,7 +138,7 @@ export function leaders({group,recipe,seed,density,turbulence,mod,natural,lod,de
       }
     }
   }
-  const buffers=Object.values(geo.attributes)
+  const buffers=Object.values(geo.attributes) as T.BufferAttribute[]
   function bake(frame){
     idx=0;num=0
     for(let i=0;i<mainCount;i++){

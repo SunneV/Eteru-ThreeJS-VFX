@@ -65,7 +65,7 @@ function pieces({roll,layout,count}){
     const burst=rays[i].burst+(power<.5?2:0)+(r>.45&&rays[i].burst?1:0)
     return BURSTS[Math.min(BURSTS.length-1,burst)]+(burst?late:r*.05)
   }
-  return {cells:done,when}
+  return {cells:done as [number[],number][][],when}
 }
 // One mesh of all pieces. `home` = middle and own number, one more for the
 // piece with the twelve. `rim` = metres to the nearest cut, which side of it (0 on a side

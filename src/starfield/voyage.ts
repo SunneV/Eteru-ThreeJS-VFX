@@ -23,6 +23,9 @@ export function clockRate(state){
 }
 
 interface VoyageView {
+  guideTab?:string
+  departing?:boolean
+  resetBack?:string
   orbitRate?:number
   graphics?:string
   showPursuit?:boolean
@@ -47,7 +50,7 @@ export function prepareRoute(state){
   return state.standby
 }
 
-export function voyage({state,audio,stage,draw,commit}){
+export function voyage({state,audio,stage=undefined,draw,commit}){
   const {save}=state
   function resolveIssue(issue){
     state.tab=issue==='weakCore'?'core':'arm'

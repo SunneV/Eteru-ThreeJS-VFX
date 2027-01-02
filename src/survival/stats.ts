@@ -71,7 +71,7 @@ export function computeStats(baseStats,passiveLevels={},bonusStats={}){
       if(k in add)add[k]+=val*level
     }
     if(def.milestones){
-      for(const [reqLv,grant] of Object.entries(def.milestones)){
+      for(const [reqLv,grant] of Object.entries<Record<string,number>>(def.milestones)){
         if(level>=Number(reqLv)){
           for(const [k,val] of Object.entries<number>(grant)){
             if(k in add)add[k]+=val

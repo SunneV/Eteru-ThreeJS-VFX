@@ -12,7 +12,7 @@ function showcase(battle){
   const list=[finisher?.gun??strike,...hero.spec.loadout]
   const guns=[...new Map(list.map(g=>[g.fx,g])).values()]
   const scene=new URLSearchParams({combat:'space',tactic:'duel',entry:'warp',camera:'cinema',
-    attacker:hero.key,defender:foe.key,weaponId:strike.fx,fieldId:foe.spec.fieldId,returnFire:1,
+    attacker:hero.key,defender:foe.key,weaponId:strike.fx,fieldId:foe.spec.fieldId,returnFire:'1',
     counterWeaponId:reply.fx,counterFieldId:hero.spec.fieldId,seed:battle.seed})
   const link=(fx,name)=>`<a href="?fx=${fx}" target="_blank" rel="noopener">${name} <span>#${fx}</span></a>`
   return `<div class="sf-recap">
@@ -38,7 +38,7 @@ function line(row,i){
     <small>${next?xp+' / '+next:label('max')}</small></div></div>`
 }
 
-export function result({battle,reward,saveIssue,save}){
+export function result({battle,reward,saveIssue=undefined,save}){
   const victory=battle.done==='won',finished=battle.index===systems.length-1
   const info=victory?'+'+cost(reward):label('lossInfo')
   const go=victory?'continue':'retry'

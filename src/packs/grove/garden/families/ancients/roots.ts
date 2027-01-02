@@ -9,7 +9,7 @@ function toe(g,knee,a,w,r,gap){
   wood(g,[knee,first,second,tip],[r,.81*r,.49*r,.055],{bark:'root',flex:0})
 }
 
-export function root(g,s,i,[foot,base,shoulder]:readonly number[],a,r){
+export function root(g,s,i,[foot,base,shoulder]:readonly number[][],a,r){
   const handed=i%2===0?1:-1
   const w=(s.wave?1.26:1)*g.between(14,18.3)*(.92+.079*g.stage)
   const ground=(angle,span,h)=>{

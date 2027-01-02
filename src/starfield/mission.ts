@@ -13,7 +13,16 @@ import {spatialCue} from './spatialAudio.js'
 
 export {initial} from './voyage.js'
 
-export function createMission({state,audio,stage,draw,modal,notify,serialize=change=>change()}){
+interface MissionOptions {
+  state:ReturnType<typeof initial>
+  audio?:{play(name:string,options?:object):void}
+  stage?:{lens:{reset?():void,toggle?():void,chart?():void}}
+  draw?:(...args:never[])=>void
+  modal?:(dialog:string)=>void
+  notify?:(message:string,error?:boolean)=>void
+  serialize?:(change:()=>unknown)=>unknown
+}
+export function createMission({state,audio,stage,draw,modal,notify,serialize=change=>change()}:MissionOptions){
   const save=state.save
   const drive={power:0,mass:1}
   let resetRequest=null

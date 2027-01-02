@@ -1,7 +1,10 @@
 // The free choices of a seed. Every number is drawn in a fixed order, so a
 // spell that leaves one out keeps the others. Reach lengthens the way of a
 // shot; a spell without a way grows instead.
-export function decide(seed,{seed:plan,shot},{spellReach=1,hitPower=1}={}){
+export function decide(seed,{seed:plan,shot}:{shot?:boolean,seed:{
+  layout?:number,count?:number[],direction?:boolean,size?:boolean,path?:boolean,order?:boolean,
+  pattern?:boolean,rhythm?:boolean
+}},{spellReach=1,hitPower=1}={}){
   let state=(seed>>>0)||1
   const next=()=>{
     state=(state+0x6d2b79f5)>>>0

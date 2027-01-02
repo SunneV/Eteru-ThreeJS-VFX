@@ -47,7 +47,7 @@ export function createStarfieldStage(root,settings:{quality?:string}={}){
   scene.add(flash)
   let launchView=null
   let mode='dock',index=0,flight,battle,viewport,dirty=true,disposed=false,signature=''
-  let width=1,height=1,dpr=1,candidate=null,pending=0,waiting=null,prepared=null,charge=0,warm
+  let width=1,height=1,dpr=1,candidate=null,pending:ReturnType<typeof setTimeout>|number=0,waiting=null,prepared=null,charge=0,warm
   const resize=new ResizeObserver(()=>{dirty=true})
   const controls=[]
   resize.observe(root)

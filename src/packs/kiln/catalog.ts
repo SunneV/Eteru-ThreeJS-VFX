@@ -1,6 +1,6 @@
 // Each entry controls a spatial distribution, a motion law and a thermal ramp.
 // Point cues belong to forces at the base, not to light changes in the volume.
-const scores=[
+const scores:[string,string,number,string,boolean,[number,string][]][]=[
   ['Cinder sphere','A black glass shell traps fire while sparks fly from its molten rim.',12.28,'ba0509 ff390c ffc474',false,
     [[0,'Ignition'],[.054,'Burst'],[.098,'Heat wave'],[.23,'Plasma flow'],[.88,'Glass erosion']]],
   ['Noon eclipse','A dark sphere hides a plasma cloud. Prominences rise beyond its edge.',9.2,'b31a05 ff8c1a fff9ba',true,

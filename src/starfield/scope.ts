@@ -131,7 +131,7 @@ function scaleText(ctx,d,marks,count){
 
 // Paths belong to this instrument. save/restore alone would not protect
 // a path that the rest of the overlay is in the middle of drawing.
-export function createScope(Path=globalThis.Path2D){
+export function createScope(Path:import('./diagram.js').DrawPath=globalThis.Path2D){
   const marks=[]
   let current=null,d,cx=0,cy=0,count=0
   function project(battle){

@@ -20,7 +20,10 @@ const arrival={
 }
 // `quiet` lists IDs without a contact; `lead(s, cues, direction, mass)` adds
 // the pack's own opening contact before the cue contacts.
-export function cueContacts({quiet=[],lead}={}){
+export function cueContacts({quiet=[],lead}:{
+  quiet?:number[],lead?:(settings:{arms?:string,tilt?:number},cues:string[][],
+    direction:(at:number,type:string,power:number,span:number,angle:number)=>void,mass:number)=>void
+}={}){
   const silent=new Set(quiet)
   return s=>{
     if(s.loop||!s.cues||silent.has(s.id))return []

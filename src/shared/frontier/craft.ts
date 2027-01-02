@@ -16,7 +16,7 @@ function rigidParts(fine){
     frames.push(obj.matrix)
     steps.push(t=>{fn(obj,t);obj.updateMatrix()})
   }
-  function part(key,build,[metal,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0]){
+  function part(key,build,[metal,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0]:readonly number[]){
     if(!cache.has(key))cache.set(key,build())
     const g=cache.get(key),src=g.attributes.position
     temp.position.set(x,y,z);temp.rotation.set(rx,ry,rz);temp.scale.set(w,h,d);temp.updateMatrix()
@@ -206,7 +206,7 @@ function armillary({bone,box,stud,rim,fine}){
   }
 }
 
-const propsByVariant=new Map([
+const propsByVariant=new Map<number,(parts:ReturnType<typeof rigidParts>,variant:number,strokes:unknown)=>void>([
   [1,ricochet],[24,gauntlets],[44,crossbow],[77,stoneHeap],[91,armillary],
   [41,tethers],[43,tethers],[46,tethers],[82,tethers],[47,wheels],[48,wheels]
 ])

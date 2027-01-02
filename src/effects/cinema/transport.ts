@@ -8,7 +8,7 @@ import {contactVolume,voxelNoise} from '../collections/spatial.js'
 // The pack remains responsible for the shape of the spell. This thin
 // secondary field sits in front of and behind it, sampling its event clock.
 // Nothing is integrated from dt, so an arbitrary seek replays the same take.
-const fields=new Map(Object.entries({
+const fields=new Map<string,{flow:number[],oneShot?:boolean,soil?:boolean}>(Object.entries({
   // buoyancy, signed angular velocity, core radius, vertical span, scatter
   vault:{flow:[.39,.4,2.4,4.6,.79],oneShot:true},spirit:[.79,-.41,1.81,5.75,.71],biome:[.38,.86,2.64,4.4,.95],
   frontier:[.41,-.49,2.61,2.4,1.3],celestia:[.72,.35,3.62,5.8,.77],mythos:[.52,.62,2.62,5.3,.77],

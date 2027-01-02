@@ -43,7 +43,7 @@ export function rift(group,r,view=null){
       return pow(max(0.,profile),.68)*wide*wake;
     }
   `
-  function mesh(geo,vs,fs,order,blend=T.NormalBlending){
+  function mesh(geo,vs,fs,order,blend:T.Blending=T.NormalBlending){
     const material=fxMaterial({uniforms:m,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
       chunks:['hash21_b','noise2d','rot'],
       vertex:shared+vs,fragment:shared+fs.replace(/END_COLOR/g,''),blending:blend})

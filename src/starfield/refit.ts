@@ -67,7 +67,7 @@ function load(model){
   return `<div class="sf-outlay">${values.map(([k,v])=>'<span>'+label(k)+'<b>'+v+'</b></span>').join('')}</div>${notice}`
 }
 
-export function armory({save,tab,bank,rack,sample,caliber,showStat,fieldPreview}){
+export function armory({save,tab,bank,rack,sample,caliber=undefined,showStat=undefined,fieldPreview=undefined}){
   const model=outfit(save)
   const issue=launchIssue(model)
   // Start on the installed mark. An explicit demo can always override it.

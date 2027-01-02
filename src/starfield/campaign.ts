@@ -17,7 +17,7 @@ function kit(data,key,cleared=0){
   const standard=factoryCore(shipFor(key))
   const cores=valid(data?.cores,id=>typeof id==='string'&&Object.hasOwn(generators,id),'arc')
   if(!cores.includes(standard))cores.push(standard)
-  const tech:Record<string,number>={},unlocked:Record<string,boolean>={},fitted:Record<string,unknown>={}
+  const tech:Record<string,number>={},unlocked:Record<string,number>={},fitted:Record<string,unknown>={}
   for(const [name,prices] of Object.entries(levels))tech[name]=integer(data?.tech?.[name],prices.length)
   for(const gun of Object.keys(weapons)){
     unlocked[gun]=data?.unlocked?.[gun]===1?1:0

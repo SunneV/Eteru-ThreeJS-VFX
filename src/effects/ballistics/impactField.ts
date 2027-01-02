@@ -34,7 +34,7 @@ function contactOf(path,chart,reach){
 // cells additionally opens its closest tile after the regular holes.
 export function damageAt(chart,state,time,paths){
   const reach=state.woundRadius??.68
-  const active=[],holes=new Set(),scars=[]
+  const active=[],holes=new Set<{points:number[][]}>(),scars=[]
   const covered=new Uint8Array(chart.cells.length)
   for(const path of paths){
     if(path.passes||path.hit>time)continue

@@ -18,7 +18,7 @@ export const gold=amount=>t('survival.gold',{amount})
 export const timeLeft=n=>formatNumber(Math.ceil(n*10)/10,1,1)
 export const needCoins=count=>t('survivalHud.needCoins',{count:formatNumber(count)},count)
 // Fingers have no Space bar to be told about.
-export const readyNotice=({profiles,input})=>input.touch?skillText(profiles.ultimate.name)+' · '+t('survivalHud.ready'):
+export const readyNotice=({profiles=undefined,input})=>input.touch?skillText(profiles.ultimate.name)+' · '+t('survivalHud.ready'):
   t('survivalHud.ultimateReady',{name:skillText(profiles.ultimate.name)})
 
 export function metricName(name,id?){

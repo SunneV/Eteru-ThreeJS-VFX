@@ -9,7 +9,7 @@ const shortcuts={Space:'planning',KeyU:'auto',Tab:'nextTarget',KeyC:'camera',Key
 export const bankKeys=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal']
 const movement=['KeyA','KeyD','KeyW','KeyS']
 
-export function controls({root,stage,state,action,unlock}){
+export function controls({root,stage,state,action,unlock=undefined}){
   const events=new AbortController(),pressed=new Set()
   let drag=null
   const hand=touchHelm({state,stage,action,steer})

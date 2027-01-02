@@ -6,7 +6,7 @@ const defaultCenter=[0,2.2,0]
 
 // All motion is a function of scene time. Cache only the fixed launch
 // conditions, so a cut or a reverse seek never depends on a previous pose.
-export function createBoulders(group,params,{S,R,rng,rubble,materials,count=40,grow=1,from}){
+export function createBoulders(group,params,{S,R,rng,rubble,materials,count=40,grow=1,from=undefined}){
   const g=4.9*S
   const {boulderMat}=materials
   // 40 ceiling shatter boulders (for ceilingShatterAt & gravityPullAt..gravityReleaseAt)

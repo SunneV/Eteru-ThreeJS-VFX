@@ -5,7 +5,7 @@ import * as T from 'three'
 // such set looks the same and saves a draw call per part in every frame.
 const NAMES=['position','normal','uv','color']
 // Half of the parts carry texture coordinates that their plain metal ignores.
-const textured=material=>material.isShaderMaterial||Object.values(material).some(value=>value?.isTexture)
+const textured=material=>material.isShaderMaterial||Object.values<{isTexture?:boolean}>(material).some(value=>value?.isTexture)
 const namesOf=({geometry:{attributes},material})=>
   NAMES.filter(name=>attributes[name]&&(name!=='uv'||textured(material)))
 const own=(mesh,root)=>mesh.isMesh&&!mesh.name&&mesh.visible&&mesh.parent!==root&&!mesh.children.length&&

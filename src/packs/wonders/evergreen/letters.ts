@@ -47,7 +47,7 @@ function wordOf(letters){
   return {strokes,width:x}
 }
 export function greetingOf(swash){
-  const {e,r,i,h,s,t,m,a,y}=small,with1=([w,list],more,cut=0)=>[w,[...list.slice(0,list.length-cut),...more]]
+  const {e,r,i,h,s,t,m,a,y}=small,with1=([w,list]:[number,unknown[]],more,cut=0)=>[w,[...list.slice(0,list.length-cut),...more]]
   return [wordOf([capitalM(entries[swash]),e,r,r,with1(y,tails[swash])]),
     wordOf([[160,curls[swash]],h,r,i,s,with1(t,bars[swash]),m,a,with1(s,ends[swash],1)])]
 }

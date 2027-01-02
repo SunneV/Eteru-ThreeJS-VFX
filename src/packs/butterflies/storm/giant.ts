@@ -39,7 +39,7 @@ export function giantSeats(count,own,roll){
   }
   for(let i=0;i<along;i++){
     const u=(i+.5)/along,y=.62-2.05*u,wide=.17*sqrt(max(.05,sin(PI*min(1,.12+u*.95))))
-    places.push({x:wide*((i%3)-1),y,s:.05,v:u,k:0,side:1,lag:0,part:'body',lift:.13*(i%3===1)})
+    places.push({x:wide*((i%3)-1),y,s:.05,v:u,k:0,side:1,lag:0,part:'body',lift:.13*Number(i%3===1)})
   }
   for(let i=0;i<feelers;i++){
     const u=((i>>1)+.5)/ceil(feelers/2),side=i&1?1:-1
@@ -75,7 +75,7 @@ export function giantStroke(){
 // looks. Written into `out`: 9 numbers.
 export function seatAt(p,stroke,t,out){
   const a=p.part==='wing'?stroke.angle(t-p.lag):.0,c=cos(a),s=sin(a),x=p.x*SPREAD,y=p.y*SPREAD,lift=(p.lift??0)*SPREAD
-  const hinge=.10*SPREAD*(p.part==='wing'),px=hinge+x*c-lift*s,pz=x*s+lift*c+(p.k?-.12:0)
+  const hinge=.10*SPREAD*Number(p.part==='wing'),px=hinge+x*c-lift*s,pz=x*s+lift*c+(p.k?-.12:0)
   out[0]=GIANT[0]+p.side*px;out[1]=GIANT[1]+y+stroke.rise(t);out[2]=GIANT[2]+pz
   // Along the vein, like scales that all point to the rim.
   const long=max(1e-6,hypot(p.x,p.y)),hx=p.part==='body'?0:p.x/long,hy=p.part==='body'?1:p.y/long

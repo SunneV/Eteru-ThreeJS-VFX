@@ -12,7 +12,7 @@ const heading=Math.PI*.25
 
 // The book uses the actual rig and encounter simulation. Disabling the
 // director and weapons leaves one repeatable enemy action in isolation.
-export function createSpecimen(source,{enemy,action},{fx,mist}){
+export function createSpecimen(source,{enemy,action=undefined},{fx=undefined,mist=undefined}){
   const entry=debut(enemy)
   const move=entry.actions.includes(action)?action:null
   let run,e,elapsed,fired

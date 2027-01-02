@@ -41,7 +41,7 @@ function edge(k,u,t){
 
 export function detailMap(name,a){
   const key=k=>name==='Sprays'?Math.round(k*10)/10:k>5.5?11:k>4.5?10:-1
-  const types=new Set()
+  const types=new Set<number>()
   for(let i=0;i<a.pigment.count;i++)types.add(key(a.pigment.getX(i)))
   if(types.size===1&&types.has(-1))return
   const nx=Math.ceil(Math.sqrt(types.size)),ny=Math.ceil(types.size/nx)

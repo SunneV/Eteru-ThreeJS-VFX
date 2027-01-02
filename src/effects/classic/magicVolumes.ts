@@ -3,7 +3,7 @@ import * as T from 'three'
 const {sin,cos,PI}=Math
 
 export function createVolumes({recipe,seed,shape,tau,hash,clamp,root,cinematic,lod,detail,push,u,draw,opacity,ribbons}){
-  function core(parent,radius=1,opts={}) {
+  function core(parent,radius=1,opts:{shield?:number,black?:number,hex?:number}={}) {
     const {shield=0,black=0,hex=0}=opts;
 
     const rocky=cinematic&&!!recipe.rockyCore;

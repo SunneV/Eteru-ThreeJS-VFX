@@ -20,7 +20,7 @@ export function seal(f,t,r,y=.05){
   }
 }
 
-export function sparks(f,t,r,h,n,c=2){
+export function sparks(f,t,r,h,n,c:string|number=2){
   const count=f.count(n)
   for(let i=0;i<count;i++){
     const s=(t+f.rand(i+307))%1,a=3*s+tau*f.rand(i+500)

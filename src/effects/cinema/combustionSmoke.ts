@@ -79,7 +79,7 @@ export function bindBillows({density,blast,draw}){
   }
 }
 
-export function smokeMotion({recipe,mod,sourceKind,smoke,mist,blast,jet,narrow,billows}){
+export function smokeMotion({recipe,mod,sourceKind,smoke,mist,blast,jet,narrow,billows=undefined}){
   if(smoke||mist){
     let motion=`
       rad=(.51+cycle*1.12)*(.86+.5*d);
@@ -145,7 +145,7 @@ export function smokeMotion({recipe,mod,sourceKind,smoke,mist,blast,jet,narrow,b
   }
 }
 
-export function dustMotion({recipe,dust,burst,blast,storm,low,billows}){
+export function dustMotion({recipe,dust,burst,blast,storm,low,billows=undefined}){
   if(dust||burst){
     billows('dust',storm?24:low?26:19,storm?`
       pos=vec3((d-.5)*11.,.11+e*e*4.,(f-.5)*5.);

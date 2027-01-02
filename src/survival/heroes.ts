@@ -41,7 +41,7 @@ function buildHero(scene,hero){
   const grip=createHeroGrip(nodes)
   const baseState={leftShadow:find('shadow_handL'),rightShadow:find('shadow_handR'),
     cut:false,mirror:false,cast:0,guard:0,dash:0,recoil:0,swing:0,hop:0,ultimate:0,phase:0,leanX:0,leanZ:0}
-  const state:typeof baseState & {reap?:unknown}=baseState
+  const state:typeof baseState & {reap?:{age:number,progress:number,bearing:number,profile:{duration:number}}}=baseState
   scene.add(rig.group)
   const adorn=charms(nodes),silk=windRibbons(nodes)
   fuseRigid(rig.group)
@@ -190,7 +190,7 @@ export function createHeroActor(scene,heroId){
     state.leanZ=Math.sin(lean)*.45+.22*state.dash
   }
 
-  function update({dt,elapsed,x,z,vx=0,vz=0,aimAngle=0,dashing,parryActive,shieldUnlocked,ultimaActive,basic,cinematic,reap,lod=2,entry}){
+  function update({dt,elapsed,x,z,vx=0,vz=0,aimAngle=0,dashing=undefined,parryActive=undefined,shieldUnlocked=undefined,ultimaActive=undefined,basic=undefined,cinematic=undefined,reap=undefined,lod=2,entry=undefined}){
     trail.update(x,z,dt,visibility===1&&!dashing&&!cinematic,lod)
     state.reap=id==='witch'&&reap?.active&&!dashing&&!ultimaActive?reap:null
     if(id==='witch')rig.sockets.weapon_hilt.scale.setScalar(1)

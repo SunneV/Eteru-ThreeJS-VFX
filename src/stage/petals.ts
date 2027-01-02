@@ -43,7 +43,7 @@ void main(){
   mesh.name='Petals';mesh.frustumCulled=false
   const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),p=new T.Vector3(),s=new T.Vector3()
   // `lift(x, z, t)`: how far the water stands up at a place.
-  function update(t,lift=()=>0){
+  function update(t,lift:(x:number,z:number,t:number)=>number=()=>0){
     list.forEach(([x,z,at,size=.34],i)=>{
       const left=at-t,a=i*2.4+1,air=smooth(0,.55,left),k=Math.max(0,left)/FALL
       if(left>FALL){mesh.setMatrixAt(i,m.makeScale(0,0,0));return}

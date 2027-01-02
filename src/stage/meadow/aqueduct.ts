@@ -45,7 +45,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
   const ground=(x,z)=>land.heightAt(x,z)
   // The cut of the red beam, in the plane of the wall.
   const cut={from:[span*1.15,height*.05],to:[-span*.65,height*.98]},cutD=[cut.to[0]-cut.from[0],cut.to[1]-cut.from[1]],cutL=cutD[0]**2+cutD[1]**2
-  function lay(kind,local,size,{roll=0,at,push,late=0,fixed=false,room=.46}){
+  function lay(kind,local,size,{roll=0,at=undefined,push=undefined,late=0,fixed=false,room=.46}){
     point.set(...local as [number,number,number]).applyMatrix4(frame)
     const place=point.toArray(),turn=turned.clone().multiply(new T.Quaternion().setFromAxisAngle(axisZ,roll))
     const k=Math.max(0,Math.min(1,((local[0]-cut.from[0])*cutD[0]+(local[1]-cut.from[1])*cutD[1])/cutL)),off=Math.hypot(local[0]-cut.from[0]-cutD[0]*k,local[1]-cut.from[1]-cutD[1]*k)
@@ -164,7 +164,7 @@ export function createAqueduct(group,land,{seed,arches,span,height,x:X,z:Z,times
 
   // The slab the leap lands on: a piece of the channel with its courses.
   const parts=[put(dressed(),{at:[0,.68,0],size:[4.5,.52,2.9]})]
-  for(let r=0;r<3;r++)for(let i=0;i<3-(r>1?1:0);i++)parts.push(put(dressed(),{at:[(i-1+.5*(r>1))*1.38+(random()-.5)*.12,.08-r*.66,(random()-.5)*.16],turn:[0,(random()-.5)*.05,(random()-.5)*.06],size:[1.36,.65,2.42-.42*r*random()]}))
+  for(let r=0;r<3;r++)for(let i=0;i<3-(r>1?1:0);i++)parts.push(put(dressed(),{at:[(i-1+.5*Number(r>1))*1.38+(random()-.5)*.12,.08-r*.66,(random()-.5)*.16],turn:[0,(random()-.5)*.05,(random()-.5)*.06],size:[1.36,.65,2.42-.42*r*random()]}))
   const slabGeo=fused(parts)
   slabGeo.setAttribute('own',new T.InstancedBufferAttribute(new Float32Array([.37]),1))
   slabGeo.setAttribute('hot',new T.InstancedBufferAttribute(new Float32Array([times.break,.62]),2))

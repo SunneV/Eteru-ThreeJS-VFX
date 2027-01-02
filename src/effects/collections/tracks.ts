@@ -72,7 +72,7 @@ export function tracks(group,r) {
   const variant=r.variant??(r.id-2301),form=Math.floor(variant/10),surface=variant%10
   const rand=lcg(r.seed)
   // The cache owns only CPU masks. Each emitter owns its texture.
-  const bank=tracks.masks??=new Map()
+  const bank=(tracks as typeof tracks & {masks?:Map<number,ReturnType<typeof trackMask>>}).masks??=new Map()
   if(!bank.has(form))bank.set(form,trackMask(form))
   const mask=bank.get(form)
   const relief=new T.DataTexture(mask.bytes,maskSize,maskSize,T.RGBAFormat)

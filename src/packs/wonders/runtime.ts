@@ -52,7 +52,7 @@ function giftFrame(s,p){
   const k=smooth(Math.min(1,Math.max(0,(t-OPEN+.06)/BACK))),push=smooth(Math.min(1,t/OPEN)),calm=1-Math.min(1,travelGain(s))
   const near={eye:[mix(.95,.62,push),mix(1.55,1.30,push),mix(4.5,3.55,push)].map(x=>x*far),aim:[0,mix(.72,.62,push)*far,0],lens:mix(40,36,push),fitLens:1.05},go=mix(k,1,calm)
   const blend=(a,b)=>Array.isArray(a)?a.map((x,j)=>mix(x,b[j],go)):mix(a,b,go)
-  return shotOf(Object.fromEntries(Object.keys(near).map(key=>[key,blend(near[key],wide[key])])))
+  return shotOf(Object.fromEntries(Object.keys(near).map(key=>[key,blend(near[key],wide[key])])) as Parameters<typeof shotOf>[0])
 }
 const giftCamera={...camera,frame:giftFrame,overview:s=>giftFrame({...s,viewMode:'normal'},0)}
 

@@ -21,7 +21,7 @@ const at=(c,u)=>{const v=1-u,k=[v*v*v,3*v*v*u,3*v*u*u,u*u*u];return [0,1].map(j=
 const TALL=2.85
 const UNIT=TALL/100,STEP=74,GRID=.026,SIDE=.55,UNDER=.45,OVER=1.15,REACH=.55
 // Places on the middle line, even in their distance: [x, y, half width].
-function linesOf(digits,drawn=()=>true){
+function linesOf(digits,drawn:(index:number)=>boolean=()=>true){
   const wide=(digits.length-1)*STEP+66
   return digits.flatMap((digit,n)=>!drawn(n)?[]:figures[digit].map(({way,widths})=>{
     const fine=[]

@@ -96,7 +96,7 @@ vec4 paint(Hit h){
 // `thrown` false: there is no blow to come from, the pen writes alone.
 export function sparksOf(w,{spots,lows,roll,page,light,share=1,came=true,order=11}){
   const {group,H,uniforms,detail,thin,crowd}=w,rows=[],count=(n,least)=>Math.round(crowd(n,least)*share)
-  const put=(kind,n,from=spots,moment=()=>roll.next())=>{for(let i=0;i<n;i++){const p=from[Math.floor(roll.next()*from.length)];rows.push([[p[0],p[1],moment(p),kind],[roll.next(),roll.next(),roll.next(),p[3]]])}}
+  const put=(kind,n,from=spots,moment:(point:unknown)=>number=()=>roll.next())=>{for(let i=0;i<n;i++){const p=from[Math.floor(roll.next()*from.length)];rows.push([[p[0],p[1],moment(p),kind],[roll.next(),roll.next(),roll.next(),p[3]]])}}
   if(came)for(const p of thin(spots.filter((_,i)=>i%2===0)))rows.push([[p[0],p[1],p[2],0],[roll.next(),roll.next(),roll.next(),p[3]]])
   put(1,count(260,40),spots,p=>p[2])
   put(2,count(170,30))

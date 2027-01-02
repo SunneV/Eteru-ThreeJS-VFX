@@ -101,7 +101,7 @@ set('steps',{look:{close:true}})
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 function merge(a,b){
   const out={...a}
-  for(const [k,v] of Object.entries(b))out[k]=plain(v)&&plain(a[k])?{...a[k],...v}:v
+  for(const [k,v] of Object.entries<object>(b))out[k]=plain(v)&&plain(a[k])?{...a[k],...v}:v
   return out
 }
 const table=new Map()

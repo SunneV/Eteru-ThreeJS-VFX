@@ -3,7 +3,7 @@ import * as T from 'three'
 import {createBiomeGeometry} from './biomeGeometry.js'
 import {flowShader,pollenShader} from './biomeShaders.js'
 
-export function biome(group,r,{fallback,mode=0}={}){
+export function biome(group,r,{fallback,mode=0}:{fallback?:()=>{cues:unknown}[],mode?:number}={}){
   // Geometry is immutable. A single time uniform drives the whole performance,
   // including detached sparks, which sample the same curves as the filaments.
   const film=r.style==='cinematic',nat=r.style==='natural',brush=r.style==='stylized',cel=r.style==='toon'

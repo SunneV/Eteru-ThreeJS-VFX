@@ -83,7 +83,7 @@ export function createRuins(root){
   }
   const marks=createEpitaphs(root),rubble=createRubble(root)
   const plants=createBatch(root,'Lichen and fallen leaves',verge(),capacity)
-  const layers=Object.values(batches)
+  const layers=Object.values<{flush():void}>(batches)
   const ground=createMarkers(root,capacity*5)
   const transform=new T.Object3D()
   const spent=new T.Color(.39,.45,.58),bright=new T.Color(1,1,1)

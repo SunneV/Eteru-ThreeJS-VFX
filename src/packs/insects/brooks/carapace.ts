@@ -7,7 +7,7 @@ import {doubles,mirror,reflectLight} from './current.js'
 
 // Head tags 3–8 all pivot about the neck. Distal feelers flex behind
 // their sockets. A separate hinge carries the taper of abdominal plates.
-function flex({neck,base,whisker,roll}){
+function flex({neck,base,whisker,roll}:Record<string,string|number>){
   return `
   if(part>8.5){
     float along=smoothstep(.0,.79,${base}-p.x);

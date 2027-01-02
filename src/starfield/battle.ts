@@ -22,13 +22,36 @@ import {bearing,clamp,cycle,distance,facing,firingMount,impact,obstruction,power
 
 const batteryPower=(unit,index)=>unit.id?.77+.029*index:1
 
+export interface RockImpact {
+  at:number
+  leaveAt:number
+  rock:number
+  serial:number
+  point:{x:number,y:number,z:number}
+  power:number
+  through:boolean
+}
+interface DebrisRock {
+  id?:number
+  x:number
+  y?:number
+  z:number
+  vx?:number
+  vz?:number
+  spin?:number
+  phase?:number
+  hp?:number
+  radius:number
+  seed?:number
+  cuts?:{ax:number,ay:number,az:number,bx:number,by:number,bz:number,r:number}[]
+}
 interface BattleProgress {
   firstClear?:boolean
-  rocks?:{x:number,z:number,radius:number,seed?:number}[]
+  rocks?:DebrisRock[]
   acquired?:boolean
   finisher?:{source:number,target:number,time:number}
   promotions?:{key:string,xp:number,earned:number,level:number,advanced:boolean}[]
-  rockImpacts?:{x:number,z:number,time:number}[]
+  rockImpacts?:RockImpact[]
 }
 export function battleFor(save,index,tour=0){
   if(!available(save,index,tour))throw Error('Unavailable route')

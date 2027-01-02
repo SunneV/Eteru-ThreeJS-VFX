@@ -7,7 +7,7 @@ export function ease(x){
 }
 
 // A cut through the beam normal, around the local X axis.
-export function halo(f,x,y,z,r,c=2,a=.8){
+export function halo(f,x,y,z,r,c:string|number=2,a=.8){
   f.ring(x,y,z,r,.016,c,a,0,0,PI/2)
 }
 

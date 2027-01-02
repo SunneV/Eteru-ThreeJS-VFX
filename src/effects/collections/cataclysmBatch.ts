@@ -39,7 +39,10 @@ export function createBatches(group,params,none,{fine,quality,lod,cut,density,ra
   `
   // A fixed set of GPU batches. Tracks only replace packed instance records.
   const pools=[]
-  function batch(label,order,capacity,vert,frag,{blend=true,parts=1,extra='',noise=true,initialize}={}){
+  function batch(label,order,capacity,vert,frag,{blend=true,parts=1,extra='',noise=true,initialize}:{
+  blend?:boolean,parts?:number,extra?:string,noise?:boolean,
+  initialize?:(...buffers:Float32Array[])=>void
+}={}){
     const g=instancedFromOwned(new T.PlaneGeometry(2,2,parts,1))
     const attrs=['aStart','aFinish','aParam','aHint'].map(name=>{
       const a=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
@@ -80,7 +83,7 @@ export function createBatches(group,params,none,{fine,quality,lod,cut,density,ra
     })
     const obj=new T.Mesh(g,m)
     obj.name='VFX · '+label;obj.frustumCulled=false;obj.renderOrder=order;group.add(obj)
-    const [start,finish,param,hints]=attrs.map(a=>a.array)
+    const [start,finish,param,hints]=attrs.map(a=>a.array as Float32Array)
     const b={n:0,finish(){
       obj.visible=this.n>0;g.instanceCount=this.n
       if(!this.n)return

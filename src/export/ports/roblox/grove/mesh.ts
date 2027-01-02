@@ -8,7 +8,7 @@ import {drift} from './drift.js'
 
 interface PlantVertex {
   shape?:string
-  kind?:string
+  kind?:number
   shade?:number
   flex?:number
   cover?:number
@@ -95,7 +95,7 @@ function surface(layer,a,plant){
 function compileLayer(mesh,plant,wind,box,maps,parts){
   const {name,geometry,material}=mesh,a=geometry.attributes
   const u=Object.fromEntries(Object.entries<import('three').IUniform>(material.uniforms).map(([k,v])=>[k,v.value]))
-  const texture=name==='Sprays'||name==='Flowers and fruit'?detailMap(name,a):pigmentMap(name,u)
+  const texture:(ReturnType<typeof detailMap> | ReturnType<typeof pigmentMap>) & Partial<Pick<ReturnType<typeof detailMap>,'locate'|'mask'>>=name==='Sprays'||name==='Flowers and fruit'?detailMap(name,a):pigmentMap(name,u)
   const map=texture?maps.push(texture):0
   const read=name==='Foliage'?brush(a,u,plant):surface(name,a,plant)
   const snow=name==='Snow'?snowRim(geometry,read,plant.height):null

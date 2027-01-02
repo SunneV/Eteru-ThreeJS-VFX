@@ -41,7 +41,7 @@ export function fork(f,t,x,y,z,X,Y,Z,color=2,width=.021,alpha=1,seed=0){
 }
 
 // A fixed launch direction per particle keeps fragments on the same path after a seek.
-export function debris(f,u,n=42,x=0,y=0,z=0,size=1,shape='rock',color=0){
+export function debris(f,u,n=42,x=0,y=0,z=0,size=1,shape='rock',color:string|number=0){
   if(u<=0||u>=1)return
   const count=f.count(n)
   for(let i=0;i<count;i++){
@@ -85,7 +85,7 @@ export function cracks(f,u,n=9,x=0,z=0,size=1){
   }
 }
 
-export function cloud(f,u,y=.35,size=1,color=0){
+export function cloud(f,u,y=.35,size=1,color:number|string=0){
   for(let i=0;i<16;i++){
     const a=i*turn,d=size*(.35+rise(u)*1.8)*(.65+.45*f.rand(i))
     const r=(.24+u*.44)*size
@@ -93,7 +93,7 @@ export function cloud(f,u,y=.35,size=1,color=0){
   }
 }
 
-export function seal(f,t,x,y,z,r,color=1,alpha=1){
+export function seal(f,t,x,y,z,r,color:number|string=1,alpha=1){
   f.ring(x,y,z,r,.015,color,alpha)
   f.ring(x,y+.035,z,.84*r,.009,2,alpha)
   for(let i=0;i<24;i++){

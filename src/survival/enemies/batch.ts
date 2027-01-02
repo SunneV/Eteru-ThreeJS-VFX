@@ -7,7 +7,7 @@ import {uploadChanged} from '../../combat/uploads.js'
 export function createModel(){
   const positions=[],normals=[],colors=[],indices=[]
   const pose=new T.Object3D(),normalMatrix=new T.Matrix3(),point=new T.Vector3(),rgb=new T.Color()
-  function append(geometry,matrix,color,side=T.FrontSide){
+  function append(geometry,matrix,color,side:T.Side=T.FrontSide){
     const {position,normal,color:vc}=geometry.attributes
     const base=positions.length/3,idx=geometry.index?.array
     const reverse=(matrix.determinant()<0)!==(side===T.BackSide)
@@ -74,7 +74,7 @@ export function bakeMeshes(root,simplify=null){
 }
 
 const white=new T.Color()
-export function createBatch(root,name,geometry,capacity,material=new T.MeshLambertMaterial({vertexColors:true})){
+export function createBatch(root,name,geometry,capacity,material:T.Material=new T.MeshLambertMaterial({vertexColors:true})){
   const mesh=new T.InstancedMesh(geometry,material,capacity)
   mesh.name=name
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)

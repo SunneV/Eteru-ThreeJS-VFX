@@ -2,7 +2,7 @@ import {defineKind,definePack} from '../../core/registry.js'
 import {hint,select} from '../../core/controls.js'
 
 // Fixed public identities. Timings are fractions of a three second source take.
-const spells=[
+const spells:[number,string,string,string,string,[number,string][],number?][]=[
   [4817,'Fire Sweep','Fire','8d1630 ff641d fff1a6',
     'A curved sheet of flame sheds embers as it curls away from the ignition point.',
     [[0,'Ignition'],[.16,'Sweep'],[.49,'Breakaway'],[.74,'Cinders']]],

@@ -12,7 +12,7 @@ const eased=x=>{const u=min(1,max(0,x));return u*u*(3-2*u)}
 // Rows: the way from its place (x,y,z) and its tilt. The last row keeps the
 // centres. It is in its place `rests` of the flight after the start, there the
 // effect is at its brightest.
-export function sailFeathers({seed=1,seconds,centres,gusts=[],loop=false,rests=.36}){
+export function sailFeathers({seed=1,seconds=undefined,centres=undefined,gusts=[],loop=false,rests=.36}){
   const roll=mulberry32(Math.imul(seed|0,2246822519)^0x3c6ef3),range=(a,b)=>a+(b-a)*roll()
   const data=new Float32Array(COLUMNS*ROWS*4),span=seconds/(loop?COLUMNS:COLUMNS-1),steps=max(1,ceil(span*60)),dt=span/steps
   const before=loop?min(COLUMNS-1,ceil(1.6/span)):0,blows=(loop?[-1,0,1]:[0]).flatMap(turn=>gusts.map(([at,...g])=>[at+turn*seconds,...g]))

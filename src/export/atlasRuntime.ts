@@ -4,7 +4,10 @@ import {phaseScore} from '../catalog/score.js'
 const delay=()=>new Promise(resolve=>requestAnimationFrame(resolve))
 const atlasCols=new Set([4,6,8,12,16]),atlasSizes=new Set([128,192,256,320,384,512])
 const gifFps=new Set([12,15,20,24,30]),gifWidths=new Set([384,480,640,800,960])
-export function layout(s,{target='',size=384,columns=8,sheets=1,interpolate=true,loop=s.repeat,range=null}={}){
+export function layout(s,{target='',size=384,columns=8,sheets=1,interpolate=true,loop=s.repeat,range=null}:{
+  target?:string,size?:number,columns?:number,sheets?:number|((duration:number)=>number),
+  interpolate?:boolean,loop?:boolean,range?:readonly number[]
+}={}){
   const [a,b]=range??[0,1]
   const duration=s.duration/(s.energy*s.rate)
   if((!atlasCols.has(columns)&&!(target==='roblox'&&columns===2))||!atlasSizes.has(size)||size*columns>4096)
@@ -13,7 +16,7 @@ export function layout(s,{target='',size=384,columns=8,sheets=1,interpolate=true
   if(!(0<=a&&b<=1&&b>a&&Number.isFinite(duration)&&duration>0))throw Error('Invalid capture range')
   const result={id:s.id,atlas:'atlas.png',size,pad:2,rows:columns,columns,frames:columns**2*count,...(count>1?{sheets:count}:{}),duration:(b-a)*duration,
     start:a*duration,loop:!!loop,interpolate:!!interpolate,origin:'top-left',color:'sRGB',alpha:'straight'}
-  return result as typeof result & {contact?:number}
+  return result as typeof result & {contact?:{index:number,time:number},frame?:unknown}
 }
 export function timeForFrame(spec,index){
   if(spec.contact?.index===index)return spec.contact.time
@@ -58,7 +61,7 @@ function surface(width,height){
   return c
 }
 function toPng(c){
-  return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('PNG encoding failed')),'image/png'))
+  return new Promise<Blob>((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(Error('PNG encoding failed')),'image/png'))
 }
 async function renderFrames(stage,spec,{width,height,alpha,progress,signal},onFrame){
   if(signal?.aborted)throw new DOMException('Cancelled','AbortError')

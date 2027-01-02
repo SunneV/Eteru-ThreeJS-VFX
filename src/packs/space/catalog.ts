@@ -1,5 +1,5 @@
 // The order of each row sets its public ID and the shape used by saved projects.
-const fields=[
+const fields:[string,string,string,string,string][]=[
   ['Ion Honeycomb','A blue shield lights one cell at a time as the impact spreads around the hull.','Lightning','082193 18acff d2fcff',
     'ion honeycomb hex hexagon hexagonal cells grid sphere spherical bubble blue'],
   ['Viridian Bow','Twin green crescents guard the prow as a beam runs along the edge and drains back to the centre.','Light','044c62 1ce79b c6ffe5',
@@ -39,7 +39,7 @@ const fields=[
     'silent script runes signs letters writing glyphs text invisible']
 ]
 // Profile keys are local to the renderer. The records only need their stable variant.
-const weapons=[
+const weapons:[string,string,string,string,number,string,string,string][]=[
   ['Ruby Lance','A ruby laser punches a hot white filament through a column of red light.','Light','970620 ff2529 fff4ca',.18,'laser','beam',
     'ruby lance red lasers beams piercing filament continuous'],
   ['Binary Phasers','Two cyan beams braid around one another and meet in a shivering blue flare.','Light','1532bd 25ceff ebffff',.28,'twin','beam',
@@ -83,7 +83,7 @@ export const weaponProfile=variant=>weapons[variant]?.[5]??weapons[0][5]
 export const launchX=s=>weaponProfile(s.variant)==='crescent'?-10:-6
 export const weaponType=variant=>weapons[variant]?.[6]??weapons[0][6]
 
-const base=([short,name,element,swatches],variant)=>({
+const base=([short,name,element,swatches]:readonly [string,string,string,string,...unknown[]],variant)=>({
   short,name,variant,element,colors:swatches.split(' ').map(value=>'#'+value),
   size:1,energy:1,scaleTag:'epic',inspiration:'Space Game',mods:[]
 })

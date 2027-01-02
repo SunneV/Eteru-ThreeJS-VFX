@@ -68,7 +68,7 @@ export function cataclysmClock(r,random?){
 }
 
 export function elementalCatalog(){
-  const schools=[
+  const schools:[string,string,string,number,boolean,string,string][]=[
     ["Tidal Braid","Water","Water currents coil around a shared axis and break into fine spray.",5.8,true,'Elemental',"062c50 138faa e1fcff"],
     ["River Whip","Water","Water gathers along the ground, then snaps forward like a whip.",3.1,false,'Elemental',"09295e 1b9acf cffdf9"],
     ["Tidal Wall","Water","A rising wave folds over its crest and crashes down in a cloud of foam.",4.6,false,'Elemental',"052e40 1c8889 f3ffec"],
@@ -94,7 +94,7 @@ export function elementalCatalog(){
     ["Sky Seal","Arcane","Knots of light converge and interweave into a rosette.",4.8,false,'Elemental',"481280 b24dff ffd7b8"],
     ["Airborne Frost","Ice","Suspended crystals turn inside a ring of freezing water.",6.2,true,'Elemental',"23435f 6de2ec ffeff8"]
   ]
-  const variations=[
+  const variations:[string,string,number,number,string][]=[
     ["Source","A smooth opening leads into a focused movement with a long trail.",1,0,"medium"],
     ["Reverse","The rotation reverses in a short, concentrated motion.",0.78,-8,"small"],
     ["Sweep","A broader sweep extends the reach and softens the outer edge.",1.28,7,"epic"],
@@ -159,7 +159,7 @@ export function empowerCatalog(){
 }
 
 export function riftCatalog(){
-  const forms=[
+  const forms:[string,string,number][]=[
     ["Spatial Rift","A fissure opens from below, revealing a distant nebula beyond the surface of the world.",5.3],
     ["Dimensional Slash","A diagonal slash tears fragments from the edges of space.",3.1],
     ["Eye of the Void","A horizontal crack opens like an eyelid and swallows drifting particles.",4.5],
@@ -170,7 +170,7 @@ export function riftCatalog(){
     ["Celestial Abyss","A vast chasm lifts fragments as though gravity had reversed.",6.8]
   ] as const
   // The last number: what lies behind it (shared/realm.js). 0 storm, 1 planet, 2 city, 3 black hole.
-  const worlds=[
+  const worlds:[string,string,string,number][]=[
     ["Andromeda","Cosmos","18083b 7855fc 72f9ff",1],
     ["Eclipse","Shadow","110622 b51047 ffc695",3],
     ["Orion Cloud","Cosmos","151443 297cfa ff9d76",0],
@@ -268,7 +268,7 @@ export function volleyCatalog(){
     ["Solar Tail","Fire","Kinetic","a51204 ff7618 fff8ab","A speeding star sheds long ribbons of flame."],
     ["Zenith Gates","Arcane","Golden Arsenal","7b301f f19322 ffe6b3","Astral gates release slender, lance-shaped swords."]
   ]
-  const formations=[
+  const formations:[string,number,string][]=[
     ['line',0,'Single shot'],['helix',.15,'Double helix'],['fan',.092,'Three-way fan'],
     ['line',.143,'Linear burst'],['rain',.084,'Overhead barrage'],['orbit',.064,'Ring of launchers'],
     ['swarm',.076,'Homing swarm'],['helix',.071,'Spiraling volley'],['fan',.047,'Wide fan'],['rain',.118,'Skyfall cascade']

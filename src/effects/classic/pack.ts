@@ -10,7 +10,7 @@ import {portalRows} from '../../core/controls.js'
 const names=`dust splash ripple steps shards leaves sparks motes quake trail wind wave waterfall mist burst rain snow
   smoke vortex bolt beam rainbow aurora meteor projectile eclipse stars crack fireflies web fountain flame flag
   crystals slash aura runes orb vines implosion nova shield laser wall heal portal`
-const rows=[[names,{period}]]
+const rows:[string,object][]=[[names,{period}]]
 const set=(kinds,fields)=>rows.push([kinds,fields])
 
 for(const [kind,contacts] of Object.entries(classicContacts))set(kind,{contacts})
@@ -84,7 +84,7 @@ set('vortex portal',stdIface({origin:[0,1.2,0],ground:[0,0,0]},['blast']))
 const plain=v=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype
 function merge(a,b){
   const out={...a}
-  for(const [k,v] of Object.entries(b))out[k]=plain(v)&&plain(a[k])?{...a[k],...v}:v
+  for(const [k,v] of Object.entries<object>(b))out[k]=plain(v)&&plain(a[k])?{...a[k],...v}:v
   return out
 }
 const table=new Map()

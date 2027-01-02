@@ -22,7 +22,7 @@ export const patternOf=variant=>{
 
 export function fieldContacts(s){
   if(!struck(s.shieldMode)||s.force===0)return []
-  const hits=[{type:'impact',at:fieldHit,power:.86*(s.force??1),span:.34,x:s.impactX??0,y:s.impactY??0}]
+  const hits:{type:string,at:number,power:number,span:number,x:number,y?:number,breach?:boolean}[]=[{type:'impact',at:fieldHit,power:.86*(s.force??1),span:.34,x:s.impactX??0,y:s.impactY??0}]
   if(s.shieldMode==='break')hits.push({type:'blast',breach:true,at:fieldHit+breachDelay/s.duration,power:1,span:.29,x:1})
   return hits
 }

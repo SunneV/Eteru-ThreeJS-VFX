@@ -87,7 +87,7 @@ function sample(data,at,map,rect,side){
     let covered=0,total=0
     for(let a=0;a<step;a++)for(let b=0;b<step;b++){
       const v=map.pixels[(oy+a)*n+ox+b]
-      covered+=v>0
+      covered+=Number(v>0)
       total+=v
     }
     data[at++]=covered>=.37*step*step?Math.round(total/covered):0

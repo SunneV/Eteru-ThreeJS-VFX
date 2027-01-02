@@ -120,7 +120,7 @@ export function land(group,{base,detail,bare=2.6}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
   const material=fxMaterial({vertex:box,fragment:cover,transparent:true,depthWrite:false,depthTest:false,side:BackSide,defines:{OCTAVES:detail.pick(4,3,1)},
     uniforms:{...base.uniforms,uParticleDepth:depth,uParticleProjection:projection,uSoftDistance:soft,bare:{value:bare}}})
-  material.onBeforeRender=(renderer,scene,camera)=>{soft.value=camera.isPerspectiveCamera&&sampleParticleDepth(renderer,camera,depth,projection)?1:0}
+  material.onBeforeRender=(renderer,scene,camera:import('three').PerspectiveCamera)=>{soft.value=camera.isPerspectiveCamera&&sampleParticleDepth(renderer,camera,depth,projection)?1:0}
   const mesh=new Mesh(new BoxGeometry(60,60,60),material)
   mesh.name='Snow on the land';mesh.frustumCulled=false;mesh.renderOrder=.5
   group.add(mesh)

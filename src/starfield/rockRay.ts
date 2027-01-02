@@ -54,7 +54,7 @@ function tunnel(cut,p,d){
 
 // Spans are sorted entry/exit pairs. A second shot can travel through
 // an old bore and then encounter untouched material at its far end.
-function subtract(spans,[a,b]){
+function subtract(spans,[a,b]:readonly number[]){
   if(b<=a)return
   for(let i=spans.length-2;i>=0;i-=2){
     const from=spans[i],to=spans[i+1]

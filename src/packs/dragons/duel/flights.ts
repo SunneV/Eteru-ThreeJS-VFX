@@ -60,7 +60,7 @@ const birdLeans=leans([[pierces+.5,.8],[breaks+1.1,-.7],[again+.8,.7],[again+4,-
 // the water after the bird; else past the other one and into the lake.
 const HALF=.8,GOAL={cuts:(s,T,out)=>cutsAt(s,T,out),hunts:(s,T,out)=>sweptAt(T,out)}
 export const SHOTS=[...[0,1].map(s=>({s,from:slices,to:first+.04,goal:'cuts'})),{s:1,from:answers,to:answers+1.3,goal:'hunts'},...Array.from({length:8},(_,k)=>{const value={s:k%2?0:1,from:duels+HALF*k,to:duels+HALF*k+.52};return value as typeof value & {goal?:number[]}})]
-export const goalOf=({s,goal},T,out)=>(GOAL[goal]??pastAt)(s,T,out)
+export const goalOf=({s,goal=undefined},T,out)=>(GOAL[goal]??pastAt)(s,T,out)
 // Where both cuts meet, and how each runs there: slowly at first, then like a crack in ice.
 export const MEETS=new Vector3(0,.05,FIELD+7)
 export const cutsAt=(s,T,out)=>{const u=held((T-slices)/(first-slices))**1.45;return out.set((s?1:-1)*mix(49,.8,u),.05,MEETS.z+mix(6,0,u)+1.6*Math.sin(u*7+s*2)*(1-u))}

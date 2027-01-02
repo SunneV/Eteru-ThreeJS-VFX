@@ -30,7 +30,7 @@ export const dew={
   colors:['#081b24','#4baf52','#dcffae'],
   name:'Rain gathers along the toothed edges of a leaf until a heavy drop bows its midrib. The blade springs up, throwing beads of water into a fan of spray.',
   keywords:'leaf serrated foliage rain dew droplets garden blade lisc rosa deszcz krople',
-  duration:9.2,hit:4.06,point:[.54,bed,0],previewAt:4.47,echoes:[[2.14,.42,[-.39,bed,.14],'wave']],
+  duration:9.2,hit:4.06,point:[.54,bed,0],previewAt:4.47,echoes:[[2.14,.42,[-.39,bed,.14],'wave']] as [number,number,number[],string][],
   phases:[[0,'Bloom'],[1.19,'Rise'],[2.14,'Gather'],[3.29,'Charge'],[4.06,'Impact'],[4.52,'Flight'],[7.93,'Dissolve']],
   seed:{count:[21,36],layout:3,direction:true,size:true,pattern:true,path:true,rhythm:true},
   sort:{type:'growth',role:'ambient'},fit:1.26,mirror:1,

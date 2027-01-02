@@ -26,7 +26,7 @@ function addStroke(out,fine,from,[land,long,power],keeps){
 
 // When it strokes and how hard. The heaviest stroke lands on the first of
 // `hits`, the others go round it, nearly but never quite evenly.
-export function wingPlan({seed=1,seconds,opens=0,hits=[],leaves=null,loop=false,size=4,beats,keeps=0}){
+export function wingPlan({seed=1,seconds,opens=0,hits=[],leaves=null,loop=false,size=4,beats=undefined,keeps=0}){
   const roll=mulberry32(Math.imul(seed|0,2654435761)^0x51f15e),range=(a,b)=>a+(b-a)*roll()
   // A bigger wing is slower, as a longer pendulum is.
   const pace=min(1.5,max(.55,sqrt(size/4))),end=leaves??seconds,long=min(1.12*pace*range(.88,1.1),loop?seconds*.45:max(.5,(end-opens)*.62))

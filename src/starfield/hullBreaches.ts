@@ -13,7 +13,7 @@ const effects={
   pulse:    {tint:0x669aff,reach:1.16,width:.39,trail:.38,rate:8.7,speed:.95,spread:1},
   ion:      {tint:0xaa70ff,reach:1.12,width:.46,trail:.32,rate:5.9,speed:.57,spread:1.81}
 }
-for(const profile of Object.values(effects))profile.tint=new Color(profile.tint).convertLinearToSRGB()
+for(const profile of Object.values<{tint:number|Color}>(effects))profile.tint=new Color(profile.tint).convertLinearToSRGB()
 export const ruptureFor=weapon=>effects[weapon]??effects.rail
 
 const maxSites=24

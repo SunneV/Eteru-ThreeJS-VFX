@@ -19,7 +19,9 @@ export function legacyAureole(group,r,timing){
 export function aureole(group,r,timing){
   return mount(group,r,r.variant,false,timing)
 }
-function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defaultFirst,secondHit=defaultSecond,petals}={}){
+function mount(group,r,hand,legacy,{collisionPoints=defaultPoints,firstHit=defaultFirst,secondHit=defaultSecond,petals}:{
+  collisionPoints?:typeof defaultPoints,firstHit?:number,secondHit?:number,petals?:(u:unknown)=>void
+}={}){
   // Match the protected radius in the earlier catalogue. Larger legacy
   // prefabs also scale the optional secondary layers separately.
   if(legacy&&r.size>1.16)group.scale.setScalar(1.055/r.size)

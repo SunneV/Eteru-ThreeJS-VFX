@@ -1,6 +1,6 @@
 // Each group defines a distinct script, from the seal's architecture to
 // fragment dynamics. The five flight formations each have a separate score.
-const schools=[
+const schools:[string,string,string,number,number,number,number][]=[
   ['Light','Gold rays carve a solar disc','dawn spreads along the ground',12,.45,.12,8],
   ['Ice','Crystal needles weave a snowflake','ice splinters cut the air',6,.49,.115,8.4],
   ['Lightning','Jagged runes conduct lightning','sparks race along the fault lines',9,.394,.096,6.8],

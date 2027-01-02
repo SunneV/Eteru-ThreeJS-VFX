@@ -14,7 +14,7 @@ export function createScore(ctx,destination,wins=0,media=()=>new Audio()){
   const level=ctx.createGain(),duck=ctx.createGain()
   level.gain.value=0
   level.connect(duck).connect(destination)
-  const players=new Set(),failed=new Set()
+  const players=new Set<{song:HTMLMediaElement,starting?:Promise<unknown>}>(),failed=new Set()
   let live,pending,flight,desired=portTheme,cursor=wins%battleThemes.length
   let held=true,closed=false
 

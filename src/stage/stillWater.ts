@@ -174,9 +174,9 @@ export function createStillWater(params:WaterOptions={}){
   const eye=new T.PerspectiveCamera(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4(),aim=new T.Vector3(),from=new T.Vector3(),to=new T.Vector3(),up=new T.Vector3(0,1,0),turn=new T.Matrix4(),dims=new T.Vector2()
   let target=null,busy=false
   // The eye goes under the water by as much as it stands over it.
-  water.onBeforeRender=(renderer,scene,camera)=>{
+  water.onBeforeRender=(renderer,scene,camera:T.PerspectiveCamera)=>{
     if(busy)return
-    if(lake)strike(scene,uniforms)
+    if(lake)strike(scene,uniforms as typeof uniforms & Parameters<typeof strike>[1])
     if(!camera.isPerspectiveCamera)return
     from.setFromMatrixPosition(camera.matrixWorld)
     if(from.y<=water.position.y)return

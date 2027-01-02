@@ -94,7 +94,7 @@ function category(save,model,rack,selected,caliber){
     '<nav class="sf-banks" data-family="'+gun.family+caliber+'">'+choices+'</nav>'
 }
 
-export function batteries(save,model,bank,rack,sample,{caliber='',showStat}={}){
+export function batteries(save,model,bank,rack,sample,{caliber='',showStat}:{caliber?:string,showStat?:string}={}){
   const seats=slotsFor(model.key,save.sockets),seat=seats[rack]
   const selected=selectedKey(model,rack,bank),pair=arsenal[selected],gun=pair[sample]
   const current=model.loadout.find(g=>g.slot===rack)

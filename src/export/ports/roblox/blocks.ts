@@ -6,7 +6,7 @@ export function blocks(frames){
   const nodes=[],block=new Uint8Array(120000)
   let pos=0
   function flush(){
-    const data=block.subarray(0,pos)
+    const data:Uint8Array & {toBase64?:()=>string}=block.subarray(0,pos)
     const value=data.toBase64?.()??base64(data)
     nodes.push({class:'StringValue',name:'Data'+(nodes.length+1),properties:{Value:{string:value}}})
     pos=0

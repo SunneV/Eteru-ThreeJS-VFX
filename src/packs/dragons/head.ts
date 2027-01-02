@@ -12,7 +12,7 @@ export const onHead=p=>add3(HEAD,p),JAW=onHead(HINGE)
 export const EYE={at:[.136,.076,.555],r:.042*SIZE}
 export const onJaw=gape=>{const c=Math.cos(gape),s=Math.sin(gape);return ([x,y,z])=>add3(JAW,[x,y*c-z*s,y*s+z*c])}
 export const eyeAt=s=>onHead([EYE.at[0]*s,EYE.at[1],EYE.at[2]])
-const sided=s=>([x,y,z])=>[x*s,y,z]
+const sided=s=>([x,y,z]:number[])=>[x*s,y,z]
 
 // put(bone,a,b,ra,rb,{blend,wide,flat,cut}): a round cone of the one mass.
 export function headCones(put,gape){

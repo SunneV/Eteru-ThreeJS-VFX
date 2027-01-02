@@ -160,7 +160,7 @@ function resolve(battle,unit,rock,hit,dx,dz,rest){
 // behind a gap. Keep the sector at the instant of contact through resolve.
 function surface(unit,rock,time,heading,x,y,z){
   const field=unit.shields
-  let hit=contact(unit,rock,time,heading,x,y,z,field?1:.81)
+  let hit:ReturnType<typeof contact> & {side?:number}=contact(unit,rock,time,heading,x,y,z,field?1:.81)
   if(!hit)return
   const pose={x,z,heading}
   hit.side=facing(pose,hit.point)

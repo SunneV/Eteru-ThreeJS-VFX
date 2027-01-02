@@ -51,7 +51,7 @@ export function buildMetrics({faces}){
   }
 }
 
-export function difference({uv,colors},i,j){
+export function difference({uv=undefined,colors},i,j){
   let cost=0
   if(uv)cost=.00047*((uv[2*i]-uv[2*j])**2+(uv[2*i+1]-uv[2*j+1])**2)
   if(colors)for(let k=0;k<4;k++)cost+=.004*(colors[4*i+k]-colors[4*j+k])**2

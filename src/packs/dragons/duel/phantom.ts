@@ -318,7 +318,7 @@ void main(){
   if(cover<.004&&dot(light,vec3(1.))<.004)discard;
   gl_FragColor=vec4(light,cover);
 }`
-export function phantom(group,{kind,uniforms,detail,signs,size=1.1}){
+export function phantom(group,{kind,uniforms,detail,signs=undefined,size=1.1}){
   const depth={value:null},projection={value:new Vector4()},soft={value:0}
   const own={uPower:{value:0},uFire:{value:1},uLean:{value:0},uSway:{value:0},uStream:{value:.5},uKind:{value:kind},uGrip:{value:[1,1]},uGlow:{value:[0,0]},...Object.fromEntries(['uHand','uElbow','uPalm','uCuff'].map(k=>[k,{value:[new Vector3(),new Vector3()]}])),uWind:{value:new Vector3()},uHead:{value:new Vector2()},uPlace:{value:new Vector4()},uPixel:{value:.001}}
   const material=fxMaterial({vertex,fragment:paint,side:BackSide,transparent:true,depthWrite:false,premultipliedAlpha:true,defines:{STEPS:detail.pick(72,46,28)},

@@ -29,7 +29,10 @@ function dummy(run,x,z){
 
 // Rehearse a single ability with the actual upgraded stats. Only the time
 // to first contact or recharge is skipped. The real run stays frozen.
-export function createPreview(source,choice,{fx,mist}){
+export function createPreview(source,choice,{fx,mist}:{
+  fx?:{reset():void}
+  mist?:{emitLight(...values:unknown[]):void,emitField(...values:number[]):void}
+}){
   const build=previewBuild(source,choice)
   const id=previewTarget(build,choice)
   const x=Math.sin(targetAngle),z=Math.cos(targetAngle)

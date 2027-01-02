@@ -52,7 +52,7 @@ export function vault(group,r){
   group.rotation.y=alternate?(random(91)-.5)*.74:0
   uni.grain.value=seed
   const baseKit={uni,corona,detail,steps,random,seed,k,sub,polar,hor,lerp,each,sides,o,floor,globe,u,cycle}
-  const kit:typeof baseKit & VaultFrame=baseKit
+  const kit:typeof baseKit & VaultFrame & ReturnType<typeof geometry> & ReturnType<typeof props>=baseKit as typeof baseKit & ReturnType<typeof geometry> & ReturnType<typeof props>
   const writer=geometry(kit,buffers,r.loop)
   Object.assign(kit,writer)
   Object.assign(kit,props(kit))

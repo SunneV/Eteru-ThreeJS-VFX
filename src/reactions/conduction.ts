@@ -215,7 +215,7 @@ function droplets(root,uniforms,seed,compact){
   },9)
 }
 
-function discharge(group,map,colors,{seed,compact,event,origin}){
+function discharge(group,map,colors,{seed,compact,event=undefined,origin=undefined}){
   const root=new T.Group(),solo=!event
   root.name=solo?'Charged puddle':'Ground current '+event.id
   const uniforms={

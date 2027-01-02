@@ -4,7 +4,7 @@ import {releaseResources} from '../core/dispose.js'
 // Merge only rigid parts that share a material and pivot. Local coordinates
 // let each fractured pillar keep its independent motion and logical anchors.
 export function bakeMasonry(root,materials,skip=new Set(),pivots=[]){
-  const replaced=new Set()
+  const replaced=new Set<import('three').BufferGeometry>()
   const slots=new Map()
   for(const [index,material] of materials.entries())if(!slots.has(material))slots.set(material,index)
   for(const pivot of pivots)mergeParts(pivot,slots,skip,replaced)

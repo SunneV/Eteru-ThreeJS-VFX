@@ -53,7 +53,10 @@ function draw(group,uniforms,batch,shaders,order){
 
 // Tessellate a gesture once. The shaders grow each stroke from tip to tail,
 // while the sparks inherit the tangent and time of the emitting sample.
-export function spirit(group,r,extras,{windows,motif,domain=false,water=false,main=false}={}){
+export function spirit(group,r,extras,{windows,motif,domain=false,water=false,main=false}:{
+  windows?:ReturnType<typeof gestureWindows>,domain?:boolean,water?:boolean,main?:boolean,
+  motif?:(group:unknown,recipe:unknown,uniforms:object,tools:unknown)=>void
+}={}){
   const cine=r.style==='cinematic',real=r.style==='natural',cel=r.style==='toon'
   const mood=domain?1:water?2:0
   const palette=r.colors.map(c=>new T.Color(c)),u=value=>({value})

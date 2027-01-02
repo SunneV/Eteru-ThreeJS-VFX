@@ -70,12 +70,12 @@ function render(root,recipe){
 const smooth=u=>u*u*(3-2*u)
 // The camera runs through the marks of the spell and turns round with it.
 function frame(s,p){
-  const {camera}=spellOf(s),v=choices(s),calm=s.viewMode==='normal'?0:Math.min(1,travelGain(s))
+  const camera=spellOf(s).camera as [time:number,eye:number[],aim:number[],lens:number][],v=choices(s),calm=s.viewMode==='normal'?0:Math.min(1,travelGain(s))
   let i=1
   while(i<camera.length-1&&camera[i][0]<p)i++
   const [a,b]=[camera[i-1],camera[i]],u=smooth(Math.min(1,Math.max(0,(p-a[0])/(b[0]-a[0]))))
   const wide=camera.reduce((far,k)=>Math.hypot(...k[1])>Math.hypot(...far[1])?k:far)
-  const mix=(x,y,k)=>x+(y-x)*k,part=n=>a[n].map((x,j)=>mix(wide[n][j],mix(x,b[n][j],u),calm))
+  const mix=(x,y,k)=>x+(y-x)*k,part=(n:1|2)=>a[n].map((x,j)=>mix(wide[n][j],mix(x,b[n][j],u),calm))
   const lens=mix(wide[3],mix(a[3],b[3],u),calm),far=(spellOf(s).shot?v.reach:s.spellReach??1)*(s.girth??1)
   const [ex,ey,ez]=part(1),[ax,ay,az]=part(2),eye=[ex*far*v.turn,ey*Math.sqrt(far),ez*far],aim=[ax*far*v.turn,ay,az*far]
   return {eye,aim,lens,bank:0,rush:0,half:Math.hypot(...eye.map((x,j)=>x-aim[j]))*Math.tan(lens*Math.PI/360),fitAspect:1.5,reach:17.5}

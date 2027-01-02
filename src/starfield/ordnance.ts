@@ -256,7 +256,7 @@ export function createOrdnance(parent,actors,sparks?){
   let disposed=false
   function prime(){
     if(disposed||pool.length)return
-    const mounted=new Set()
+    const mounted=new Set<number>()
     for(const {unit,armor} of actors){
       preparePlates(armor.geometry)
       for(const gun of unit.spec.loadout)mounted.add(gun.fx)

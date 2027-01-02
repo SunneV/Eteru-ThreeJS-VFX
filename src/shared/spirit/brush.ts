@@ -64,7 +64,7 @@ export function spiritBrush(r,{detail,domain,water,main,winged}){
     }
   }
 
-  function stroke(curve,width=.2,tone=0,lag=0,{segments=46,drift=0,glint=1,wing}={}){
+  function stroke(curve,width=.2,tone=0,lag=0,{segments=46,drift=0,glint=1,wing}:{segments?:number,drift?:number,glint?:number,wing?:number[]}={}){
     // Wide flowing contours get a finer mesh than straight filaments.
     const extra=width>.195&&segments>=22&&!domain?1.31:1
     const n=max(segments>=36?16:3,Math.ceil(detail*segments*extra))

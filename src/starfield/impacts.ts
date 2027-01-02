@@ -6,13 +6,13 @@ import {fleetDebris} from '../combat/space/debris.js'
 import {mulberry32} from '../core/rng.js'
 
 interface ImpactState {
-  actor?:unknown
+  actor?:{group:T.Object3D}
   weapon?:string
   split?:boolean
   protectedHit?:boolean
   broken?:boolean
   opening?:boolean
-  entry?:unknown
+  entry?:T.Vector3
   count?:number
   size?:number
   seed?:number

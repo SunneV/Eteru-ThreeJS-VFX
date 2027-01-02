@@ -204,7 +204,7 @@ function spray(root,uniforms,seed){
     }`},8)
 }
 
-function site(group,{shore,compact,seed,origin,axis,radius,hot,dyes,torn}){
+function site(group,{shore,compact,seed,origin,axis,radius,hot,dyes=undefined,torn=undefined}){
   const root=new T.Group()
   root.name='Shoreline impact'
   root.position.set(origin.x,.094,origin.z)

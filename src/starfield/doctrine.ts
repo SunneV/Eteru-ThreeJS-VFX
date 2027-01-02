@@ -12,7 +12,7 @@ const artillery={stand:32,bank:3.5,angle:1.03,thrust:.71,aim:.1}
 
 function deploy(unit,battle){
   const {spec,id}=unit
-  let profile=line
+  let profile:typeof artillery & {run?:number}=line
   if(spec.arms.includes('rail'))profile=artillery
   else if(spec.wings)profile=carrier
   else if(spec.role==='fighter'||spec.role==='interceptor')profile=id===1?raider:escort

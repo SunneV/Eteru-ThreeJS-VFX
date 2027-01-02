@@ -1,4 +1,4 @@
-export function burstFront({recipe,density,burst,chain,lod,physical,luminous,draw,billows}){
+export function burstFront({recipe,density,burst,chain,lod,physical,luminous,draw,billows=undefined}){
   if(burst){
     draw(1,8,`
       pos.y=.81;

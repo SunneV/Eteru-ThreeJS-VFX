@@ -3,7 +3,7 @@ import {scaleOffsetHsl} from '../../core/color.js'
 const smallPlumes=new Set([1,4,22])
 const largePlumes=new Set([6,7,10,12,13,14,16,17,18,20,24])
 export function plumesCatalog(){
-  const groups=[
+  const groups:[string,string,string,string,number,number][]=[
     ['Foundry stack','Metal','An industrial chimney releases hot smoke and heavy flakes of soot','181a1d 5a5a58 b7b6ac',0,7],
     ['Fireplace','Fire','Wood smoke drifts above glowing embers','4c3a32 a49d97 fff1cf',0,5],
     ['Forge','Metal','Bellows stir the coals, sending sparks and brown smoke above the forge','231e1a 93633b ffce7a',0,4],

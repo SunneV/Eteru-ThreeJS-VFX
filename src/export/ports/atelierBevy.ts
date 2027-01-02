@@ -273,7 +273,7 @@ ${layersRon}
 `
 }
 
-export function atelierBevyFiles(doc, settings:{duration?:number,repeat?:boolean,short?:string,id?:number,seed?:number} = {}, spec = null, notes = []) {
+export function atelierBevyFiles(doc, settings:{wind?:number,direction?:number,scale?:number,rate?:number,duration?:number,repeat?:boolean,short?:string,id?:number,seed?:number} = {}, spec = null, notes = []) {
   const duration = Math.max(0.2, Number(doc?.duration ?? spec?.duration ?? settings.duration ?? 3.5) || 3.5)
   const loop = Boolean(doc?.loop ?? spec?.loop ?? settings.repeat)
   const title = doc?.name || settings.short || `Preset #${settings.id ?? 0}`

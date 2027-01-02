@@ -36,7 +36,8 @@ const NONE=new Vector3()
 const {bird,dragon,slices,first,answers,cries,sweeps,swept,duels,widens,bursts,drinks,last}=DUEL
 // Three flights take a second or two to work out. The dragon's are always the
 // same, those of the bird change with its wings, none with the level of detail.
-const birds=shelf(3,lives=>{for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}),wyrms=shelf(1,lives=>{for(const l of lives){l.map.dispose();l.skin.dispose()}})
+type TextureHandle = Pick<import('three').Texture,'dispose'>
+const birds=shelf<{bodyMap:TextureHandle,wingMap:TextureHandle}[]>(3,lives=>{for(const l of lives){l.bodyMap.dispose();l.wingMap.dispose()}}),wyrms=shelf<{map:TextureHandle,skin:TextureHandle}[]>(1,lives=>{for(const l of lives){l.map.dispose();l.skin.dispose()}})
 const turned=new Quaternion(),never=900,SIZE=1.2,BEATS=6,CLOCK=90
 // Her first life begins on second twenty of her own clock, where she tears
 // herself out of the fire and grows her feathers.

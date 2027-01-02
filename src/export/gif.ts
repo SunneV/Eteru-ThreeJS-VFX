@@ -208,7 +208,7 @@ export function createGif(width,height,{loop=true,transparent=false}={}){
   if(loop)header.push(0x21,0xff,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0)
   const chunks=[Uint8Array.from(header)]
   let work,blob
-  function add(pixelsRGBA,delayCs){
+  function add(pixelsRGBA:Uint8Array|Uint8ClampedArray,delayCs:number){
     if(blob)throw new Error('GIF already finished')
     if(!ArrayBuffer.isView(pixelsRGBA)||pixelsRGBA.BYTES_PER_ELEMENT!==1||pixelsRGBA.length!==4*count)
       throw new RangeError('Expected width × height × 4 bytes of RGBA data')

@@ -108,7 +108,7 @@ export function sandWard(group,r,geo,site){
   const {index,attributes}=geo
   const divide=index.array.findIndex(i=>attributes.traits.getY(i)>=21)
   const veil=new T.BufferGeometry()
-  for(const [name,attr] of Object.entries(attributes))veil.setAttribute(name,attr)
+  for(const [name,attr] of Object.entries<T.BufferAttribute>(attributes))veil.setAttribute(name,attr)
   veil.setIndex(index)
   veil.setDrawRange(divide,index.count-divide)
   geo.setDrawRange(0,divide)

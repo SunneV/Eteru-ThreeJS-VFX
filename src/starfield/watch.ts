@@ -21,7 +21,7 @@ function perk(key,stats){
 }
 
 function bind(row){
-  const posts=Array.from(row.children,node=>({
+  const posts=Array.from(row.children,(node:HTMLElement)=>({
     node,key:node.dataset.duty,level:node.querySelector('b'),gain:node.querySelector('small'),
     bank:node.querySelector('em'),pending:node.querySelector('u')
   }))

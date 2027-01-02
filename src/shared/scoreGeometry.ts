@@ -3,9 +3,9 @@ import {buildGeometry} from '../core/geometry/attributes.js'
 // Reserve consecutive vertices for each primitive. The layout determines the
 // order of Three attributes. finish() copies only the used prefix, preserving
 // Float32BufferAttribute and Three's 16/32-bit index selection.
-export function scoreBatch(layout){
+export function scoreBatch(layout:Record<string,number>){
   const attributes=Object.entries(layout)
-  const data:Record<string,number[]>={},index=[]
+  const data:Record<string,Float32Array>={},index=[]
   let count=0,capacity=0
 
   function reserve(length){

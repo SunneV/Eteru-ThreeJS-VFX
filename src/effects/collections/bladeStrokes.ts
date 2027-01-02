@@ -1,5 +1,5 @@
 const {sin,cos,hypot,max,min,pow,PI}=Math,tau=2*PI
-const defaultStroke={}
+const defaultStroke:{role?:number,decay?:number,curl?:number,count?:number}={}
 
 export function bladeSpace(r,accent,real){
   const mirror=accent===1||accent===4||accent===7||accent===9?-1:1

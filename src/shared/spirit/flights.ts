@@ -108,7 +108,7 @@ function carried({flight,shoulder,reach,turn},p,side,v,t,late){
 // A mote of a feather: when it lets go, where it is then and the speed it keeps
 // from its feather. A few drip while the ink runs in, most are torn off by the
 // strokes. `f` runs along the feather, `life` is a share of the effect.
-export function shed(pair,p,[side,v],f,life,flight,born){
+export function shed(pair,p,[side,v]:readonly number[],f,life,flight,born){
   if(pair.sails){
     const t=(born-pair.beat.start)*pair.rate,a=pair.at(t,3),x=p[0],y=p[1]-2.46
     return {at:[x*cos(a)-y*sin(a)+pair.at(t,0),max(.04,2.46+x*sin(a)+y*cos(a)+pair.at(t,1)),p[2]+pair.at(t,2)],flight,born}
