@@ -266,7 +266,7 @@ Choose one of 16 interface languages from the flag bar on the start screen or th
 | [Survival](https://sunnev.github.io/Eteru-ThreeJS-VFX/?survival=1&src=github) | 15 heroes, 19 spells, adaptive effects, a bestiary, the Forge and a three-phase boss |
 | [Export](docs/STUDIO.md#export) | Three.js, JSON, PNG, GIF, WebM and shader atlases for Bevy, Godot, Unity and Unreal, [Roblox 3D models and 2D flipbooks](docs/STUDIO.md#roblox) |
 
-[Run locally](docs/STUDIO.md#run-locally) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
+[Run locally](docs/STUDIO.md#run-locally) · [TypeScript development](docs/DEVELOPMENT.md) · [Docker](docs/docker.md) · [Build](docs/STUDIO.md#build-and-extend) · [License](LICENSE) · [Credits](THIRD_PARTY.md) · [SunneV](https://github.com/SunneV)
 
 ## Inspiration and reuse
 

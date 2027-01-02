@@ -47,7 +47,7 @@ to find the insects by name or by their behaviour.
 
 The studies above 5207 belong to five modules in
 [the insect pack](../src/packs/insects/). Each exports separate score and
-stage lists. ID order determines the saved variant. The [gallery code](../scripts/insect-review/orders.js)
+stage lists. ID order determines the saved variant. The [gallery code](../scripts/insect-review/orders.ts)
 groups the same studies by behaviour. Each has four actions and six detail cues.
 
 | Source module | Examples and motion references |
@@ -59,7 +59,7 @@ groups the same studies by behaviour. Each has four actions and six detail cues.
 | [spinners](../src/packs/insects/spinners/) | Trace a [webspinner's forefoot strokes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4423565/) or a [glowworm's beaded fishing lines](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0162687). |
 
 These references informed silhouette and motion. The geometry, deformation
-and timings are procedural. The shared [prey rig](../src/packs/insects/prey/fly.js)
+and timings are procedural. The shared [prey rig](../src/packs/insects/prey/fly.ts)
 accepts a world position from either predator. The mantis closes its tibiae
 against the spines on its forelegs. The larva winds in a pendulum whose
 free length changes after each grip. The droplets stay at a fixed distance
@@ -73,22 +73,22 @@ timing and load remain independent. Existing scores default to one.
 
 | Play a flight | Landing | Walking | Preparation | Takeoff | In flight | Code |
 | --- | ---: | --- | --- | ---: | --- | --- |
-| [Honeybee](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5189&view=cinema&repeat=1&seed=5189) | 2.48 | 2.64–3.86 | Alternating pollen transfers near 4.48 and 5.46, compression at 5.98 | 6.48 | Loaded bank from 7.42 | [Source](../src/packs/insects/bee/flight.js) |
-| [Ladybird](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5190&view=cinema&repeat=1&seed=5190) | 1.48 | 3.13–5.38 | Cases at 5.63, fans at 6.36 | 7.90 | Bank from 9.02 | [Source](../src/packs/insects/ladybird/motion.js) |
-| [Hornet](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5191&view=cinema&repeat=1&seed=5191) | 1.89 | 2.23–3.53 | Wings open at 3.53 | 3.97 | Dive from 5.49, skim from 6.69 to 7.47 | [Source](../src/packs/insects/hornet/motion.js) |
+| [Honeybee](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5189&view=cinema&repeat=1&seed=5189) | 2.48 | 2.64–3.86 | Alternating pollen transfers near 4.48 and 5.46, compression at 5.98 | 6.48 | Loaded bank from 7.42 | [Source](../src/packs/insects/bee/flight.ts) |
+| [Ladybird](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5190&view=cinema&repeat=1&seed=5190) | 1.48 | 3.13–5.38 | Cases at 5.63, fans at 6.36 | 7.90 | Bank from 9.02 | [Source](../src/packs/insects/ladybird/motion.ts) |
+| [Hornet](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5191&view=cinema&repeat=1&seed=5191) | 1.89 | 2.23–3.53 | Wings open at 3.53 | 3.97 | Dive from 5.49, skim from 6.69 to 7.47 | [Source](../src/packs/insects/hornet/motion.ts) |
 
 The review tool stores the original flight cues in
-[`pollinators.js`](../scripts/insect-review/pollinators.js),
-[`beetles.js`](../scripts/insect-review/beetles.js),
-[`veils.js`](../scripts/insect-review/veils.js) and
-[`catalogue.js`](../scripts/insect-review/catalogue.js).
+[`pollinators.js`](../scripts/insect-review/pollinators.ts),
+[`beetles.js`](../scripts/insect-review/beetles.ts),
+[`veils.js`](../scripts/insect-review/veils.ts) and
+[`catalogue.js`](../scripts/insect-review/catalogue.ts).
 An action includes its lead-in so you can see the load build up before contact.
 
-The [grasshopper](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5194&view=cinema&repeat=1&seed=5194) ([timing code](../src/packs/insects/grasshopper/score.js)) lands at
+The [grasshopper](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5194&view=cinema&repeat=1&seed=5194) ([timing code](../src/packs/insects/grasshopper/score.ts)) lands at
 1.64 s and walks from 2.57 s to 4.96 s. The last two feet push from
 6.01 s until 6.25 s. Watch the tibiae extend before the rear fans
 open and the legs fold under the abdomen. The
-[loose grains](../src/packs/insects/grasshopper/awns.js) sample the local
+[loose grains](../src/packs/insects/grasshopper/awns.ts) sample the local
 height and velocity of the grass at release. A separate random stream
 keeps those paths stable when foliage detail changes.
 
@@ -97,36 +97,36 @@ The seed controls proportions, rhythm, orientation, markings and route.
 insects, the gust on the flower or the weight of the rain. The baskets
 saturate at the carrying limit. Compare at the same seed and clock time.
 
-The [motion helpers](../src/shared/meadow/motion.js) combine a directed
+The [motion helpers](../src/shared/meadow/motion.ts) combine a directed
 route with springs sampled at 240 Hz. Precomputed tracks keep scrubbing
 and LOD changes repeatable. The leg chains solve contact against the
-moving perch. The [bee's combs](../src/packs/insects/bee/forage.js)
+moving perch. The [bee's combs](../src/packs/insects/bee/forage.ts)
 transfer grains into each basket separately. The forefeet catch the
 bloom first and the loaded hind legs leave last. On the ladybird the
 body rolls onto each supporting tripod before the other feet lift.
-The hornet's [two wakes](../src/packs/insects/hornet/pond.js)
+The hornet's [two wakes](../src/packs/insects/hornet/pond.ts)
 sample the solved toe paths at two distinct times. The nearer foot touches
-57 ms earlier and leaves 46 ms earlier. Each spray inherits its own toe's speed. Its [reflected image](../src/packs/insects/hornet/mirror.js)
+57 ms earlier and leaves 46 ms earlier. Each spray inherits its own toe's speed. Its [reflected image](../src/packs/insects/hornet/mirror.ts)
 uses the same pose and is clipped to the water. Wingbeats are slowed
 for readability. The units are artistic and the flight does not solve
 aerodynamics.
 
 The [cornflower](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5192&view=cinema&repeat=1&seed=5192) and [leaf](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5193&view=cinema&repeat=1&seed=5193) have their own timing, cameras and seed recipes.
-The [flower mesh](../src/shared/meadow/cornflower/bloom.js) and
-[leaf mesh](../src/shared/meadow/blade/leaf.js) supply the same geometry to
-the insect studies and the [standalone renderer](../src/packs/meadow/runtime.js).
+The [flower mesh](../src/shared/meadow/cornflower/bloom.ts) and
+[leaf mesh](../src/shared/meadow/blade/leaf.ts) supply the same geometry to
+the insect studies and the [standalone renderer](../src/packs/meadow/runtime.ts).
 They can play independently of the insect pack.
 
-Three [outer petals](../src/shared/meadow/cornflower/release.js) inherit the
+Three [outer petals](../src/shared/meadow/cornflower/release.ts) inherit the
 pose and velocity of the corolla at their individual release times. They
 turn in air even after the supporting stem swings the other way. The
-[dew solver](../src/shared/meadow/blade/release.js) compares local braking
+[dew solver](../src/shared/meadow/blade/release.ts) compares local braking
 with capillary hold. Light impacts can leave beads attached. In the rain,
-the first drop rolls into the second one. A [crown](../src/packs/meadow/crown.js)
+the first drop rolls into the second one. A [crown](../src/packs/meadow/crown.ts)
 spreads over the bent surface. Each of its eleven crests holds a leading
 bead until its own release. Lower detail levels remove the secondary
 spray first and keep these same eleven paths. At 6.724 s the
-[remaining water](../src/packs/meadow/lens.js) leaves the tip with its last
+[remaining water](../src/packs/meadow/lens.ts) leaves the tip with its last
 supported velocity, just before the blade recoils.
 
 ## Wing mechanics
@@ -137,16 +137,16 @@ the user steps backwards or changes detail level.
 
 | Play a study | Articulation and placement | Code |
 | --- | --- | --- |
-| [Honeybee](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5189&view=cinema&repeat=1&seed=5189) · [German Yellowjacket](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5202&view=cinema&repeat=1&seed=5202) · [European Hornet](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5191&view=cinema&repeat=1&seed=5191) | The forewing and shorter hindwing align at the hook row. The [surface](../src/packs/insects/hymenoptera/foil.js) overlaps at rest in bees and folds lengthwise in wasps. [Inertia](../src/packs/insects/hymenoptera/drive.js) follows the span and load. | [Source](../src/packs/insects/hymenoptera/planform.js) |
-| [Stag Beetle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5199&view=cinema&repeat=1&seed=5199) · [Rose Chafer](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5198&view=cinema&repeat=1&seed=5198) · [Rhinoceros Beetle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5200&view=cinema&repeat=1&seed=5200) · [Firefly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5206&view=cinema&repeat=1&seed=5206) | The two covers clear the [fan](../src/packs/insects/beetles/fan.js) before the tips deploy. The returning tip pivots away from the inner fold. The tucked membrane relaxes under the cover up to the abdominal midline. The [struts](../src/packs/insects/beetles/spars.js) flatten between the layers. The rose chafer feeds the three layers through a lateral slot while the median seam stays closed. | [Source](../src/packs/insects/beetles/hinges.js) |
-| [Ladybird](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5190&view=cinema&repeat=1&seed=5190) | The tips stay outside as the covers close. Three abdominal strokes tuck them away. Two creases and the posterior lobe unfold before takeoff. | [Source](../src/packs/insects/ladybird/motion.js) |
-| [Grasshopper](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5194&view=cinema&repeat=1&seed=5194) | The hind legs launch the body. The leathery forewings rotate clear, the blue fans spread and their trailing edge cups during each downstroke. | [Source](../src/packs/insects/grasshopper/wings.js) |
-| [Emperor Dragonfly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5204&view=cinema&repeat=1&seed=5204) · [Beautiful Demoiselle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5205&view=cinema&repeat=1&seed=5205) | Ten segments, four stationary sockets and two [rocking plates](../src/packs/insects/veils/fulcrum.js) per wing. The [strokes](../src/packs/insects/veils/strokes.js) carry both the membrane and the [raised spars](../src/packs/insects/veils/spars.js). | [Source](../src/packs/insects/veils/anatomy.js) |
-| [Lacewing](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5207&view=cinema&repeat=1&seed=5207) | The rear pair tucks first. The roof lifts over the silk stalks before opening. The [tip](../src/packs/insects/veils/rig.js) releases the [egg](../src/packs/insects/veils/eggs.js) as the forelegs take the weight. | [Source](../src/packs/insects/veils/motion.js) |
+| [Honeybee](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5189&view=cinema&repeat=1&seed=5189) · [German Yellowjacket](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5202&view=cinema&repeat=1&seed=5202) · [European Hornet](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5191&view=cinema&repeat=1&seed=5191) | The forewing and shorter hindwing align at the hook row. The [surface](../src/packs/insects/hymenoptera/foil.ts) overlaps at rest in bees and folds lengthwise in wasps. [Inertia](../src/packs/insects/hymenoptera/drive.ts) follows the span and load. | [Source](../src/packs/insects/hymenoptera/planform.ts) |
+| [Stag Beetle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5199&view=cinema&repeat=1&seed=5199) · [Rose Chafer](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5198&view=cinema&repeat=1&seed=5198) · [Rhinoceros Beetle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5200&view=cinema&repeat=1&seed=5200) · [Firefly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5206&view=cinema&repeat=1&seed=5206) | The two covers clear the [fan](../src/packs/insects/beetles/fan.ts) before the tips deploy. The returning tip pivots away from the inner fold. The tucked membrane relaxes under the cover up to the abdominal midline. The [struts](../src/packs/insects/beetles/spars.ts) flatten between the layers. The rose chafer feeds the three layers through a lateral slot while the median seam stays closed. | [Source](../src/packs/insects/beetles/hinges.ts) |
+| [Ladybird](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5190&view=cinema&repeat=1&seed=5190) | The tips stay outside as the covers close. Three abdominal strokes tuck them away. Two creases and the posterior lobe unfold before takeoff. | [Source](../src/packs/insects/ladybird/motion.ts) |
+| [Grasshopper](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5194&view=cinema&repeat=1&seed=5194) | The hind legs launch the body. The leathery forewings rotate clear, the blue fans spread and their trailing edge cups during each downstroke. | [Source](../src/packs/insects/grasshopper/wings.ts) |
+| [Emperor Dragonfly](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5204&view=cinema&repeat=1&seed=5204) · [Beautiful Demoiselle](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5205&view=cinema&repeat=1&seed=5205) | Ten segments, four stationary sockets and two [rocking plates](../src/packs/insects/veils/fulcrum.ts) per wing. The [strokes](../src/packs/insects/veils/strokes.ts) carry both the membrane and the [raised spars](../src/packs/insects/veils/spars.ts). | [Source](../src/packs/insects/veils/anatomy.ts) |
+| [Lacewing](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5207&view=cinema&repeat=1&seed=5207) | The rear pair tucks first. The roof lifts over the silk stalks before opening. The [tip](../src/packs/insects/veils/rig.ts) releases the [egg](../src/packs/insects/veils/eggs.ts) as the forelegs take the weight. | [Source](../src/packs/insects/veils/motion.ts) |
 
 The emperor keeps the wings spread at rest. It brings the two strokes
 closer together to accelerate and switches to counterstroking in a hover.
-A [single midge](../src/packs/insects/veils/swarm.js) moves from the
+A [single midge](../src/packs/insects/veils/swarm.ts) moves from the
 middle feet to the turning head. The male demoiselle closes both pairs
 above the abdomen, opens them briefly on the sedge and glides after launch.
 
@@ -179,7 +179,7 @@ The insect navigation also opens the selected species in the frame viewer
 (`anatomia.html#ID`). These links are omitted from the standalone build.
 The buttons under the
 canvas start a motion at normal speed. Six detail buttons per study choose
-the [macro camera code](../scripts/insect-review/macro.js) at quarter speed.
+the [macro camera code](../scripts/insect-review/macro.ts) at quarter speed.
 The camera lifts over the dew for the walking shot and leaves extra room
 for the wing stroke on narrow screens. Choose `Pełny cykl` to return to
 the full film. Other angles include the
@@ -189,12 +189,12 @@ Filter the gallery by Polish or Latin name, movement or ID. For example,
 `ssawka`, `Macroglossum` and `#5213` find the same moth. Enter opens the first
 match. Escape clears the filter. Searching preserves tour order.
 
-In the 16 behaviour studies the [detail button code](../scripts/insect-review/detail.js)
+In the 16 behaviour studies the [detail button code](../scripts/insect-review/detail.ts)
 names the main action. A short arc follows that action on the macro rail.
 For the original 17 flight studies, choose `Skrzydła` to follow the wing bases.
 The first tap starts just before the motion at quarter speed. Tap the
 active button again to replay it at the selected speed. Returning from
-another lens preserves the current time and pause state. The [lens implementation](../scripts/insect-review/wing-view.js)
+another lens preserves the current time and pause state. The [lens implementation](../scripts/insect-review/wing-view.ts)
 uses the midpoint of the two thoraxes when comparing loads. The [cue and
 framing](../scripts/insect-review/wing-motion.js) follow the species.
 The camera crops the tips deliberately. Choose `Góra` for the whole span.
@@ -229,12 +229,12 @@ field selects a motion. Copy the address after selecting any motion to share it.
 
 Give each new score the next free library ID and keep existing variants in order.
 These two shelves grow independently. IDs can have gaps within either shelf.
-Append the score to [the insect list](../src/packs/insects/list.js) or
-[the plant list](../src/packs/meadow/list.js), register its stage in that
-pack's `runtime.js` and add a row in the [insect](../scripts/insect-review/catalogue.js)
-or [plant](../scripts/insect-review/plants.js) review. Each behaviour study
+Append the score to [the insect list](../src/packs/insects/list.ts) or
+[the plant list](../src/packs/meadow/list.ts), register its stage in that
+pack's `runtime.js` and add a row in the [insect](../scripts/insect-review/catalogue.ts)
+or [plant](../scripts/insect-review/plants.ts) review. Each behaviour study
 needs a focus time, a short label, a macro track and an entry in
-[the arc table](../scripts/insect-review/detail.js). Keep catalog data
+[the arc table](../scripts/insect-review/detail.ts). Keep catalog data
 independent from rendering code. See [EXTENDING.md](EXTENDING.md) for
 IDs, translations and previews. Run the insect and meadow tests with
 `VFX_BROWSER_TESTS=1` for seeded replay, geometry budgets, contacts and WebGL.

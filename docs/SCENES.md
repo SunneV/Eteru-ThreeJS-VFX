@@ -20,7 +20,7 @@ Open the [scene gallery](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=sce
 Every published choreography consists of two files:
 
 1. **Scene Document**: `scenes/<slug>.scene.json` (`format: "eteru-vfx/1"`, `level: "scene"`)
-2. **Catalog Manifest Entry**: registered in [`src/catalog/scenes.js`](../src/catalog/scenes.js) under `SCENES` (assigning `categoryKey` from `SCENE_CATEGORIES`, `stage`, `actors`, `chapters`, `flagshipPacks`, and `tags`).
+2. **Catalog Manifest Entry**: registered in [`src/catalog/scenes.ts`](../src/catalog/scenes.ts) under `SCENES` (assigning `categoryKey` from `SCENE_CATEGORIES`, `stage`, `actors`, `chapters`, `flagshipPacks`, and `tags`).
 
 During `npm run build` (`scripts/build.mjs` + `scripts/assets.mjs`) and dev serving (`scripts/serve.mjs`), `scenes/` is published cleanly alongside `examples/`.
 
@@ -44,13 +44,13 @@ Use both kinds of source in a scene.
 
 A scene link or gallery skips the initial VFX draw. Opening a scene pauses the clock from the document request through the first frame. The loader shows the selected still and four stages of work. The bar counts stages, whose durations depend on the scene and GPU.
 
-The renderer and timeline share one compiled schedule. The renderer sets up the requested cue and six light slots, then prepares materials for the entire timeline. [Shader preparation](../src/engine/sceneWarmup.js) uses the active film target when available, a temporary 48 × 27 target for other film passes, or a single pixel for direct canvas rendering. Matching the playback target avoids a second set of shader programs. The renderer restores visibility, culling and its previous target when preparation finishes or is cancelled.
+The renderer and timeline share one compiled schedule. The renderer sets up the requested cue and six light slots, then prepares materials for the entire timeline. [Shader preparation](../src/engine/sceneWarmup.ts) uses the active film target when available, a temporary 48 × 27 target for other film passes, or a single pixel for direct canvas rendering. Matching the playback target avoids a second set of shader programs. The renderer restores visibility, culling and its previous target when preparation finishes or is cancelled.
 
 Run `npm run measure:scenes` with Edge or Chrome installed to measure the first two catalog links. Pass a slug to measure one scene in a fresh profile, for example `npm run measure:scenes -- meadow-aqueduct-duel`. The report shows time from navigation through a GPU readback, live WebGL programs and scene document requests. The first pass starts with a new browser profile. The median uses the next three passes in that profile. Scenes in the same run may share driver caches.
 
 #### Timing, camera offsets and staff casts
 
-A rig's pose curves use the actual key spacing and stop at holds and direction changes. Joint interpolation uses [monotone cubic segments](../src/actors/poseCurve.js). Spatial paths retain their Catmull–Rom arcs. The solver measures travel against the scene duration even when path resampling is off.
+A rig's pose curves use the actual key spacing and stop at holds and direction changes. Joint interpolation uses [monotone cubic segments](../src/actors/poseCurve.ts). Spatial paths retain their Catmull–Rom arcs. The solver measures travel against the scene duration even when path resampling is off.
 
 Set `rampSeconds` on a `timeWarp` window to ease the change in playback rate on both sides of each boundary. The adjacent windows share the larger requested radius, capped at half of each window. Simulation time at every boundary and the overall duration stay fixed. Omitting the option preserves the linear clock. Use `schedule.displayToSim(seconds)` to sample poses and `schedule.rateAt(seconds)` for the instantaneous rate.
 
@@ -68,7 +68,7 @@ Write `"camera": "<actor>"` in a shot to let an effect film itself. The shot the
 
 An effect that has the stage to itself also decides what happens to the picture: it can darken what is around it, smear and bend it with a blow or draw it in black and white. A scene with a second actor or a figure leaves that to the scene.
 
-[Staff wakes](../src/actors/castWake.js) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
+[Staff wakes](../src/actors/castWake.ts) sample the orb and grip at 60 Hz from 0.4 seconds before a cast to 0.2 seconds after release. The fan follows the speed of the tip. A second arc expands from the launch point. Seeking rebuilds the visible trace from these samples without accumulating previous frames. Run `node --test tests/duel-continuity.test.mjs` to check the full duels, camera motion within shots, seek order and combo transitions.
 
 #### Sound
 
@@ -84,7 +84,7 @@ Set `sound.src` in a scene to a mix as long as the scene, for example `"sound": 
 | [Happy New Year](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=new-year) | 67.2 s | 3 | 4 | 0 | 64 |
 | [Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) | 166.4 s | 1 | 13 | 0 | 1 |
 
-[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows a single instance of [effect #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema&repeat=1&seed=5066) through 13 chapters. The effect animates both mages, the phoenix, the dragon and the gates. The scene [JSON document](../scenes/duel-of-the-summons.scene.json) assigns one shot to that effect. Its [camera track source](../src/packs/dragons/duel/shots.js) controls the cuts within the fight. Select [the opening of the gates at 29.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=29.2), [the return of the phoenix at 125.6 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). Use the speaker button to mute or restore the scene mix.
+[Duel of the Summons](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons) follows a single instance of [effect #5066](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5066&view=cinema&repeat=1&seed=5066) through 13 chapters. The effect animates both mages, the phoenix, the dragon and the gates. The scene [JSON document](../scenes/duel-of-the-summons.scene.json) assigns one shot to that effect. Its [camera track source](../src/packs/dragons/duel/shots.ts) controls the cuts within the fight. Select [the opening of the gates at 29.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=29.2), [the return of the phoenix at 125.6 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=125.6) or [the final charge at 151.2 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=duel-of-the-summons&t=151.2). Use the speaker button to mute or restore the scene mix.
 
 Use **Side view** or open [the meadow duel from the side at 24 s](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=meadow-aqueduct-duel&view=side&t=24) to see the action outside the cinematic frame. Camera cuts and screen flashes do not drive actor poses or socket history. **N** opens the [shot map](NODE_GRAPH.md).
 
@@ -94,7 +94,7 @@ The gallery shows up to 12 cards per page. Search and Random use all matching sc
 
 A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura` identifies one use of a block or preset. Keep `actor.as` stable when changing its parameters. **Solo** loops the actor's window with the other draws hidden. Their rigs, stage anchors, fields and time warp remain available. A light-only effect keeps the stage as its receiving surface. **In scene** restores all layers at the same cue. Search for [emerald effects](https://sunnev.github.io/Eteru-ThreeJS-VFX/?library=scene-effects&q=emerald) or [play the flight aura on its own](https://sunnev.github.io/Eteru-ThreeJS-VFX/?scene=archmage-gothic-duel&solo=nocturne_emerald_flight_aura).
 
-- Aim a cast with `from` and `to` socket references. The cast planner in `src/core/castPlan.js` starts the wind-up before the event. The hand, staff crystal and charge ring share an axis. A subsequent attack waits for the current gesture to release.
+- Aim a cast with `from` and `to` socket references. The cast planner in `src/core/castPlan.ts` starts the wind-up before the event. The hand, staff crystal and charge ring share an axis. A subsequent attack waits for the current gesture to release.
 - For a flying crescent, the two sockets are sampled at launch and at the impact beat. Homing ribbons follow live sockets. The `aura` option on `blk-motion-trail` sweeps a tapered shell along the history of `from`. Wider turns and faster motion leave longer wakes.
 - `blk-beam-clash` and the `quenchAt` phase of `blk-inferno-plume` use a local smooth-union distance field to compress the two fronts at contact. Water spray, steam and the curling crest use separate geometry.
 
@@ -103,7 +103,7 @@ A reference such as `scene-fx:archmage-gothic-duel/nocturne_emerald_flight_aura`
 ## Adding a New Choreography
 
 1. Save `scenes/<new-slug>.scene.json` (`format: "eteru-vfx/1"`, `level: "scene"`).
-2. Add its entry to `SCENES` in `src/catalog/scenes.js` picking one of `SCENE_CATEGORIES`:
+2. Add its entry to `SCENES` in `src/catalog/scenes.ts` picking one of `SCENE_CATEGORIES`:
    - `anime-duels` · `boss-encounters` · `spell-showcases` · `combat-combos` · `environmental`
 3. Validate schema & determinism before testing visually:
    ```powershell

@@ -39,4 +39,4 @@ Inspect the published `inputs` using [MCP](MCP.md) and `vfx_get`. An explicit `w
 {"with":{"shieldMode":"break","wardBreak":"implode","wardShape":"peony"}}
 ```
 
-The shared controls live in `src/core/wardModes.js`. Classic designs and search terms live in `src/effects/wards/catalog.js`. The WebGL renderer binds a shape to its impact site, motion and projectile. The Canvas fallback draws simplified silhouettes at the same playback phase. Bastion keeps its own shape collection. Use `node --test tests/classic-wards*.test.mjs tests/bastion*.test.mjs` to check both families and [compare recordings](REVIEW.md) when changing a silhouette.
+The shared controls live in `src/core/wardModes.ts`. Classic designs and search terms live in `src/effects/wards/catalog.ts`. The WebGL renderer binds a shape to its impact site, motion and projectile. The Canvas fallback draws simplified silhouettes at the same playback phase. Bastion keeps its own shape collection. Use `node --test tests/classic-wards*.test.mjs tests/bastion*.test.mjs` to check both families and [compare recordings](REVIEW.md) when changing a silhouette.

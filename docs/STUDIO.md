@@ -4,7 +4,9 @@
 
 ## Run locally
 
-To run the [public demo](https://sunnev.github.io/Eteru-ThreeJS-VFX/) locally, check out `main` and use **Node.js 20+**.
+**Windows x64 portable** · Extract the entire `-windows-x64.zip` archive and double-click `run.bat`. The archive includes its own runtime. Keep the terminal open while editing. If another program uses port 8080, the launcher prints a different loopback address. Browser saves belong to the port where you made them.
+
+**From source** · Use **Node.js 20+** and npm. On Windows, `run.bat` installs missing dependencies, compiles the project and starts the studio. The [TypeScript guide](DEVELOPMENT.md) covers development, tests and packaging. For a shared browser address, see [Docker](docker.md).
 
 ```sh
 npm ci
@@ -248,7 +250,7 @@ Open a preset in **VFX → Export → Engine shaders**. Choose **Roblox · 3D** 
 
 The general exporter samples the moving geometry and vertex colours into animated MeshParts. Grove uses skinned meshes and embedded bark and leaf textures. Reduction, lighting, transparency, fine particles and glow can change the look. Check your take on the devices you support. If the model does not appear, check **Output**, the client's available memory and the [Mesh / Image API requirements for published experiences](https://create.roblox.com/docs/reference/engine/classes/EditableMesh).
 
-For your own Three.js object, [`convertThree`](../src/api/index.js) accepts an `Object3D` and options including `duration`, `fps`, `update`, `renderer` and `camera`. The update function receives absolute seconds and must support seeking backwards. The result includes `spec`, `files` and `notes`.
+For your own Three.js object, [`convertThree`](../src/api/index.ts) accepts an `Object3D` and options including `duration`, `fps`, `update`, `renderer` and `camera`. The update function receives absolute seconds and must support seeking backwards. The result includes `spec`, `files` and `notes`.
 
 #### Camera-facing 2D flipbooks
 
@@ -325,14 +327,17 @@ Run `cargo run` and press **Space** to replay. Keep the `.wesl` extension for sh
 
 | Command | What it checks or produces |
 | --- | --- |
+| `npm run watch` | Compiles changed TypeScript modules while you edit |
+| `npm run typecheck` | Checks the application, scripts, MCP server and tests |
 | `npm test` | Tests for rendering, timing, controls, documents and exports |
 | `npm run measure:scenes` | First and repeat loads, program counts and document requests in Edge or Chrome |
 | `npm run look -- --ids 419,4931-5058 --sheets` | Effects that are empty, flat, cropped, burnt out, cut off or costly, with a picture of each |
 | `npm run golden:check` | Preset geometry, transforms, materials and uniforms against reference data |
 | `npm run build` | Split browser bundles in `dist/` and an offline ZIP in `build/` |
-| `npm run release` | Tests followed by the website and offline build |
+| `npm run build:windows` | Also packages a Windows x64 runtime for a machine without Node.js |
+| `npm run release` | Type checks and tests followed by the website and offline build |
 
-Start with the [extension guide](EXTENDING.md), [preset example](../examples/preset.js) or [effect pack example](../examples/pack.js). The [Pages workflow](../.github/workflows/pages.yml) publishes `dist/` after a successful release build on `main`.
+Start with the [extension guide](EXTENDING.md), [preset example](../examples/preset.ts) or [effect pack example](../examples/pack.ts). The [Pages workflow](../.github/workflows/pages.yml) publishes `dist/` after a successful release build on `main`.
 
 <details>
 <summary>Composition tools</summary>

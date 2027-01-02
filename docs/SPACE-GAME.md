@@ -67,7 +67,7 @@ Compare [focused rockets](https://sunnev.github.io/Eteru-ThreeJS-VFX/?fx=5039&vi
 
 ## Drive both effects from one clock
 
-The `spacefield` and `spaceweapon` records use the existing `eteru-vfx/1` document format. Import the lightweight ID lists from `src/packs/space/catalog.js` for menus. Load `src/packs/space/fleet.js` when constructing the scene. The example uses a shared coordinate frame for the gun and the field.
+The `spacefield` and `spaceweapon` records use the existing `eteru-vfx/1` document format. Import the lightweight ID lists from `src/packs/space/catalog.ts` for menus. Load `src/packs/space/fleet.ts` when constructing the scene. The example uses a shared coordinate frame for the gun and the field.
 
 ```js
 import { Group, Vector3 } from 'three'

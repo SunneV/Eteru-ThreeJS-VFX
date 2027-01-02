@@ -1,6 +1,6 @@
 # Native VFX Blocks (`src/blocks/`)
 
-The `blocks` pack contains **59 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.js](../src/core/blocks.js) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
+The `blocks` pack contains **59 native VFX blocks** (`blk-*`). Each uses `defineBlock` in [src/core/blocks.ts](../src/core/blocks.ts) and supports random-access playback, four LOD levels, and WebGL resource disposal. The block context supplies palettes, seeded randomness, anchor sampling, fields, lights and post-processing cues.
 
 | Block | Controls |
 | --- | --- |
@@ -9,23 +9,23 @@ The `blocks` pack contains **59 native VFX blocks** (`blk-*`). Each uses `define
 
 ## Architecture & Lazy Split
 
-- **[src/blocks/catalog.js](../src/blocks/catalog.js)** — Metadata for the catalog, IDs, taxonomy, parameter schemas, anchors, events, actions and per-LOD budgets.
-- **[src/blocks/index.js](../src/blocks/index.js)** — Registers the metadata with `src/core/registry.js` for `schema()`, `validate()` and catalog queries.
-- **[src/blocks/runtime.js](../src/blocks/runtime.js)** — Imports the implementation modules and calls `registerBlockRuntime(allBlocks())`.
-- **[src/blocks/shared.js](../src/blocks/shared.js)** — Shared deterministic helpers (`timeState`, `createTracker`, `resolvePoint`, `createDynamicRibbon`, `writeRibbonPoints`, `createShardBase`, `makeBlockMaterial`) using `ctx.material` (`fxMaterial`) and `ctx.geo` (`core/geometry/`).
+- **[src/blocks/catalog.ts](../src/blocks/catalog.ts)** — Metadata for the catalog, IDs, taxonomy, parameter schemas, anchors, events, actions and per-LOD budgets.
+- **[src/blocks/index.ts](../src/blocks/index.ts)** — Registers the metadata with `src/core/registry.ts` for `schema()`, `validate()` and catalog queries.
+- **[src/blocks/runtime.ts](../src/blocks/runtime.ts)** — Imports the implementation modules and calls `registerBlockRuntime(allBlocks())`.
+- **[src/blocks/shared.ts](../src/blocks/shared.ts)** — Shared deterministic helpers (`timeState`, `createTracker`, `resolvePoint`, `createDynamicRibbon`, `writeRibbonPoints`, `createShardBase`, `makeBlockMaterial`) using `ctx.material` (`fxMaterial`) and `ctx.geo` (`core/geometry/`).
 
 ### Layer & Ratchet Guarantees
 
-- Every shader uses `ctx.material(...)` (`fxMaterial`) with named GLSL chunks from `src/core/glsl/index.js` (`sat`, `tau`, `hash21_a`, `noise2d`, `fbm3`, `styleHelpers`).
+- Every shader uses `ctx.material(...)` (`fxMaterial`) with named GLSL chunks from `src/core/glsl/index.ts` (`sat`, `tau`, `hash21_a`, `noise2d`, `fbm3`, `styleHelpers`).
 - Zero `new ShaderMaterial`, zero duplicated GLSL `hash()`/`sat()`, zero duplicated LCG constants, zero `kind === '...'` checks, and zero imports from `packs/`, `ui/`, `catalog/`, `export/`, `api/`, or `mcp/`.
 
 ## Block Context (`ctx`) Contract
 
-Each `build(ctx, params)` receives a normalized context from `createBlockContext` (`src/core/blocks.js`) and returns `{ update(t, extra), dispose() }`:
+Each `build(ctx, params)` receives a normalized context from `createBlockContext` (`src/core/blocks.ts`) and returns `{ update(t, extra), dispose() }`:
 
 - `ctx.lod` (`0..3`) & `ctx.lodFactor` (`[1, 0.7, 0.42, 0.2]`): scales segment counts and instanced particle counts.
 - `ctx.palette`: 3 retinted sRGB hex colors `[shadow, mid, highlight]`.
-- `ctx.rng` / `ctx.jumpRng(n)` / `ctx.seed`: deterministic LCG streams (`src/core/rng.js`).
+- `ctx.rng` / `ctx.jumpRng(n)` / `ctx.seed`: deterministic LCG streams (`src/core/rng.ts`).
 - `ctx.anchors.sample(ref, tSample)` / `ctx.anchors.get(ref)`: sampled by `blk-ribbon-slash`, `blk-motion-trail`, `blk-beam-tube`, and `blk-arc-lightning` across `[tRef - trailSpan, tRef]` so ribbons hug moving weapon/rig sockets deterministically.
 - `ctx.fields(pos)`: returns `{ wind, gravity, vortex }` queried by `blk-spark-burst`, `blk-ember-stream`, and `blk-fracture-debris`.
 - `ctx.emitLight({ color, position, intensity, distance })`: called by `blk-impact-flash`, `blk-beam-tube`, `blk-beam-clash`, `blk-arc-lightning`, `blk-charge-orb`, `blk-crater-burst`, `blk-vortex-singularity`, and `blk-light-pulse`.
@@ -40,7 +40,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 
 ## Catalog
 
-### Combat ([src/blocks/combat.js](../src/blocks/combat.js))
+### Combat ([src/blocks/combat.ts](../src/blocks/combat.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -48,9 +48,9 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-crescent-wave` | `slash` / `attack` | `once` | Angled flying energy crescent blade mesh with razor rim and instanced ember wake. |
 | `blk-motion-trail` | `trail` / `movement` | `loop` | Multi-ribbon dash trail sampling `ctx.anchors.sample` or procedural slipstream curve. |
 | `blk-impact-flash` | `impact` / `attack` | `once` | Anisotropic diffraction star flare, expanding Fresnel pressure shell, radial needle sparks, and `emitLight`. |
-| [`blk-zoltraak-barrage`](../src/blocks/barrage.js) | `volley` / `attack` | `once` | 1–16 projectiles with individual release poses, synchronized impacts, directional sparks and optional ground disturbance. |
+| [`blk-zoltraak-barrage`](../src/blocks/barrage.ts) | `volley` / `attack` | `once` | 1–16 projectiles with individual release poses, synchronized impacts, directional sparks and optional ground disturbance. |
 
-### Beams & Arcane ([src/blocks/beams.js](../src/blocks/beams.js))
+### Beams & Arcane ([src/blocks/beams.ts](../src/blocks/beams.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -59,7 +59,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-arc-lightning` | `lightning` / `attack` | `once` | Deterministic branching jagged bolts keyed to `floor(t * flickerHz)`, corona flare, and strobe `emitLight`. |
 | `blk-charge-orb` | `aura` / `support` | `once` | Condensing core, filaments and rings. `lightIntensity` adjusts illumination of nearby actors independently of the visible glow. |
 
-### Barriers & Portals ([src/blocks/barriers.js](../src/blocks/barriers.js))
+### Barriers & Portals ([src/blocks/barriers.ts](../src/blocks/barriers.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-water-barrier` | `barrier` / `defense` | `loop` | Translucent liquid dome with dual-octave caustics, equatorial rune band, and orbiting droplets. |
 | `blk-portal-gate` | `portal` / `movement` | `loop` | Logarithmic spiral dimensional vortex disc, carved outer rune torus, and orbiting sparks. |
 
-### Elements ([src/blocks/elements.js](../src/blocks/elements.js))
+### Elements ([src/blocks/elements.ts](../src/blocks/elements.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-water-splash` | `splash` / `feedback` | `once` | Sculpted multi-lobe fluid crown, surface foam ripple, and ballistic spray droplets. |
 | `blk-ice-ribbons` | `ice` / `attack` | `once` | Helical faceted glacier ribbons and thrusting crystalline prism spears. |
 
-### Ground & Debris ([src/blocks/ground.js](../src/blocks/ground.js))
+### Ground & Debris ([src/blocks/ground.ts](../src/blocks/ground.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-crater-burst` | `explosion` / `attack` | `once` | Floor crater rim decal, erupting plasma column, tumbling rock slabs, and `emitLight`. |
 | `blk-fracture-debris` | `debris` / `ambient` | `once` | Instanced 3D faceted shards driven analytically by `ctx.fields(pos)` gravity and vortex orbits. |
 
-### Atmosphere & Cues ([src/blocks/atmosphere.js](../src/blocks/atmosphere.js))
+### Atmosphere & Cues ([src/blocks/atmosphere.ts](../src/blocks/atmosphere.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -99,7 +99,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-light-pulse` | `feedback` / `feedback` | `once` | Enveloped dynamic point-light pulse (`emitLight`) with optional core flare sprite. |
 | `blk-post-cue` | `feedback` / `feedback` | `once` | Post-processing envelope (`whiteout`, `bloomSpike`, `exposureBoost`) via `emitPost`. |
 
-### Prismatic & Field-Reactive ([src/blocks/prismatic.js](../src/blocks/prismatic.js) · TsubuNova MIT RE)
+### Prismatic & Field-Reactive ([src/blocks/prismatic.ts](../src/blocks/prismatic.ts) · TsubuNova MIT RE)
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-solar-lensing` | `rift` / `attack` | `loop` | Gravitational black-hole Einstein-ring lensing with Doppler accretion disc, `emitLight`, and `emitPost`. |
 | `blk-rune-shell` | `seal` / `defense` | `loop` | Parametric wrapped 3D shell (`dome`, `cone`, `torus`, `lotus`) with animated procedural glyphs. |
 
-### Anime Duel Signature Blocks ([src/blocks/duel.js](../src/blocks/duel.js))
+### Anime Duel Signature Blocks ([src/blocks/duel.ts](../src/blocks/duel.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 | `blk-water-serpent` | `water-flow` / `defense` | `once` | Towering coiled liquid tidal serpent spiral with animated caustics, seafoam crests, and spray droplets. |
 | `blk-twin-vortex` | `wind` / `attack` | `once` | Dual counter-rotating sapphire & emerald cyclone funnels with debris wisps and dual `emitLight`. |
 
-### Cinematic Climax & Finale Blocks ([src/blocks/cinematic.js](../src/blocks/cinematic.js))
+### Cinematic Climax & Finale Blocks ([src/blocks/cinematic.ts](../src/blocks/cinematic.ts))
 
 | ID | Type / Role | Playback | Key Features |
 |---|---|---|---|
@@ -128,7 +128,7 @@ Each `build(ctx, params)` receives a normalized context from `createBlockContext
 
 ### Spells of the Archmages ([src/blocks/spells/](../src/blocks/spells/), [src/blocks/impact/](../src/blocks/impact/))
 
-Both duels are built from these blocks. A spell follows one course: it gathers around something visible, lets go, lands with weight and leaves a mark that cools. [src/packs/archmage](../src/packs/archmage/spells.js) puts them together as 20 library effects, IDs 4931–4950.
+Both duels are built from these blocks. A spell follows one course: it gathers around something visible, lets go, lands with weight and leaves a mark that cools. [src/packs/archmage](../src/packs/archmage/spells.ts) puts them together as 20 library effects, IDs 4931–4950.
 
 | ID | What it draws |
 |---|---|

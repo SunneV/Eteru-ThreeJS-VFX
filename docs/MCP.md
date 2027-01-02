@@ -42,7 +42,9 @@ Play [Heart of the Eclipse](https://sunnev.github.io/Eteru-ThreeJS-VFX/?sceneDoc
 
 In the editor, Studio uses the grid floor and Wet basalt uses the dark floor. Loading a Live composition respects that choice. Authored stages use their own ground.
 
-Install Node.js 20 or later and run `npm ci` once. Then start the server from the repository directory:
+Install Node.js 20 or later and run `npm ci` once. Edit `mcp/server.mts` and its TypeScript dependencies. The [compiler](DEVELOPMENT.md) keeps the client entry point at `mcp/server.mjs`. Run `npm run compile` after pulling changes if your IDE invokes Node directly.
+
+To compile and start the server from the repository directory, run the following command.
 
 ```sh
 npm run mcp
