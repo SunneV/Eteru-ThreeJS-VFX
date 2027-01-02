@@ -9,6 +9,7 @@ export interface Settings extends Record<string,unknown> {
 }
 
 export interface InstanceOptions {
+  createStage?:import('../core/sceneOptions.js').SceneOptions['createStage']
   settings?:Settings
   lod?:number
 }

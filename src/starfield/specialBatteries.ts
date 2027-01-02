@@ -4,7 +4,9 @@
 //
 // family, payload, name, size, contracts, price, effect, arc, min, max,
 // energy, cycle, shield, hull, speed, rounds, interval
-export const specialBatteries=[
+type Battery=[family:string,payload:string,name:string,size:string,contracts:number,price:number,effect:number,
+  arc:number,min:number,max:number,energy:number,cycle:number,shield:number,hull:number,speed:number,rounds:number,interval:number]
+export const specialBatteries:Battery[]=[
   ['pulse','tandem','Flicker','S',0,145,5044,128,0,31,9,2.1,14,9,39,2,.16],
   ['beam','bore','Lark','S',1,235,5030,36,3,58,14,2.9,14,17,118,1,0],
   ['rail','bore','Stiletto','S',3,355,5041,20,12,94,19,4.4,8,42,110,1,0],

@@ -24,7 +24,7 @@ export async function geometryPort(s,options,capture,doc=null){
 
 // Entry point for arbitrary Three.js object trees. The callback poses the
 // caller's object at absolute seconds and must support seeking backwards.
-export async function convertThree(object,options:{name?:string,duration?:number,fps?:number,loop?:boolean,maxVertices?:number,update?:(...args:unknown[])=>void}={}){
+export async function convertThree(object,options:{name?:string,duration?:number,fps?:number,loop?:boolean,maxVertices?:number,update?:(time:number)=>void|Promise<void>,yieldToUI?:()=>void|Promise<void>}={}){
   if(!object?.isObject3D)throw TypeError('Expected a Three.js Object3D')
   const {name=object.name||'Three.js model',duration=options.update?1:0,fps=30,loop=false,maxVertices=9200}=options
   if(!Number.isFinite(duration)||duration<0||!Number.isFinite(fps)||fps<=0||fps>120)

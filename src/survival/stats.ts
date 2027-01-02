@@ -153,7 +153,10 @@ export function computeSlashProfile(runState){
 
 export function computeShieldProfile(run){
   const level=clamp(Math.floor(run.weapons.shield_parry||0),0,SHIELD_LEVELS.length)
-  if(!level)return {level,unlocked:false,maxHits:0,radius:0,cooldown:0}
+  if(!level){
+    const locked={level,unlocked:false,maxHits:0,radius:0,cooldown:0}
+    return locked as typeof locked & {layers?:never}
+  }
   const tier=SHIELD_LEVELS[level-1]
   const {repair=0,repulse=0,reprisal=0}=run.tuning?.shield_parry||{}
   const {cooldownMult=1,might=1,area=1,knockback=1}=run.stats
@@ -277,6 +280,8 @@ function weaponProfile(id,run){
 
 type ProjectileId=Exclude<keyof typeof WEAPONS,'slash'|'shield_parry'|'aura'>
 type ProjectileProfile=import('../core/capabilities.js').Capabilities<ReturnType<typeof weaponProfile>> & {
+  orders?:number
+  traps?:number
   volley?:ReturnType<typeof computeMagicArrowPlan>
   angleDeg?:number
 }

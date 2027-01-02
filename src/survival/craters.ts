@@ -287,7 +287,7 @@ export function createImpactTerrain(parent){
     openingCount.value=0
     flush(0,0)
   }
-  function crater(x,z,radius,accent=0xff6216){
+  function crater(x,z,radius,accent:import('three').ColorRepresentation=0xff6216){
     bank.stamp(x,z,radius,accent)
   }
   function advance(run,dt,lod){

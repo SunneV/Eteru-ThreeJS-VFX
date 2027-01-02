@@ -69,7 +69,7 @@ export function singleInstance(doc,opts){
     setTransform:(...a)=>fx.setTransform(...a as Parameters<typeof fx.setTransform>),
     getLights:ownLight,
     get lit(){return lit()},
-    getPostFx:()=>({whiteout:0,bloomSpike:0,exposureBoost:1}),
+    getPostFx:():import('./frameTypes.js').FilmFrame=>({whiteout:0,bloomSpike:0,exposureBoost:1}),
     // What it asks of the picture. Only who has the stage to itself is heard.
     getPicture:()=>fx.group.getObjectByName(cfg.kind)?.userData.picture,
     dispose:()=>fx.dispose()

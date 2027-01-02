@@ -9,12 +9,15 @@ export const battleThemes=[
 ]
 const fade=1.6
 
-export function createScore(ctx,destination,wins=0,media=()=>new Audio()){
+type ScorePlayer=Pick<HTMLAudioElement,'paused'|'duration'|'ended'|'currentTime'|'play'|'pause'|'load'|'removeAttribute'> &
+  Partial<Pick<HTMLAudioElement,'preload'|'src'|'onerror'|'onended'|'ontimeupdate'>>
+
+export function createScore(ctx,destination,wins=0,media:()=>ScorePlayer=()=>new Audio()){
   if(!ctx.createMediaElementSource)return
   const level=ctx.createGain(),duck=ctx.createGain()
   level.gain.value=0
   level.connect(duck).connect(destination)
-  const players=new Set<{song:HTMLMediaElement,starting?:Promise<unknown>}>(),failed=new Set()
+  const players=new Set<{song:ScorePlayer,starting?:Promise<unknown>}>(),failed=new Set()
   let live,pending,flight,desired=portTheme,cursor=wins%battleThemes.length
   let held=true,closed=false
 

@@ -2,7 +2,8 @@ import {idOfKey} from './collection.js'
 
 // Curated visual motifs can cross equipment and renderer families. Match a
 // published recipe before family deduplication, including an exact variation.
-export const visualActions=[
+type VisualAction=[key:string,label:string,searchTerms:string,presets:string[]]
+export const visualActions:VisualAction[]=[
   ['dissolve','Dissolve & vanish','zanik rozpad dezintegracja',[
     'classic:disintegration','classic:pixel-dissolve','classic:dissolving-weapon',
     'classic:broken-illusion','classic:dismiss-summon','classic:return-to-earth'

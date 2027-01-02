@@ -7,6 +7,15 @@ import {preferences} from './preferences.js'
 import {SCENE_BY_ID,SCENES,SCENE_CATEGORIES,queryScenes,sceneCategoryCounts} from '../catalog/scenes.js'
 import {icon} from './icons.js'
 
+// Hosts may supply a localized catalogue whose names and ids are not literals
+// from the published set. Keep the remaining scene metadata validated.
+type SceneEntry=typeof SCENES[number]
+type SceneListing=Omit<SceneEntry,'id'|'name'|'chapters'> & {
+  id:string
+  name:string
+  chapters:readonly (Omit<SceneEntry['chapters'][number],'title'> & {title:string})[]
+}
+const defaultScenes:readonly SceneListing[]=SCENES
 const pageSize=12
 const initial=()=>({category:'all',query:'',theme:'',saved:false,expanded:null,page:0})
 const catalogThemes=scenes=>[...new Set<string>(scenes.flatMap(s=>s.themes??[]))]
@@ -51,9 +60,9 @@ function pageControls(page,total){
     '<button data-act="scPage:next" aria-label="'+th('scenes.next')+'" '+(page===total-1?'disabled':'')+'>'+icon('left')+'</button></nav>'
 }
 
-export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active,scenes=SCENES,themes=catalogThemes(scenes),aliasesFor=sceneAliases}:{
+export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites=new Set(),active,scenes=defaultScenes,themes=catalogThemes(scenes),aliasesFor=sceneAliases}:{
   esc?:typeof defaultEsc,state?:ReturnType<typeof initial>,active?:string,favorites?:Set<string>,
-  scenes?:typeof SCENES,themes?:ReturnType<typeof catalogThemes>,aliasesFor?:typeof sceneAliases
+  scenes?:readonly SceneListing[],themes?:ReturnType<typeof catalogThemes>,aliasesFor?:typeof sceneAliases
 }={}){
   const pool=poolFor(state,favorites,scenes,aliasesFor)
   const list=rowsFor(state,pool)
@@ -89,7 +98,7 @@ export function renderSceneCatalogHtml({esc=defaultEsc,state=initial(),favorites
   </div>`
 }
 
-export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set<string>(),onToggleFavorite=undefined,current=()=>null,play=undefined,scenes=SCENES}){
+export function createSceneCatalog({dialog,showModal,esc=defaultEsc,getFavorites=()=>new Set<string>(),onToggleFavorite=undefined,current=()=>null,play=undefined,scenes=defaultScenes}){
   const events=listeners()
   const themes=catalogThemes(scenes)
   let state=initial()

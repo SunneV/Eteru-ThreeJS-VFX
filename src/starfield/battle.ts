@@ -49,7 +49,7 @@ interface BattleProgress {
   firstClear?:boolean
   rocks?:DebrisRock[]
   acquired?:boolean
-  finisher?:{source:number,target:number,time:number}
+  finisher?:{target:number,source?:number,gun?:{key:string,fx?:number},rock?:number}
   promotions?:{key:string,xp:number,earned:number,level:number,advanced:boolean}[]
   rockImpacts?:RockImpact[]
 }

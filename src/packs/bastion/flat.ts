@@ -249,5 +249,5 @@ function fragments({ctx,s,wx,grid:{X,Y},x0,y0,energy,breaking,hit,tip,low,hash,f
 export const bastionPick={active:()=>true,limit:1.65,flat:nearSurface,
   aim:(s,x,y,uv)=>{
     const breakApart=s.shieldMode==='break'
-    return [{impactX:x,impactY:y,impactZ:uv[2],shieldMode:breakApart?'break':s.shieldMode==='absorb'?'absorb':'impact',force:s.force||1,loop:!breakApart,repeat:breakApart?s.repeat:true},.36]
+    return [{impactX:x,impactY:y,impactZ:uv[2],shieldMode:breakApart?'break':s.shieldMode==='absorb'?'absorb':'impact',force:s.force||1,loop:!breakApart,repeat:breakApart?s.repeat:true},.36] as const
   }}

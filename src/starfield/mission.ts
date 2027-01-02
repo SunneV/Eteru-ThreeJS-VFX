@@ -15,7 +15,7 @@ export {initial} from './voyage.js'
 
 interface MissionOptions {
   state:ReturnType<typeof initial>
-  audio?:{play(name:string,options?:object):void,pause?():void}
+  audio?:{play(name:string,options?:object):void,pause?(on:boolean):void}
   stage?:{lens:{cinema?:boolean,reset?():void,toggle?():void,chart?():void}}
   draw?:(...args:never[])=>void
   modal?:(dialog:string)=>void

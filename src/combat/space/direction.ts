@@ -67,7 +67,7 @@ function midpoint(actors,t){
 function sideTripod(actors,duration,tracked,nose){
   const center=new T.Vector3(0,2,0),pitch=.337
   let oldWidth,oldHeight,extent
-  return (width,height,range)=>{
+  return (width,height,range):{eye:number[],aim:number[],roll:number,kick:null,fov:number,take?:string}=>{
     if(width!==oldWidth||height!==oldHeight){
       extent=0
       for(let i=0;i<=36;i++){

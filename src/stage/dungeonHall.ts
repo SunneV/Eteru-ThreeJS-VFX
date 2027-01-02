@@ -15,7 +15,7 @@ import {createChandelier} from './dungeonChandelier.js'
 
 const noEvents=[]
 
-export function createDungeonHall(params:{seed?:number,mood?:string,hallScale?:number,braziers?:boolean,brazierIntensity?:number,breakAt?:number,chandelierDropAt?:number,pillarGrazeAt?:number,ceilingShatterAt?:number}={},opts:{seed?:number}={}){
+export function createDungeonHall(params:{seed?:number,mood?:string,hallScale?:number,braziers?:boolean,brazierIntensity?:number,breakAt?:number,gravityField?:boolean,destructiblePillars?:number[],chandelierDropAt?:number,pillarGrazeAt?:number,ceilingShatterAt?:number}={},opts:{seed?:number}={}){
   const seed=(params.seed??opts.seed??1337)>>>0
   const rng=lcg(seed)
   const isMoonlit=params.mood==='moonlit'

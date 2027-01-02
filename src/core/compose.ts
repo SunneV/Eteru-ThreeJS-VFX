@@ -81,7 +81,7 @@ function createComposition(doc,opts={}){
       }))
     },
     getLights,
-    getPostFx:()=>playback?.getPostFx()??{whiteout:0,bloomSpike:0,exposureBoost:1,impactInk:0,fadeBlack:0,rush:0,impact:0},
+    getPostFx:():import('./frameTypes.js').FilmFrame=>playback?.getPostFx()??{whiteout:0,bloomSpike:0,exposureBoost:1,impactInk:0,fadeBlack:0,rush:0,impact:0},
     recolorLive(directorSpec){
       for(const e of entries){
         if(e.rawRole==='locked')continue

@@ -35,7 +35,7 @@ interface RunState {
   stats?:ReturnType<typeof import('./stats.js').computeStats>
   profiles?:import('./stats.js').Profiles
   practice?:boolean
-  receipt?:{bonus:number,total:number,net:number,oaths:unknown[]}
+  receipt?:{bonus:number,total:number,net:number,penalty?:number,oaths:unknown[]}
   cellX?:number
   cellZ?:number
 }

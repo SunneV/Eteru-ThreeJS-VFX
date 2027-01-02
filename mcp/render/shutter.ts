@@ -14,7 +14,7 @@ export function exposure(t,{seconds,cuts},visit){
 
 // The shutter of a real camera is a part of the frame. With an `angle`, slow
 // motion gets a short blur and full speed a long one, at most `seconds`.
-export function shutterSpan({seconds,angle},t,last=NaN){
+export function shutterSpan({seconds,angle}:{seconds?:number,angle?:number,cuts?:number[]},t,last=NaN){
   if(!angle)return seconds
   const step=Math.abs(t-last)
   return Math.min(seconds,angle/360*(step>0?step:seconds))

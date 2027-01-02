@@ -30,7 +30,7 @@ function battery(gun,grade,pressure){
 const capital=systems.slice(5).map(s=>s.foes[0])
 const escorts=systems.flatMap(s=>s.foes).filter(foe=>!capital.includes(foe))
 export function posting(index,tour=0){
-  const world=systems[index]
+  const world:typeof systems[number] & {variant?:number}=systems[index]
   if(!tour)return world
   const next=mulberry32((Math.imul(tour,19391)+index*1093)^0x4c0c14ed)
   const variant=(tour*3+index)%5

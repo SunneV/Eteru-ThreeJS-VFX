@@ -96,7 +96,7 @@ export function reviewHandler(deps){
     const sheet=api.composeAtlas(frames,{size,pad:0,columns:3,rows:Math.ceil(frames.length/3)})
     const baseData={name:doc.name,contact,duration,times,metrics,checks,hasSignal:metrics.some(row=>row.visiblePixels>0),
       note:'Judgment requires viewing the frames. Samples use the isolated effect over black.'}
-    const data:typeof baseData & {look?:unknown,quality?:unknown}=baseData
+    const data:typeof baseData & {look?:import('../src/core/capabilities.js').Capabilities<Awaited<ReturnType<typeof sidesOf>>['look']>,quality?:unknown}=baseData
     const images=[{mimeType:'image/png',data:Buffer.from(await api.encodePng(sheet)).toString('base64')}]
     if(seen){
       data.look=seen.look

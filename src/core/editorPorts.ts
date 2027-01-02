@@ -38,6 +38,8 @@ interface EditorState {
   [field:string]:unknown
 }
 interface Stage {
+  cameraTool?:(tool:string,onChange:(...args:never[])=>void)=>void
+  cameraFrame?:()=>{eye:number[],aim:number[],fov:number,roll:number}
   camera?:import('three').Camera
   controls?:object
   invalidate?:()=>void

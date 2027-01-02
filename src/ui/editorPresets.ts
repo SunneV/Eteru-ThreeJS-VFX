@@ -49,7 +49,7 @@ export function selectionState(state,id,reviewingSpell=false,keepVariant=false){
 
 // Loading a preset or opening a project supersedes an earlier request.
 // Hovering only replaces the pending preview, never an explicit selection.
-export function createEditorSelection({read,apply,toast,loading}){
+export function createEditorSelection({read,apply,toast,loading=undefined}){
   let generation=0,preview=null,closed=false,onCancel
 
   function cancelPreview(){

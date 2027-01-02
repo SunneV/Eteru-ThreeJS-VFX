@@ -1,3 +1,4 @@
+import type {SceneOptions} from './sceneOptions.js'
 // Runtime side of the deterministic scene compiler.
 import * as T from 'three'
 import {sceneSpace} from './sceneSpace.js'
@@ -13,23 +14,7 @@ import {scenePlayer} from './scenePlayer.js'
 
 export {compileScene} from './sceneSchedule.js'
 
-interface StageController {
-  group?:T.Object3D
-  heightAt?:(x:number,z:number)=>number
-  dispose?:()=>void
-}
-interface SceneOptions {
-  quality?:string
-  createStage?:(stage:unknown,options:SceneOptions)=>StageController
-  createActor?:typeof import('../actors/rig.js').createActor
-  mist?:{volume?:unknown,set:(enabled:boolean)=>void,dispose:()=>void}
-  style?:string
-  palette?:string[]
-  seed?:number
-  aliasesFor?:(...args:never[])=>unknown
-  settings?:Record<string,unknown>
-  lod?:number
-}
+
 export function instantiateScene(schedule,opts:SceneOptions={}){
   const root=new T.Group()
   root.name=schedule.name||'Scene'
@@ -145,7 +130,7 @@ export function instantiateScene(schedule,opts:SceneOptions={}){
       const lights=ownLamps()?mostLight(dynamicLights):dynamicLights.slice(0,LAMPS)
       return live?lights:lights.map(l=>({...l,...(Array.isArray(l.position)?{position:l.position.slice()}:{})}))
     },
-    getPostFx:()=>({...postState}),
+    getPostFx:():import('./frameTypes.js').FilmFrame=>({...postState}),
     getDiagnostics:()=>({
       tDisplay:curT,
       tSim:simTime,

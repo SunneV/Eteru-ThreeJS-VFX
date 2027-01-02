@@ -22,13 +22,24 @@ export function canLearnDashPower(run,id){
     (!power.needs||power.needs.every(key=>dashRank(run,key)))
 }
 
-export function dashWaves(run,level){
-  if(level<2||!run.dashPowers)return {} as {extension?:number}
+interface Wave {
+  rank:number
+  range:number
+  damage:number
+  duration:number
+  force:number
+  inward:boolean
+  delay:number
+}
+type DashWaves={extension?:number} & Partial<Record<Exclude<keyof typeof DASH_POWERS,'longstep'>,Wave>>
+
+export function dashWaves(run,level):DashWaves{
+  if(level<2||!run.dashPowers)return {}
   const {might,area}=run.stats
   const gate=level>=3
   const scale=Math.sqrt(area)*(gate?1.14:1)
   const power=might*(gate?1.19:1)
-  const out={extension:dashRank(run,'longstep')*DASH_POWERS.longstep.distance}
+  const out:DashWaves={extension:dashRank(run,'longstep')*DASH_POWERS.longstep.distance}
   for(const [id,p] of Object.entries<import('../core/capabilities.js').VariantValue<typeof DASH_POWERS>>(DASH_POWERS)){
     if(!p.range||level<p.minimum||p.needs?.some(key=>!out[key]))continue
     const rank=dashRank(run,id)
